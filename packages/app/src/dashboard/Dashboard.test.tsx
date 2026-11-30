@@ -30,6 +30,7 @@ function renderDashboard({
     page,
     requests = [],
     answer = () => undefined,
+    delay = () => undefined,
 }: {
     definition?: DefinitionInput;
     widgets?: Record<string, MockWidget>;
@@ -39,13 +40,18 @@ function renderDashboard({
     requests?: string[];
     /** Answers a request in place of the mock backend, unless it returns `undefined`. */
     answer?: (url: string) => Response | undefined;
+    /** Holds the answer to a request until the promise it returns resolves. */
+    delay?: (url: string) => Promise<void> | undefined;
 } = {}) {
     const backend = createMockBackend({ definition, items: DASHBOARD_ITEMS, widgets });
     const adapter = createRestAdapter({
         baseUrl: '/panneau/api',
         fetch: (input, init) => {
             requests.push(String(input));
-            return Promise.resolve(answer(input) ?? backend.fetch(input, init));
+            const url = String(input);
+            return (delay(url) ?? Promise.resolve()).then(
+                () => answer(url) ?? backend.fetch(input, init),
+            );
         },
     });
     const parsed = validateDefinition(definition);
@@ -428,6 +434,66 @@ describe('Dashboard', () => {
             expect(
                 await widget('visits').findByText('month: 2026-10-01 to 2026-10-09'),
             ).toBeInTheDocument();
+        });
+
+        it('never shows the data of the previous period while the next one loads or fails', async () => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(new Date(2026, 9, 9, 12));
+            const user = userEvent.setup();
+            let release: () => void = () => undefined;
+            const pending = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            const requests: string[] = [];
+            renderDashboard({
+                definition: createPeriodDefinition(),
+                widgets: PERIOD_DATA,
+                page: 'activity',
+                requests,
+                // The requests of the 30 days fail, once their answer is released
+                answer: (url) =>
+                    decodeURIComponent(url).includes('2026-09-10')
+                        ? new Response(JSON.stringify({ status: 500, title: 'Server error' }), {
+                              status: 500,
+                              headers: { 'Content-Type': 'application/problem+json' },
+                          })
+                        : undefined,
+                delay: (url) =>
+                    decodeURIComponent(url).includes('2026-09-10') ? pending : undefined,
+            });
+            const control = screen.getByRole('radiogroup', { name: 'Period' });
+            expect(
+                await widget('submitted-in-period').findByRole('link', { name: /^Submitted 4/ }),
+            ).toBeVisible();
+            expect(
+                await widget('visits').findByText('7d: 2026-10-03 to 2026-10-09'),
+            ).toBeInTheDocument();
+
+            await user.click(within(control).getByRole('radio', { name: '30 days' }));
+            // While the 30 days load: the skeletons, not the figures of the 7 days
+            await waitFor(() => {
+                expect(widget('visits').queryByText('7d: 2026-10-03 to 2026-10-09')).toBeNull();
+            });
+            expect(widget('visits').getByRole('status')).toHaveTextContent('Loading');
+            expect(
+                widget('submitted-in-period').queryByRole('link', { name: /^Submitted 4/ }),
+            ).toBeNull();
+            expect(widget('submitted-in-period').getByRole('status')).toHaveTextContent('Loading');
+
+            // Then their errors
+            release();
+            expect(
+                await widget('visits').findByText('This widget couldn’t load.'),
+            ).toBeInTheDocument();
+            expect(
+                await widget('submitted-in-period').findByText('This widget couldn’t load.'),
+            ).toBeInTheDocument();
+            expect(widget('visits').queryByText(/^7d:/)).toBeNull();
+            expect(
+                widget('submitted-in-period').queryByRole('link', { name: /^Submitted 4/ }),
+            ).toBeNull();
+            // A widget that ignores the period keeps its data
+            expect(widget('all').getByRole('link', { name: /^All entries 6/ })).toBeVisible();
         });
 
         it('sends no period to a widget that says it ignores it', async () => {
