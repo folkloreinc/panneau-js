@@ -1,5 +1,3 @@
-import { keepPreviousData } from '@tanstack/react-query';
-
 import { can } from '@panneau/core';
 import { ForbiddenError } from '@panneau/data';
 import { useResourceAggregate, useResourceList, useWidgetData } from '@panneau/data/query';
@@ -224,6 +222,29 @@ function withPeriod(read: WidgetResource, filter: string, period: WidgetPeriod):
     return { ...read, query, params: toSearchParams(query) };
 }
 
+/** The first or the last day of the days of a period (`{ from, to }`), `undefined` without them. */
+const dayOf = (days: unknown, end: 'from' | 'to'): unknown =>
+    typeof days === 'object' && days !== null ? (days as Record<string, unknown>)[end] : undefined;
+
+/**
+ * `placeholderData` that keeps the data of the previous query while the next one loads, only when
+ * both are for the same days (decision 0084): once the period changes, a widget draws its
+ * skeleton, then its error if the next query fails, never the data of another period. `days` are
+ * those of the next query, and `daysOf` reads them from the key of the previous one.
+ */
+function keepWithinPeriod<TData>(days: unknown, daysOf: (key: readonly unknown[]) => unknown) {
+    return (
+        previous: TData | undefined,
+        previousQuery: { queryKey: readonly unknown[] } | undefined,
+    ): TData | undefined => {
+        const previousDays = previousQuery !== undefined ? daysOf(previousQuery.queryKey) : days;
+        return dayOf(previousDays, 'from') === dayOf(days, 'from') &&
+            dayOf(previousDays, 'to') === dayOf(days, 'to')
+            ? previous
+            : undefined;
+    };
+}
+
 /** The summary of a resource that holds a widget, with the current query of its list. */
 export interface WidgetSummary {
     resource: string;
@@ -300,6 +321,9 @@ function useContent({
             : undefined;
     const canList = resource !== undefined && can(resource.abilities, 'viewAny');
     const aggregate = read?.aggregate ?? null;
+    /** The days of the period in the query of a list, `undefined` without one. */
+    const listDays = (query: ListQuery | undefined) =>
+        typeof periodFilter === 'string' ? query?.filter?.[periodFilter] : undefined;
     const list = useResourceList(
         read?.resource ?? '',
         {
@@ -308,8 +332,11 @@ function useContent({
         },
         {
             enabled: enabled && !combined && read !== null && aggregate === null && canList,
-            // A widget that follows its list keeps its data while the next query loads
-            placeholderData: keepPreviousData,
+            // A widget that follows its list keeps its data while the next query loads, but not
+            // the data of another period
+            placeholderData: keepWithinPeriod(listDays(read?.query), (key) =>
+                listDays(key[4] as ListQuery | undefined),
+            ),
         },
     );
     const totals = useResourceAggregate(
@@ -327,7 +354,10 @@ function useContent({
             : { page }),
         ...(period !== null && periodFilter !== false && { period }),
         enabled: enabled && !readsResources(widget),
-        placeholderData: keepPreviousData,
+        placeholderData: keepWithinPeriod(
+            period !== null && periodFilter !== false ? period : undefined,
+            (key) => (key[4] as { period?: unknown } | undefined)?.period,
+        ),
     });
     if (combinedContent !== null) {
         return combinedContent;
