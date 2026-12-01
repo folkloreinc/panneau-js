@@ -88,8 +88,6 @@ export {
     type MessagesLoader,
     type EntryOverrides,
     type PanneauPlugin,
-    type PluginComponent,
-    type PluginComponentKind,
     type PluginEntries,
     type PluginKind,
     type PluginKinds,
