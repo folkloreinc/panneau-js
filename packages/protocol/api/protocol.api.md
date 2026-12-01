@@ -2057,7 +2057,7 @@ export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItem>;
 export const BUILT_IN_ACTIONS: readonly ["show", "edit", "duplicate", "delete", "restore", "export", "import"];
 
 // @public
-export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
+export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "file", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
 
 // @public
 export const BUILT_IN_ITEM_ACTIONS: readonly ["show", "edit", "duplicate", "delete"];
@@ -4683,9 +4683,9 @@ export const LinkSettings: z.ZodObject<{
     types: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
         email: "email";
         url: "url";
+        file: "file";
         tel: "tel";
         page: "page";
-        file: "file";
     }>, z.ZodObject<{
         id: z.ZodString;
         label: z.ZodString;
@@ -5832,9 +5832,9 @@ export const namedSchemas: {
         types: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
             email: "email";
             url: "url";
+            file: "file";
             tel: "tel";
             page: "page";
-            file: "file";
         }>, z.ZodObject<{
             id: z.ZodString;
             label: z.ZodString;
