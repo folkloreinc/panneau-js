@@ -249,7 +249,7 @@ export const FIELD_TARGETS: Readonly<Record<string, FieldTarget>> = {
 /** v4 fields with no v5 component, and what replaces them. */
 export const FIELDS_WITHOUT_TARGET: Readonly<Record<string, string>> = {
     html: 'the `richtext` field of `@panneau/editor` replaces it',
-    password: 'Panneau 5 has no password field',
+    password: 'use `TextField` with `secret` from `@panneau/fields/text`',
     autocomplete: 'Panneau 5 has no autocomplete field: a `select` or a `relation` replaces it',
     display: 'Panneau 5 has no display field: read-only fields (`readOnly`) replace it',
     'input-group':

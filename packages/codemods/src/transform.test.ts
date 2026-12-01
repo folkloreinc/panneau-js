@@ -66,6 +66,7 @@ describe('transformSources', () => {
                 '',
                 'export function Field({ type }) {',
                 "    const Html = useFieldComponent('html');",
+                "    const Password = useFieldComponent('password');",
                 '    const Other = useFieldComponent(type);',
                 '    return <><Html /><Other /></>;',
                 '}',
@@ -74,7 +75,8 @@ describe('transformSources', () => {
         });
         expect(messages).toEqual([
             "Field.jsx:4 `useFieldComponent('html')`: the `richtext` field of `@panneau/editor` replaces it",
-            'Field.jsx:5 `useFieldComponent()` with an id that is not a string: import the v5 component of the field',
+            "Field.jsx:5 `useFieldComponent('password')`: use `TextField` with `secret` from `@panneau/fields/text`",
+            'Field.jsx:6 `useFieldComponent()` with an id that is not a string: import the v5 component of the field',
         ]);
         expect(output('Field.jsx')).toContain(
             "import { useFieldComponent } from '@panneau/core/contexts';",
