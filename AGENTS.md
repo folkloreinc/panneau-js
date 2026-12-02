@@ -27,7 +27,7 @@ Other branches (`master`, `v2.0`, `v0.x`, `feature/*`) are not maintained.
 ## Rules for v5
 
 1. **The protocol is the contract.** Frontend code only relies on `@panneau/protocol`. Laravel specifics (CSRF, `419`) live in the Laravel preset of the REST adapter.
-2. **Layers.** A package only depends on the layers below it: protocol → UI primitives → engine → data → app (see [`docs/architecture.md`](docs/architecture.md)). Fields, forms and lists work without a definition, a router or a network.
+2. **Layers.** A package only depends on the layers below it: protocol → UI primitives (`intl`, `ui`, `fields`, `editor`) → engine (`core`) → views (`forms`, `lists`) → data → features (`actions`, `media`) → app, with `codemods` outside (see [`docs/architecture.md`](docs/architecture.md)). The UI primitives and the engine don't depend on each other: forms and lists bring both. The table of [`docs/packages.md`](docs/packages.md#target-packages) lists what each package may depend on, and `npm run check:layers` checks it. Fields, forms and lists work without a definition, a router or a network.
 3. **Public API.** Only what a package's `exports` map exposes is public. Anything else is internal. No deep imports between packages. Each entry point has an API report in the package's `api/` folder: a change to the public API updates it (`npm run api`) in the same pull request.
 4. **No global CSS.** Components use CSS Modules and design tokens (CSS variables).
 5. **Controlled components.** Fields never keep their value in their own state.
@@ -54,6 +54,7 @@ Other branches (`master`, `v2.0`, `v0.x`, `feature/*`) are not maintained.
 npm install
 npm test            # Vitest, every package
 npm run lint        # ESLint
+npm run check:layers  # the dependencies between packages, against the table of docs/packages.md
 npm run typecheck   # tsc in every package, in parallel
 npm run build       # build every package, in parallel, in dependency order
 npm run api         # update the API reports (packages/*/api/), after a public API change

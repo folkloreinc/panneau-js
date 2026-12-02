@@ -113,6 +113,7 @@ const checks = [
     ['Format', 'npm', ['run', 'format:check']],
     ['Decisions', 'node', ['scripts/verify.js', '--decisions']],
     ['Lint', 'npm', ['run', 'lint']],
+    ['Layers', 'npm', ['run', 'check:layers']],
     ...(needsChangeset
         ? [['Changeset', 'npx', ['changeset', 'status', '--since=origin/v5.x']]]
         : []),
