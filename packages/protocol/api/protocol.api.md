@@ -2270,8 +2270,6 @@ export type ContextParam = z.infer<typeof ContextParam>;
 // @public
 export type ContextValues = Readonly<Record<string, string>>;
 
-// Warning: (ae-forgotten-export) The symbol "JsonObject" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createAgentsJsonSchema(): JsonObject;
 
@@ -2326,6 +2324,9 @@ export type CursorPagination = z.infer<typeof CursorPagination>;
 
 // @public
 export const DASHBOARD_COMPONENT = "dashboard";
+
+// @public
+export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
 
 // @public
 export const DATE_RANGE_OPEN_BOUNDS: readonly ["start", "end", "both"];
@@ -4376,8 +4377,6 @@ export type FilterValue = string | number | boolean | Array<string | number | bo
 // @public
 export function findPeriodOption(range: unknown, period: PeriodLike, today?: string | Date): OverviewPeriodOption | null;
 
-// Warning: (ae-forgotten-export) The symbol "WidgetLike" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function followsList(widget: WidgetLike, resource: string): boolean;
 
@@ -4412,8 +4411,6 @@ export function getCreatableTypes<T extends {
 // @public
 export function getCurrencyDigits(code: string): number;
 
-// Warning: (ae-forgotten-export) The symbol "DashboardsOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getDashboardPages(definition: DashboardsOf): string[];
 
@@ -4478,8 +4475,6 @@ export function getResourceType<T extends {
 // @public
 export function getSummaryPeriodFilter(resource: Pick<ResourceInput, 'summary' | 'list'>): string | null;
 
-// Warning: (ae-forgotten-export) The symbol "SummariesOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getSummaryResources(definition: SummariesOf): string[];
 
@@ -4643,6 +4638,9 @@ export const ItemResponse: z.ZodObject<{
 
 // @public (undocumented)
 export type ItemResponse = z.infer<typeof ItemResponse>;
+
+// @public
+export type JsonObject = Record<string, unknown>;
 
 // @public
 export function labelOrKey(label: string | null | undefined, key: string): string;
@@ -15545,6 +15543,9 @@ export const StoredFile: z.ZodObject<{
 // @public (undocumented)
 export type StoredFile = z.infer<typeof StoredFile>;
 
+// @public
+export type SummariesOf = Pick<DefinitionInput, 'resources'>;
+
 // @public (undocumented)
 export const SummaryPeriod: z.ZodObject<{
     options: z.ZodArray<z.ZodEnum<{
@@ -18999,6 +19000,14 @@ export const widgetDataSchemas: {
 
 // @public (undocumented)
 export type WidgetGoodWhen = (typeof WIDGET_GOOD_WHEN)[number];
+
+// @public
+export interface WidgetLike {
+    // (undocumented)
+    settings?: Record<string, unknown> | undefined;
+    // (undocumented)
+    type: string;
+}
 
 // @public
 export type WidgetListQuery = Pick<ListQuery, 'filter' | 'q'>;

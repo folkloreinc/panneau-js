@@ -12,13 +12,9 @@ import { ReactNode } from 'react';
 // @public
 export function RepeaterField(input: RepeaterFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function RepeaterFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface RepeaterFieldProps extends FieldProps<RepeaterItem[]> {
     collapsible?: boolean;

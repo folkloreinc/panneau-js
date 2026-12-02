@@ -83,7 +83,9 @@ export {
 export { isProblem } from '../problem';
 export { type PartialTheme, mergeThemes } from '../themes';
 export {
+    type DashboardsOf,
     type ReadWidgetDataQueryResult,
+    type SummariesOf,
     type WidgetDataRequest,
     type WidgetListQuery,
     DASHBOARD_COMPONENT,
@@ -104,6 +106,7 @@ export {
     type WidgetAggregateRole,
     type WidgetChange,
     type WidgetGoodWhen,
+    type WidgetLike,
     type WidgetResource,
     type WidgetSeriesPeriod,
     type WidgetSource,

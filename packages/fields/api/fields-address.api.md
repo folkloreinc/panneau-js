@@ -13,24 +13,18 @@ import type { ReactNode } from 'react';
 // @public
 export function AddressField(input: AddressFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function AddressFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface AddressFieldProps extends FieldProps<AddressValue> {
     countries?: readonly string[];
     country?: string | null;
-    // Warning: (ae-forgotten-export) The symbol "GeocodingSource" needs to be exported by the entry point index.d.ts
     geocoding?: GeocodingSource | null;
     path?: string;
     point?: boolean;
     preferred?: readonly string[];
     requiredParts?: readonly AddressPart[];
-    // Warning: (ae-forgotten-export) The symbol "MapTiles" needs to be exported by the entry point index.d.ts
     tiles?: MapTiles;
     zoom?: number;
 }

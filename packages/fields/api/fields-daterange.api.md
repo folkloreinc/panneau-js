@@ -12,13 +12,9 @@ import type { ReactNode } from 'react';
 // @public
 export function DateRangeField(input: DateRangeFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function DateRangeFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface DateRangeFieldProps extends FieldProps<DateRangeFieldValue> {
     allDay?: boolean;
