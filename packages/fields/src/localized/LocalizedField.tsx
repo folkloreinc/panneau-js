@@ -242,7 +242,14 @@ export function LocalizedFieldEntry(props: FieldEntryProps) {
         >
             {(input) => (
                 <NestedField
-                    field={{ ...field, localized: false, label: input.label, help: undefined }}
+                    // Visibility belongs to the localized field as a whole: its binding checked it
+                    field={{
+                        ...field,
+                        localized: false,
+                        visibleWhen: undefined,
+                        label: input.label,
+                        help: undefined,
+                    }}
                     path={`${path}.${input.locale}`}
                     value={input.value}
                     onChange={input.onChange}
