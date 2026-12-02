@@ -127,11 +127,14 @@ describe('MediaField', () => {
         expect(await screen.findByText('Waiting')).toBeInTheDocument();
         expect(await screen.findByText('Processing')).toBeInTheDocument();
         await waitFor(() => expect(screen.queryByText('Processing')).not.toBeInTheDocument());
+        // The value is the media created: what the field reads again is only shown, so that a
+        // form doesn't get changes the user didn't make.
+        expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 id: 'med_1',
                 label: 'clip.mp4',
-                media: expect.objectContaining({ status: 'ready' }),
+                media: expect.objectContaining({ status: 'pending' }),
             }),
         );
         expect(get).toHaveBeenCalledWith('media', 'med_1', expect.anything());
@@ -460,12 +463,10 @@ describe('MediaField', () => {
             />,
         );
 
-        await waitFor(() =>
-            expect(onChange).toHaveBeenCalledWith([
-                expect.objectContaining({ resource: 'media', label: 'media/med_1' }),
-                expect.objectContaining({ resource: 'documents', label: 'documents/med_1' }),
-            ]),
-        );
+        // Each media shows what its own library gave.
+        expect(await screen.findByText('media/med_1')).toBeInTheDocument();
+        expect(await screen.findByText('documents/med_1')).toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
         expect(get).toHaveBeenCalledWith('media', 'med_1', expect.anything());
         expect(get).toHaveBeenCalledWith('documents', 'med_1', expect.anything());
     });
