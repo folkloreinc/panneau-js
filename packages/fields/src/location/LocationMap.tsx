@@ -1,7 +1,8 @@
 import type * as LeafletModule from 'leaflet';
 import { type FocusEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { isApplePlatform, usePanneauIntl } from '@panneau/ui';
+import { usePanneauIntl } from '@panneau/ui';
+import { isApplePlatform } from '@panneau/ui/internal';
 
 import { messages } from '../shared/messages';
 import styles from './LocationField.module.css';

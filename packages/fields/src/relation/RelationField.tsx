@@ -19,11 +19,9 @@ import {
     type Tone,
     getNamedIcon,
     moveItem,
-    useActionsFit,
     usePanneauIntl,
-    useReorderMoves,
-    useUndoToast,
 } from '@panneau/ui';
+import { useActionsFit, useReorderMoves, useUndoToast } from '@panneau/ui/internal';
 
 import { useFieldsContext } from '../shared/context';
 import { cx } from '../shared/cx';

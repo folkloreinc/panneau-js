@@ -1,7 +1,8 @@
 import type { ClipboardEvent, ReactNode } from 'react';
 import { DropZone } from 'react-aria-components';
 
-import { isReorderDrag, usePanneauIntl } from '@panneau/ui';
+import { usePanneauIntl } from '@panneau/ui';
+import { isReorderDrag } from '@panneau/ui/internal';
 
 import { cx } from '../shared/cx';
 import { messages } from '../shared/messages';

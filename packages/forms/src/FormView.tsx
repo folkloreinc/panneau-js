@@ -40,13 +40,12 @@ import {
     Aside,
     AsideLayout,
     Button,
-    prefersReducedMotion,
     usePanneauIntl,
-    usePreference,
     useShortcut,
     useToast,
     useToastOffset,
 } from '@panneau/ui';
+import { prefersReducedMotion, usePreference } from '@panneau/ui/internal';
 
 import { ConflictDialog, type ConflictDialogProps } from './ConflictDialog';
 import { ErrorSummary } from './ErrorSummary';

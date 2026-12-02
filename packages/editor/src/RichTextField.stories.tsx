@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { FieldsProvider, type RelationSource } from '@panneau/fields';
-import { isApplePlatform } from '@panneau/ui';
+import { isApplePlatform } from '@panneau/ui/internal';
 
 import { RichTextField } from './RichTextField';
 import { ckeditor5 } from './__fixtures__/ckeditor';

@@ -1,7 +1,8 @@
 import { Upload } from 'lucide-react';
 import { DropZone, FileTrigger } from 'react-aria-components';
 
-import { Button, isReorderDrag, usePanneauIntl } from '@panneau/ui';
+import { Button, usePanneauIntl } from '@panneau/ui';
+import { isReorderDrag } from '@panneau/ui/internal';
 
 import { cx } from '../shared/cx';
 import { messages } from '../shared/messages';

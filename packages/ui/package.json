@@ -28,6 +28,11 @@
             "types": "./dist/theme/index.d.ts",
             "default": "./dist/theme/index.js"
         },
+        "./internal": {
+            "@panneau/source": "./src/internal.ts",
+            "types": "./dist/internal.d.ts",
+            "default": "./dist/internal.js"
+        },
         "./package.json": "./package.json"
     },
     "files": [
