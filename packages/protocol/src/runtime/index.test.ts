@@ -174,6 +174,7 @@ describe('@panneau/protocol/runtime', () => {
             'getNestedShape',
             'getPeriodRange',
             'getPreviousRange',
+            'getRequiredLocales',
             'getResourceType',
             'getSummaryPeriodFilter',
             'getSummaryResources',

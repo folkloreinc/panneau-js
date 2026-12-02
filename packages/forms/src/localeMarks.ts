@@ -17,7 +17,7 @@ function itemFields(field: Field, item: unknown): readonly Field[] {
 export interface LocaleMarks {
     /** A value in this locale has errors. */
     invalid: boolean;
-    /** A required localized field that shows is empty in this locale. */
+    /** A localized field that shows, required in this locale, is empty in it. */
     missing: boolean;
 }
 
@@ -40,7 +40,6 @@ function visit(
                 value !== null && typeof value === 'object' && !Array.isArray(value)
                     ? (value as Record<string, unknown>)
                     : {};
-            const required = isRequired(field);
             locales.forEach((locale) => {
                 const mark = marks.get(locale);
                 if (mark === undefined) {
@@ -54,7 +53,8 @@ function visit(
                 ) {
                     mark.invalid = true;
                 }
-                if (required && !isFilled(record[locale])) {
+                // A required rule with `locales` requires those only
+                if (isRequired(field, locale) && !isFilled(record[locale])) {
                     mark.missing = true;
                 }
             });

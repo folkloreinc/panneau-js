@@ -336,6 +336,9 @@ export function getPeriodRange(option: OverviewPeriodOption, today?: string | Da
 export function getPreviousRange(range: PeriodRange, option?: OverviewPeriodOption | null): PeriodRange;
 
 // @public
+export function getRequiredLocales(rule: Rule): readonly string[] | undefined;
+
+// @public
 export function getResourceType<T extends {
     id: string;
 }>(resource: {
