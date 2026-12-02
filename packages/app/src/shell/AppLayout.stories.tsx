@@ -359,7 +359,18 @@ export const GoTo: Story = {
         const goTo = sidebar.getByRole('button', { name: 'Go to…' });
         await expect(goTo).toHaveTextContent(/^Go to…$/);
         await expect(goTo.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+K$/);
-        await focusFromKeyboard(goTo);
+        // Its tooltip shows the shortcut. Opened from the keyboard, as a keyboard user does: a
+        // tooltip opens at once on keyboard focus, while on hover it waits for a warm-up timer that
+        // every tooltip of the page shares, and that another tooltip opening or closing cancels,
+        // such as those of the stories run before in the same page.
+        // From a known state: nothing focused, whatever the stories before left
+        if (canvasElement.ownerDocument.activeElement instanceof HTMLElement) {
+            canvasElement.ownerDocument.activeElement.blur();
+        }
+        for (let tabs = 0; tabs < 10 && !goTo.matches(':focus'); tabs += 1) {
+            await userEvent.tab();
+        }
+        await expect(goTo).toHaveFocus();
         await expect(await body.findByRole('tooltip')).toHaveTextContent(/^Go to…(⌘K|Ctrl\+K)$/);
         const toggle = sidebar.getByRole('button', { name: 'Collapse the sidebar' });
         await expect(toggle.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+\\$/);
