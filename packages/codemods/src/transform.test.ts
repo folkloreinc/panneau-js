@@ -59,6 +59,23 @@ describe('transformSources', () => {
         );
     });
 
+    it('sends `usePanneauResources` to the definition of the app', () => {
+        const { messages } = run({
+            'Menu.jsx': [
+                "import { usePanneauResources } from '@panneau/core/contexts';",
+                '',
+                'export function Menu() {',
+                '    const resources = usePanneauResources();',
+                '    return resources.length;',
+                '}',
+                '',
+            ].join('\n'),
+        });
+        expect(messages).toEqual([
+            'Menu.jsx:1 `usePanneauResources` of `@panneau/core/contexts`: in the app, `usePanneau().definition` of `@panneau/core` gives the definition, with its `resources`; outside it, `useDefinition()` of `@panneau/data/query` loads it',
+        ]);
+    });
+
     it('reports the ids of `useFieldComponent()` it cannot replace', () => {
         const { output, messages } = run({
             'Field.jsx': [
@@ -66,6 +83,7 @@ describe('transformSources', () => {
                 '',
                 'export function Field({ type }) {',
                 "    const Html = useFieldComponent('html');",
+                "    const Password = useFieldComponent('password');",
                 '    const Other = useFieldComponent(type);',
                 '    return <><Html /><Other /></>;',
                 '}',
@@ -74,7 +92,8 @@ describe('transformSources', () => {
         });
         expect(messages).toEqual([
             "Field.jsx:4 `useFieldComponent('html')`: the `richtext` field of `@panneau/editor` replaces it",
-            'Field.jsx:5 `useFieldComponent()` with an id that is not a string: import the v5 component of the field',
+            "Field.jsx:5 `useFieldComponent('password')`: use `TextField` with `secret` from `@panneau/fields/text`",
+            'Field.jsx:6 `useFieldComponent()` with an id that is not a string: import the v5 component of the field',
         ]);
         expect(output('Field.jsx')).toContain(
             "import { useFieldComponent } from '@panneau/core/contexts';",

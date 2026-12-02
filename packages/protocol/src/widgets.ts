@@ -104,7 +104,7 @@ export function isBuiltInWidgetType(type: string): type is BuiltInWidgetType {
 }
 
 /** A widget as the helpers read it: the `Widget` of the definition, or one a backend writes. */
-interface WidgetLike {
+export interface WidgetLike {
     type: string;
     settings?: Record<string, unknown> | undefined;
 }

@@ -35,13 +35,9 @@ import type { User } from '@panneau/protocol';
 import type { WebAuthnOptions } from '@panneau/protocol';
 import type { WidgetDataRequest } from '@panneau/protocol';
 
-// Warning: (ae-forgotten-export) The symbol "DataAdapter" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createLaravelAdapter(input: LaravelAdapterOptions): DataAdapter;
 
-// Warning: (ae-forgotten-export) The symbol "ApiError" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createLaravelError(problem: Problem): ApiError;
 
@@ -50,8 +46,6 @@ export function getLaravelHeaders(input?: LaravelSessionOptions & {
     headers?: HeadersInit;
 }): Headers;
 
-// Warning: (ae-forgotten-export) The symbol "RestAdapterOptions" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface LaravelAdapterOptions extends RestAdapterOptions, LaravelSessionOptions {
     multipartMethodOverride?: string | false;

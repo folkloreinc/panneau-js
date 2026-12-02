@@ -73,6 +73,12 @@ export interface RepeaterFieldProps extends FieldProps<RepeaterItem[]> {
      * item with an error expands, and its header says so.
      */
     invalidPaths?: readonly string[];
+    /**
+     * Called when items are added, removed or moved, just before `onChange`: `mapping` gives the
+     * new index of each old index, or `null` for an item removed. The form's binding gives it, so
+     * that the server errors of an item follow it.
+     */
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     itemClassName?: string;
 }
 
@@ -82,6 +88,21 @@ function defaults(fields: readonly Field[]): RepeaterItem {
             field.default !== undefined ? [[field.name, field.default]] : [],
         ),
     );
+}
+
+/**
+ * The new index of each item, from the keys before and after a change, or `null` for an item
+ * removed. `null` when every item kept its index, such as when one is added at the end.
+ */
+function getItemMapping(
+    before: readonly number[],
+    after: readonly number[],
+): (number | null)[] | null {
+    const mapping = before.map((key) => {
+        const index = after.indexOf(key);
+        return index === -1 ? null : index;
+    });
+    return mapping.every((to, from) => to === from) ? null : mapping;
 }
 
 /** Types whose value is text that can stand for an item in its collapsed header. */
@@ -385,6 +406,7 @@ export function RepeaterField({
     renderFields,
     collapsible = true,
     invalidPaths = [],
+    onMoveItems,
     className,
     labelClassName,
     descriptionClassName,
@@ -410,9 +432,9 @@ export function RepeaterField({
     const keyAt = (index: number) => keys[index] ?? -1;
 
     // The latest value, for an undo that comes after other changes
-    const latest = useRef({ items, tracked, onChange });
+    const latest = useRef({ items, tracked, onChange, onMoveItems });
     useEffect(() => {
-        latest.current = { items, tracked, onChange };
+        latest.current = { items, tracked, onChange, onMoveItems };
     });
 
     // Where the focus goes once the list changed: a button of an item that moved, or the header
@@ -472,6 +494,10 @@ export function RepeaterField({
     /** Sets the items, with their keys. */
     const set = (next: RepeaterItem[], nextKeys: readonly number[], nextKey?: number) => {
         setItemKeys({ items: next, keys: nextKeys, next: nextKey ?? tracked.next });
+        const mapping = getItemMapping(keys, nextKeys);
+        if (mapping !== null) {
+            onMoveItems?.(mapping);
+        }
         onChange?.(next.length > 0 ? next : null);
     };
     const move = (from: number, to: number) => {
@@ -534,11 +560,12 @@ export function RepeaterField({
                         following !== undefined ? current.tracked.keys.indexOf(following) : -1;
                     const at = before !== -1 ? before : Math.min(index, current.items.length);
                     const next = current.items.toSpliced(at, 0, item);
-                    setItemKeys({
-                        items: next,
-                        keys: current.tracked.keys.toSpliced(at, 0, key),
-                        next: current.tracked.next,
-                    });
+                    const nextKeys = current.tracked.keys.toSpliced(at, 0, key);
+                    setItemKeys({ items: next, keys: nextKeys, next: current.tracked.next });
+                    const mapping = getItemMapping(current.tracked.keys, nextKeys);
+                    if (mapping !== null) {
+                        current.onMoveItems?.(mapping);
+                    }
                     current.onChange?.(next);
                     focusNext.current = { key, index: at, tool: 'header' };
                 },
@@ -887,6 +914,7 @@ export function RepeaterFieldEntry(props: FieldEntryProps) {
             {...(collapsible !== undefined ? { collapsible } : {})}
             itemTitle={itemTitle}
             {...(props.invalidPaths !== undefined ? { invalidPaths: props.invalidPaths } : {})}
+            {...(props.onMoveItems !== undefined ? { onMoveItems: props.onMoveItems } : {})}
         />
     );
 }

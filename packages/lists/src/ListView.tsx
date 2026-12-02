@@ -20,6 +20,7 @@ import {
 import { getFileKind, useFormatRuleFailure } from '@panneau/fields';
 import { getActionLabel } from '@panneau/intl';
 import type { Action, Field, Filter, RuleFailure } from '@panneau/protocol';
+import { getImageUrl } from '@panneau/protocol/runtime';
 import {
     Alert,
     Button,
@@ -43,7 +44,6 @@ import { cx } from './cx';
 import { FilterBar } from './filters/FilterBar';
 import { FilterChips, useFilterLabels } from './filters/Filters';
 import { moveFocusFromLeaving } from './focus';
-import { getImageUrl } from './images';
 import { InlineCell } from './inline/InlineCell';
 import { getInlineField } from './inline/editable';
 import { builtInLayouts } from './layouts/builtIn';

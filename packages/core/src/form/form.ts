@@ -2,7 +2,7 @@ import type { Condition, Field, Item, RuleFailure } from '@panneau/protocol';
 import { checkValues, getValue } from '@panneau/protocol/runtime';
 
 import type { FormMode } from '../definition/form';
-import { type Values, isEqual, isPathWithin } from '../values';
+import { type Values, isEqual, isPathWithin, setValue } from '../values';
 import { getItemValues, getProblem, isItem } from './problem';
 import { selectErrorCount, selectErrors, selectValue, selectVisible } from './selectors';
 import { type FormStore, createLocalStore } from './store';
@@ -149,6 +149,13 @@ export interface Form {
     validate(): boolean;
     /** Shows server errors, by dot path. */
     setServerErrors(errors: Record<string, string[]>): void;
+    /**
+     * Moves the server errors and the touched paths of the items of a list, when its items are
+     * added, removed or moved: `mapping` gives the new index of each old index, or `null` for an
+     * item removed, whose errors go away. Paths under `<base>.<index>` follow their item. Call it
+     * just before setting the new list: a moved error then stays until its own value changes.
+     */
+    moveErrors(base: string, mapping: readonly (number | null)[]): void;
     /** Validates, then calls `onSubmit`. */
     submit(): Promise<SubmitResult>;
     /** Starts over from new values (or the initial ones), and a new version. */
@@ -211,6 +218,25 @@ function shareErrors(
         : shared;
 }
 
+/**
+ * A path under `<base>.<index>` at the new index of its item, `null` when the item was removed,
+ * and other paths as they are.
+ */
+function movePath(path: string, base: string, mapping: readonly (number | null)[]): string | null {
+    const prefix = base === '' ? '' : `${base}.`;
+    if (!path.startsWith(prefix)) {
+        return path;
+    }
+    const rest = path.slice(prefix.length);
+    const dot = rest.indexOf('.');
+    const segment = dot === -1 ? rest : rest.slice(0, dot);
+    const to = /^\d+$/.test(segment) ? mapping[Number(segment)] : undefined;
+    if (to === undefined) {
+        return path;
+    }
+    return to === null ? null : `${prefix}${to}${dot === -1 ? '' : rest.slice(dot)}`;
+}
+
 function mergeErrors(...sources: Record<string, string[]>[]): Record<string, string[]> {
     const merged: Record<string, string[]> = {};
     sources.forEach((source) =>
@@ -256,6 +282,8 @@ export function createForm(options: FormOptions): Form {
     let error: unknown = null;
     let submitCount = 0;
     let pending: Promise<SubmitResult> | null = null;
+    // The values with a list in the order `moveErrors()` gave: the next change compares to them
+    let moved: Values | null = null;
 
     const listeners = new Set<() => void>();
     let unsubscribeStore: (() => void) | null = null;
@@ -305,11 +333,12 @@ export function createForm(options: FormOptions): Form {
 
     /** Server errors go away when their value changes. */
     const onStoreChange = () => {
-        const previous = state.values;
         const values = store.getValues();
-        if (values === previous) {
+        if (values === state.values) {
             return;
         }
+        const previous = moved ?? state.values;
+        moved = null;
         serverErrors = Object.fromEntries(
             Object.entries(serverErrors).filter(([path]) =>
                 isEqual(getValue(previous, path), getValue(values, path)),
@@ -333,6 +362,7 @@ export function createForm(options: FormOptions): Form {
         }
         touched = new Set();
         serverErrors = {};
+        moved = null;
         status = 'idle';
         conflict = null;
         newer = null;
@@ -476,6 +506,34 @@ export function createForm(options: FormOptions): Form {
         },
         setServerErrors(errors) {
             serverErrors = errors;
+            update();
+        },
+        moveErrors(base, mapping) {
+            const { values } = form.getState();
+            const movePaths = (paths: readonly string[]) =>
+                paths.flatMap((path) => {
+                    const next = movePath(path, base, mapping);
+                    return next === null ? [] : [[path, next] as const];
+                });
+            serverErrors = mergeErrors(
+                ...movePaths(Object.keys(serverErrors)).map(([path, next]) => ({
+                    [next]: serverErrors[path] ?? [],
+                })),
+            );
+            touched = new Set(movePaths([...touched]).map(([, next]) => next));
+            // Each item where it goes, so that an error stays while its own value doesn't change
+            const list = getValue(moved ?? values, base);
+            if (Array.isArray(list)) {
+                const items: unknown[] = Array.from({
+                    length: Math.max(-1, ...mapping.map((to) => to ?? -1)) + 1,
+                });
+                mapping.forEach((to, from) => {
+                    if (to !== null) {
+                        items[to] = list[from];
+                    }
+                });
+                moved = setValue(moved ?? values, base, items);
+            }
             update();
         },
         submit() {

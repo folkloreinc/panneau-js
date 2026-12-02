@@ -14,7 +14,7 @@ import {
     ValidationError,
     createRestAdapter,
 } from '@panneau/data';
-import { queryKeys } from '@panneau/data/query';
+import { queryKeys, useDefinition } from '@panneau/data/query';
 import {
     type Auth,
     type BootConfigInput,
@@ -384,6 +384,39 @@ describe('Panneau', () => {
             const main = within(screen.getByRole('main'));
             expect(main.getByText(/overview/)).toBeInTheDocument();
             expect(main.queryByRole('link', { name: 'Authors' })).not.toBeInTheDocument();
+        });
+    });
+
+    describe('useDefinition() in the app', () => {
+        // A plugin's page that reads the definition through @panneau/data/query (#563)
+        function SiteName() {
+            const { data } = useDefinition();
+            return <h1>{data === undefined ? 'No definition' : `Site: ${data.name}`}</h1>;
+        }
+        const plugins = [definePlugin({ id: 'site-name', pages: { 'site-name': SiteName } })];
+        const definition = () =>
+            createDefinition({ pages: { home: { component: 'site-name', label: 'Site' } } });
+
+        it('reads the inlined definition, without a request of its own', () => {
+            const adapter = createAdapter(() => Promise.reject(new Error('Not called.')));
+            renderPanneau({
+                adapter,
+                plugins,
+                config: createBootConfig({ definition: definition() }),
+            });
+            expect(screen.getByRole('heading', { name: 'Site: Test site' })).toBeInTheDocument();
+            expect(adapter.getDefinition).not.toHaveBeenCalled();
+        });
+
+        it('shares the app’s request of the definition', async () => {
+            const adapter = createAdapter(() =>
+                Promise.resolve(parse(createBootConfig({ definition: definition() })).definition),
+            );
+            renderPanneau({ adapter, plugins });
+            expect(
+                await screen.findByRole('heading', { name: 'Site: Test site' }),
+            ).toBeInTheDocument();
+            expect(adapter.getDefinition).toHaveBeenCalledTimes(1);
         });
     });
 

@@ -92,20 +92,39 @@ function hasBlob(value: unknown): boolean {
     return false;
 }
 
-/** Appends a value to form data with bracket keys: `values[tags][]`, `selection[ids][]`. */
+/**
+ * Appends a value to form data with bracket keys that PHP and Laravel decode back to the same
+ * structure:
+ *
+ * - objects use their keys and arrays their indexes: `blocks[0][title][fr]`, `values[columns][0]`;
+ * - an empty array or object, and `null`, are sent as `''`, which Laravel turns into `null`;
+ * - booleans are sent as `'1'` and `'0'`, numbers and strings as strings;
+ * - a `File` or `Blob` is a file part. `undefined` is left out.
+ */
 function appendFormData(data: FormData, key: string, value: unknown) {
     if (value === undefined) {
         return;
     }
     if (isBlob(value)) {
         data.append(key, value);
-    } else if (Array.isArray(value)) {
-        value.forEach((item) => appendFormData(data, `${key}[]`, item));
-    } else if (value !== null && typeof value === 'object') {
-        Object.entries(value).forEach(([name, item]) =>
+        return;
+    }
+    if (value !== null && typeof value === 'object') {
+        const entries = Array.isArray(value)
+            ? value.map((item, index): [string, unknown] => [String(index), item])
+            : Object.entries(value);
+        if (entries.length === 0) {
+            if (key !== '') {
+                data.append(key, '');
+            }
+            return;
+        }
+        entries.forEach(([name, item]) =>
             appendFormData(data, key === '' ? name : `${key}[${name}]`, item),
         );
-    } else if (typeof value === 'boolean') {
+        return;
+    }
+    if (typeof value === 'boolean') {
         data.append(key, value ? '1' : '0');
     } else {
         data.append(key, value === null ? '' : String(value));

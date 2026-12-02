@@ -25,7 +25,8 @@ import {
 import { PROBLEM_CONTENT_TYPE, PROTOCOL_VERSION } from './version';
 import { WIDGET_BREAKDOWN_MAX_ITEMS } from './widgets';
 
-type JsonObject = Record<string, unknown>;
+/** A JSON object, as the JSON Schemas and the OpenAPI document are built. */
+export type JsonObject = Record<string, unknown>;
 
 const ref = (id: string): JsonObject => ({ $ref: `#/components/schemas/${id}` });
 

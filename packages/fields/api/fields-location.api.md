@@ -45,13 +45,9 @@ export function isLocation(value: unknown): value is LocationValue;
 // @public
 export function LocationField(input: LocationFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function LocationFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface LocationFieldProps extends FieldProps<LocationValue> {
     center?: Point;

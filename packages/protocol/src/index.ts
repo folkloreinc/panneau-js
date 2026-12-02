@@ -14,5 +14,6 @@ export {
     createComponentSchemas,
     createDefinitionJsonSchema,
     createOpenApiDocument,
+    type JsonObject,
     createThemeJsonSchema,
 } from './openapi';

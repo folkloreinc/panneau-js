@@ -534,6 +534,49 @@ describe('checkValues', () => {
         ]);
     });
 
+    it('checks the sub-fields of each locale of a localized group or repeater', () => {
+        const fields: Field[] = [
+            {
+                name: 'seo',
+                type: 'group',
+                localized: true,
+                fields: [{ name: 'title', type: 'text', rules: [{ rule: 'required' }] }],
+            },
+            {
+                name: 'gallery',
+                type: 'repeater',
+                localized: true,
+                fields: [{ name: 'caption', type: 'text', rules: [{ rule: 'max', value: 5 }] }],
+            },
+            {
+                name: 'blocks',
+                type: 'repeater',
+                localized: true,
+                types: [
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [{ name: 'body', type: 'text', rules: [{ rule: 'required' }] }],
+                    },
+                ],
+            },
+        ];
+        const failures = checkValues(
+            fields,
+            {
+                seo: { fr: { title: 'Bonjour' }, en: { title: '' } },
+                gallery: { fr: [{ caption: 'Court' }, { caption: 'Trop long' }], en: [] },
+                blocks: { fr: [{ type: 'text', body: '' }], en: [{ type: 'text', body: 'Hi' }] },
+            },
+            { locales: ['fr', 'en'] },
+        );
+        expect(failures).toEqual({
+            'seo.en.title': [{ rule: 'required' }],
+            'gallery.fr.1.caption': [{ rule: 'max', value: 5 }],
+            'blocks.fr.0.body': [{ rule: 'required' }],
+        });
+    });
+
     it('skips fields hidden by visibleWhen', () => {
         const values = { title: { fr: 'Bonjour' }, status: 'draft' };
         expect(checkValues(pagesFields(), values)).toEqual({});

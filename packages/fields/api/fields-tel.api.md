@@ -59,13 +59,9 @@ export function splitExtension(value: string | null | undefined): PhoneParts;
 // @public
 export function TelField(input: TelFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function TelFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "TextFieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface TelFieldProps extends Omit<TextFieldProps, 'type' | 'inputMode' | 'prefix' | 'maxLength' | 'secret'> {
     country?: string | null;
