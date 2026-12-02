@@ -40,9 +40,6 @@ export function endsWithRegion(country: string | null | undefined): boolean;
 // @public
 export function formatAddress(address: AddressValue, locale: string): string;
 
-// @public
-export function isAddress(value: unknown): value is AddressValue;
-
 // (No @packageDocumentation comment for this package)
 
 ```

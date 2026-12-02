@@ -1,7 +1,7 @@
 import { createContext, use, useSyncExternalStore } from 'react';
 
 import type { Form, FormState } from '@panneau/core';
-import { type RevealRegistry, createRevealRegistry } from '@panneau/fields';
+import { type RevealRegistry, createRevealRegistry } from '@panneau/fields/internal';
 
 export const FormContext = createContext<Form | null>(null);
 
@@ -25,7 +25,7 @@ export function useFormState(form: Form): FormState {
 
 // The reveal registry is in `@panneau/fields`, for the fields that hide some of their own (the
 // locales of a localized field).
-export { RevealContext, createRevealRegistry } from '@panneau/fields';
+export { RevealContext, createRevealRegistry } from '@panneau/fields/internal';
 
 /**
  * Where a form asks its sections to open on the paths of its errors after a failed save: every

@@ -33,9 +33,6 @@ export interface ColorPaletteEntry {
 export function getColorPalette(field: Field | null | undefined): ColorPaletteEntry[] | null;
 
 // @public
-export function getSwatchColor(entry: ColorPaletteEntry): string | null;
-
-// @public
 export function isHexColor(value: unknown): value is string;
 
 // @public

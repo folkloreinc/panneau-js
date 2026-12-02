@@ -1,14 +1,13 @@
-import type { Field } from '@panneau/protocol';
 import { usePanneauIntl } from '@panneau/ui';
 
 import { CodeComboBox } from '../shared/CodeComboBox';
-import { getFieldProps, getSetting, isString } from '../shared/entry';
+import { getFieldProps, isString } from '../shared/entry';
 import { messages } from '../shared/messages';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
 import { TextField } from '../text/TextField';
 import { FlagImage } from './RegionFlag';
 import { getRegionFlag, useRegionFlags } from './flags';
-import { getRegions } from './regions';
+import { getRegionCountry, getRegions } from './regions';
 
 export interface RegionFieldProps extends FieldProps<string> {
     /** The country of the region (`CA`). Without it, or for a country without known regions, a text. */
@@ -49,20 +48,6 @@ export function RegionField({ country, placeholder, ...props }: RegionFieldProps
             emptyMessage={intl.formatMessage(messages.noRegions)}
         />
     );
-}
-
-/**
- * The country of a `region` field: the value of the field that `from` names in the same object,
- * or `settings.country`.
- */
-export function getRegionCountry(field: Field, parentValue: unknown): string | null {
-    if (field.from !== undefined && parentValue !== null && typeof parentValue === 'object') {
-        const country = (parentValue as Record<string, unknown>)[field.from];
-        if (isString(country) && country !== '') {
-            return country;
-        }
-    }
-    return getSetting(field, 'country', isString) ?? null;
 }
 
 /** The `region` type: its country from `from` or `settings.country`. */

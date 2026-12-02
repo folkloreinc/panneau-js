@@ -25,15 +25,14 @@ import {
 } from '@panneau/core';
 import {
     type ContentLocale,
-    ContentLocaleContext,
     type FieldCheckSource,
     type FieldEntry,
     FieldsProvider,
     type RelationSource,
-    type RevealRegistry,
     type UploadSource,
     useFieldsContext,
 } from '@panneau/fields';
+import { ContentLocaleContext, type RevealRegistry } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import {
     Alert,

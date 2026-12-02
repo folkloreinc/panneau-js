@@ -13,5 +13,4 @@ export {
     getLinkLabel,
     getLinkPage,
     getLinkText,
-    isLink,
 } from './link';

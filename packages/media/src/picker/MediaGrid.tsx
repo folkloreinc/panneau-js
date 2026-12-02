@@ -1,7 +1,8 @@
 import { Check, Info } from 'lucide-react';
 import { GridList, GridListItem } from 'react-aria-components';
 
-import { FileThumbnail, formatSize, getFileKind } from '@panneau/fields';
+import { FileThumbnail, formatSize } from '@panneau/fields';
+import { getFileKind } from '@panneau/fields/internal';
 import { mediaMessages as messages } from '@panneau/intl';
 import { Badge, IconButton, usePanneauIntl } from '@panneau/ui';
 

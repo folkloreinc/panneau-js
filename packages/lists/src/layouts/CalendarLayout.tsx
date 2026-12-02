@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { currentMonth, isMonth, shiftMonth } from '@panneau/core';
-import { isDateRangeValue } from '@panneau/fields/daterange';
+import { isDateRangeValue } from '@panneau/fields/internal';
 import { Badge, Button, EmptyState, IconButton, type Tone, usePanneauIntl } from '@panneau/ui';
 
 import { messages } from '../messages';

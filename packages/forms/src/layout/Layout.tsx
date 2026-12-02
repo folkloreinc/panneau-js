@@ -19,7 +19,8 @@ import {
     useFormSelector,
     warnMissingEntry,
 } from '@panneau/core';
-import { NestedField, isWideField } from '@panneau/fields';
+import { NestedField } from '@panneau/fields';
+import { isWideField } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import { getFieldLabel } from '@panneau/protocol/runtime';
 import {

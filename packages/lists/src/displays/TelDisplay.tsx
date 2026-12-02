@@ -1,4 +1,4 @@
-import { getCountryFlag } from '@panneau/fields/country';
+import { getCountryFlag } from '@panneau/fields/internal';
 import { parsePhone, splitExtension } from '@panneau/fields/tel';
 import { usePanneauIntl } from '@panneau/ui';
 

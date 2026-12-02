@@ -1,11 +1,5 @@
-export {
-    RegionField,
-    RegionFieldEntry,
-    type RegionFieldProps,
-    getRegionCountry,
-} from './RegionField';
-export { REGION_COUNTRIES, type Region, getRegionName, getRegions } from './regions';
-export { RegionFlag, type RegionFlagProps } from './RegionFlag';
+export { RegionField, RegionFieldEntry, type RegionFieldProps } from './RegionField';
+export { REGION_COUNTRIES, type Region, getRegions } from './regions';
 export {
     REGION_FLAG_COUNTRIES,
     type RegionFlags,

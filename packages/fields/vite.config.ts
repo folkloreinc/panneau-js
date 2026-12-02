@@ -37,6 +37,7 @@ export default definePackageConfig({
         'relation/index': 'src/relation/index.ts',
         'file/index': 'src/file/index.ts',
         'uppy/index': 'src/uppy/index.ts',
+        internal: 'src/internal.ts',
     },
     react: true,
     environment: 'jsdom',

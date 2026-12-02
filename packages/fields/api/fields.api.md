@@ -6,7 +6,6 @@
 
 import type { AddressValue } from '@panneau/protocol';
 import { ComponentType } from 'react';
-import { Context } from 'react';
 import type { Definition } from '@panneau/protocol';
 import type { EmbedValue } from '@panneau/protocol';
 import type { Field } from '@panneau/protocol';
@@ -16,7 +15,6 @@ import type { Item } from '@panneau/protocol';
 import { JSX } from 'react';
 import type { ListQuery } from '@panneau/protocol';
 import { ReactNode } from 'react';
-import type { Rule } from '@panneau/protocol';
 import type { RuleFailure } from '@panneau/protocol';
 import type { StoredFile } from '@panneau/protocol';
 
@@ -73,9 +71,6 @@ export interface ContentLocale {
 }
 
 // @public
-export const ContentLocaleContext: Context<ContentLocale | null>;
-
-// @public
 export function createEmbedSource(adapter: EmbedAdapter): EmbedSource | null;
 
 // Warning: (tsdoc-code-span-missing-delimiter) The code span is missing its closing backtick
@@ -93,9 +88,6 @@ export function createNominatimSource(input?: NominatimSourceOptions): Geocoding
 
 // @public
 export function createRelationSource(adapter: RelationListAdapter, input?: RelationSourceOptions): RelationSource;
-
-// @public (undocumented)
-export function createRevealRegistry(): RevealRegistry;
 
 // @public
 export function defineCompoundField(options?: CompoundFieldOptions): CompoundFieldEntry;
@@ -336,9 +328,6 @@ export interface FileThumbnailProps {
 export type FileValue = StoredFile | UploadedFile | File;
 
 // @public
-export function findRule(field: Field, rule: Rule['rule']): Rule | undefined;
-
-// @public
 export function formatSize(bytes: number, locale?: string): string;
 
 // @public
@@ -376,9 +365,6 @@ export function getFieldProps(props: FieldEntryProps): Omit<FieldProps<never>, '
 };
 
 // @public
-export function getFileKind(value: unknown): FileKind | null;
-
-// @public
 export function getMaxSize(field: Field): number | null;
 
 // @public
@@ -392,9 +378,6 @@ export function isFileValue(value: unknown): value is FileValue;
 
 // @public
 export function isRequired(field: Field, locale?: string): boolean;
-
-// @public
-export function isWideField(field: Field): boolean;
 
 // @public
 export function kindOfMime(mime: string | null | undefined): FileKind;
@@ -575,18 +558,7 @@ export interface RelationStatus {
 export function restParts(parts: Readonly<Record<string, ReactNode>>, names: readonly string[]): ReactNode[];
 
 // @public
-export const RevealContext: Context<RevealRegistry>;
-
-// @public
 export type Revealer = (path: string) => void;
-
-// @public
-export interface RevealRegistry {
-    // (undocumented)
-    add(revealer: Revealer): () => void;
-    // (undocumented)
-    reveal(path: string): void;
-}
 
 // @public (undocumented)
 export interface SingleFileFieldProps extends FileFieldBaseProps {
@@ -599,13 +571,7 @@ export interface SingleFileFieldProps extends FileFieldBaseProps {
 }
 
 // @public
-export function summarizeCompound(entry: unknown, value: unknown, context: CompoundSummaryContext): string | null;
-
-// @public
 export function toFiles(value: unknown): FileValue[];
-
-// @public
-export function toReferences(value: unknown): RelationReference[];
 
 // @public
 export interface UploadedFile {
@@ -697,12 +663,6 @@ export function useFieldsContext(): FieldsContextValue;
 
 // @public
 export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string) => string;
-
-// @public
-export function useHold(hold: (() => () => void) | undefined, active: boolean): void;
-
-// @public
-export function useRejectionMessage(maxSize: number | null | undefined): (file: File, reason: UploadRejection) => string;
 
 // @public
 export function useRelationReferences(source: RelationSource | null, resource: string, references: readonly RelationReference[], input?: RelationReferencesOptions): RelationReference[];
