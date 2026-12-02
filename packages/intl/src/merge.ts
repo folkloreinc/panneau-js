@@ -1,3 +1,5 @@
+import { getLanguage } from '@panneau/protocol/runtime';
+
 import { type MessageCatalog, panneauMessages } from './catalogs';
 
 /**
@@ -6,13 +8,16 @@ import { type MessageCatalog, panneauMessages } from './catalogs';
  * their English defaults.
  */
 export function getPanneauMessages(locale: string): MessageCatalog {
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     return panneauMessages[locale] ?? panneauMessages[language] ?? {};
 }
 
 /**
  * The messages of every Panneau package for a locale, overridden by the app's own, for an
  * `IntlProvider`: `<IntlProvider locale="fr" messages={withPanneauMessages('fr', appMessages)}>`.
+ *
+ * It imports the catalog of every language up front, into the app's bundle. To load only the
+ * language shown, merge `await loadPanneauMessages(locale)` with the app's messages instead.
  */
 export function withPanneauMessages(locale: string, messages: MessageCatalog = {}): MessageCatalog {
     return { ...getPanneauMessages(locale), ...messages };

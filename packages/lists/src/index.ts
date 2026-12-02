@@ -98,4 +98,4 @@ export type {
 } from './types';
 export { useListState } from './useListState';
 export { getImageUrl } from './images';
-export { getLocalizedValue, toText } from './values';
+export { toText } from './values';

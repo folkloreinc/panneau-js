@@ -1,3 +1,5 @@
+import { getLanguage } from '@panneau/protocol/runtime';
+
 import type { MessageCatalog } from './message';
 
 /** The catalogs of the languages Panneau translates, loaded on first use. English needs none. */
@@ -10,7 +12,7 @@ const loading = new Map<string, Promise<MessageCatalog>>();
 
 /** The language of a locale that Panneau translates (`fr` for `fr-CA`), or `null`. */
 function translatedLanguage(locale: string): string | null {
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     return locale in LOADERS ? locale : language in LOADERS ? language : null;
 }
 
