@@ -13,6 +13,7 @@ import type { ConnectionTokenRequest } from '@panneau/protocol';
 import type { ConnectionTokenResponse } from '@panneau/protocol';
 import type { ContextOption } from '@panneau/protocol';
 import type { ContextValues } from '@panneau/protocol';
+import type { DashboardPageResponse } from '@panneau/protocol';
 import { DataTag } from '@tanstack/react-query';
 import type { Definition } from '@panneau/protocol';
 import type { EmbedValue } from '@panneau/protocol';
@@ -44,6 +45,9 @@ import type { User } from '@panneau/protocol';
 import type { WebAuthnOptions } from '@panneau/protocol';
 import { WidgetDataRequest } from '@panneau/protocol';
 import { WidgetPeriod } from '@panneau/protocol';
+
+// @public
+export function dashboardPageQueryOptions(adapter: DataAdapter, page: string, params?: Readonly<Record<string, string>>): DataQueryOptions<DashboardPageResponse, ReturnType<typeof queryKeys.dashboardPage>>;
 
 // @public
 export function DataAdapterProvider(input: DataAdapterProviderProps): JSX.Element;
@@ -102,7 +106,13 @@ export const queryKeys: {
         };
     } | {
         readonly period?: WidgetPeriod | undefined;
+        readonly params?: {
+            [x: string]: string;
+        } | undefined;
         readonly page: string;
+    }];
+    dashboardPage: (page: string, params?: Readonly<Record<string, string>>) => readonly ["panneau", "dashboard", "pages", string, {
+        readonly [x: string]: string;
     }];
     actionRuns: () => readonly ["panneau", "actions", "runs"];
     actionRun: (id: string) => readonly ["panneau", "actions", "runs", string];
@@ -163,6 +173,9 @@ export interface UseActionRunOptions {
 
 // @public
 export function useCreateItem(resource: string): UseMutationResult<Item, Error, Values>;
+
+// @public
+export function useDashboardPage(page: string, params: Readonly<Record<string, string>>, options?: QueryHookOptions<DashboardPageResponse, ReturnType<typeof queryKeys.dashboardPage>>): UseQueryResult<DashboardPageResponse>;
 
 // @public
 export function useDataAdapter(): DataAdapter;

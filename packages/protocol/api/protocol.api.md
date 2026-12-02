@@ -703,7 +703,6 @@ export const AgentDescribeResult: z.ZodUnion<readonly [z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
-            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -1098,7 +1097,6 @@ export const AgentResourceList: z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
-            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -1297,7 +1295,6 @@ export const agentToolSchemas: {
                     required: z.ZodOptional<z.ZodBoolean>;
                     fixed: z.ZodOptional<z.ZodBoolean>;
                     allLabel: z.ZodOptional<z.ZodString>;
-                    hidden: z.ZodOptional<z.ZodBoolean>;
                     options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         value: z.ZodString;
                         label: z.ZodString;
@@ -1712,6 +1709,9 @@ export interface AggregateRequest {
 
 // @public
 export type AggregateWidgetType = 'stat' | 'series' | 'breakdown';
+
+// @public
+export function appendPageParams(query: URLSearchParams, params: Readonly<Record<string, string>> | undefined): URLSearchParams;
 
 // @public (undocumented)
 export const Auth: z.ZodObject<{
@@ -2258,7 +2258,6 @@ export const ContextParam: z.ZodObject<{
     required: z.ZodOptional<z.ZodBoolean>;
     fixed: z.ZodOptional<z.ZodBoolean>;
     allLabel: z.ZodOptional<z.ZodString>;
-    hidden: z.ZodOptional<z.ZodBoolean>;
     options: z.ZodOptional<z.ZodArray<z.ZodObject<{
         value: z.ZodString;
         label: z.ZodString;
@@ -2328,6 +2327,14 @@ export type CursorPagination = z.infer<typeof CursorPagination>;
 
 // @public
 export const DASHBOARD_COMPONENT = "dashboard";
+
+// @public (undocumented)
+export const DashboardPageResponse: z.ZodObject<{
+    title: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, z.core.$loose>;
+
+// @public (undocumented)
+export type DashboardPageResponse = z.infer<typeof DashboardPageResponse>;
 
 // @public
 export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
@@ -2444,7 +2451,6 @@ export const Definition: z.ZodObject<{
             panel: "panel";
         }>, z.ZodString, z.ZodObject<{
             page: z.ZodString;
-            context: z.ZodOptional<z.ZodString>;
         }, z.core.$loose>]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
@@ -3861,7 +3867,6 @@ export const Definition: z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
-            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -3964,7 +3969,6 @@ export const DefinitionContext: z.ZodObject<{
         required: z.ZodOptional<z.ZodBoolean>;
         fixed: z.ZodOptional<z.ZodBoolean>;
         allLabel: z.ZodOptional<z.ZodString>;
-        hidden: z.ZodOptional<z.ZodBoolean>;
         options: z.ZodOptional<z.ZodArray<z.ZodObject<{
             value: z.ZodString;
             label: z.ZodString;
@@ -6651,7 +6655,6 @@ export const namedSchemas: {
             panel: "panel";
         }>, z.ZodString, z.ZodObject<{
             page: z.ZodString;
-            context: z.ZodOptional<z.ZodString>;
         }, z.core.$loose>]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
@@ -8550,7 +8553,6 @@ export const namedSchemas: {
         required: z.ZodOptional<z.ZodBoolean>;
         fixed: z.ZodOptional<z.ZodBoolean>;
         allLabel: z.ZodOptional<z.ZodString>;
-        hidden: z.ZodOptional<z.ZodBoolean>;
         options: z.ZodOptional<z.ZodArray<z.ZodObject<{
             value: z.ZodString;
             label: z.ZodString;
@@ -8566,7 +8568,6 @@ export const namedSchemas: {
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
-            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -8783,7 +8784,6 @@ export const namedSchemas: {
                 panel: "panel";
             }>, z.ZodString, z.ZodObject<{
                 page: z.ZodString;
-                context: z.ZodOptional<z.ZodString>;
             }, z.core.$loose>]>>;
             itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
             fields: z.ZodArray<z.ZodObject<{
@@ -10200,7 +10200,6 @@ export const namedSchemas: {
                 required: z.ZodOptional<z.ZodBoolean>;
                 fixed: z.ZodOptional<z.ZodBoolean>;
                 allLabel: z.ZodOptional<z.ZodString>;
-                hidden: z.ZodOptional<z.ZodBoolean>;
                 options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     value: z.ZodString;
                     label: z.ZodString;
@@ -10915,6 +10914,9 @@ export const namedSchemas: {
             height: z.ZodOptional<z.ZodNumber>;
             duration: z.ZodOptional<z.ZodNumber>;
         }, z.core.$loose>;
+    }, z.core.$loose>;
+    DashboardPageResponse: z.ZodObject<{
+        title: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, z.core.$loose>;
     LocationValue: z.ZodObject<{
         lat: z.ZodNumber;
@@ -13543,6 +13545,9 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readPageParams(query: URLSearchParams): Record<string, string> | null;
+
+// @public
 export function readPeriodOption(value: string | null | undefined, period: PeriodLike): OverviewPeriodOption | null;
 
 // @public
@@ -13571,6 +13576,7 @@ export type ReadWidgetDataQueryResult = {
     resource?: undefined;
     query?: undefined;
     period: WidgetPeriod | null;
+    params: Record<string, string>;
     errors?: undefined;
 } | {
     resource: string;
@@ -13643,7 +13649,6 @@ export const Resource: z.ZodObject<{
         panel: "panel";
     }>, z.ZodString, z.ZodObject<{
         page: z.ZodString;
-        context: z.ZodOptional<z.ZodString>;
     }, z.core.$loose>]>>;
     itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
     fields: z.ZodArray<z.ZodObject<{
@@ -17529,6 +17534,7 @@ export interface WidgetChange {
 // @public
 export interface WidgetDataRequest {
     page?: string;
+    params?: Readonly<Record<string, string>>;
     period?: WidgetPeriod;
     query?: WidgetListQuery;
     resource?: string;

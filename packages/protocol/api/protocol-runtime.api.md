@@ -82,6 +82,9 @@ export interface AggregateRequest {
 export type AggregateWidgetType = 'stat' | 'series' | 'breakdown';
 
 // @public
+export function appendPageParams(query: URLSearchParams, params: Readonly<Record<string, string>> | undefined): URLSearchParams;
+
+// @public
 export const AUTH_ERROR_CODES: readonly ["provider", "email", "domain", "access"];
 
 // @public
@@ -609,6 +612,9 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readPageParams(query: URLSearchParams): Record<string, string> | null;
+
+// @public
 export function readPeriodOption(value: string | null | undefined, period: PeriodLike): OverviewPeriodOption | null;
 
 // @public
@@ -637,6 +643,7 @@ export type ReadWidgetDataQueryResult = {
     resource?: undefined;
     query?: undefined;
     period: WidgetPeriod | null;
+    params: Record<string, string>;
     errors?: undefined;
 } | {
     resource: string;
@@ -848,6 +855,7 @@ export interface WidgetChange {
 // @public
 export interface WidgetDataRequest {
     page?: string;
+    params?: Readonly<Record<string, string>>;
     period?: WidgetPeriod;
     query?: WidgetListQuery;
     resource?: string;
