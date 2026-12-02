@@ -50,4 +50,28 @@ describe('paths', () => {
             ['name', undefined],
         ]);
     });
+
+    it('follows the field of the block type that the rest of the path fits', () => {
+        const blocks: Field[] = [
+            {
+                name: 'blocks',
+                type: 'repeater',
+                types: [
+                    { id: 'quote', label: 'Quote', fields: [{ name: 'body', type: 'text' }] },
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [{ name: 'body', type: 'richtext', localized: true }],
+                    },
+                ],
+            },
+        ];
+        expect(
+            getPathSteps(blocks, 'blocks.2.body.fr').map((step) => [step.field.type, step.locale]),
+        ).toEqual([
+            ['repeater', undefined],
+            ['richtext', 'fr'],
+        ]);
+        expect(getPathSteps(blocks, 'blocks.0.body').at(-1)?.field.type).toBe('text');
+    });
 });

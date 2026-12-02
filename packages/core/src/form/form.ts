@@ -1,5 +1,5 @@
 import type { Condition, Field, Item, RuleFailure } from '@panneau/protocol';
-import { checkValues, getValue } from '@panneau/protocol/runtime';
+import { checkValues, getNestedShape, getValue } from '@panneau/protocol/runtime';
 
 import type { FormMode } from '../definition/form';
 import { type Values, isEqual, isPathWithin, setValue } from '../values';
@@ -9,7 +9,7 @@ import { type FormStore, createLocalStore } from './store';
 
 /**
  * - `idle`: nothing submitted yet, or after a reset;
- * - `submitting`: waiting for `onSubmit`;
+ * - `submitting`: waiting for the work that holds the form (`hold()`), then for `onSubmit`;
  * - `submitted`: the last submit succeeded;
  * - `invalid`: client validation or the server (`422`) found errors;
  * - `conflict`: the item changed since the form's version (`412`), see `resolveConflict()`;
@@ -49,6 +49,11 @@ export interface FormState {
     /** With the `error` status: what `onSubmit` threw. */
     error: unknown;
     submitCount: number;
+    /**
+     * The keys of the work that holds the form (`hold()`), such as a file being sent by a field,
+     * once per hold. Empty when nothing holds it.
+     */
+    held: readonly string[];
 }
 
 export interface SubmitContext {
@@ -63,7 +68,9 @@ export type SubmitResult =
     | { status: 'submitted'; result: unknown }
     | { status: 'invalid'; errors: Record<string, string[]> }
     | { status: 'conflict'; current: Item | null }
-    | { status: 'error'; error: unknown };
+    | { status: 'error'; error: unknown }
+    /** A `reset()` came while the submit waited for the work that holds the form. */
+    | { status: 'cancelled' };
 
 export interface FormOptions {
     /** The fields of the form, as resolved by `resolveForm()`. */
@@ -158,7 +165,10 @@ export interface Form {
     moveErrors(base: string, mapping: readonly (number | null)[]): void;
     /** Validates, then calls `onSubmit`. */
     submit(): Promise<SubmitResult>;
-    /** Starts over from new values (or the initial ones), and a new version. */
+    /**
+     * Starts over from new values (or the initial ones), and a new version. A submit still waiting
+     * for the work that holds the form is cancelled: it gives `{ status: 'cancelled' }`.
+     */
     reset(values?: Values, version?: string | null): void;
     /**
      * Takes the item as the backend has it now, such as after a refetch. When its version differs
@@ -183,17 +193,39 @@ export interface Form {
      * - `overwrite` keeps the local changes and submits them again over the current version.
      */
     resolveConflict(choice: 'reload' | 'overwrite'): Promise<SubmitResult | null>;
+    /**
+     * Tells the form that work it depends on is pending, such as a file a field is sending before
+     * it sets its value: a submit waits until every hold is released, then submits the values as
+     * they are then. The key (the path of the field, usually) shows in `held`. Returns the
+     * function that releases this hold, which does nothing after the first call.
+     */
+    hold(key: string): () => void;
 }
 
-/** Initial values of fields that have a `default` and no value. */
+/**
+ * Initial values of fields that have a `default` and no value, also inside groups and compound
+ * fields. Returns `values` itself when no default is missing. A localized group is left as it is:
+ * its value is an object of locales (`{ fr: {…}, en: null }`), and filling every locale would make
+ * each one look started.
+ */
 export function getDefaultValues(fields: readonly Field[], values: Values = {}): Values {
-    return fields.reduce<Values>(
-        (result, field) =>
-            field.default !== undefined && result[field.name] === undefined
-                ? { ...result, [field.name]: field.default }
-                : result,
-        values,
-    );
+    return fields.reduce<Values>((result, field) => {
+        const value = result[field.name];
+        if (value === undefined && field.default !== undefined) {
+            return { ...result, [field.name]: field.default };
+        }
+        const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (
+            getNestedShape(field) === 'group' &&
+            field.localized !== true &&
+            (value === undefined || isObject)
+        ) {
+            const group = (value ?? {}) as Values;
+            const filled = getDefaultValues(field.fields ?? [], group);
+            return filled !== group ? { ...result, [field.name]: filled } : result;
+        }
+        return result;
+    }, values);
 }
 
 /**
@@ -282,6 +314,11 @@ export function createForm(options: FormOptions): Form {
     let error: unknown = null;
     let submitCount = 0;
     let pending: Promise<SubmitResult> | null = null;
+    // The work that holds the form, and the submits that wait for it to end: each one is told
+    // whether to go on (released) or not (reset)
+    const holds = new Map<symbol, string>();
+    let held: readonly string[] = [];
+    const waiting = new Set<(proceed: boolean) => void>();
     // The values with a list in the order `moveErrors()` gave: the next change compares to them
     let moved: Values | null = null;
 
@@ -321,6 +358,7 @@ export function createForm(options: FormOptions): Form {
             newer,
             error,
             submitCount,
+            held,
         };
     };
 
@@ -357,6 +395,13 @@ export function createForm(options: FormOptions): Form {
     const fieldNames = () => current.fields.map((field) => field.name);
 
     const reset = (values?: Values, nextVersion?: string | null) => {
+        // A submit waiting for the holds was about the values that this reset replaces
+        const cancelled = [...waiting];
+        if (cancelled.length > 0) {
+            waiting.clear();
+            pending = null;
+            cancelled.forEach((resume) => resume(false));
+        }
         if (nextVersion !== undefined) {
             version = nextVersion;
         }
@@ -375,6 +420,21 @@ export function createForm(options: FormOptions): Form {
             store.setValues(initialValues);
         }
         update();
+    };
+
+    /**
+     * Waits until nothing holds the form, in the `submitting` status. Gives `false` when a reset
+     * came first.
+     */
+    const whenReleased = async (): Promise<boolean> => {
+        if (holds.size === 0) {
+            return true;
+        }
+        status = 'submitting';
+        conflict = null;
+        error = null;
+        update();
+        return new Promise<boolean>((done) => waiting.add(done));
     };
 
     const runSubmit = async (): Promise<SubmitResult> => {
@@ -428,6 +488,8 @@ export function createForm(options: FormOptions): Form {
             if (problem?.status === 422 && problem.errors !== undefined) {
                 status = 'invalid';
                 serverErrors = problem.errors;
+                // The errors are about the values sent, not a move that no change followed
+                moved = null;
                 update();
                 return { status: 'invalid', errors: problem.errors };
             }
@@ -506,7 +568,27 @@ export function createForm(options: FormOptions): Form {
         },
         setServerErrors(errors) {
             serverErrors = errors;
+            // New errors are about the current values, not a move that no change followed
+            moved = null;
             update();
+        },
+        hold(key) {
+            const token = Symbol(key);
+            holds.set(token, key);
+            held = [...holds.values()];
+            update();
+            return () => {
+                if (!holds.delete(token)) {
+                    return;
+                }
+                held = [...holds.values()];
+                update();
+                if (holds.size === 0) {
+                    const resumed = [...waiting];
+                    waiting.clear();
+                    resumed.forEach((resume) => resume(true));
+                }
+            };
         },
         moveErrors(base, mapping) {
             const { values } = form.getState();
@@ -537,10 +619,24 @@ export function createForm(options: FormOptions): Form {
             update();
         },
         submit() {
-            pending ??= runSubmit().finally(() => {
-                pending = null;
+            if (pending !== null) {
+                return pending;
+            }
+            // Without holds, the submit starts now: its status shows at once.
+            const started: Promise<SubmitResult> =
+                holds.size > 0
+                    ? whenReleased().then((proceed) =>
+                          proceed ? runSubmit() : { status: 'cancelled' as const },
+                      )
+                    : runSubmit();
+            const tracked = started.finally(() => {
+                // A reset may have let a new submit start meanwhile
+                if (pending === tracked) {
+                    pending = null;
+                }
             });
-            return pending;
+            pending = tracked;
+            return tracked;
         },
         reset,
         refresh(item) {

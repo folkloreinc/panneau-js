@@ -215,6 +215,10 @@ export const Shortcuts: Story = {
             'aria-keyshortcuts',
             isApplePlatform() ? 'Meta+B' : 'Control+B',
         );
+        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
+        // hover only once a pointer event told it the pointer is in use, and entering the button
+        // tells it too late, so the tooltip would depend on the stories run before
+        await userEvent.hover(canvasElement);
         await userEvent.hover(bold);
         await expect(await body.findByRole('tooltip')).toHaveTextContent(
             isApplePlatform() ? 'Bold⌘B' : 'BoldCtrl+B',

@@ -1,5 +1,33 @@
 # @panneau/ui
 
+## 5.0.0-alpha.55
+
+### Minor Changes
+
+- cb39961: Text and no data in the built-in dashboard widgets ([decision 0119](https://github.com/folkloreinc/panneau-js/blob/v5.x/docs/decisions/0119-text-and-no-data-in-widgets.md)):
+  
+  - `settings.wrap: true` on a `list` widget shows the whole description of each item, wrapped, instead of one line cut with an ellipsis. An item whose `url` is on another origin opens in a new tab.
+  - A `table` widget takes columns of text: `{ "key", "label", "type": "text" }`, whose cells are strings (or `null`), written as they are and aligned to the start. They count in the 6 columns of a table.
+  - The `value` of a `metric` widget can be `null`, for no data: drawn as "—", read "No data", with its help, and without its change, trend, target or parts. A 0 stays a 0.
+  - `@panneau/ui`: `Tile` takes `descriptionLines` (`1` by default, a number of lines, or `'all'`), and `Stat` takes `value={null}` for no data.
+
+### Patch Changes
+
+- 8fb43dd: Export the types that public signatures use: `JsonObject`, `WidgetLike`, `DashboardsOf` and `SummariesOf` from `@panneau/protocol` (the last three also from `@panneau/protocol/runtime`), `Connection` and `Values` from `@panneau/protocol/mock`, `LineChartSeries` from `@panneau/ui`, `NamedIconLoader` from `@panneau/ui/named-icons`, and `RelationSearchResults` from `@panneau/fields/relation`.
+- 05550b5: Resolve localized values one way, and load Panneau's messages one way (#559).
+  
+  - `@panneau/protocol/runtime` exports `getLanguage(locale)` (`fr` for `fr-CA`) and `getLocalizedValue(value, locale, filled?)`: the value in the locale, its language, then the first filled one. Lists, the repeater's item headers, link labels and credits use it. **Credits now fall back to the language of a regional locale:** in `fr-CA`, a role `{ en, fr }` shows its `fr` text, not whichever comes first.
+  - **Breaking:** `getLocalizedValue` is no longer exported by `@panneau/lists`: import it from `@panneau/protocol/runtime`.
+  - **Breaking:** `fieldsPlugin` and `listsPlugin` no longer have `locales`, so `loadMessages(registry, locale)` of `@panneau/core` no longer returns Panneau's catalog as plugin messages. `PanneauRoot` and `createPanneauApp()` already load Panneau's messages. An app with its own `IntlProvider` adds them to its messages with `loadPanneauMessages(locale)` of `@panneau/intl`, which loads only the language shown.
+  - `@panneau/intl` now depends on `@panneau/protocol`. The docs recommend `loadPanneauMessages()` for an app with its own `IntlProvider`, and say that `withPanneauMessages()`, `en`, `fr` and `panneauMessages` put every language in the app's bundle.
+- cb9cfa2: Declare `@internationalized/date` as a dependency. `DateRangePicker` imports it, and the build bundled its own copy of it next to React Aria's; with a strict package manager (pnpm without hoisting, Yarn PnP), the import failed.
+- Updated dependencies [d4d906c]
+- Updated dependencies [62b636f]
+- Updated dependencies [05550b5]
+- Updated dependencies [bcc61ea]
+- Updated dependencies [cb39961]
+  - @panneau/intl@5.0.0-alpha.55
+
 ## 5.0.0-alpha.54
 
 ### Patch Changes
