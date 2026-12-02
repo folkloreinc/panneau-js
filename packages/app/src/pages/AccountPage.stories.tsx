@@ -8,7 +8,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { LeaveGuardsProvider, createLeaveGuards } from '@panneau/core';
+import { LeaveGuardsProvider } from '@panneau/core';
+import { createLeaveGuards } from '@panneau/core/internal';
 import { type DataAdapter, createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type Agents, type Auth, type Definition, validateDefinition } from '@panneau/protocol';

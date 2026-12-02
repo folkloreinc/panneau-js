@@ -35,8 +35,8 @@ import {
     TileGroup,
     moveItem,
     usePanneauIntl,
-    useUndoToast,
 } from '@panneau/ui';
+import { useUndoToast } from '@panneau/ui/internal';
 
 import { ImageItem, editedImageOf } from './ImageItem';
 import styles from './MediaField.module.css';

@@ -8,7 +8,7 @@ import {
     useState,
 } from 'react';
 
-import { getProblem } from '@panneau/core';
+import { getProblem } from '@panneau/core/internal';
 import { BooleanFieldEntry } from '@panneau/fields/boolean';
 import { DateFieldEntry } from '@panneau/fields/date';
 import { NumberFieldEntry } from '@panneau/fields/number';

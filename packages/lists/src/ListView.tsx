@@ -10,13 +10,8 @@ import {
 } from 'react';
 
 import type { List, ResolvedCalendar } from '@panneau/core';
-import {
-    asksConfirmation,
-    currentMonth,
-    fillActionUrl,
-    selectItemActions,
-    usePlugins,
-} from '@panneau/core';
+import { asksConfirmation, usePlugins } from '@panneau/core';
+import { currentMonth, fillActionUrl, selectItemActions } from '@panneau/core/internal';
 import { getFileKind, useFormatRuleFailure } from '@panneau/fields';
 import { getActionLabel } from '@panneau/intl/internal';
 import type { Action, Field, Filter, RuleFailure } from '@panneau/protocol';
@@ -27,10 +22,10 @@ import {
     Checkbox,
     EmptyState,
     LinkButton,
-    prefersReducedMotion,
     usePanneauIntl,
     useToast,
 } from '@panneau/ui';
+import { prefersReducedMotion } from '@panneau/ui/internal';
 
 import { ListSkeleton } from './ListSkeleton';
 import styles from './ListView.module.css';

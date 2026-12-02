@@ -9,7 +9,8 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, within } from 'storybook/test';
 
 import { ActionRunnerProvider } from '@panneau/actions';
-import { PanneauProvider, type PreviewProps, resolveResource } from '@panneau/core';
+import { PanneauProvider, type PreviewProps } from '@panneau/core';
+import { resolveResource } from '@panneau/core/internal';
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type DefinitionInput, validateDefinition } from '@panneau/protocol';

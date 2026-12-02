@@ -9,7 +9,8 @@ import { useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { PanneauProvider, resolveResource, useList } from '@panneau/core';
+import { PanneauProvider, useList } from '@panneau/core';
+import { resolveResource } from '@panneau/core/internal';
 import { type DataAdapter, createRestAdapter } from '@panneau/data';
 import {
     DataAdapterProvider,

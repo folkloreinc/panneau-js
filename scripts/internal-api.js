@@ -37,18 +37,68 @@ export function isInternalSpecifier(specifier) {
     return /^@panneau\/[^/]+\/internal$/.test(specifier);
 }
 
-/** The module specifiers of a declaration file: `import`, `export … from` and `import()`. */
+/**
+ * The code of a declaration file without its comments. Strings are kept whole: a literal type such
+ * as `'image/*'` or `'https://…'` is not the start of a comment.
+ */
+export function stripComments(source) {
+    let code = '';
+    let index = 0;
+    while (index < source.length) {
+        const char = source[index];
+        const next = source[index + 1];
+        if (char === '/' && next === '*') {
+            const end = source.indexOf('*/', index + 2);
+            index = end === -1 ? source.length : end + 2;
+        } else if (char === '/' && next === '/') {
+            const end = source.indexOf('\n', index);
+            index = end === -1 ? source.length : end;
+        } else if (char === "'" || char === '"' || char === '`') {
+            let end = index + 1;
+            while (end < source.length && source[end] !== char && source[end] !== '\n') {
+                end += source[end] === '\\' ? 2 : 1;
+            }
+            code += source.slice(index, end + 1);
+            index = end + 1;
+        } else {
+            code += char;
+            index += 1;
+        }
+    }
+    return code;
+}
+
+/**
+ * The module specifiers of a declaration file: `import`, `export … from`, `import()`, `require()`
+ * and the `/// <reference types="…" />` and `/// <reference path="…" />` directives.
+ */
 export function moduleSpecifiers(source) {
     const specifiers = [];
+    // Comments are not code: doc comments show `import('./lang/fr.json')` as examples. The
+    // reference directives are read before they go.
+    const directives = source;
+    const code = stripComments(source);
     const patterns = [
         /\b(?:import|export)\s+(?:type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g,
         /\bimport\s*['"]([^'"]+)['"]/g,
         /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+        /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
     ];
     for (const pattern of patterns) {
-        for (const match of source.matchAll(pattern)) {
+        for (const match of code.matchAll(pattern)) {
             specifiers.push(match[1]);
         }
+    }
+    for (const match of directives.matchAll(
+        /^\s*\/\/\/\s*<reference\s+types\s*=\s*['"]([^'"]+)['"]/gm,
+    )) {
+        specifiers.push(match[1]);
+    }
+    // A path reference is relative to the file, even without `./`.
+    for (const match of directives.matchAll(
+        /^\s*\/\/\/\s*<reference\s+path\s*=\s*['"]([^'"]+)['"]/gm,
+    )) {
+        specifiers.push(match[1].startsWith('.') ? match[1] : `./${match[1]}`);
     }
     return specifiers;
 }
@@ -59,13 +109,16 @@ export function internalImportsOfReport(report) {
 }
 
 /**
- * Follows the relative specifiers of declaration files from `entry`, and returns each file that
- * references the internal entry point of a `@panneau/*` package, with that specifier.
+ * Follows the relative specifiers of declaration files from `entry`. Returns each file that
+ * references the internal entry point of a `@panneau/*` package, with that specifier
+ * (`references`), and the declaration files that a specifier names but that don't exist
+ * (`missing`): the check can't vouch for what it couldn't read. Stylesheets are not followed.
  *
  * `read(path)` returns the content of a file, or `undefined` when it doesn't exist.
  */
 export function findInternalReferences(entry, read) {
-    const found = [];
+    const references = [];
+    const missing = [];
     const seen = new Set();
     const queue = [entry];
     while (queue.length > 0) {
@@ -76,17 +129,18 @@ export function findInternalReferences(entry, read) {
         seen.add(file);
         const source = read(file);
         if (source === undefined) {
+            missing.push(file);
             continue;
         }
         for (const specifier of moduleSpecifiers(source)) {
             if (isInternalSpecifier(specifier)) {
-                found.push({ file, specifier });
-            } else if (specifier.startsWith('.')) {
+                references.push({ file, specifier });
+            } else if (specifier.startsWith('.') && !/\.css$/.test(specifier)) {
                 queue.push(resolveDeclaration(file, specifier));
             }
         }
     }
-    return found;
+    return { references, missing };
 }
 
 /** The declaration file of a relative specifier: `./a.js` → `a.d.ts`. */

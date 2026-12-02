@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { findResource, resolveResource } from '@panneau/core';
+import { findResource, resolveResource } from '@panneau/core/internal';
 import type { Definition } from '@panneau/protocol';
 
 import type { RelatedItemRequests } from '../relatedItems';

@@ -41,13 +41,6 @@ import { TimeValue } from 'react-aria-components';
 import { TooltipProps as TooltipProps_2 } from 'react-aria-components';
 
 // @public
-export interface ActionsFit {
-    className: string | undefined;
-    inline: boolean;
-    ref: (buttons: HTMLElement | null) => void;
-}
-
-// @public
 export function Alert(input: AlertProps): JSX.Element;
 
 // @public
@@ -604,9 +597,6 @@ export interface ContainerProps extends HTMLAttributes<HTMLElement> {
 }
 
 // @public
-export function cx(...classNames: (string | false | null | undefined)[]): string;
-
-// @public
 export function DatePicker(input: DatePickerProps): JSX.Element;
 
 // @public (undocumented)
@@ -809,18 +799,6 @@ export interface FieldsetProps {
 export function findUnknownTokens(theme: Theme): string[];
 
 // @public
-export function formatShortcut(keys: ShortcutKeys, input?: {
-    apple?: boolean;
-    names?: KeyNames;
-}): FormattedShortcut;
-
-// @public
-export interface FormattedShortcut {
-    keys: string;
-    labels: readonly string[];
-}
-
-// @public
 export function getNamedIcon(name: string): IconComponent;
 
 // @public
@@ -921,23 +899,7 @@ export interface InlineProps extends HTMLAttributes<HTMLElement> {
 export function isApplePlatform(): boolean;
 
 // @public
-export function isReorderDrag(types: {
-    has: (type: string) => boolean;
-}): boolean;
-
-// @public
-export function isSingleKey(combination: string): boolean;
-
-// @public
-export function isTextInput(element: Element | null): boolean;
-
-// @public
 export type Justification = 'start' | 'center' | 'end' | 'between';
-
-// @public
-export interface KeyNames {
-    readonly [key: string]: string;
-}
 
 // @public
 export function LineChart(input: LineChartProps): JSX.Element;
@@ -1012,15 +974,6 @@ export interface LoadingRegionProps {
 
 // @public
 export function loadNamedIcon(name: string, loader: NamedIconLoader): Promise<IconComponent | null>;
-
-// @public
-export function matchCommands(groups: readonly CommandPaletteGroup[], query: string, locale?: string): CommandPaletteGroup[];
-
-// @public
-export function matchesKeys(event: KeyboardEvent, keys: ShortcutKeys, apple?: boolean): boolean;
-
-// @public
-export const MAX_VISIBLE_TOASTS = 3;
 
 // @public
 export function Menu<T extends object>(input: MenuProps<T>): JSX.Element;
@@ -1108,9 +1061,6 @@ export interface MultipleSelectProps extends SelectBaseProps {
 
 // @public
 export type NamedIconLoader = (name: string) => Promise<IconComponent | null>;
-
-// @public
-export function normalizeSearch(text: string, locale?: string): string;
 
 // @public
 export function NumberInput(input: NumberInputProps): JSX.Element;
@@ -1205,9 +1155,6 @@ export interface PopoverProps extends Omit<PopoverProps_2, 'className' | 'style'
 }
 
 // @public
-export function prefersReducedMotion(): boolean;
-
-// @public
 export function Prose(input: ProseProps): JSX.Element;
 
 // @public (undocumented)
@@ -1242,14 +1189,6 @@ export interface RadioGroupProps extends Omit<RadioGroupProps_2, 'className' | '
     // (undocumented)
     value?: OptionValue | null;
 }
-
-// @public
-export interface RegisteredShortcut extends Readonly<Omit<ShortcutOptions, 'perform'>> {
-    readonly perform: (event: KeyboardEvent) => void;
-}
-
-// @public
-export const REORDER_DRAG_TYPE = "application/x-panneau-reorder";
 
 // @public
 export function ReorderHandle(input: ReorderHandleProps): JSX.Element;
@@ -1309,22 +1248,6 @@ export interface ReorderMenuProps {
     // (undocumented)
     className?: string;
     size?: 'sm' | 'md';
-}
-
-// @public
-export interface ReorderMove {
-    // (undocumented)
-    id: 'start' | 'before' | 'after' | 'end';
-    // (undocumented)
-    label: string;
-    to: number;
-}
-
-// @public
-export interface ReorderMoves {
-    itemLabel: string;
-    move: (to: number) => void;
-    moves: readonly ReorderMove[];
 }
 
 // @public
@@ -1915,16 +1838,6 @@ export interface TooltipProps {
 }
 
 // @public
-export interface UndoToastContent {
-    onUndo: () => void;
-    title: string;
-    undoneTitle: string;
-}
-
-// @public
-export function useActionsFit(): ActionsFit;
-
-// @public
 export function useCommandShortcut(onToggle: () => void, input?: {
     isOpen?: boolean;
     enabled?: boolean;
@@ -1932,40 +1845,16 @@ export function useCommandShortcut(onToggle: () => void, input?: {
 }): void;
 
 // @public
-export function useFormatShortcut(): (keys: ShortcutKeys) => FormattedShortcut;
-
-// @public
 export function usePanneauIntl(): IntlShape;
 
 // @public
-export function usePortalContainer(): Element | null | undefined;
-
-// @public
-export function usePreference<T extends string>(key: string | null, allowed: readonly T[]): [T | null, (value: T) => void];
-
-// @public
-export function useRegisteredShortcuts(): readonly RegisteredShortcut[];
-
-// @public
-export function useReorderMoves(): ReorderMoves;
-
-// @public
 export function useShortcut(input: ShortcutOptions): void;
-
-// @public
-export function useShortcutHelp(): (() => void) | null;
-
-// @public
-export function useShortcutLabel(): (keys: ShortcutKeys) => string;
 
 // @public
 export function useToast(): Toasts;
 
 // @public
 export function useToastOffset(ref: RefObject<HTMLElement | null>, active?: boolean): void;
-
-// @public
-export function useUndoToast(): ((content: UndoToastContent, options?: Pick<ToastOptions, 'key'>) => string) | null;
 
 // (No @packageDocumentation comment for this package)
 

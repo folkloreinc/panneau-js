@@ -27,10 +27,9 @@ import {
     ReorderList,
     getNamedIcon,
     moveItem,
-    useActionsFit,
     usePanneauIntl,
-    useUndoToast,
 } from '@panneau/ui';
+import { useActionsFit, useUndoToast } from '@panneau/ui/internal';
 
 import { NestedField } from '../shared/DefinitionField';
 import { cx } from '../shared/cx';

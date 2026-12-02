@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { ActionRunnerProvider } from '@panneau/actions';
-import { selectItemActions } from '@panneau/core';
+import { selectItemActions } from '@panneau/core/internal';
 import type { Action, ActionResult, Item } from '@panneau/protocol';
 
 import { ItemActions } from './ItemActions';

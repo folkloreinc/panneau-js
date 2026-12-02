@@ -6,13 +6,15 @@ import { ActionRunnerProvider } from '@panneau/actions';
 import {
     type PageProps as CorePageProps,
     LeaveGuardsProvider,
+    useEntry,
+    usePanneau,
+} from '@panneau/core';
+import {
     canViewPage,
     createLeaveGuards,
     findResource,
     resolveResource,
-    useEntry,
-    usePanneau,
-} from '@panneau/core';
+} from '@panneau/core/internal';
 import { invalidateActionResult, useDataAdapter } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';

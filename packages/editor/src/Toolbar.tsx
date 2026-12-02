@@ -11,13 +11,8 @@ import {
 
 import { editorMessages as messages } from '@panneau/intl/internal';
 import type { RichTextStyle } from '@panneau/protocol';
-import {
-    type IconComponent,
-    Select,
-    Tooltip,
-    useFormatShortcut,
-    usePanneauIntl,
-} from '@panneau/ui';
+import { type IconComponent, Select, Tooltip, usePanneauIntl } from '@panneau/ui';
+import { useFormatShortcut } from '@panneau/ui/internal';
 
 import { LinkDialog } from './LinkDialog';
 import styles from './RichTextField.module.css';

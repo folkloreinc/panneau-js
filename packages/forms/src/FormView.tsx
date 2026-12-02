@@ -14,15 +14,13 @@ import {
     type FormStatus,
     type SubmitResult,
     getEntries,
-    getLayoutFieldNames,
-    getProblem,
     resolveFields,
     selectVisible,
     useFormSelector,
-    useLeaveGuard,
     usePanneau,
     usePlugins,
 } from '@panneau/core';
+import { getLayoutFieldNames, getProblem, useLeaveGuard } from '@panneau/core/internal';
 import {
     type ContentLocale,
     ContentLocaleContext,
@@ -40,13 +38,12 @@ import {
     Aside,
     AsideLayout,
     Button,
-    prefersReducedMotion,
     usePanneauIntl,
-    usePreference,
     useShortcut,
     useToast,
     useToastOffset,
 } from '@panneau/ui';
+import { prefersReducedMotion, usePreference } from '@panneau/ui/internal';
 
 import { ConflictDialog, type ConflictDialogProps } from './ConflictDialog';
 import { ErrorSummary } from './ErrorSummary';

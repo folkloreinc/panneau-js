@@ -16,15 +16,8 @@ import {
     getResourceType,
     hasResourceTypes,
 } from '@panneau/protocol/runtime';
-import {
-    Alert,
-    Aside,
-    Button,
-    Icon,
-    getNamedIcon,
-    usePanneauIntl,
-    usePortalContainer,
-} from '@panneau/ui';
+import { Alert, Aside, Button, Icon, getNamedIcon, usePanneauIntl } from '@panneau/ui';
+import { usePortalContainer } from '@panneau/ui/internal';
 
 import styles from './RelatedItemPanel.module.css';
 import { ActionsPanel, FormPageContext } from './formPage';

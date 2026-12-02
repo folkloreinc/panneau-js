@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { type Form, definePlugin, isEqual, useFormSelector } from '@panneau/core';
+import { type Form, definePlugin, useFormSelector } from '@panneau/core';
+import { isEqual } from '@panneau/core/internal';
 import type { Field, Option } from '@panneau/protocol';
 import { getValue } from '@panneau/protocol/runtime';
 import { Badge, Button, type Tone, usePanneauIntl } from '@panneau/ui';

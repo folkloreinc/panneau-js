@@ -19,8 +19,6 @@ import { JSX } from 'react';
 import type { LayoutNode } from '@panneau/protocol';
 import type { ListQuery } from '@panneau/protocol';
 import type { OverviewPeriodOption } from '@panneau/protocol/runtime';
-import type { Page } from '@panneau/protocol';
-import type { Problem } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import type { Resource } from '@panneau/protocol';
 import type { RuleFailure } from '@panneau/protocol';
@@ -29,34 +27,10 @@ import type { Theme } from '@panneau/protocol';
 import type { Widget } from '@panneau/protocol';
 
 // @public
-export interface ActionItem {
-    // (undocumented)
-    [key: string]: unknown;
-    abilities?: Abilities | undefined;
-    // (undocumented)
-    id: string;
-}
-
-// @public
-export function appliesTo(command: Command, context: CommandContext): boolean;
-
-// @public
 export function asksConfirmation(action: Action, count?: number): boolean;
 
 // @public
 export function can(abilities: Abilities | undefined, ability: string): boolean;
-
-// @public
-export function canRunAction(action: Action): boolean;
-
-// @public
-export function canUpdateField(field: Pick<Field, 'abilities'>): boolean;
-
-// @public
-export function canViewField(field: Pick<Field, 'abilities'>): boolean;
-
-// @public
-export function canViewPage(page: Pick<Page, 'abilities'>): boolean;
 
 // @public
 export interface Command {
@@ -97,46 +71,19 @@ export function createForm(options: FormOptions): Form;
 export function createHistoryRouter(target?: Window): Router;
 
 // @public
-export function createLeaveGuards(): LeaveGuards;
-
-// @public
 export function createList(options?: ListOptions): List;
-
-// @public
-export function createLocalStore(initialValues?: Values): FormStore;
 
 // @public
 export function createMemoryRouter(initialSearch?: string): MemoryRouter;
 
 // @public
-export function createPluginRegistry(plugins: readonly PanneauPlugin[]): PluginRegistry;
-
-// @public
 export function createStorageViewStore(storage?: () => Storage | null): ListViewStore;
-
-// @public
-export function currentMonth(now?: Date): string;
-
-// @public
-export const DEFAULT_CALENDAR_PER_PAGE = 100;
-
-// @public (undocumented)
-export const DEFAULT_PER_PAGE = 20;
-
-// @public
-export const DEFAULT_PER_PAGE_OPTIONS: readonly number[];
 
 // @public
 export function definePlugin<Plugin extends PanneauPlugin>(plugin: Plugin): Plugin;
 
 // @public
 export type EntryOverrides<Kind extends PluginKind> = Readonly<Record<string, PluginKinds[Kind]>> | ReadonlyMap<string, PluginKinds[Kind]>;
-
-// @public
-export function fillActionUrl(action: Action, item?: ActionItem): string | null;
-
-// @public
-export function findResource(definition: Definition, id: string): Resource | undefined;
 
 // @public
 export interface Form {
@@ -217,19 +164,10 @@ export interface FormStore {
 }
 
 // @public
-export function getActionPlacements(action: Action): ActionPlacement[];
-
-// @public
 export function getCalendarRange(month: string): {
     from: string;
     to: string;
 };
-
-// @public
-export function getCommands(sources: readonly CommandSource[], context: CommandContext): Command[];
-
-// @public
-export function getDefaultValues(fields: readonly Field[], values?: Values): Values;
 
 // @public
 export function getEntries<Kind extends PluginKind>(registry: PluginRegistry, kind: Kind, input?: ResolveEntryOptions<Kind>): ReadonlyMap<string, PluginKinds[Kind]>;
@@ -240,70 +178,12 @@ export interface GetErrorsOptions {
 }
 
 // @public
-export function getItemActions(resource: Resource, item: ActionItem, surface: ItemSurface, options?: ItemActionsOptions): ItemAction[];
-
-// @public
 export function getItemValues(item: Item, names?: readonly string[]): Values;
-
-// @public
-export function getLayoutFieldNames(layout: readonly LayoutNode[]): string[];
-
-// @public
-export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page';
-
-// @public
-export function getProblem(error: unknown): Problem | null;
-
-// @public
-export function getResourceActions(resource: Resource): Action[];
-
-// @public
-export function getSearchableResources(definition: Definition): Resource[];
-
-// @public
-export function getShortcuts(sources: readonly ShortcutSource[], context: CommandContext): Shortcut[];
-
-// @public
-export function getVisibleFields<T extends Pick<Field, 'abilities'>>(fields: readonly T[]): T[];
-
-// @public
-export function groupActions(actions: readonly Action[]): Record<ActionPlacement, Action[]>;
-
-// @public
-export function hasSelection(selection: ListSelection | undefined): boolean;
 
 // @public
 export function isActionAllowedOn(action: Action, item: {
     readonly abilities?: Abilities | undefined;
 }): boolean;
-
-// @public
-export function isEqual(a: unknown, b: unknown): boolean;
-
-// @public
-export function isItem(value: unknown): value is Item;
-
-// @public
-export function isMonth(value: unknown): value is string;
-
-// @public
-export function isSearchable(resource: Resource): boolean;
-
-// @public
-export interface ItemAction {
-    // (undocumented)
-    action: Action;
-    href: string | null;
-}
-
-// @public (undocumented)
-export interface ItemActionsOptions {
-    filter?: ((action: Action) => boolean) | undefined;
-    getLinkHref?: ((action: Action, item: ActionItem) => string | null) | undefined;
-}
-
-// @public
-export type ItemSurface = 'row' | 'menu' | 'panel' | 'form';
 
 // @public
 export type LeaveGuard = () => Promise<boolean>;
@@ -604,9 +484,6 @@ export interface ResolveFormOptions {
 export function resolveList(resource: Resource): ResolvedList;
 
 // @public
-export function resolveResource(resource: Resource, formOptions?: ResolveFormOptions): ResolvedResource;
-
-// @public
 export function resolveTheme(theme: DefinitionTheme | undefined, themes: ReadonlyMap<string, Theme>): Theme;
 
 // @public
@@ -632,21 +509,12 @@ export function selectErrorCount(state: FormState, paths: readonly string[]): nu
 export function selectErrors(state: FormState, path: string, options?: GetErrorsOptions): readonly string[];
 
 // @public
-export function selectItemActions(actions: readonly Action[], item: ActionItem, surface: ItemSurface, input?: ItemActionsOptions): ItemAction[];
-
-// @public
 export function selectValue(state: FormState, path: string): unknown;
 
 // @public
 export function selectVisible(state: FormState, target: {
     visibleWhen?: Condition | undefined;
 }, parentPath?: string): boolean;
-
-// @public
-export function setValue<T extends Values>(values: T, path: string, value: unknown): T;
-
-// @public
-export function shiftMonth(month: string, offset: number): string;
 
 // @public
 export interface Shortcut {
@@ -729,12 +597,6 @@ export interface UseFormResult extends FormState {
 export function useFormSelector<T>(form: Form, select: (state: FormState) => T): T;
 
 // @public
-export function useLeaveGuard(active: boolean, guard: LeaveGuard): void;
-
-// @public
-export function useLeaveGuards(): LeaveGuards | null;
-
-// @public
 export function useList(options?: ListOptions): UseListResult;
 
 // @public (undocumented)
@@ -753,9 +615,6 @@ export function useResource(id: string, formOptions?: ResolveFormOptions): Resol
 
 // @public
 export type Values = Record<string, unknown>;
-
-// @public
-export function warnMissingEntry(kind: string, type: string): void;
 
 // @public
 export interface WidgetProps {

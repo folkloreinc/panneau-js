@@ -19,8 +19,8 @@ import {
     Select,
     Tooltip,
     usePanneauIntl,
-    useShortcutHelp,
 } from '@panneau/ui';
+import { useShortcutHelp } from '@panneau/ui/internal';
 
 import { cx } from '../cx';
 import { getInterfaceLocales } from '../interfaceLocales';

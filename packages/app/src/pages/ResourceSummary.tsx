@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Resource, ResourceSummary as Summary } from '@panneau/protocol';
 import { type WidgetListQuery, followsPeriod } from '@panneau/protocol/runtime';
-import { Disclosure, usePanneauIntl, usePreference } from '@panneau/ui';
+import { Disclosure, usePanneauIntl } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import { PeriodControl } from '../dashboard/PeriodControl';
 import type { PeriodState } from '../dashboard/period';
