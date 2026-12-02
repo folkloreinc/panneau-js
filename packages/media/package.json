@@ -55,5 +55,8 @@
         "@panneau/protocol": "5.0.0-alpha.54",
         "@panneau/ui": "5.0.0-alpha.54",
         "lucide-react": "^1.57.0"
+    },
+    "devDependencies": {
+        "@panneau/forms": "5.0.0-alpha.54"
     }
 }
