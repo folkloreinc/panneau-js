@@ -1,5 +1,15 @@
 # @panneau/editor
 
+## 5.0.0-alpha.57
+
+### Patch Changes
+
+- Updated dependencies [6ae4e22]
+  - @panneau/fields@5.0.0-alpha.57
+  - @panneau/intl@5.0.0-alpha.57
+  - @panneau/protocol@5.0.0-alpha.57
+  - @panneau/ui@5.0.0-alpha.57
+
 ## 5.0.0-alpha.56
 
 ### Patch Changes
