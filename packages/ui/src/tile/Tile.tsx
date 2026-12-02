@@ -1,4 +1,11 @@
-import { Children, type ReactNode, createContext, isValidElement, use } from 'react';
+import {
+    type CSSProperties,
+    Children,
+    type ReactNode,
+    createContext,
+    isValidElement,
+    use,
+} from 'react';
 import { Link } from 'react-aria-components';
 
 import { Icon, type IconComponent } from '../icon/Icon';
@@ -13,6 +20,11 @@ export interface TileProps {
     title: ReactNode;
     /** A line under the title. */
     description?: ReactNode;
+    /**
+     * The lines the description takes: `1` (the default) cuts it with an ellipsis, a number above
+     * clamps it to that many lines, and `all` shows it whole, wrapped.
+     */
+    descriptionLines?: number | 'all';
     /** More content under the description. */
     children?: ReactNode;
     /** An icon, in a rounded square. */
@@ -42,6 +54,7 @@ const TileReorderContext = createContext<{ index: number; id: string; hasHandle:
 export function Tile({
     title,
     description,
+    descriptionLines = 1,
     children,
     icon,
     media,
@@ -87,7 +100,24 @@ export function Tile({
                     <span className={styles.title}>{title}</span>
                 )}
                 {description !== undefined && description !== null ? (
-                    <span className={styles.description}>{description}</span>
+                    <span
+                        className={cx(
+                            styles.description,
+                            descriptionLines === 'all' && styles.wrapped,
+                            typeof descriptionLines === 'number' &&
+                                descriptionLines > 1 &&
+                                styles.clamped,
+                        )}
+                        style={
+                            typeof descriptionLines === 'number' && descriptionLines > 1
+                                ? ({
+                                      '--_panneau-tile-description-lines': descriptionLines,
+                                  } as CSSProperties)
+                                : undefined
+                        }
+                    >
+                        {description}
+                    </span>
                 ) : null}
                 {children !== undefined && children !== null ? (
                     <div className={styles.children}>{children}</div>

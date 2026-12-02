@@ -63,6 +63,7 @@ export const uiMessages = {
     chartDate: defineMessage({ id: 'panneau.ui.chartDate', defaultMessage: 'Date' }),
     statChangeUp: defineMessage({ id: 'panneau.ui.statChangeUp', defaultMessage: 'Up' }),
     statChangeDown: defineMessage({ id: 'panneau.ui.statChangeDown', defaultMessage: 'Down' }),
+    statNoValue: defineMessage({ id: 'panneau.ui.statNoValue', defaultMessage: 'No data' }),
     avatarStatus: defineMessage<{ name: string; status: string }>({
         id: 'panneau.ui.avatarStatus',
         defaultMessage: '{name} ({status})',

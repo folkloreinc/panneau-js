@@ -23,6 +23,8 @@ import {
     DASHBOARD_ITEMS,
     DASHBOARD_WIDGETS,
     PERIOD_DATA,
+    TEXT_DATA,
+    TEXT_WIDGETS,
     createDashboardDefinition,
     createPeriodDefinition,
     createRecentItems,
@@ -456,5 +458,32 @@ export const CombinedData: Story = {
         await waitFor(() =>
             expect(canvasElement.querySelector('[data-widget="quiet"]')).toBeNull(),
         );
+    },
+};
+
+/**
+ * Text and no data (decision 0117): a list whose descriptions wrap, with a link to another site in
+ * a new tab, a table with columns of text, a metric without data, and one at a real 0.
+ */
+export const TextAndNoData: Story = {
+    args: { widgets: TEXT_WIDGETS, data: TEXT_DATA },
+    play: async ({ canvasElement }) => {
+        const definitions = widgetOf(canvasElement, 'definitions');
+        const wrapped = await definitions.findByText(/^The readers who came back/);
+        const cut = await widgetOf(canvasElement, 'notes').findByText(/^The readers who came back/);
+        // Whole on several lines, or cut on one
+        await expect(wrapped.getBoundingClientRect().height).toBeGreaterThan(
+            cut.getBoundingClientRect().height * 1.5,
+        );
+        await expect(definitions.getByRole('link', { name: 'Sources' })).toHaveAttribute(
+            'target',
+            '_blank',
+        );
+        const contracts = widgetOf(canvasElement, 'contracts');
+        await expect(await contracts.findByText('C-2026-0042')).toBeVisible();
+        const revenue = widgetOf(canvasElement, 'revenue');
+        await expect(await revenue.findByText('No data')).toBeInTheDocument();
+        await expect(revenue.getByText('Reported at the end of the month')).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'refunds').findByText('0')).toBeVisible();
     },
 };

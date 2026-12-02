@@ -20,6 +20,10 @@ function cellOf(cell: TableWidgetData['rows'][number]['cells'][string] | undefin
     if (cell === undefined || cell === null || typeof cell === 'number') {
         return { value: cell };
     }
+    if (typeof cell === 'string') {
+        // Only in a column of text, which the schema checks
+        return { value: undefined };
+    }
     return {
         value: cell.value,
         tone: (cell.tone ?? undefined) as Tone | undefined,
@@ -29,8 +33,24 @@ function cellOf(cell: TableWidgetData['rows'][number]['cells'][string] | undefin
 }
 
 /**
+ * The text of a cell of a column of text: as it is, empty when it is missing or empty, and a dash
+ * for `null`, as for a number.
+ */
+function textOf(cell: TableWidgetData['rows'][number]['cells'][string] | undefined): string {
+    if (cell === null) {
+        return '—';
+    }
+    return typeof cell === 'string' ? cell : '';
+}
+
+/** How a column aligns its cells: `end` for numbers, `start` for text, by default. */
+const alignOf = (column: TableWidgetData['columns'][number]) =>
+    column.align ?? (column.type === 'text' ? 'start' : 'end');
+
+/**
  * A `table` (decision 0089): a row per subject, its label linking to its list, its numbers in
- * columns, aligned to the end and formatted, and its trend as a small line in a last column.
+ * columns, aligned to the end and formatted, its texts in columns of text, as they are, and its
+ * trend as a small line in a last column.
  */
 function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
     const intl = usePanneauIntl();
@@ -64,11 +84,7 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                             <tr>
                                 <td />
                                 {data.columns.map((column) => (
-                                    <th
-                                        key={column.key}
-                                        scope="col"
-                                        data-align={column.align ?? 'end'}
-                                    >
+                                    <th key={column.key} scope="col" data-align={alignOf(column)}>
                                         {column.label}
                                     </th>
                                 ))}
@@ -92,6 +108,15 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                                         )}
                                     </th>
                                     {data.columns.map((column) => {
+                                        if (column.type === 'text') {
+                                            return (
+                                                <td key={column.key} data-align={alignOf(column)}>
+                                                    <Text as="span" size="sm">
+                                                        {textOf(row.cells[column.key])}
+                                                    </Text>
+                                                </td>
+                                            );
+                                        }
                                         const cell = cellOf(row.cells[column.key]);
                                         const format =
                                             (readWidgetFormat(cell.format) as
@@ -107,7 +132,7 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                                                   ? intl.formatNumber(cell.value, format)
                                                   : '—';
                                         return (
-                                            <td key={column.key} data-align={column.align ?? 'end'}>
+                                            <td key={column.key} data-align={alignOf(column)}>
                                                 <Text as="span" size="sm" tone={cell.tone}>
                                                     {cell.help !== undefined && text !== ''
                                                         ? intl.formatMessage(

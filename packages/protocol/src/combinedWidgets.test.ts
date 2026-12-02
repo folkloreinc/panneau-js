@@ -245,6 +245,7 @@ describe('combined widgets (decision 0089)', () => {
                             },
                         },
                         { id: 'e', type: 'table', settings: { points: 'day:sent_at' } },
+                        { id: 'f', type: 'metric', settings: { wrap: true } },
                     ]),
                 ),
             ).toEqual([
@@ -256,6 +257,7 @@ describe('combined widgets (decision 0089)', () => {
                 'pages.activity.widgets.2.settings.split: The list of `emails` has no filter `cost` to read each of its values.',
                 'pages.activity.widgets.3.settings.sources: `sources` name their resources: the widget has no `resource`.',
                 'pages.activity.widgets.4.settings.points: `points` goes with a `resource`.',
+                'pages.activity.widgets.5.settings.wrap: Only a `list` has `wrap`.',
             ]);
         });
 
@@ -391,6 +393,52 @@ describe('combined widgets (decision 0089)', () => {
             expect(widgetDataSchemas.series.safeParse(series).success).toBe(true);
         });
 
+        it('hold no value, for a metric without data, and texts in the columns of text of a table', () => {
+            const empty = { value: null, help: 'Not reported yet' };
+            expect(checkWidgetData('metric', empty)).toEqual([]);
+            expect(widgetDataSchemas.metric.safeParse(empty).success).toBe(true);
+            // A stat keeps its number
+            expect(checkWidgetData('stat', { value: null })).toEqual(['value']);
+            const texts = {
+                columns: [
+                    { key: 'contract', label: 'Contract', type: 'text' },
+                    { key: 'amount', label: 'Amount' },
+                ],
+                rows: [
+                    { label: 'Spring', cells: { contract: 'C-42', amount: 1200 } },
+                    { label: 'Fall', cells: { contract: null, amount: null } },
+                    { label: 'Winter', cells: { contract: '' } },
+                ],
+            };
+            expect(checkWidgetData('table', texts)).toEqual([]);
+            expect(widgetDataSchemas.table.safeParse(texts).success).toBe(true);
+            const wrong = {
+                columns: [
+                    { key: 'contract', label: 'Contract', type: 'text' },
+                    { key: 'amount', label: 'Amount' },
+                    { key: 'note', label: 'Note', type: 'words' },
+                ],
+                rows: [{ label: 'Spring', cells: { contract: 42, amount: '1200' } }],
+            };
+            expect(checkWidgetData('table', wrong)).toEqual([
+                'columns.2.type',
+                'rows.0.cells.contract',
+                'rows.0.cells.amount',
+            ]);
+            const parsed = widgetDataSchemas.table.safeParse(wrong);
+            expect(parsed.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+                'columns.2.type',
+            ]);
+            expect(
+                widgetDataSchemas.table
+                    .safeParse({ ...wrong, columns: wrong.columns.slice(0, 2) })
+                    .error?.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
+            ).toEqual([
+                'rows.0.cells.contract: A cell of a column of text is a string or `null`.',
+                'rows.0.cells.amount: Only a column of text (`type: "text"`) has strings.',
+            ]);
+        });
+
         it('name their wrong keys', () => {
             expect(
                 checkWidgetData('metric', {
@@ -445,6 +493,8 @@ describe('combined widgets (decision 0089)', () => {
             expect(isWidgetDataEmpty('metric', { value: 0, previous: 0 })).toBe(true);
             // A fall to 0 is news
             expect(isWidgetDataEmpty('metric', { value: 0, previous: 4 })).toBe(false);
+            // No data has nothing to show
+            expect(isWidgetDataEmpty('metric', { value: null, previous: 4 })).toBe(true);
             expect(isWidgetDataEmpty('series', { period: 'day', points: [] })).toBe(true);
             expect(
                 isWidgetDataEmpty('series', {

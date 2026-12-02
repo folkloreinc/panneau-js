@@ -50,6 +50,16 @@ describe('Tile', () => {
         expect(navigate).toHaveBeenCalledTimes(1);
     });
 
+    it('clamps its description to a number of lines, or shows it whole', () => {
+        const { rerender } = render(<Tile title="Report" description="A long description" />);
+        const description = screen.getByText('A long description');
+        expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('');
+        rerender(<Tile title="Report" description="A long description" descriptionLines={3} />);
+        expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('3');
+        rerender(<Tile title="Report" description="A long description" descriptionLines="all" />);
+        expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('');
+    });
+
     it('opens an external link in a new tab', () => {
         render(<Tile title="Docs" href="https://example.com" external />);
         expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('target', '_blank');

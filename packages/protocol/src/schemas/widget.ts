@@ -15,6 +15,7 @@ import {
     WIDGET_SERIES_PERIODS,
     WIDGET_SOURCES_MAX,
     WIDGET_TABLE_ALIGNS,
+    WIDGET_TABLE_COLUMN_TYPES,
     WIDGET_TABLE_MAX_COLUMNS,
     WIDGET_TABLE_MAX_ROWS,
     isWidgetUnit,
@@ -232,6 +233,10 @@ export const WidgetSettings = z
         stacked: z.boolean().optional().meta({
             description: 'A `series` with several lines: stacks them, as areas.',
         }),
+        wrap: z.boolean().optional().meta({
+            description:
+                'A `list`: `true` shows the whole description of each item, on as many lines as it takes, instead of one line cut with an ellipsis.',
+        }),
         rows: z
             .array(WidgetRowSource)
             .min(1)
@@ -243,7 +248,7 @@ export const WidgetSettings = z
     })
     .meta({
         description:
-            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty` and `goodWhen` for how they are drawn, anything else for widgets of plugins.',
+            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
     });
 
 export const OverviewPeriod = z
@@ -472,7 +477,10 @@ export const BreakdownWidgetData = z
 
 export const MetricWidgetData = z
     .looseObject({
-        value: z.number().meta({ description: 'The number, in large type.' }),
+        value: z.number().nullable().meta({
+            description:
+                'The number, in large type. `null` when there is no data, drawn as `—` with its help, without a change, a trend, a target or parts: unlike 0, which is a real zero.',
+        }),
         previous: z.number().nullable().optional().meta({
             description:
                 'The same number over the previous period, of the same length (`getPreviousRange()`): the change from it is written under the number.',
@@ -521,11 +529,16 @@ export const TableWidgetColumn = z
     .looseObject({
         key: z.string().min(1).meta({ description: 'The key of its cells in each row.' }),
         label: z.string().meta({ description: 'Its header, translated.' }),
+        type: z.enum(WIDGET_TABLE_COLUMN_TYPES).optional().meta({
+            description:
+                '`number` (the default), or `text`: its cells are strings (a reference, a name), written as they are, never as numbers.',
+        }),
         align: z.enum(WIDGET_TABLE_ALIGNS).optional().meta({
-            description: '`end` (the default) for numbers, or `start`.',
+            description: '`end` by default for numbers, `start` for text.',
         }),
         format: WidgetNumberFormat.nullable().optional().meta({
-            description: 'How its numbers are written: the `format` of the widget by default.',
+            description:
+                'How its numbers are written: the `format` of the widget by default. Unused by a column of text.',
         }),
     })
     .meta({ description: 'A column of a `table` widget.' });
@@ -534,6 +547,7 @@ export const TableWidgetCell = z
     .union([
         z.number(),
         z.null(),
+        z.string().meta({ description: 'The text of a cell of a column of text.' }),
         z.looseObject({
             value: z.number().nullable().meta({ description: 'The number, `null` for none.' }),
             tone: ToneName.nullable().optional().meta({
@@ -549,7 +563,7 @@ export const TableWidgetCell = z
     ])
     .meta({
         description:
-            'A cell of a `table` widget: a number, `null` for none, or a number with a tone and a word.',
+            'A cell of a `table` widget: a number, `null` for none, or a number with a tone and a word; in a column of text, a string or `null`.',
     });
 
 export const TableWidgetRow = z
@@ -572,7 +586,7 @@ export const TableWidgetData = z
             .min(1)
             .max(WIDGET_TABLE_MAX_COLUMNS)
             .meta({
-                description: `Its columns of numbers, at most ${WIDGET_TABLE_MAX_COLUMNS}, after the column of the labels.`,
+                description: `Its columns of numbers or of text, at most ${WIDGET_TABLE_MAX_COLUMNS}, after the column of the labels.`,
             }),
         rows: z
             .array(TableWidgetRow)
@@ -599,13 +613,28 @@ export const TableWidgetData = z
             }
             keys.add(column.key);
         });
+        const textKeys = new Set(
+            data.columns.filter((column) => column.type === 'text').map((column) => column.key),
+        );
         data.rows.forEach((row, index) => {
             checkPointDates(row.points, ['rows', index, 'points'], context);
+            Object.entries(row.cells).forEach(([key, cell]) => {
+                const isText = textKeys.has(key);
+                if (isText ? cell !== null && typeof cell !== 'string' : typeof cell === 'string') {
+                    context.addIssue({
+                        code: 'custom',
+                        message: isText
+                            ? 'A cell of a column of text is a string or `null`.'
+                            : 'Only a column of text (`type: "text"`) has strings.',
+                        path: ['rows', index, 'cells', key],
+                    });
+                }
+            });
         });
     })
     .meta({
         description:
-            'The data of a `table` widget: rows of numbers, one per subject, with an optional trend (decision 0089).',
+            'The data of a `table` widget: rows of numbers, and of texts in columns of text, one per subject, with an optional trend (decision 0089).',
     });
 
 /** The schema of the data of each built-in widget type. */

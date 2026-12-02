@@ -530,6 +530,7 @@ const TYPED_SETTINGS: Record<string, readonly string[]> = {
     sources: ['series'],
     stacked: ['series'],
     rows: ['table'],
+    wrap: ['list'],
 };
 
 /** A `measure` of the aggregates of a list: `count`, or the `sum:` of a field of its `sum`. */

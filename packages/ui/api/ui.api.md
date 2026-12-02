@@ -1555,7 +1555,7 @@ export interface StatProps {
     label?: ReactNode;
     target?: number | null | undefined;
     tone?: Tone | undefined;
-    value?: number | string | undefined;
+    value?: number | string | null | undefined;
 }
 
 // @public
@@ -1814,6 +1814,7 @@ export interface TileProps {
     // (undocumented)
     className?: string | undefined;
     description?: ReactNode;
+    descriptionLines?: number | 'all';
     external?: boolean;
     href?: string | undefined;
     icon?: IconComponent | undefined;
