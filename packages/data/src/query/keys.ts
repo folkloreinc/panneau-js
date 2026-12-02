@@ -60,7 +60,7 @@ export const queryKeys = {
      */
     widget: (
         widget: string,
-        { page = HOME_PAGE, resource, query = {}, period }: WidgetKeyOptions = {},
+        { page = HOME_PAGE, resource, query = {}, period, params }: WidgetKeyOptions = {},
     ) =>
         [
             'panneau',
@@ -76,10 +76,17 @@ export const queryKeys = {
                               ...(query.q !== undefined && { q: query.q }),
                           },
                       }
-                    : { page }),
+                    : {
+                          page,
+                          ...(params !== undefined &&
+                              Object.keys(params).length > 0 && { params: { ...params } }),
+                      }),
                 ...(period !== undefined && { period }),
             },
         ] as const,
+    /** A dashboard page with params, for their values (decision 0120), under the dashboard. */
+    dashboardPage: (page: string, params: Readonly<Record<string, string>> = {}) =>
+        ['panneau', 'dashboard', 'pages', page, { ...params }] as const,
     actionRuns: () => ['panneau', 'actions', 'runs'] as const,
     actionRun: (id: string) => ['panneau', 'actions', 'runs', id] as const,
 };

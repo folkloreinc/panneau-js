@@ -11,7 +11,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type DefinitionInput, type Widget, validateDefinition } from '@panneau/protocol';
-import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
+import { type MockPage, type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 
 import {
     ACTIVITY_WIDGETS,
@@ -37,6 +37,10 @@ interface DashboardStoryProps {
     activity?: Widget[];
     /** The page of the dashboard: the home page without it. */
     page?: string;
+    /** The values of the page's params, from its path (decision 0120). */
+    params?: Record<string, string>;
+    /** What the dashboard pages with params answer (decision 0120). */
+    pages?: Record<string, MockPage>;
     data?: Record<string, MockWidget>;
     /** Requests never answer: every widget loads. */
     pending?: boolean;
@@ -49,6 +53,8 @@ function DashboardStory({
     widgets = DASHBOARD_WIDGETS,
     activity = ACTIVITY_WIDGETS,
     page,
+    params,
+    pages,
     data = DASHBOARD_DATA,
     pending = false,
     definition: createDefinition,
@@ -60,6 +66,7 @@ function DashboardStory({
             definition,
             items: items?.() ?? DASHBOARD_ITEMS,
             widgets: data,
+            ...(pages !== undefined && { pages }),
         });
         const parsed = validateDefinition(definition);
         if (!parsed.success) {
@@ -81,6 +88,7 @@ function DashboardStory({
                     definition={state.definition}
                     basePath="/panneau"
                     {...(page !== undefined && { page })}
+                    {...(params !== undefined && { params })}
                 />
             </DataAdapterProvider>
         </QueryClientProvider>
@@ -275,6 +283,60 @@ export const DashboardPage: Story = {
                 name: 'Entries per week',
             }),
         ).toBeInTheDocument();
+    },
+};
+
+/** A dashboard page about one entry, with its param in the path, and the title of the entry. */
+const entryPage = () => {
+    const definition = createDashboardDefinition();
+    definition.pages = {
+        ...definition.pages,
+        'entry-stats': {
+            component: 'dashboard',
+            label: 'Entry',
+            params: ['entry'],
+            widgets: [
+                { id: 'views', type: 'stat', label: 'Views' },
+                { id: 'readers', type: 'stat', label: 'Readers' },
+            ],
+        },
+    };
+    return definition;
+};
+
+/**
+ * A dashboard page with params (decision 0120): the backend resolves the entry of its path, gives
+ * its title, and its widgets get the param.
+ */
+export const PageWithParams: Story = {
+    args: {
+        page: 'entry-stats',
+        params: { entry: '12' },
+        definition: entryPage,
+        pages: { 'entry-stats': ({ params }) => ({ title: `Stats: entry ${params.entry}` }) },
+        data: {
+            views: ({ params }) => ({ value: Number(params.entry) * 100 }),
+            readers: ({ params }) => ({ value: Number(params.entry) * 7 }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        await expect(
+            await within(canvasElement).findByRole('heading', {
+                level: 1,
+                name: 'Stats: entry 12',
+            }),
+        ).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'views').findByText('1,200')).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'readers').findByText('84')).toBeVisible();
+    },
+};
+
+/** While the backend resolves the params of a page: a skeleton of its title. */
+export const PageWithParamsLoading: Story = {
+    args: { page: 'entry-stats', params: { entry: '12' }, definition: entryPage, pending: true },
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
+        await expect(within(canvasElement).getByRole('status')).toBeInTheDocument();
     },
 };
 

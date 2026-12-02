@@ -27,10 +27,12 @@ export {
     useSearch,
     useUpdateItem,
     useWidgetData,
+    useDashboardPage,
 } from './hooks';
 export { type SearchKeyOptions, type WidgetKeyOptions, queryKeys } from './keys';
 export {
     type DataQueryOptions,
+    dashboardPageQueryOptions,
     definitionQueryOptions,
     itemPreviewQueryOptions,
     resourceAggregateQueryOptions,

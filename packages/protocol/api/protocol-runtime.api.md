@@ -82,6 +82,9 @@ export interface AggregateRequest {
 export type AggregateWidgetType = 'stat' | 'series' | 'breakdown';
 
 // @public
+export function appendPageParams(query: URLSearchParams, params: Readonly<Record<string, string>> | undefined): URLSearchParams;
+
+// @public
 export const AUTH_ERROR_CODES: readonly ["provider", "email", "domain", "access"];
 
 // @public
@@ -330,6 +333,9 @@ export function getMediaLibraries(definition: MediaLibrariesDefinition | null, f
 export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'>): NestedShape | null;
 
 // @public
+export function getOpenPage(open: unknown): string | null;
+
+// @public
 export function getPathSteps(fields: readonly Field[], path: string): PathStep[];
 
 // @public
@@ -551,10 +557,16 @@ export function nextPeriod(start: string, period: WidgetSeriesPeriod): string;
 export function normalizePostalCode(code: string, country?: string | null): string;
 
 // @public
+export const OPEN_PAGE_PREFIX = "page:";
+
+// @public
 export const OVERVIEW_PERIODS: readonly ["7d", "30d", "90d", "month", "year"];
 
 // @public (undocumented)
 export type OverviewPeriodOption = (typeof OVERVIEW_PERIODS)[number];
+
+// @public
+export const PAGE_PARAM_MAX_LENGTH = 255;
 
 // @public
 export function parseAggregateGroup(value: string): AggregateGroup | null;
@@ -631,6 +643,9 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readPageParams(query: URLSearchParams): Record<string, string> | null;
+
+// @public
 export function readPeriodOption(value: string | null | undefined, period: PeriodLike): OverviewPeriodOption | null;
 
 // @public
@@ -659,6 +674,7 @@ export type ReadWidgetDataQueryResult = {
     resource?: undefined;
     query?: undefined;
     period: WidgetPeriod | null;
+    params: Record<string, string>;
     errors?: undefined;
 } | {
     resource: string;
@@ -873,6 +889,7 @@ export interface WidgetChange {
 // @public
 export interface WidgetDataRequest {
     page?: string;
+    params?: Readonly<Record<string, string>>;
     period?: WidgetPeriod;
     query?: WidgetListQuery;
     resource?: string;

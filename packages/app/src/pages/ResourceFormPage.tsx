@@ -213,7 +213,7 @@ export function ResourceFormPage({
                         resource: resource.id,
                         id: saved.id,
                         title: getItemTitle(saved, resource.itemTitle, definition.locale),
-                        href: getItemPath(resource, saved, basePath),
+                        href: getItemPath(resource, saved, basePath, '', definition),
                     });
                     navigate(listHref, { replace: true });
                 }

@@ -1711,6 +1711,9 @@ export interface AggregateRequest {
 // @public
 export type AggregateWidgetType = 'stat' | 'series' | 'breakdown';
 
+// @public
+export function appendPageParams(query: URLSearchParams, params: Readonly<Record<string, string>> | undefined): URLSearchParams;
+
 // @public (undocumented)
 export const Auth: z.ZodObject<{
     mode: z.ZodEnum<{
@@ -2325,6 +2328,14 @@ export type CursorPagination = z.infer<typeof CursorPagination>;
 
 // @public
 export const DASHBOARD_COMPONENT = "dashboard";
+
+// @public (undocumented)
+export const DashboardPageResponse: z.ZodObject<{
+    title: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, z.core.$loose>;
+
+// @public (undocumented)
+export type DashboardPageResponse = z.infer<typeof DashboardPageResponse>;
 
 // @public
 export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
@@ -4471,6 +4482,9 @@ export function getMediaLibraries(definition: MediaLibrariesDefinition | null, f
 
 // @public
 export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'>): NestedShape | null;
+
+// @public
+export function getOpenPage(open: unknown): string | null;
 
 // @public
 export function getPathSteps(fields: readonly Field[], path: string): PathStep[];
@@ -10932,6 +10946,9 @@ export const namedSchemas: {
             duration: z.ZodOptional<z.ZodNumber>;
         }, z.core.$loose>;
     }, z.core.$loose>;
+    DashboardPageResponse: z.ZodObject<{
+        title: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, z.core.$loose>;
     LocationValue: z.ZodObject<{
         lat: z.ZodNumber;
         lng: z.ZodNumber;
@@ -13131,6 +13148,9 @@ export function nextPeriod(start: string, period: WidgetSeriesPeriod): string;
 // @public
 export function normalizePostalCode(code: string, country?: string | null): string;
 
+// @public
+export const OPEN_PAGE_PREFIX = "page:";
+
 // @public (undocumented)
 const Option_2: z.ZodObject<{
     value: z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>;
@@ -13451,6 +13471,9 @@ export const Page: z.ZodObject<{
 // @public (undocumented)
 export type Page = z.infer<typeof Page>;
 
+// @public
+export const PAGE_PARAM_MAX_LENGTH = 255;
+
 // @public (undocumented)
 export const Pagination: z.ZodObject<{
     page: z.ZodNumber;
@@ -13578,6 +13601,9 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readPageParams(query: URLSearchParams): Record<string, string> | null;
+
+// @public
 export function readPeriodOption(value: string | null | undefined, period: PeriodLike): OverviewPeriodOption | null;
 
 // @public
@@ -13606,6 +13632,7 @@ export type ReadWidgetDataQueryResult = {
     resource?: undefined;
     query?: undefined;
     period: WidgetPeriod | null;
+    params: Record<string, string>;
     errors?: undefined;
 } | {
     resource: string;
@@ -17578,6 +17605,7 @@ export interface WidgetChange {
 // @public
 export interface WidgetDataRequest {
     page?: string;
+    params?: Readonly<Record<string, string>>;
     period?: WidgetPeriod;
     query?: WidgetListQuery;
     resource?: string;

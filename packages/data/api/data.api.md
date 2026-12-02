@@ -13,6 +13,7 @@ import type { ConnectionTokenRequest } from '@panneau/protocol';
 import type { ConnectionTokenResponse } from '@panneau/protocol';
 import type { ContextOption } from '@panneau/protocol';
 import type { ContextValues } from '@panneau/protocol';
+import type { DashboardPageResponse } from '@panneau/protocol';
 import type { Definition } from '@panneau/protocol';
 import type { EmbedValue } from '@panneau/protocol';
 import type { FieldCheckRequest } from '@panneau/protocol';
@@ -102,6 +103,9 @@ export interface DataAdapter {
     getContextOptions?(name: string, options?: RequestOptions & {
         q?: string;
     }): Promise<ContextOption[]>;
+    getDashboardPage?(page: string, options?: RequestOptions & {
+        params?: Readonly<Record<string, string>>;
+    }): Promise<DashboardPageResponse>;
     getDefinition(options?: RequestOptions): Promise<Definition>;
     getResourceAggregate?(resource: string, request: AggregateRequest, options?: RequestOptions): Promise<unknown>;
     getSession(options?: RequestOptions): Promise<Session>;

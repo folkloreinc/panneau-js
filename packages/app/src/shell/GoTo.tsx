@@ -175,7 +175,7 @@ export function GoTo({
                             icon: resource.icon !== undefined ? getNamedIcon(resource.icon) : Clock,
                             // Without its abilities (recorded before they were kept), the show
                             // route, which goes to the form once the item says it can be updated
-                            href: getItemPath(resource, entry, basePath),
+                            href: getItemPath(resource, entry, basePath, '', definition),
                         },
                     ]
                   : [];
@@ -362,7 +362,7 @@ export function GoTo({
                                       : undefined,
                               imageUrl: imageOf(item, resource),
                               icon,
-                              href: getItemPath(resource, item, basePath),
+                              href: getItemPath(resource, item, basePath, '', definition),
                           })),
                           ...more,
                       ],
