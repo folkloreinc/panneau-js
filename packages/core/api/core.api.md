@@ -684,6 +684,10 @@ export type SubmitResult = {
 } | {
     status: 'error';
     error: unknown;
+}
+/** A `reset()` came while the submit waited for the work that holds the form. */
+| {
+    status: 'cancelled';
 };
 
 export { Theme }

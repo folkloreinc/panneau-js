@@ -68,7 +68,9 @@ export type SubmitResult =
     | { status: 'submitted'; result: unknown }
     | { status: 'invalid'; errors: Record<string, string[]> }
     | { status: 'conflict'; current: Item | null }
-    | { status: 'error'; error: unknown };
+    | { status: 'error'; error: unknown }
+    /** A `reset()` came while the submit waited for the work that holds the form. */
+    | { status: 'cancelled' };
 
 export interface FormOptions {
     /** The fields of the form, as resolved by `resolveForm()`. */
@@ -163,7 +165,10 @@ export interface Form {
     moveErrors(base: string, mapping: readonly (number | null)[]): void;
     /** Validates, then calls `onSubmit`. */
     submit(): Promise<SubmitResult>;
-    /** Starts over from new values (or the initial ones), and a new version. */
+    /**
+     * Starts over from new values (or the initial ones), and a new version. A submit still waiting
+     * for the work that holds the form is cancelled: it gives `{ status: 'cancelled' }`.
+     */
     reset(values?: Values, version?: string | null): void;
     /**
      * Takes the item as the backend has it now, such as after a refetch. When its version differs
@@ -294,10 +299,11 @@ export function createForm(options: FormOptions): Form {
     let error: unknown = null;
     let submitCount = 0;
     let pending: Promise<SubmitResult> | null = null;
-    // The work that holds the form, and the submits that wait for it to end
+    // The work that holds the form, and the submits that wait for it to end: each one is told
+    // whether to go on (released) or not (reset)
     const holds = new Map<symbol, string>();
     let held: readonly string[] = [];
-    const waiting = new Set<() => void>();
+    const waiting = new Set<(proceed: boolean) => void>();
     // The values with a list in the order `moveErrors()` gave: the next change compares to them
     let moved: Values | null = null;
 
@@ -374,6 +380,13 @@ export function createForm(options: FormOptions): Form {
     const fieldNames = () => current.fields.map((field) => field.name);
 
     const reset = (values?: Values, nextVersion?: string | null) => {
+        // A submit waiting for the holds was about the values that this reset replaces
+        const cancelled = [...waiting];
+        if (cancelled.length > 0) {
+            waiting.clear();
+            pending = null;
+            cancelled.forEach((resume) => resume(false));
+        }
         if (nextVersion !== undefined) {
             version = nextVersion;
         }
@@ -394,16 +407,19 @@ export function createForm(options: FormOptions): Form {
         update();
     };
 
-    /** Waits until nothing holds the form, in the `submitting` status. */
-    const whenReleased = async (): Promise<void> => {
+    /**
+     * Waits until nothing holds the form, in the `submitting` status. Gives `false` when a reset
+     * came first.
+     */
+    const whenReleased = async (): Promise<boolean> => {
         if (holds.size === 0) {
-            return;
+            return true;
         }
         status = 'submitting';
         conflict = null;
         error = null;
         update();
-        await new Promise<void>((done) => waiting.add(done));
+        return new Promise<boolean>((done) => waiting.add(done));
     };
 
     const runSubmit = async (): Promise<SubmitResult> => {
@@ -551,7 +567,7 @@ export function createForm(options: FormOptions): Form {
                 if (holds.size === 0) {
                     const resumed = [...waiting];
                     waiting.clear();
-                    resumed.forEach((resume) => resume());
+                    resumed.forEach((resume) => resume(true));
                 }
             };
         },
@@ -584,13 +600,24 @@ export function createForm(options: FormOptions): Form {
             update();
         },
         submit() {
+            if (pending !== null) {
+                return pending;
+            }
             // Without holds, the submit starts now: its status shows at once.
-            pending ??= (holds.size > 0 ? whenReleased().then(runSubmit) : runSubmit()).finally(
-                () => {
+            const started: Promise<SubmitResult> =
+                holds.size > 0
+                    ? whenReleased().then((proceed) =>
+                          proceed ? runSubmit() : { status: 'cancelled' as const },
+                      )
+                    : runSubmit();
+            const tracked = started.finally(() => {
+                // A reset may have let a new submit start meanwhile
+                if (pending === tracked) {
                     pending = null;
-                },
-            );
-            return pending;
+                }
+            });
+            pending = tracked;
+            return tracked;
         },
         reset,
         refresh(item) {

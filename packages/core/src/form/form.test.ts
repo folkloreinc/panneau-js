@@ -619,6 +619,28 @@ describe('createForm', () => {
             expect(onSubmit).toHaveBeenCalledTimes(1);
             expect(form.getState().held).toEqual([]);
         });
+
+        it('cancels a submit that waits for the holds when the form is reset', async () => {
+            const onSubmit = vi.fn();
+            const form = setup({ onSubmit });
+            const release = form.hold('seo');
+            const submitted = form.submit();
+            await Promise.resolve();
+            expect(form.getState().status).toBe('submitting');
+
+            form.reset();
+            expect(form.getState().status).toBe('idle');
+            await expect(submitted).resolves.toEqual({ status: 'cancelled' });
+
+            // The release doesn't save the values that the reset brought back, and a new submit
+            // waits for the hold again
+            const again = form.submit();
+            release();
+            await again;
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+            await Promise.resolve();
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+        });
     });
 });
 

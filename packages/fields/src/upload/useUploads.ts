@@ -19,7 +19,10 @@ export interface UseUploadsOptions {
 export interface UseUploadsResult {
     /** The files being uploaded. */
     items: readonly UploadItem[];
-    /** Whether a file is being sent: uploading, or completing with the backend. */
+    /**
+     * Whether a file is still to be sent: uploading, paused, or completing with the backend. A
+     * failed file isn't: it waits for a retry or a removal.
+     */
     sending: boolean;
     add: (files: Iterable<File>) => void;
     pause: (id: string) => void;
@@ -80,7 +83,8 @@ export function useUploads(options: UseUploadsOptions): UseUploadsResult {
 
     return {
         items,
-        sending: items.some((item) => item.status === 'uploading' || item.status === 'completing'),
+        // A paused file isn't sent yet: saving now would leave it out
+        sending: items.some((item) => item.status !== 'failed'),
         add(files) {
             for (const file of files) {
                 const rejection = rejects(file, latest.current);
