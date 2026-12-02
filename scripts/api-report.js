@@ -15,6 +15,12 @@
 // entry points of a package share one TypeScript program: building one for each entry point made
 // the check of @panneau/fields (18 entry points) about ten times slower.
 //
+// A public signature that uses a type its entry point doesn't export is an `ae-forgotten-export`
+// warning, which fails the check, unless another entry point of the package exports a type of that
+// name: users can import it from there (`FieldProps` from `@panneau/fields` in the reports of its
+// field subpaths), and re-exporting it from every subpath would only repeat it. See "API reports"
+// in docs/packages.md.
+//
 // Packages with CSS Modules also get api/<name>.classes.md: the stable class names their
 // stylesheets produce (decision 0024), which projects can target, so renaming one shows in review.
 import { CompilerState, Extractor, ExtractorConfig } from '@microsoft/api-extractor';
@@ -80,6 +86,29 @@ for (const { types } of entryPoints) {
 }
 /** One TypeScript program for every entry point of the package. */
 let compilerState;
+/** The names that each entry point exports, by the path of its declarations. */
+let exportedNames;
+
+/** The names that the entry points of the package export, from the shared program. */
+function readExportedNames(program) {
+    const checker = program.getTypeChecker();
+    return new Map(
+        entryPoints.map(({ types }) => {
+            const sourceFile = program.getSourceFile(types);
+            const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+            const names = moduleSymbol
+                ? checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name)
+                : [];
+            return [types, new Set(names)];
+        }),
+    );
+}
+
+/** Whether an entry point of the package other than `types` exports `name`. */
+function isExportedBySibling(name, types) {
+    return [...exportedNames].some(([other, names]) => other !== types && names.has(name));
+}
+
 for (const { types, report } of entryPoints) {
     const config = ExtractorConfig.prepare({
         configObject: {
@@ -94,6 +123,7 @@ for (const { types, report } of entryPoints) {
     compilerState ??= CompilerState.create(config, {
         additionalEntryPoints: entryPoints.map((entry) => entry.types),
     });
+    exportedNames ??= readExportedNames(compilerState.program);
     const result = Extractor.invoke(config, {
         compilerState,
         localBuild: !options.check,
@@ -102,6 +132,12 @@ for (const { types, report } of entryPoints) {
             if (message.messageId === 'console-compiler-version-notice') {
                 message.handled = versionNoticeShown;
                 versionNoticeShown = true;
+            }
+            if (message.messageId === 'ae-forgotten-export') {
+                const name = /The symbol "([^"]+)"/.exec(message.text)?.[1];
+                if (name !== undefined && isExportedBySibling(name, types)) {
+                    message.logLevel = 'none';
+                }
             }
         },
     });

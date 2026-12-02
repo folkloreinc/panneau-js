@@ -1,17 +1,18 @@
-import { formatMoney } from '@panneau/fields/money';
+import { formsMessages as messages } from '@panneau/intl';
 import type { Field, RuleFailure } from '@panneau/protocol';
-import { getNestedShape } from '@panneau/protocol/runtime';
+import { getNestedShape, getPathSteps } from '@panneau/protocol/runtime';
 import { usePanneauIntl } from '@panneau/ui';
 
-import { messages } from './messages';
-import { getPathSteps } from './paths';
+import { formatMoney } from '../money/money';
 
 const COUNTED = new Set(['relation', 'media', 'select', 'country']);
 
 /**
- * Translates the failures of the portable rules with react-intl, for `formatError`. `min` and
- * `max` say "characters" for texts and "items" for lists, from the field at the path, and `crop`
- * names its ratios. A rule's own `message` wins.
+ * Translates the failures of the portable rules with react-intl, for the `formatError` of a form
+ * or of `ListView`: the one place that turns a failure into a message (`panneau.forms.rule.*` of
+ * `@panneau/intl`). `min` and `max` say "characters" for texts and "items" for lists, from the
+ * field at the path, and amounts of money are formatted in its currency. `crop` names its ratios.
+ * A rule's own `message` wins.
  */
 export function useFormatRuleFailure(
     fields: readonly Field[],

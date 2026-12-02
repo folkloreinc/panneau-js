@@ -50,10 +50,10 @@ export function DataAdapterProvider(input: DataAdapterProviderProps): JSX.Elemen
 
 // @public (undocumented)
 export interface DataAdapterProviderProps {
-    // Warning: (ae-forgotten-export) The symbol "DataAdapter" needs to be exported by the entry point index.d.ts
     adapter: DataAdapter;
     // (undocumented)
     children?: ReactNode;
+    context?: string;
 }
 
 // @public
@@ -62,7 +62,7 @@ export type DataQueryOptions<TData, TKey extends QueryKey> = UseQueryOptions<TDa
 };
 
 // @public
-export function definitionQueryOptions(adapter: DataAdapter): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>>;
+export function definitionQueryOptions(adapter: DataAdapter, context?: string): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>>;
 
 // @public
 export function invalidateActionResult(client: QueryClient, resource: string, result: ActionResult, selection?: Selection_2): Promise<void>;
@@ -70,8 +70,6 @@ export function invalidateActionResult(client: QueryClient, resource: string, re
 // @public
 export function isRunFinished(run: ActionRun): boolean;
 
-// Warning: (ae-forgotten-export) The symbol "Values" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, id: string, values?: Values): DataQueryOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>;
 
@@ -81,7 +79,7 @@ export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<UseQ
 // @public
 export const queryKeys: {
     all: readonly ["panneau"];
-    definition: () => readonly ["panneau", "definition"];
+    definition: (context?: string) => readonly ["panneau", "definition"] | readonly ["panneau", "definition", string];
     resource: (resource: string) => readonly ["panneau", "resources", string];
     lists: (resource: string) => readonly ["panneau", "resources", string, "list"];
     list: (resource: string, query?: ListQuery) => readonly ["panneau", "resources", string, "list", ListQuery];
@@ -201,8 +199,6 @@ export function useResourceItem(resource: string, id: string | null | undefined,
 // @public
 export function useResourceList(resource: string, query?: ListQuery, options?: QueryHookOptions<ListResponse, ReturnType<typeof queryKeys.list>>): UseQueryResult<ListResponse>;
 
-// Warning: (ae-forgotten-export) The symbol "ActionResponse" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function useRunAction(resource: string): UseMutationResult<ActionResponse, Error, RunActionVariables>;
 

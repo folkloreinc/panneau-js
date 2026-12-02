@@ -29,8 +29,6 @@ export interface CountryChoicesOptions {
 // @public
 export function CountryField(props: CountryFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface CountryFieldBaseProps extends Omit<FieldProps<never>, 'value' | 'onChange'> {
     // (undocumented)
@@ -41,8 +39,6 @@ export interface CountryFieldBaseProps extends Omit<FieldProps<never>, 'value' |
     preferred?: readonly string[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function CountryFieldEntry(props: FieldEntryProps): JSX.Element;
 

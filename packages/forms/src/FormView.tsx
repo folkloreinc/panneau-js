@@ -32,7 +32,7 @@ import {
     type RelationSource,
     type RevealRegistry,
     type UploadSource,
-    builtInFields,
+    useFieldsContext,
 } from '@panneau/fields';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import {
@@ -125,7 +125,10 @@ export interface FormViewProps {
      * `FieldsProvider`.
      */
     checkSource?: FieldCheckSource | null;
-    /** Field entries by type, over the built-in ones and those of the plugins. */
+    /**
+     * Field entries by type, over those of a parent `FieldsProvider`, of the plugins and the
+     * built-in ones, in this order (decision 0097).
+     */
     components?: Readonly<Record<string, FieldEntry>>;
     /**
      * Panels of the sidebar, by name, over the built-in ones and those of plugins: the app gives
@@ -455,6 +458,7 @@ export function FormView({
     const toasts = useToast();
     const { definition } = usePanneau();
     const plugins = usePlugins();
+    const { components: providedComponents } = useFieldsContext();
     // Slices of the form state, so that a keystroke doesn't render the whole form again: fields
     // subscribe to their own (`FormBinding`)
     const dirty = useFormSelector(form, (state) => state.dirty);
@@ -536,8 +540,12 @@ export function FormView({
     // Beside the form, the `save` and `errors` panels take the place of the footer and of the
     // summary at the top (decision 0075)
     const hasPanel = (name: string) => sidebar.some((node) => node.panel === name);
+    // The plugins' entries, under those of a parent `FieldsProvider` and of the form: one order
+    // inside and outside forms (#556). `DefinitionField` falls back to the built-in ones.
     const entries: Record<string, FieldEntry> = Object.fromEntries(
-        getEntries(plugins, 'fields', { builtIn: builtInFields, overrides: components }),
+        getEntries(plugins, 'fields', {
+            overrides: { ...providedComponents, ...components },
+        }),
     );
 
     const handle = (result: SubmitResult | null) => {

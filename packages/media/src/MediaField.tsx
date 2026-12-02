@@ -290,9 +290,20 @@ export function MediaField(props: MediaFieldProps) {
     // A field without transforms has no editor, and its values keep none (decision 0087).
     const keepsTransforms = imageOptions?.transforms !== false;
     const editable = imageOptions !== null && keepsTransforms;
-    const media = toMediaReferences(props.value, itemTitle).map((reference) =>
-        keepsTransforms ? reference : withoutTransform(reference),
+    // What reading processing media again learned, by library and id: shown over the references
+    // of the value while they are still processing there. It is never written into the value,
+    // which would make the form dirty although the user changed nothing. The value itself stays
+    // controlled: this is only what the field displays.
+    const [processed, setProcessed] = useState<ReadonlyMap<string, MediaReference>>(
+        () => new Map(),
     );
+    const media = toMediaReferences(props.value, itemTitle).map((value) => {
+        const reference = keepsTransforms ? value : withoutTransform(value);
+        const fresh = isProcessing(reference)
+            ? processed.get(keyOf(reference, resource))
+            : undefined;
+        return fresh !== undefined ? { ...reference, ...fresh } : reference;
+    });
     const enabled = disabled !== true && readOnly !== true;
     const canUpload = adapter !== null && enabled;
     const canPick = sources.length > 0 && enabled;
@@ -363,19 +374,22 @@ export function MediaField(props: MediaFieldProps) {
     };
 
     useMediaRefresh(media, resource, adapter, refreshInterval, (refreshed) =>
-        set(
-            latest.current.map((reference) => {
-                const item = refreshed.find(
-                    (candidate) =>
-                        candidate.item.id === reference.id &&
-                        candidate.resource === (reference.resource ?? resource),
-                )?.item;
-                const fresh = item !== undefined ? toMediaReference(item, itemTitle) : null;
-                return fresh !== null
-                    ? { ...reference, ...fresh, transform: reference.transform }
-                    : reference;
-            }),
-        ),
+        setProcessed((current) => {
+            const next = new Map(current);
+            for (const { resource: library, item } of refreshed) {
+                const fresh = toMediaReference(item, itemTitle);
+                if (fresh !== null) {
+                    // Only what the library knows of the media: the value keeps its transform.
+                    const { id, label, media: info } = fresh;
+                    next.set(keyOf({ id, resource: library }, resource), {
+                        id,
+                        ...(label !== undefined ? { label } : {}),
+                        ...(info !== undefined ? { media: info } : {}),
+                    });
+                }
+            }
+            return next;
+        }),
     );
 
     const upload = useUploads({

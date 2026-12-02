@@ -11,13 +11,9 @@ import { ReactNode } from 'react';
 // @public
 export function TextField(input: TextFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function TextFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface TextFieldProps extends FieldProps<string> {
     // (undocumented)

@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Field } from '@panneau/protocol';
-
-import { describePath } from './describe';
-import { getFieldAtPath, getPathSteps } from './paths';
+import { getPathSteps } from './paths';
+import type { Field } from './schemas/field';
 
 const FIELDS: Field[] = [
     { name: 'title', type: 'text', label: 'Title', localized: true },
@@ -34,8 +32,8 @@ describe('paths', () => {
             ['blocks', 2, undefined],
             ['body', undefined, 'fr'],
         ]);
-        expect(getFieldAtPath(FIELDS, 'seo.title')?.type).toBe('text');
-        expect(getFieldAtPath(FIELDS, 'nope')).toBeUndefined();
+        expect(getPathSteps(FIELDS, 'seo.title').at(-1)?.field.type).toBe('text');
+        expect(getPathSteps(FIELDS, 'nope')).toEqual([]);
     });
 
     it('follows the items of compound fields with multiple', () => {
@@ -58,32 +56,22 @@ describe('paths', () => {
             {
                 name: 'blocks',
                 type: 'repeater',
-                label: 'Blocks',
                 types: [
-                    {
-                        id: 'quote',
-                        label: 'Quote',
-                        fields: [{ name: 'body', type: 'text', label: 'Quote' }],
-                    },
+                    { id: 'quote', label: 'Quote', fields: [{ name: 'body', type: 'text' }] },
                     {
                         id: 'text',
                         label: 'Text',
-                        fields: [
-                            { name: 'body', type: 'richtext', label: 'Body', localized: true },
-                        ],
+                        fields: [{ name: 'body', type: 'richtext', localized: true }],
                     },
                 ],
             },
         ];
-        expect(describePath(blocks, 'blocks.2.body.fr')).toBe('Blocks › 3 › Body (fr)');
-        expect(getFieldAtPath(blocks, 'blocks.2.body.fr')?.type).toBe('richtext');
-        expect(describePath(blocks, 'blocks.0.body')).toBe('Blocks › 1 › Quote');
-    });
-
-    it('describes paths with labels', () => {
-        expect(describePath(FIELDS, 'title.fr')).toBe('Title (fr)');
-        expect(describePath(FIELDS, 'blocks.2.body.en')).toBe('Blocks › 3 › Body (en)');
-        expect(describePath(FIELDS, 'seo.title')).toBe('SEO › Title');
-        expect(describePath(FIELDS, 'other.path')).toBe('other.path');
+        expect(
+            getPathSteps(blocks, 'blocks.2.body.fr').map((step) => [step.field.type, step.locale]),
+        ).toEqual([
+            ['repeater', undefined],
+            ['richtext', 'fr'],
+        ]);
+        expect(getPathSteps(blocks, 'blocks.0.body').at(-1)?.field.type).toBe('text');
     });
 });

@@ -385,6 +385,54 @@ describe('the app shell', () => {
             await waitFor(() => expect(scrollTop).toBe(0));
         });
 
+        it('gives each query of a list its own entry, whose scroll Back restores (#562)', async () => {
+            const user = userEvent.setup();
+            window.history.replaceState(null, '', '/panneau/resources/authors');
+            renderApp({
+                resources: [
+                    {
+                        ...AUTHORS,
+                        list: { filters: [{ id: 'name', type: 'text', label: 'Name' }] },
+                    },
+                ],
+            });
+            const main = screen.getByRole('main');
+            // jsdom doesn't scroll: the element keeps what it is given
+            let scrollTop = 0;
+            Object.defineProperty(main, 'scrollTop', {
+                configurable: true,
+                get: () => scrollTop,
+                set: (value: number) => {
+                    scrollTop = value;
+                },
+            });
+            await within(main).findByRole('link', { name: 'Ada' });
+            const index = () =>
+                (window.history.state as { panneauIndex?: number } | null)?.panneauIndex;
+            const before = index();
+            const length = window.history.length;
+            scrollTop = 480;
+
+            await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Zed{Enter}');
+            await waitFor(() => expect(window.location.search).toBe('?filter%5Bname%5D=Zed'));
+            expect(window.history.length).toBe(length + 1);
+            expect(index()).toBe((before ?? 0) + 1);
+            await waitFor(() =>
+                expect(within(main).queryByRole('link', { name: 'Ada' })).toBeNull(),
+            );
+            scrollTop = 40;
+
+            window.history.back();
+            await waitFor(() => expect(window.location.search).toBe(''));
+            expect(index()).toBe(before);
+            await within(main).findByRole('link', { name: 'Ada' });
+            await waitFor(() => expect(scrollTop).toBe(480));
+
+            window.history.forward();
+            await waitFor(() => expect(window.location.search).toBe('?filter%5Bname%5D=Zed'));
+            await waitFor(() => expect(scrollTop).toBe(40));
+        });
+
         it('opens the form of a new item with c (decision 0112)', async () => {
             const user = userEvent.setup();
             renderAuthors();

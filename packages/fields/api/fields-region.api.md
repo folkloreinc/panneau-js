@@ -40,13 +40,9 @@ export const REGION_FLAG_COUNTRIES: readonly string[];
 // @public
 export function RegionField(input: RegionFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function RegionFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface RegionFieldProps extends FieldProps<string> {
     // (undocumented)

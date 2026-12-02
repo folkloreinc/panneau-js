@@ -121,6 +121,28 @@ describe('LocalizedField', () => {
         expect(onChange).toHaveBeenLastCalledWith({ fr: 'Été', en: 'Summer!' });
     });
 
+    it('marks as required only the locales that the required rule names', async () => {
+        renderField(
+            <DefinitionField
+                field={{
+                    name: 'title',
+                    type: 'text',
+                    label: 'Title',
+                    localized: true,
+                    rules: [{ rule: 'required', locales: ['fr'] }],
+                }}
+                path="title"
+                value={{ fr: 'Été' }}
+                onChange={vi.fn()}
+            />,
+            { locales: ['fr', 'en'] },
+        );
+        expect(screen.getByRole('textbox', { name: 'French' })).toBeRequired();
+        // English is optional: a translation to add, not a value to fill in
+        await userEvent.click(screen.getByRole('radio', { name: 'Add a translation: English' }));
+        expect(screen.getByRole('textbox', { name: 'English' })).not.toBeRequired();
+    });
+
     it('follows the locale of the form, unless switched on its own until it changes', async () => {
         const setLocale = vi.fn();
         function Harness() {

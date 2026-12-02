@@ -1,7 +1,5 @@
 import type { Field } from '@panneau/protocol';
-import { getFieldLabel } from '@panneau/protocol/runtime';
-
-import { getPathSteps } from './paths';
+import { getFieldLabel, getPathSteps } from '@panneau/protocol/runtime';
 
 /**
  * A readable name for the value at a path, from the labels of its fields: `Blocks › 3 › Body`,

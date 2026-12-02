@@ -1,29 +1,10 @@
 import type { Field, Option } from '@panneau/protocol';
+import { getLanguage, getLocalizedValue } from '@panneau/protocol/runtime';
 
 import type { ListColumn, ListItem } from './types';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * The value of a localized field in a locale: the locale (`fr-CA`), its language (`fr`), then the
- * first filled locale. Other values are returned as they are.
- */
-export function getLocalizedValue(value: unknown, locale: string): unknown {
-    if (!isRecord(value)) {
-        return value;
-    }
-    const language = locale.split('-')[0] ?? locale;
-    const filled = (candidate: unknown) =>
-        candidate !== undefined && candidate !== null && candidate !== '';
-    if (filled(value[locale])) {
-        return value[locale];
-    }
-    if (filled(value[language])) {
-        return value[language];
-    }
-    return Object.values(value).find(filled) ?? null;
 }
 
 /**
@@ -42,7 +23,7 @@ export function getLocalizedEntries(
     const keys = [...locales, ...Object.keys(value)].filter(
         (key, index, all) => all.indexOf(key) === index,
     );
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     const first = keys.includes(locale) ? locale : keys.includes(language) ? language : null;
     const ordered = first !== null ? [first, ...keys.filter((key) => key !== first)] : keys;
     return ordered.map((key) => [key, value[key] ?? null]);

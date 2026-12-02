@@ -33,7 +33,6 @@ export interface PresignedUploads {
 // @public (undocumented)
 export interface PresignedUploadsOptions {
     baseUrl?: string;
-    // Warning: (ae-forgotten-export) The symbol "ApiError" needs to be exported by the entry point index.d.ts
     createError?: (problem: Problem, response: Response) => ApiError;
     credentials?: RequestCredentials;
     endpoint?: string;

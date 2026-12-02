@@ -58,7 +58,6 @@ export {
     createForm,
     getDefaultValues,
 } from './form/form';
-export { type RuleMessageValues, formatRuleFailure, ruleMessages } from './form/messages';
 export { getItemValues, getProblem, isItem } from './form/problem';
 export { selectErrorCount, selectErrors, selectValue, selectVisible } from './form/selectors';
 export { type FormStore, createLocalStore } from './form/store';
@@ -88,8 +87,6 @@ export {
     type MessagesLoader,
     type EntryOverrides,
     type PanneauPlugin,
-    type PluginComponent,
-    type PluginComponentKind,
     type PluginEntries,
     type PluginKind,
     type PluginKinds,

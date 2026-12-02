@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Field } from '@panneau/protocol';
 
-import { useFormatRuleFailure } from './formatError';
+import { useFormatRuleFailure } from './formatRuleFailure';
 
 const FIELDS: Field[] = [
     { name: 'title', type: 'text' },

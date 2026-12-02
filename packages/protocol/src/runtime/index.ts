@@ -12,7 +12,13 @@ export {
     isCurrencyCode,
     toMinorUnits,
 } from '../currencies';
-export { type CheckOptions, type RuleFailure, checkRules, checkValues } from '../rules';
+export {
+    type CheckOptions,
+    type RuleFailure,
+    checkRules,
+    checkValues,
+    getRequiredLocales,
+} from '../rules';
 export { evaluateCondition } from '../conditions';
 export { type NestedShape, getNestedShape, isBuiltInFieldType, isCompoundField } from '../compound';
 export {
@@ -73,6 +79,8 @@ export {
     toSearchQueryParams,
 } from '../search';
 export { getValue, isFilled } from '../values';
+export { getLanguage, getLocalizedValue } from '../localized';
+export { type PathStep, getPathSteps } from '../paths';
 export { getFieldLabel, humanizeKey, labelOrKey } from '../labels';
 export {
     type ContextValues,
@@ -83,7 +91,9 @@ export {
 export { isProblem } from '../problem';
 export { type PartialTheme, mergeThemes } from '../themes';
 export {
+    type DashboardsOf,
     type ReadWidgetDataQueryResult,
+    type SummariesOf,
     type WidgetDataRequest,
     type WidgetListQuery,
     DASHBOARD_COMPONENT,
@@ -104,6 +114,7 @@ export {
     type WidgetAggregateRole,
     type WidgetChange,
     type WidgetGoodWhen,
+    type WidgetLike,
     type WidgetResource,
     type WidgetSeriesPeriod,
     type WidgetSource,

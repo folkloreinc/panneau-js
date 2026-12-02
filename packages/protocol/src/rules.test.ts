@@ -534,12 +534,77 @@ describe('checkValues', () => {
         ]);
     });
 
+    it('checks the sub-fields of each locale of a localized group or repeater', () => {
+        const fields: Field[] = [
+            {
+                name: 'seo',
+                type: 'group',
+                localized: true,
+                fields: [{ name: 'title', type: 'text', rules: [{ rule: 'required' }] }],
+            },
+            {
+                name: 'gallery',
+                type: 'repeater',
+                localized: true,
+                fields: [{ name: 'caption', type: 'text', rules: [{ rule: 'max', value: 5 }] }],
+            },
+            {
+                name: 'blocks',
+                type: 'repeater',
+                localized: true,
+                types: [
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [{ name: 'body', type: 'text', rules: [{ rule: 'required' }] }],
+                    },
+                ],
+            },
+        ];
+        const failures = checkValues(
+            fields,
+            {
+                seo: { fr: { title: 'Bonjour' }, en: { title: '' } },
+                gallery: { fr: [{ caption: 'Court' }, { caption: 'Trop long' }], en: [] },
+                blocks: { fr: [{ type: 'text', body: '' }], en: [{ type: 'text', body: 'Hi' }] },
+            },
+            { locales: ['fr', 'en'] },
+        );
+        expect(failures).toEqual({
+            'seo.en.title': [{ rule: 'required' }],
+            'gallery.fr.1.caption': [{ rule: 'max', value: 5 }],
+            'blocks.fr.0.body': [{ rule: 'required' }],
+        });
+    });
+
     it('skips fields hidden by visibleWhen', () => {
         const values = { title: { fr: 'Bonjour' }, status: 'draft' };
         expect(checkValues(pagesFields(), values)).toEqual({});
         expect(Object.keys(checkValues(pagesFields(), { ...values, status: 'published' }))).toEqual(
             ['published_at'],
         );
+    });
+
+    it('requires only the locales that a required rule names', () => {
+        const fields: Field[] = [
+            {
+                name: 'title',
+                type: 'text',
+                localized: true,
+                rules: [{ rule: 'required', locales: ['fr'] }],
+            },
+        ];
+        const options = { locales: ['fr', 'en'] };
+        expect(checkValues(fields, { title: { fr: 'Bonjour' } }, options)).toEqual({});
+        expect(checkValues(fields, { title: { en: 'Hello' } }, options)).toEqual({
+            'title.fr': [{ rule: 'required' }],
+        });
+        // Without the form's locales, the rule's
+        expect(checkValues(fields, { title: { en: 'Hello' } })).toEqual({
+            'title.fr': [{ rule: 'required' }],
+        });
+        // A locale the form doesn't have isn't required
+        expect(checkValues(fields, { title: { en: 'Hello' } }, { locales: ['en'] })).toEqual({});
     });
 
     it('only checks the values present in a partial update', () => {
