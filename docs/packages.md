@@ -156,7 +156,8 @@ node scripts/api-breaking.js --base origin/v5.x
 
 - The check is off while `.changeset/pre.json` exists: until 5.0.0, breaking changes are expected.
 - It runs in its own workflow, [`api-breaking.yml`](../.github/workflows/api-breaking.yml), on pull requests, again when a label or the description changes.
-- **It is an alert, not a proof of compatibility.** It reads the reports, not the behavior: a change it lets through can still break a project, and a change it flags can be safe (a type widened in a parameter). For such a false positive, a maintainer adds the `api-break-reviewed` label after reviewing the change, and the description says why, on a line that starts with `API break reviewed:`. The label counts only when someone other than the author of the pull request added it.
+- **It is an alert, not a proof of compatibility.** It reads the reports, not the behavior: a change it lets through can still break a project, and a change it flags can be safe (a type widened in a parameter). For such a false positive, a maintainer adds the `api-break-reviewed` label after reviewing the change, and the description says why, on a line that starts with `API break reviewed:`. The label counts only when someone other than the author of the pull request added it, after the last push: new commits need a new review, and the label removed and added again.
+- A moved or renamed report counts as removed: its declarations are compared with nothing.
 
 ## Porting a component from `legacy/`
 

@@ -82,11 +82,27 @@ export default defineConfig([
                     'ImportExpression > Literal.source',
                     "CallExpression[callee.name='require'] > Literal.arguments",
                     'TSExternalModuleReference > Literal.expression',
-                ].map((selector) => ({
-                    selector: `${selector}[value=/^@panneau\\u002F[^\\u002F]+\\u002Finternal$/]`,
-                    message:
-                        'The internal entry points are outside semver, for @panneau/* packages only: use the public API (see "Internal entry points" in docs/packages.md).',
-                })),
+                ]
+                    .map(
+                        (selector) =>
+                            `${selector}[value=/^@panneau\\u002F[^\\u002F]+\\u002Finternal$/]`,
+                    )
+                    .concat(
+                        // A template literal that starts with `@panneau/` and ends with
+                        // `/internal`, the name of the package written or built.
+                        [
+                            'ImportExpression > TemplateLiteral.source',
+                            "CallExpression[callee.name='require'] > TemplateLiteral.arguments",
+                        ].map(
+                            (selector) =>
+                                `${selector}:has(> TemplateElement:first-child[value.raw=/^@panneau\\u002F/]):has(> TemplateElement:last-child[value.raw=/\\u002Finternal$/])`,
+                        ),
+                    )
+                    .map((selector) => ({
+                        selector,
+                        message:
+                            'The internal entry points are outside semver, for @panneau/* packages only: use the public API (see "Internal entry points" in docs/packages.md).',
+                    })),
             ],
         },
     },

@@ -1,6 +1,6 @@
 // Fails a pull request that breaks the public API without a `major` changeset (decision 0121).
 //
-//     node scripts/api-breaking.js [--base origin/v5.x]
+//     node scripts/api-breaking.js [--base origin/v5.x] [--root <repository>]
 //
 // It compares the reports of `packages/*/api/` with those of the base branch:
 //
@@ -23,6 +23,8 @@
 //
 //     API_BREAK_LABELED=true        the pull request has the label
 //     API_BREAK_LABELED_BY=<login>  who added it last
+//     API_BREAK_LABELED_AT=<date>   when they added it
+//     HEAD_PUSHED_AT=<date>         when the head commit was pushed: a label added before counts not
 //     PR_AUTHOR=<login>             the author of the pull request
 //     PR_BODY=<text>                its description
 //
@@ -35,29 +37,57 @@ import { parseArgs } from 'node:util';
 
 import { parseMessagesReport } from './messages-report.js';
 
-const root = resolve(import.meta.dirname, '..');
-
-/** The TypeScript of an API report, without its imports and comments. */
+/**
+ * The TypeScript of an API report, without its imports and comments. A report without its `ts`
+ * block is not one: reading it as empty would let every removal through.
+ */
 function reportCode(report) {
+    if (report.trim() === '') {
+        return '';
+    }
     const match = /```ts\n([\s\S]*?)\n```/.exec(report);
-    return (match?.[1] ?? '')
+    if (match === null) {
+        throw new Error('An API report without its ```ts block: is it an API Extractor report?');
+    }
+    return match[1]
         .split('\n')
         .filter((line) => !/^\s*\/\//.test(line) && !/^import /.test(line))
         .join('\n');
 }
 
-/** The name and kind of a declaration, from its first line. */
+/** The first word of a top-level declaration, exported or not. */
+const DECLARATION_START =
+    /^(?:export|declare|abstract|const|let|var|function|type|interface|class|enum|namespace) /;
+
+/**
+ * The name and kind of a declaration, from its first line. `exported` is false for a declaration
+ * that API Extractor renamed (`function Text_2(…)`), exported by a later `export { Text_2 as Text }`.
+ */
 function declarationName(line) {
     const match =
-        /^export (?:declare )?(?:abstract )?(?:const )?(function|interface|type|const|let|var|class|enum|namespace) ([\w$]+)/.exec(
+        /^(export )?(?:declare )?(?:abstract )?(?:const )?(function|interface|type|const|let|var|class|enum|namespace) ([\w$]+)/.exec(
             line,
         );
     if (match !== null) {
-        return { kind: match[1], name: match[2] };
+        return { kind: match[2], name: match[3], exported: match[1] !== undefined };
     }
-    // A re-export of an external type: `export { DialogTrigger as PopoverTrigger }`.
-    const reexport = /^export \{ ([\w$]+)(?: as ([\w$]+))? \}/.exec(line);
-    return reexport === null ? undefined : { kind: 'export', name: reexport[2] ?? reexport[1] };
+    return undefined;
+}
+
+/** The names of an `export { A as B, C }` line: `[local, exported]` pairs. */
+function reexports(line) {
+    const match = /^export \{([^}]*)\}/.exec(line);
+    if (match === null) {
+        return undefined;
+    }
+    return match[1]
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part !== '')
+        .map((part) => {
+            const [local, exported = local] = part.split(/\s+as\s+/);
+            return [local, exported];
+        });
 }
 
 /**
@@ -91,32 +121,83 @@ function parseMembers(lines) {
     return members;
 }
 
-/** Splits an API report into its declarations, by name. Overloads share their name. */
+/** Adds a declaration under `name`; overloads share their name. */
+function addDeclaration(declarations, name, declaration) {
+    const previous = declarations.get(name);
+    declarations.set(
+        name,
+        previous === undefined
+            ? declaration
+            : { ...previous, head: `${previous.head}\n${declaration.head}` },
+    );
+}
+
+/**
+ * Splits an API report into its declarations, by exported name. A declaration that API Extractor
+ * renamed to avoid a clash (`Text_2`, re-exported as `Text`) is read under its exported name; a
+ * re-export of another module's name (`export { DialogTrigger as PopoverTrigger }`) is kept as its
+ * line.
+ */
 export function parseApiReport(report) {
+    const lines = reportCode(report).split('\n');
+    const blocks = [];
+    for (const line of lines) {
+        if (DECLARATION_START.test(line)) {
+            blocks.push([line]);
+        } else if (blocks.length > 0) {
+            blocks.at(-1).push(line);
+        }
+    }
+    const locals = new Map();
     const declarations = new Map();
-    const blocks = reportCode(report)
-        .split(/\n(?=export )/)
-        .map((block) => block.trimEnd())
-        .filter((block) => block.startsWith('export '));
-    for (const block of blocks) {
-        const lines = block.split('\n');
-        const header = declarationName(lines[0]);
+    const reexported = new Set();
+    for (const blockLines of blocks) {
+        while (blockLines.length > 1 && blockLines.at(-1).trim() === '') {
+            blockLines.pop();
+        }
+        const pairs = reexports(blockLines[0]);
+        if (pairs !== undefined) {
+            for (const [local, name] of pairs) {
+                const declaration = locals.get(local);
+                if (declaration === undefined) {
+                    addDeclaration(declarations, name, {
+                        kind: 'export',
+                        head: pairs.length === 1 ? blockLines[0] : `export { ${local} as ${name} }`,
+                        members: new Map(),
+                    });
+                    continue;
+                }
+                reexported.add(local);
+                // The head names the exported name: a rename by API Extractor alone (`Text_2` to
+                // `Text_3`) is not a change.
+                addDeclaration(declarations, name, {
+                    ...declaration,
+                    head: declaration.head.replace(
+                        new RegExp(`\\b${local.replace(/\$/g, '\\$')}\\b`),
+                        name,
+                    ),
+                });
+            }
+            continue;
+        }
+        const header = declarationName(blockLines[0]);
         if (header === undefined) {
             continue;
         }
-        const previous = declarations.get(header.name);
         const isContainer = header.kind === 'interface' || header.kind === 'class';
         const declaration = {
             kind: header.kind,
-            head: isContainer ? lines[0] : block,
-            members: isContainer ? parseMembers(lines.slice(1)) : new Map(),
+            head: isContainer ? blockLines[0] : blockLines.join('\n'),
+            members: isContainer ? parseMembers(blockLines.slice(1)) : new Map(),
         };
-        declarations.set(
-            header.name,
-            previous === undefined
-                ? declaration
-                : { ...previous, head: `${previous.head}\n${declaration.head}` },
-        );
+        addDeclaration(header.exported ? declarations : locals, header.name, declaration);
+    }
+    // A declaration that is neither exported nor re-exported is still in the report because a
+    // public signature uses it: its changes count, under its own name.
+    for (const [name, declaration] of locals) {
+        if (!reexported.has(name) && !declarations.has(name)) {
+            declarations.set(name, declaration);
+        }
     }
     return declarations;
 }
@@ -243,7 +324,7 @@ export function parseChangeset(content) {
 
 /**
  * Whether a maintainer let the breaking changes through: the label is on the pull request, someone
- * other than its author added it, and the description gives the reason.
+ * other than its author added it after the last push, and the description gives the reason.
  */
 export function overrideOf(env) {
     if (env.API_BREAK_LABELED !== 'true') {
@@ -257,6 +338,14 @@ export function overrideOf(env) {
             reason: 'the `api-break-reviewed` label counts only when someone other than the author of the pull request adds it.',
         };
     }
+    const labeledAt = Date.parse(env.API_BREAK_LABELED_AT ?? '');
+    const pushedAt = Date.parse(env.HEAD_PUSHED_AT ?? '');
+    if (Number.isNaN(labeledAt) || Number.isNaN(pushedAt) || labeledAt < pushedAt) {
+        return {
+            allowed: false,
+            reason: 'the `api-break-reviewed` label was added before the last push: a maintainer reviews the new commits, then removes and adds the label again.',
+        };
+    }
     if (!/^\s*API break reviewed:\s*\S/im.test(env.PR_BODY ?? '')) {
         return {
             allowed: false,
@@ -264,18 +353,6 @@ export function overrideOf(env) {
         };
     }
     return { allowed: true, by };
-}
-
-function git(args) {
-    return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-}
-
-function showAtBase(base, file) {
-    try {
-        return git(['show', `${base}:${file}`]);
-    } catch {
-        return undefined;
-    }
 }
 
 function format({ name, change, before, after }) {
@@ -289,53 +366,80 @@ function format({ name, change, before, after }) {
     return lines.join('\n');
 }
 
-if (process.argv[1] === import.meta.filename) {
-    const { values: options } = parseArgs({
-        options: { base: { type: 'string', default: 'origin/v5.x' } },
-    });
+/**
+ * The files that changed since `base`, with their status (`A`, `M`, `D`…). Renames are a deletion
+ * and an addition, so that a moved report is compared as removed.
+ */
+function changedFiles(git, range, pathspec, filter) {
+    return git([
+        'diff',
+        '--name-status',
+        '--no-renames',
+        ...(filter === undefined ? [] : [`--diff-filter=${filter}`]),
+        range,
+        '--',
+        pathspec,
+    ])
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => {
+            const [status, file] = line.split('\t');
+            return { status, file };
+        });
+}
+
+/**
+ * Checks the reports of the repository at `root` against `base`, and returns the exit code. `env`
+ * gives the label's state, `log` and `error` print.
+ */
+export function check({ root, base, env, log = console.log, error = console.error }) {
+    const git = (args) =>
+        execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (existsSync(resolve(root, '.changeset/pre.json'))) {
-        console.log(
+        log(
             'Pre-release mode (.changeset/pre.json): breaking changes are expected, the check is off.',
         );
-        process.exit(0);
+        return 0;
     }
-    const range = `${options.base}...HEAD`;
-    const files = git(['diff', '--name-only', range, '--', 'packages/*/api/*.md'])
-        .split('\n')
-        .filter(isCheckedReport);
+    const range = `${base}...HEAD`;
+    const mergeBase = git(['merge-base', base, 'HEAD']).trim();
+    const files = changedFiles(git, range, 'packages/*/api/*.md').filter(({ file }) =>
+        isCheckedReport(file),
+    );
     const breaking = new Map();
-    for (const file of files) {
-        const before = showAtBase(options.base, file);
-        if (before === undefined) {
+    for (const { status, file } of files) {
+        if (status === 'A') {
             continue;
         }
+        // The report existed at the base: a failure to read it is an error, not a pass.
+        const before = git(['show', `${mergeBase}:${file}`]);
         const path = resolve(root, file);
         const after = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
-        const changes = compareReports(file, before, after);
+        let changes;
+        try {
+            changes = compareReports(file, before, after);
+        } catch (cause) {
+            error(`${file}: ${cause.message}`);
+            return 1;
+        }
         if (changes.length > 0) {
             const folder = file.split('/')[1];
             const { name } = JSON.parse(
-                showAtBase(options.base, `packages/${folder}/package.json`) ?? '{}',
+                git(['show', `${mergeBase}:packages/${folder}/package.json`]),
             );
             breaking.set(file, { name, changes });
         }
     }
     if (breaking.size === 0) {
-        console.log(`No breaking change in the API reports (${files.length} changed).`);
-        process.exit(0);
+        log(`No breaking change in the API reports (${files.length} changed).`);
+        return 0;
     }
 
     const bumps = new Map();
-    for (const file of git([
-        'diff',
-        '--name-only',
-        '--diff-filter=A',
-        range,
-        '--',
-        '.changeset/*.md',
-    ])
-        .split('\n')
-        .filter((file) => file !== '' && !file.endsWith('README.md'))) {
+    for (const { file } of changedFiles(git, range, '.changeset/*.md', 'A')) {
+        if (file.endsWith('README.md')) {
+            continue;
+        }
         for (const [name, bump] of parseChangeset(readFileSync(resolve(root, file), 'utf8'))) {
             if (bump === 'major') {
                 bumps.set(name, file);
@@ -343,31 +447,41 @@ if (process.argv[1] === import.meta.filename) {
         }
     }
 
-    const override = overrideOf(process.env);
+    const override = overrideOf(env);
     let failed = false;
     for (const [file, { name, changes }] of breaking) {
         const covered = bumps.has(name);
-        console.log(
+        log(
             `${file} (${name}): ${changes.length} breaking change${changes.length > 1 ? 's' : ''}${covered ? `, with a major bump in ${bumps.get(name)}` : ''}`,
         );
-        console.log(changes.map(format).join('\n'));
+        log(changes.map(format).join('\n'));
         if (!covered) {
             failed = true;
         }
     }
     if (!failed) {
-        process.exit(0);
+        return 0;
     }
     if (override.allowed) {
-        console.log(
+        log(
             `\nNo major changeset, but ${override.by} added the api-break-reviewed label: let through.`,
         );
-        process.exit(0);
+        return 0;
     }
-    console.error(
+    error(
         '\nThese changes break the public API: add a changeset with a `major` bump of each package above (`npx changeset`), or undo them.' +
             (override.reason === undefined ? '' : `\nNot let through: ${override.reason}`) +
             '\nThis check is an alert, not a proof: a maintainer can let a false positive through with the `api-break-reviewed` label (see "Breaking changes" in docs/packages.md).',
     );
-    process.exit(1);
+    return 1;
+}
+
+if (process.argv[1] === import.meta.filename) {
+    const { values: options } = parseArgs({
+        options: {
+            base: { type: 'string', default: 'origin/v5.x' },
+            root: { type: 'string', default: resolve(import.meta.dirname, '..') },
+        },
+    });
+    process.exit(check({ root: resolve(options.root), base: options.base, env: process.env }));
 }

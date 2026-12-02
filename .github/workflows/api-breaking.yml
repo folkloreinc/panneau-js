@@ -8,7 +8,9 @@ name: API breaking changes
 # description, runs this check again without running CI. The label's state comes from the event
 # and the API, through `env:`: nothing from the pull request is interpolated into a script. The
 # label counts only when someone other than the author added it, so a pull request can't let
-# itself through: someone who can label it (triage access) has to.
+# itself through: someone who can label it (triage access) has to. It counts only when added after
+# the last push: the time of the push is the first workflow run for the head commit, which the
+# author can't set, unlike the date of a commit.
 #
 # The merge queue (`merge_group`) skips the job: each pull request in a group passed it, and the
 # label belongs to the pull request, not to the group.
@@ -24,6 +26,7 @@ concurrency:
     cancel-in-progress: true
 
 permissions:
+    actions: read
     contents: read
     issues: read
     pull-requests: read
@@ -40,25 +43,38 @@ jobs:
 
             - uses: ./.github/actions/setup
 
-            # The last person who added the label, from the events of the pull request.
-            - name: Find who added the api-break-reviewed label
+            # The last person who added the label and when, from the events of the pull request, and
+            # when the head commit was pushed: the first run of a workflow for it.
+            - name: Find who added the api-break-reviewed label, and when
               id: label
               if: contains(github.event.pull_request.labels.*.name, 'api-break-reviewed')
               env:
                   GH_TOKEN: ${{ github.token }}
                   REPOSITORY: ${{ github.repository }}
                   PR_NUMBER: ${{ github.event.pull_request.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+                  HEAD_REF: ${{ github.event.pull_request.head.ref }}
+                  HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
               run: |
-                  by=$(gh api "repos/$REPOSITORY/issues/$PR_NUMBER/events" --paginate \
-                      --jq '.[] | select(.event == "labeled" and .label.name == "api-break-reviewed") | .actor.login' \
+                  last=$(gh api "repos/$REPOSITORY/issues/$PR_NUMBER/events" --paginate \
+                      --jq '.[] | select(.event == "labeled" and .label.name == "api-break-reviewed") | "\(.actor.login) \(.created_at)"' \
                       | tail -n 1)
-                  echo "by=$by" >> "$GITHUB_OUTPUT"
+                  # Only the runs of this branch: the same commit may have run earlier elsewhere.
+                  pushed=$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" \
+                      --jq '[.workflow_runs[] | select(.head_branch == env.HEAD_REF and .head_repository.full_name == env.HEAD_REPOSITORY) | .created_at] | min // ""')
+                  {
+                      echo "by=${last%% *}"
+                      echo "at=${last##* }"
+                      echo "pushed=$pushed"
+                  } >> "$GITHUB_OUTPUT"
 
             - name: Check the reports against the base branch
               env:
                   BASE_REF: ${{ github.base_ref }}
                   API_BREAK_LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'api-break-reviewed') }}
                   API_BREAK_LABELED_BY: ${{ steps.label.outputs.by }}
+                  API_BREAK_LABELED_AT: ${{ steps.label.outputs.at }}
+                  HEAD_PUSHED_AT: ${{ steps.label.outputs.pushed }}
                   PR_AUTHOR: ${{ github.event.pull_request.user.login }}
                   PR_BODY: ${{ github.event.pull_request.body }}
               run: node scripts/api-breaking.js --base "origin/$BASE_REF"

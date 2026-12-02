@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+    check,
     compareApiReports,
     compareClassReports,
     compareMessageReports,
@@ -76,6 +81,48 @@ describe('parseApiReport', () => {
             optional: true,
         });
         expect(declarations.get('toText').head.split('\n')).toHaveLength(2);
+    });
+});
+
+describe('renamed declarations', () => {
+    const renamed = report(
+        [
+            '// @public',
+            'function Text_2(input: TextProps): JSX.Element;',
+            'export { Text_2 as Text }',
+            '',
+            '// @public',
+            'interface MediaSource_2 {',
+            '    canCreate: boolean;',
+            '}',
+            'export { MediaSource_2 as MediaSource }',
+            '',
+            '// @public',
+            'export function useText(): string;',
+        ].join('\n'),
+    );
+
+    it('reads a declaration that API Extractor renamed under its exported name', () => {
+        const declarations = parseApiReport(renamed);
+        expect([...declarations.keys()]).toEqual(['Text', 'MediaSource', 'useText']);
+        expect(declarations.get('Text').head).toBe('function Text(input: TextProps): JSX.Element;');
+        expect([...declarations.get('MediaSource').members.keys()]).toEqual(['canCreate']);
+    });
+
+    it('finds a change to a renamed declaration, and ignores a new suffix', () => {
+        const changed = renamed.replace('input: TextProps)', 'input: TextProps, extra: number)');
+        expect(compareApiReports(renamed, changed).map(({ name }) => name)).toEqual(['Text']);
+        const removed = renamed.replace('    canCreate: boolean;\n', '');
+        expect(compareApiReports(renamed, removed).map(({ name }) => name)).toEqual([
+            'MediaSource.canCreate',
+        ]);
+        expect(compareApiReports(renamed, renamed.replaceAll('Text_2', 'Text_3'))).toEqual([]);
+    });
+
+    it('fails on a report without its ts block', () => {
+        expect(() => compareApiReports('## API Report File\n\nNothing here.\n', renamed)).toThrow(
+            /without its ```ts block/,
+        );
     });
 });
 
@@ -271,6 +318,8 @@ describe('overrideOf', () => {
     const env = {
         API_BREAK_LABELED: 'true',
         API_BREAK_LABELED_BY: 'maintainer',
+        API_BREAK_LABELED_AT: '2026-12-02T12:00:00Z',
+        HEAD_PUSHED_AT: '2026-12-02T11:00:00Z',
         PR_AUTHOR: 'contributor',
         PR_BODY: 'Changes things.\n\nAPI break reviewed: the type only widens a parameter.',
     };
@@ -288,9 +337,169 @@ describe('overrideOf', () => {
         expect(overrideOf({ ...env, API_BREAK_LABELED_BY: '' }).allowed).toBe(false);
     });
 
+    it("doesn't count a label added before the last push, or without the dates", () => {
+        const stale = overrideOf({ ...env, HEAD_PUSHED_AT: '2026-12-02T13:00:00Z' });
+        expect(stale.allowed).toBe(false);
+        expect(stale.reason).toMatch(/before the last push/);
+        expect(overrideOf({ ...env, API_BREAK_LABELED_AT: '' }).allowed).toBe(false);
+        expect(overrideOf({ ...env, HEAD_PUSHED_AT: '' }).allowed).toBe(false);
+    });
+
     it('needs the reason in the description', () => {
         const result = overrideOf({ ...env, PR_BODY: 'Changes things.' });
         expect(result.allowed).toBe(false);
         expect(result.reason).toMatch(/API break reviewed:/);
+    });
+});
+
+describe('check', () => {
+    const roots = [];
+    afterEach(() => {
+        for (const root of roots.splice(0)) {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    /** A repository with one package and its report, committed on `base`. */
+    function repository() {
+        const root = mkdtempSync(join(tmpdir(), 'api-breaking-'));
+        roots.push(root);
+        const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+        git('init', '-q', '-b', 'base');
+        git('config', 'user.email', 'test@example.com');
+        git('config', 'user.name', 'Test');
+        const write = (file, content) => {
+            mkdirSync(dirname(join(root, file)), { recursive: true });
+            writeFileSync(join(root, file), content);
+        };
+        write('packages/a/package.json', JSON.stringify({ name: '@panneau/a' }));
+        write('packages/b/package.json', JSON.stringify({ name: '@panneau/b' }));
+        write('packages/a/api/a.api.md', base);
+        write('.changeset/README.md', 'Changesets.\n');
+        git('add', '-A');
+        git('commit', '-q', '-m', 'Base');
+        git('checkout', '-q', '-b', 'feature');
+        const commit = () => {
+            git('add', '-A');
+            git('commit', '-q', '-m', 'Change');
+        };
+        const run = (env = {}) => {
+            const output = [];
+            const code = check({
+                root,
+                base: 'base',
+                env,
+                log: (line) => output.push(line),
+                error: (line) => output.push(line),
+            });
+            return { code, output: output.join('\n') };
+        };
+        return { root, write, commit, run };
+    }
+
+    const breaking = base.replace('    onPress: () => void;\n', '');
+
+    it('passes when nothing breaks', () => {
+        const { write, commit, run } = repository();
+        write(
+            'packages/a/api/a.api.md',
+            base.replace('    onPress', '    isDisabled?: boolean;\n    onPress'),
+        );
+        commit();
+        expect(run()).toMatchObject({ code: 0 });
+    });
+
+    it('fails on a breaking change without a major changeset, and prints it', () => {
+        const { write, commit, run } = repository();
+        write('packages/a/api/a.api.md', breaking);
+        commit();
+        const { code, output } = run();
+        expect(code).toBe(1);
+        expect(output).toMatch(/ButtonProps\.onPress: removed/);
+    });
+
+    it('passes with a major changeset of the package, added by the pull request', () => {
+        const { write, commit, run } = repository();
+        write('packages/a/api/a.api.md', breaking);
+        write('.changeset/minor.md', "---\n'@panneau/a': minor\n---\n\nText.\n");
+        commit();
+        expect(run().code).toBe(1);
+        write('.changeset/major.md', "---\n'@panneau/a': major\n---\n\nText.\n");
+        commit();
+        expect(run().code).toBe(0);
+    });
+
+    it('reads a changeset that git would see as renamed from one of the base', () => {
+        const { root, write, commit, run } = repository();
+        const changeset = (bump) =>
+            `---\n'@panneau/b': ${bump}\n---\n\nA long description of what changed for users, the same in both.\n`;
+        // On the base, an earlier changeset; the pull request replaces it with a near copy.
+        const git = (...args) => execFileSync('git', args, { cwd: root });
+        git('checkout', '-q', 'base');
+        write('.changeset/earlier.md', changeset('minor'));
+        commit();
+        git('checkout', '-q', 'feature');
+        git('merge', '-q', 'base');
+        rmSync(join(root, '.changeset/earlier.md'));
+        write(
+            '.changeset/later.md',
+            changeset('minor').replace(
+                "'@panneau/b': minor",
+                "'@panneau/b': minor\n'@panneau/a': major",
+            ),
+        );
+        write('packages/a/api/a.api.md', breaking);
+        commit();
+        expect(run().code).toBe(0);
+    });
+
+    it('checks a moved report as removed', () => {
+        const { root, write, commit, run } = repository();
+        mkdirSync(join(root, 'packages/b/api'), { recursive: true });
+        renameSync(join(root, 'packages/a/api/a.api.md'), join(root, 'packages/b/api/b.api.md'));
+        write('packages/b/api/b.api.md', breaking);
+        commit();
+        const { code, output } = run();
+        expect(code).toBe(1);
+        expect(output).toMatch(/packages\/a\/api\/a\.api\.md \(@panneau\/a\)/);
+    });
+
+    it('fails when a report of the base has no ts block', () => {
+        const { root, write, commit, run } = repository();
+        const git = (...args) => execFileSync('git', args, { cwd: root });
+        git('checkout', '-q', 'base');
+        write('packages/a/api/a.api.md', '## Not a report\n');
+        commit();
+        git('checkout', '-q', 'feature');
+        git('merge', '-q', '-X', 'theirs', 'base');
+        write('packages/a/api/a.api.md', base);
+        commit();
+        const { code, output } = run();
+        expect(code).toBe(1);
+        expect(output).toMatch(/without its ```ts block/);
+    });
+
+    it('is off in pre-release mode', () => {
+        const { write, commit, run } = repository();
+        write('packages/a/api/a.api.md', breaking);
+        write('.changeset/pre.json', '{"mode": "pre"}');
+        commit();
+        expect(run()).toMatchObject({ code: 0, output: expect.stringMatching(/Pre-release mode/) });
+    });
+
+    it('lets a breaking change through with the label of a maintainer', () => {
+        const { write, commit, run } = repository();
+        write('packages/a/api/a.api.md', breaking);
+        commit();
+        expect(
+            run({
+                API_BREAK_LABELED: 'true',
+                API_BREAK_LABELED_BY: 'maintainer',
+                API_BREAK_LABELED_AT: '2026-12-02T12:00:00Z',
+                HEAD_PUSHED_AT: '2026-12-02T11:00:00Z',
+                PR_AUTHOR: 'contributor',
+                PR_BODY: 'API break reviewed: safe.',
+            }).code,
+        ).toBe(0);
     });
 });

@@ -38,6 +38,37 @@ export function isInternalSpecifier(specifier) {
 }
 
 /**
+ * The code of a declaration file without its comments. Strings are kept whole: a literal type such
+ * as `'image/*'` or `'https://…'` is not the start of a comment.
+ */
+export function stripComments(source) {
+    let code = '';
+    let index = 0;
+    while (index < source.length) {
+        const char = source[index];
+        const next = source[index + 1];
+        if (char === '/' && next === '*') {
+            const end = source.indexOf('*/', index + 2);
+            index = end === -1 ? source.length : end + 2;
+        } else if (char === '/' && next === '/') {
+            const end = source.indexOf('\n', index);
+            index = end === -1 ? source.length : end;
+        } else if (char === "'" || char === '"' || char === '`') {
+            let end = index + 1;
+            while (end < source.length && source[end] !== char && source[end] !== '\n') {
+                end += source[end] === '\\' ? 2 : 1;
+            }
+            code += source.slice(index, end + 1);
+            index = end + 1;
+        } else {
+            code += char;
+            index += 1;
+        }
+    }
+    return code;
+}
+
+/**
  * The module specifiers of a declaration file: `import`, `export … from`, `import()`, `require()`
  * and the `/// <reference types="…" />` and `/// <reference path="…" />` directives.
  */
@@ -46,7 +77,7 @@ export function moduleSpecifiers(source) {
     // Comments are not code: doc comments show `import('./lang/fr.json')` as examples. The
     // reference directives are read before they go.
     const directives = source;
-    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+    const code = stripComments(source);
     const patterns = [
         /\b(?:import|export)\s+(?:type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g,
         /\bimport\s*['"]([^'"]+)['"]/g,

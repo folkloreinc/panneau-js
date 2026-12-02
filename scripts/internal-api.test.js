@@ -82,6 +82,19 @@ describe('moduleSpecifiers', () => {
         );
     });
 
+    it('keeps strings that look like comments', () => {
+        const source = [
+            "export type Accept = 'image/*';",
+            "import type { A } from '@panneau/ui/internal';",
+            "export type Any = '*/*'; export type Link = 'https://example.com';",
+            "import('@panneau/core/internal');",
+        ].join('\n');
+        expect(moduleSpecifiers(source)).toEqual([
+            '@panneau/ui/internal',
+            '@panneau/core/internal',
+        ]);
+    });
+
     it('skips the specifiers inside comments', () => {
         const source = [
             "/** A loader (`() => import('./lang/fr.json')`). */",
