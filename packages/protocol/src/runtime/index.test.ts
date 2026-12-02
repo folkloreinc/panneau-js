@@ -138,6 +138,7 @@ describe('@panneau/protocol/runtime', () => {
             'WIDGET_SERIES_PERIODS',
             'WIDGET_SOURCES_MAX',
             'WIDGET_TABLE_ALIGNS',
+            'WIDGET_TABLE_COLUMN_TYPES',
             'WIDGET_TABLE_MAX_COLUMNS',
             'WIDGET_TABLE_MAX_ROWS',
             'aggregateItems',

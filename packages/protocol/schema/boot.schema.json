@@ -1818,6 +1818,9 @@
                 "stacked": {
                     "type": "boolean"
                 },
+                "wrap": {
+                    "type": "boolean"
+                },
                 "rows": {
                     "minItems": 1,
                     "maxItems": 8,
