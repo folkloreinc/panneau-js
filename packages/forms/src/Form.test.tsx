@@ -123,6 +123,73 @@ describe('Form without a definition', () => {
         await waitFor(() => expect(screen.getByRole('textbox', { name: 'French' })).toHaveFocus());
     });
 
+    it('shows the inputs of a localized field whose condition holds', async () => {
+        renderForm(
+            <Form
+                fields={[
+                    { name: 'published', type: 'boolean', label: 'Published' },
+                    {
+                        name: 'title',
+                        type: 'text',
+                        label: 'Title',
+                        localized: true,
+                        visibleWhen: { field: 'published', equals: true },
+                    },
+                ]}
+                locales={['fr', 'en']}
+                values={{ published: true, title: { fr: 'Bonjour', en: 'Hello' } }}
+                onSubmit={vi.fn()}
+            />,
+        );
+        const title = screen.getByRole('group', { name: 'Title' });
+        expect(within(title).getByRole('textbox', { name: 'French' })).toHaveValue('Bonjour');
+        await userEvent.click(within(title).getByRole('radio', { name: 'English' }));
+        expect(within(title).getByRole('textbox', { name: 'English' })).toHaveValue('Hello');
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Published' }));
+        expect(screen.queryByRole('group', { name: 'Title' })).toBeNull();
+        expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('shows the inputs of a localized field of a block whose condition holds', async () => {
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'blocks',
+                        type: 'repeater',
+                        label: 'Blocks',
+                        types: [
+                            {
+                                id: 'text',
+                                label: 'Text',
+                                fields: [
+                                    { name: 'titled', type: 'boolean', label: 'Titled' },
+                                    {
+                                        name: 'title',
+                                        type: 'text',
+                                        label: 'Title',
+                                        localized: true,
+                                        visibleWhen: { field: 'titled', equals: true },
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ]}
+                locales={['fr', 'en']}
+                values={{ blocks: [{ type: 'text', titled: true, title: { fr: 'Bonjour' } }] }}
+                onSubmit={vi.fn()}
+            />,
+        );
+        // The repeater loads its code first
+        await screen.findByRole('checkbox', { name: 'Titled', hidden: true });
+        await userEvent.click(screen.getByRole('button', { name: /Text/, expanded: false }));
+        const title = screen.getByRole('group', { name: 'Title' });
+        expect(within(title).getByRole('textbox', { name: 'French' })).toHaveValue('Bonjour');
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Titled' }));
+        expect(screen.queryByRole('group', { name: 'Title' })).toBeNull();
+    });
+
     it('lays out short fields that no layout places side by side', () => {
         renderForm(<Form fields={FIELDS} layout={[{ type: 'field', name: 'bio' }]} />);
         // The layout places the bio; the others flow after it.

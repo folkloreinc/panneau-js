@@ -97,5 +97,4 @@ export type {
     ListLayoutProps,
 } from './types';
 export { useListState } from './useListState';
-export { getImageUrl } from './images';
 export { toText } from './values';

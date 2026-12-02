@@ -475,12 +475,6 @@ export function partitionByAction(action: Action, items: readonly Item[]): {
     skipped: Item[];
 };
 
-// @public @deprecated
-export type PluginComponent = ComponentType<any>;
-
-// @public @deprecated
-export type PluginComponentKind = PluginKind;
-
 // @public
 export type PluginEntries = {
     readonly [Kind in PluginKind]?: Readonly<Record<string, PluginKinds[Kind]>>;

@@ -36,6 +36,7 @@ Notes:
 - **`codemods`** is a command for Node, outside the layers: it rewrites the code of v4 projects, and imports no other package.
 - **Feature packages** (`editor`, `media`, `auth`, `intl`, `collab`) sit at the layer of what they need, so a project only loads the features it uses. `app` adds them through plugins.
 - Internal dependencies are `dependencies` with the shared version. React and other libraries the host app shares (TanStack Query, React Aria) are `peerDependencies`.
+- A package declares every package its published code imports, types included, in `dependencies` or `peerDependencies`: a hoisted package resolves in this repository but not with a strict package manager, and the build bundles a copy of what isn't declared. `node scripts/check-dependencies.js` checks it, in the lint job of CI and in `npm run verify`. Tests and stories may also use `devDependencies`.
 
 Only what a package's `exports` map exposes is public ([decisions/0013](decisions/0013-public-api-and-stability.md)). Packages import each other through their public entry points, never through `src/` or `dist/` paths.
 
