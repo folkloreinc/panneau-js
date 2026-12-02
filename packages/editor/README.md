@@ -18,12 +18,12 @@ TipTap's core, ProseMirror (`@tiptap/pm`) and its React bindings are peer depend
 
 ```tsx
 import { editorPlugin } from '@panneau/editor';
-import { FieldsProvider, builtInFields } from '@panneau/fields';
+import { FieldsProvider } from '@panneau/fields';
 
 createPanneauApp({ plugins: [editorPlugin], … });
 
 // Or with the pieces:
-<FieldsProvider components={{ ...builtInFields, ...editorPlugin.fields }}>…</FieldsProvider>;
+<FieldsProvider components={editorPlugin.fields}>…</FieldsProvider>;
 ```
 
 Without the plugin, `DefinitionField` shows a placeholder for `richtext` fields, and keeps their value.
