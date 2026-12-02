@@ -18,7 +18,8 @@ import {
     useFormSelector,
 } from '@panneau/core';
 import { getLayoutFieldNames, warnMissingEntry } from '@panneau/core/internal';
-import { NestedField, isWideField } from '@panneau/fields';
+import { NestedField } from '@panneau/fields';
+import { isWideField } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import { getFieldLabel } from '@panneau/protocol/runtime';
 import {
@@ -34,10 +35,11 @@ import {
 import { usePreference } from '@panneau/ui/internal';
 
 import styles from '../Form.module.css';
-import { ErrorSectionsContext, RevealContext, useFormContext } from '../context';
+import { useFormContext } from '../context';
 import { cx } from '../cx';
 import { messages } from '../messages';
 import { BESIDE_ONLY_PANELS, PanelsContext } from '../panels/panels';
+import { ErrorSectionsContext, RevealContext } from '../reveal';
 
 export interface LayoutProps {
     nodes: readonly LayoutNode[];

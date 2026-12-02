@@ -63,12 +63,6 @@ export type FormattedDateRange = {
 };
 
 // @public
-export function getBoundDay(bound: string | null | undefined, timeZone?: string): string | null;
-
-// @public
-export function getDateRangeSettings(settings: Record<string, unknown> | undefined): DateRangeSettings;
-
-// @public
 export function getRangeDays(value: unknown, fieldTimeZone?: string | null): {
     first: string | null;
     last: string | null;
@@ -76,9 +70,6 @@ export function getRangeDays(value: unknown, fieldTimeZone?: string | null): {
 
 // @public
 export function getTimeZones(): string[];
-
-// @public
-export function isDateRangeValue(value: unknown): value is DateRangeFieldValue;
 
 // @public
 export function isTimeZone(zone: string): boolean;

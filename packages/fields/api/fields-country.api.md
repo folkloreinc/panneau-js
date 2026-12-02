@@ -52,16 +52,10 @@ export function getCountryChoices(locale: string, input?: CountryChoicesOptions)
 };
 
 // @public
-export function getCountryFlag(code: string): string;
-
-// @public
 export function getCountryName(code: string, locale: string): string;
 
 // @public
 export function getLocaleCountry(locale: string): string | null;
-
-// @public
-export function isCountryCode(value: unknown): value is string;
 
 // @public (undocumented)
 export interface MultipleCountryFieldProps extends CountryFieldBaseProps {

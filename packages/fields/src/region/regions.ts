@@ -1,3 +1,6 @@
+import type { Field } from '@panneau/protocol';
+
+import { getSetting, isString } from '../shared/entry';
 import { REGIONS } from './data';
 
 /** A region of a country: its code without the country (`QC`), and its name in a locale. */
@@ -37,4 +40,18 @@ export function getRegionName(
     const entries = country !== null && country !== undefined ? REGIONS[country] : undefined;
     const entry = entries?.find((item) => item[0] === code);
     return entry !== undefined ? nameIn(entry, locale) : null;
+}
+
+/**
+ * The country of a `region` field: the value of the field that `from` names in the same object,
+ * or `settings.country`.
+ */
+export function getRegionCountry(field: Field, parentValue: unknown): string | null {
+    if (field.from !== undefined && parentValue !== null && typeof parentValue === 'object') {
+        const country = (parentValue as Record<string, unknown>)[field.from];
+        if (isString(country) && country !== '') {
+            return country;
+        }
+    }
+    return getSetting(field, 'country', isString) ?? null;
 }

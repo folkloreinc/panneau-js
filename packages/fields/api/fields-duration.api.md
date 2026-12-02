@@ -40,9 +40,6 @@ export interface FormatDurationOptions extends DurationUnits {
 }
 
 // @public
-export function getDurationUnits(field: Field): DurationUnits;
-
-// @public
 export function isDurationUnit(value: unknown): value is DurationUnit;
 
 // @public

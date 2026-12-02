@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import { isWideField } from '@panneau/fields';
+import { isWideField } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import { getFieldLabel } from '@panneau/protocol/runtime';
 import {

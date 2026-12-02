@@ -23,15 +23,14 @@ import {
 import { getLayoutFieldNames, getProblem, useLeaveGuard } from '@panneau/core/internal';
 import {
     type ContentLocale,
-    ContentLocaleContext,
     type FieldCheckSource,
     type FieldEntry,
     FieldsProvider,
     type RelationSource,
-    type RevealRegistry,
     type UploadSource,
     useFieldsContext,
 } from '@panneau/fields';
+import { ContentLocaleContext, type RevealRegistry } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import {
     Alert,
@@ -51,12 +50,13 @@ import styles from './Form.module.css';
 import { FormBinding } from './FormBinding';
 import { FormSkeleton } from './FormSkeleton';
 import { hasLocalizedFields } from './contentLocale';
-import { ErrorSectionsContext, FormContext, RevealContext, createRevealRegistry } from './context';
+import { FormContext } from './context';
 import { cx } from './cx';
 import { ErrorBadge, FieldFlow, LayoutNodes, SidebarNode, sidebarSummary } from './layout/Layout';
 import { messages } from './messages';
 import { SaveContext, SaveControls, type SaveState, SummaryContext } from './panels/SaveControls';
 import { type FormPanelComponent, PanelsContext, builtInPanels } from './panels/panels';
+import { ErrorSectionsContext, RevealContext, createRevealRegistry } from './reveal';
 import { SAVE_KEYS } from './saveKeys';
 import { useBeforeUnloadGuard, useLeaveConfirmation } from './unsaved';
 
