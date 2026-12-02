@@ -730,7 +730,19 @@ export const IconActions: Story = {
             await expect(button).toHaveTextContent('');
         }
         await expect(canvas.queryByRole('button', { name: 'Actions for 2023' })).toBeNull();
-        await userEvent.hover(canvas.getByRole('button', { name: 'Edit 2023' }));
+        // Their names show as tooltips. Opened from the keyboard, as a keyboard user does: a
+        // tooltip opens at once on keyboard focus, while on hover it waits for a warm-up timer that
+        // every tooltip of the page shares, and that another tooltip opening or closing cancels,
+        // such as those of the stories run before in the same page. UI/Tooltip covers the hover.
+        const edit = canvas.getByRole('button', { name: 'Edit 2023' });
+        // From a known state: nothing focused, whatever the stories before left
+        if (canvasElement.ownerDocument.activeElement instanceof HTMLElement) {
+            canvasElement.ownerDocument.activeElement.blur();
+        }
+        for (let tabs = 0; tabs < 10 && !edit.matches(':focus'); tabs += 1) {
+            await userEvent.tab();
+        }
+        await expect(edit).toHaveFocus();
         await expect(
             await within(canvasElement.ownerDocument.body).findByRole('tooltip'),
         ).toHaveTextContent('Edit 2023');
