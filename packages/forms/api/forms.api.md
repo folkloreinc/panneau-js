@@ -18,7 +18,6 @@ import type { LayoutNode } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import type { Ref } from 'react';
 import { RelationSource } from '@panneau/fields';
-import type { RuleFailure } from '@panneau/protocol';
 import { UploadSource } from '@panneau/fields';
 
 // @public
@@ -141,9 +140,6 @@ export interface LeaveConfirmation {
 
 // @public
 export function useBeforeUnloadGuard(dirty: boolean): void;
-
-// @public
-export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string) => string;
 
 // @public
 export function useFormContext(): Form_2;

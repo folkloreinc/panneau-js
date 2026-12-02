@@ -172,6 +172,7 @@ describe('@panneau/protocol/runtime', () => {
             'getLocalizedValue',
             'getMediaLibraries',
             'getNestedShape',
+            'getPathSteps',
             'getPeriodRange',
             'getPreviousRange',
             'getRequiredLocales',
