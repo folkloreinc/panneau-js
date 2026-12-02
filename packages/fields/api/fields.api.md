@@ -23,6 +23,7 @@ import type { StoredFile } from '@panneau/protocol';
 export interface BoundFieldProps {
     // (undocumented)
     errors?: readonly string[];
+    hold?: () => () => void;
     invalidPaths?: readonly string[];
     // (undocumented)
     onBlur?: () => void;
@@ -164,6 +165,7 @@ export interface FieldEntryProps {
     errors?: readonly string[];
     field: Field;
     hideLabel?: boolean;
+    hold?: () => () => void;
     invalidPaths?: readonly string[];
     locale?: string;
     // (undocumented)
@@ -193,6 +195,7 @@ export interface FieldProps<V> {
     errors?: readonly string[];
     // (undocumented)
     errorsClassName?: string;
+    hold?: () => () => void;
     // (undocumented)
     id?: string;
     // (undocumented)
@@ -691,6 +694,9 @@ export function useFieldLocale(locales: readonly string[]): {
 export function useFieldsContext(): FieldsContextValue;
 
 // @public
+export function useHold(hold: (() => () => void) | undefined, active: boolean): void;
+
+// @public
 export function useRejectionMessage(maxSize: number | null | undefined): (file: File, reason: UploadRejection) => string;
 
 // @public
@@ -724,6 +730,7 @@ export interface UseUploadsResult {
     resume: (id: string) => void;
     // (undocumented)
     retry: (id: string) => void;
+    sending: boolean;
 }
 
 // (No @packageDocumentation comment for this package)

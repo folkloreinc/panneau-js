@@ -10,6 +10,7 @@ export const formsFr: Record<string, string> = {
     'panneau.forms.contentLocaleMissing': '{locale}, valeurs requises manquantes',
     'panneau.forms.saved': 'Enregistré',
     'panneau.forms.unsaved': 'Modifications non enregistrées',
+    'panneau.forms.sending': 'Envoi d’un fichier…',
     'panneau.forms.errorCount': '{count, plural, one {# erreur} other {# erreurs}}',
     'panneau.forms.summaryTitle':
         '{count, plural, one {# erreur empêche l’enregistrement} other {# erreurs empêchent l’enregistrement}}',

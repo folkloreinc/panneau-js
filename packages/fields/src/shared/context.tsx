@@ -20,6 +20,13 @@ export interface BoundFieldProps {
      * fields themselves: a localized field marks its locales in error.
      */
     invalidPaths?: readonly string[];
+    /**
+     * Tells the form that the field has work pending before it sets its value, such as a file
+     * being sent: the form waits for it to save, and guards the page meanwhile. Returns the
+     * function that releases the hold. Given by the form's binding; without one, there is nothing
+     * to tell.
+     */
+    hold?: () => () => void;
 }
 
 /** Props of a binding: it decides whether a field shows, and where its value comes from. */

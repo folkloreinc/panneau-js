@@ -34,6 +34,7 @@ export interface FieldEntryProps {
     errors?: readonly string[];
     field: Field;
     hideLabel?: boolean;
+    hold?: () => () => void;
     invalidPaths?: readonly string[];
     locale?: string;
     // (undocumented)

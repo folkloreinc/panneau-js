@@ -10,7 +10,7 @@ import { type FormStore, createLocalStore } from './store';
 
 /**
  * - `idle`: nothing submitted yet, or after a reset;
- * - `submitting`: waiting for `onSubmit`;
+ * - `submitting`: waiting for the work that holds the form (`hold()`), then for `onSubmit`;
  * - `submitted`: the last submit succeeded;
  * - `invalid`: client validation or the server (`422`) found errors;
  * - `conflict`: the item changed since the form's version (`412`), see `resolveConflict()`;
@@ -50,6 +50,11 @@ export interface FormState {
     /** With the `error` status: what `onSubmit` threw. */
     error: unknown;
     submitCount: number;
+    /**
+     * The keys of the work that holds the form (`hold()`), such as a file being sent by a field,
+     * once per hold. Empty when nothing holds it.
+     */
+    held: readonly string[];
 }
 
 export interface SubmitContext {
@@ -173,6 +178,13 @@ export interface Form {
      * - `overwrite` keeps the local changes and submits them again over the current version.
      */
     resolveConflict(choice: 'reload' | 'overwrite'): Promise<SubmitResult | null>;
+    /**
+     * Tells the form that work it depends on is pending, such as a file a field is sending before
+     * it sets its value: a submit waits until every hold is released, then submits the values as
+     * they are then. The key (the path of the field, usually) shows in `held`. Returns the
+     * function that releases this hold, which does nothing after the first call.
+     */
+    hold(key: string): () => void;
 }
 
 /** Initial values of fields that have a `default` and no value. */
@@ -250,6 +262,10 @@ export function createForm(options: FormOptions): Form {
     let error: unknown = null;
     let submitCount = 0;
     let pending: Promise<SubmitResult> | null = null;
+    // The work that holds the form, and the submits that wait for it to end
+    const holds = new Map<symbol, string>();
+    let held: readonly string[] = [];
+    const waiting = new Set<() => void>();
 
     const listeners = new Set<() => void>();
     let unsubscribeStore: (() => void) | null = null;
@@ -287,6 +303,7 @@ export function createForm(options: FormOptions): Form {
             newer,
             error,
             submitCount,
+            held,
         };
     };
 
@@ -339,6 +356,18 @@ export function createForm(options: FormOptions): Form {
             store.setValues(initialValues);
         }
         update();
+    };
+
+    /** Waits until nothing holds the form, in the `submitting` status. */
+    const whenReleased = async (): Promise<void> => {
+        if (holds.size === 0) {
+            return;
+        }
+        status = 'submitting';
+        conflict = null;
+        error = null;
+        update();
+        await new Promise<void>((done) => waiting.add(done));
     };
 
     const runSubmit = async (): Promise<SubmitResult> => {
@@ -472,10 +501,31 @@ export function createForm(options: FormOptions): Form {
             serverErrors = errors;
             update();
         },
+        hold(key) {
+            const token = Symbol(key);
+            holds.set(token, key);
+            held = [...holds.values()];
+            update();
+            return () => {
+                if (!holds.delete(token)) {
+                    return;
+                }
+                held = [...holds.values()];
+                update();
+                if (holds.size === 0) {
+                    const resumed = [...waiting];
+                    waiting.clear();
+                    resumed.forEach((resume) => resume());
+                }
+            };
+        },
         submit() {
-            pending ??= runSubmit().finally(() => {
-                pending = null;
-            });
+            // Without holds, the submit starts now: its status shows at once.
+            pending ??= (holds.size > 0 ? whenReleased().then(runSubmit) : runSubmit()).finally(
+                () => {
+                    pending = null;
+                },
+            );
             return pending;
         },
         reset,

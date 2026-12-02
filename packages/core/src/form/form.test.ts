@@ -512,6 +512,54 @@ describe('createForm', () => {
         form.setOptions({ locales: ['en'], fields: [...fields], onSubmit: () => undefined });
         expect(listener).toHaveBeenCalledTimes(1);
     });
+
+    describe('hold', () => {
+        it('waits for the release before it submits, with the value the field set', async () => {
+            const onSubmit = vi.fn();
+            const form = setup({ onSubmit });
+            const release = form.hold('seo');
+            expect(form.getState().held).toEqual(['seo']);
+
+            const submitted = form.submit();
+            await Promise.resolve();
+            expect(onSubmit).not.toHaveBeenCalled();
+            expect(form.getState().status).toBe('submitting');
+
+            form.setValue('seo.description', 'Longer');
+            release();
+            expect(form.getState().held).toEqual([]);
+            await expect(submitted).resolves.toMatchObject({ status: 'submitted' });
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+            expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+                seo: { description: 'Longer' },
+            });
+        });
+
+        it('waits for every hold, and releases each one once', async () => {
+            const onSubmit = vi.fn();
+            const form = setup({ onSubmit });
+            const first = form.hold('seo');
+            const second = form.hold('seo');
+            const submitted = form.submit();
+            first();
+            first();
+            await Promise.resolve();
+            expect(form.getState().held).toEqual(['seo']);
+            expect(onSubmit).not.toHaveBeenCalled();
+            second();
+            await submitted;
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+        });
+
+        it('submits at once when nothing holds it', async () => {
+            const onSubmit = vi.fn();
+            const form = setup({ onSubmit });
+            form.hold('seo')();
+            await form.submit();
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+            expect(form.getState().held).toEqual([]);
+        });
+    });
 });
 
 describe('problem helpers', () => {

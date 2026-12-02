@@ -11,6 +11,13 @@ export interface FieldProps<V> {
     onChange?: (value: V | null) => void;
     /** Called when the field loses focus: forms show its client errors from then on. */
     onBlur?: () => void;
+    /**
+     * Tells the form that the field has work pending before it sets its value, such as a file
+     * being sent: the form waits for it to save, and guards the page meanwhile. Returns the
+     * function that releases the hold. Given by the form's binding; without one, there is nothing
+     * to tell.
+     */
+    hold?: () => () => void;
     /** Error messages. Any message makes the field invalid. */
     errors?: readonly string[];
     disabled?: boolean;
@@ -47,6 +54,13 @@ export interface FieldEntryProps {
      * that show their nested fields: a localized field marks its locales in error.
      */
     invalidPaths?: readonly string[];
+    /**
+     * Tells the form that the field has work pending before it sets its value, such as a file
+     * being sent: the form waits for it to save, and guards the page meanwhile. Returns the
+     * function that releases the hold. Given by the form's binding; without one, there is nothing
+     * to tell.
+     */
+    hold?: () => () => void;
     disabled?: boolean;
     readOnly?: boolean;
     /**

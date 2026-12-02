@@ -66,7 +66,7 @@ Turns a definition into working forms and lists, and is the extension point.
     - its form, from fields plus layout;
     - its list, from columns, filters, sorts and actions;
     - its abilities.
-- **Form state.** Values, dirty tracking, nested and localized values, client validation with the portable rules, mapping of server errors, and unsaved-changes guards. Behind a store interface, so a realtime store (Yjs) can replace the local one later.
+- **Form state.** Values, dirty tracking, nested and localized values, client validation with the portable rules, mapping of server errors, and unsaved-changes guards. A field with work pending before it sets its value, such as a file being sent, holds the form (`form.hold()`, given to fields as their `hold` prop by the binding): a submit waits for it, and the page is guarded meanwhile. Behind a store interface, so a realtime store (Yjs) can replace the local one later.
 - **List state.** Query (filters, sort, page), synchronized with the URL when a router is present.
 
 `@panneau/core` doesn't render any UI. It provides hooks and providers.

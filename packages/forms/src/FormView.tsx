@@ -459,6 +459,8 @@ export function FormView({
     // subscribe to their own (`FormBinding`)
     const dirty = useFormSelector(form, (state) => state.dirty);
     const status = useFormSelector(form, (state) => state.status);
+    // A field is sending a file before it sets its value (`form.hold()`)
+    const held = useFormSelector(form, (state) => state.held.length > 0);
     // The errors after a failed submit, for the summary: the form doesn't follow them otherwise
     const summaryErrors = useFormSelector(form, (state) =>
         state.status === 'invalid' && state.submitCount > 0 ? state.errors : null,
@@ -487,7 +489,8 @@ export function FormView({
     // An update without changes has nothing to save, unless its last save failed: it can be tried
     // again. A form with a newer version has changes.
     const canSave = canSaveState(form.mode, dirty, status);
-    const guarded = guardUnsavedChanges && dirty;
+    // A file being sent would be lost too: the page is guarded until the field has its value.
+    const guarded = guardUnsavedChanges && (dirty || held);
     useBeforeUnloadGuard(guarded);
     // Leaving through the app's router asks first, in a dialog
     const leave = useLeaveConfirmation(guarded);
@@ -588,11 +591,13 @@ export function FormView({
         status:
             status === 'error'
                 ? 'error'
-                : dirty
-                  ? 'unsaved'
-                  : savedShown && status !== 'submitting'
-                    ? 'saved'
-                    : null,
+                : held
+                  ? 'sending'
+                  : dirty
+                    ? 'unsaved'
+                    : savedShown && status !== 'submitting'
+                      ? 'saved'
+                      : null,
         isSubmitting: status === 'submitting',
         canSave,
         actions,

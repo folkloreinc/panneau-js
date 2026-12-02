@@ -146,6 +146,7 @@ export interface Form {
     // (undocumented)
     getState(): FormState;
     getValue(path: string): unknown;
+    hold(key: string): () => void;
     isVisible(target: {
         visibleWhen?: Condition | undefined;
     }, parentPath?: string): boolean;
@@ -193,6 +194,7 @@ export interface FormState {
     dirty: boolean;
     error: unknown;
     errors: Record<string, string[]>;
+    held: readonly string[];
     initialValues: Values;
     newer: Item | null;
     // (undocumented)

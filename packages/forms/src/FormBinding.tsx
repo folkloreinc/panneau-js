@@ -92,6 +92,7 @@ export function FormBinding({ field, path, parentPath, render }: FieldBindingPro
                     value,
                     onChange: (value) => form.setValue(path, value),
                     onBlur: () => form.blur(path),
+                    hold: () => form.hold(path),
                     errors,
                     ...(invalidPaths.length > 0 ? { invalidPaths } : {}),
                 })}

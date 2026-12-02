@@ -19,6 +19,8 @@ export interface UseUploadsOptions {
 export interface UseUploadsResult {
     /** The files being uploaded. */
     items: readonly UploadItem[];
+    /** Whether a file is being sent: uploading, or completing with the backend. */
+    sending: boolean;
     add: (files: Iterable<File>) => void;
     pause: (id: string) => void;
     resume: (id: string) => void;
@@ -78,6 +80,7 @@ export function useUploads(options: UseUploadsOptions): UseUploadsResult {
 
     return {
         items,
+        sending: items.some((item) => item.status === 'uploading' || item.status === 'completing'),
         add(files) {
             for (const file of files) {
                 const rejection = rejects(file, latest.current);

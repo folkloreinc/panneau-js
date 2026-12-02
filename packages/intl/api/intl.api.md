@@ -741,6 +741,7 @@ export const formsMessages: {
     locale: string;
     }>;
     unsaved: PanneauMessage<Record<never, never>>;
+    sending: PanneauMessage<Record<never, never>>;
     errorCount: PanneauMessage<    {
     count: number;
     }>;
