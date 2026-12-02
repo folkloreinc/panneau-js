@@ -1,4 +1,5 @@
-import { type Shortcut, getShortcuts, usePlugins } from '@panneau/core';
+import { type Shortcut, usePlugins } from '@panneau/core';
+import { getShortcuts } from '@panneau/core/internal';
 import type { Definition } from '@panneau/protocol';
 import { useShortcut } from '@panneau/ui';
 

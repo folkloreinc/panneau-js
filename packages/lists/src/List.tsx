@@ -1,4 +1,5 @@
-import { DEFAULT_CALENDAR_PER_PAGE, type ListOptions, useList } from '@panneau/core';
+import { type ListOptions, useList } from '@panneau/core';
+import { DEFAULT_CALENDAR_PER_PAGE } from '@panneau/core/internal';
 import { usePanneauIntl } from '@panneau/ui';
 
 import { ListView, type ListViewProps } from './ListView';

@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ActionRunnerProvider } from '@panneau/actions';
-import { PanneauProvider, selectItemActions } from '@panneau/core';
+import { PanneauProvider } from '@panneau/core';
+import { selectItemActions } from '@panneau/core/internal';
 import { type Action, Definition, type Item } from '@panneau/protocol';
 import { PanneauRoot } from '@panneau/ui';
 

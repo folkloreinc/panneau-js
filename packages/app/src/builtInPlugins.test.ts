@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createPluginRegistry, definePlugin } from '@panneau/core';
+import { definePlugin } from '@panneau/core';
+import { createPluginRegistry } from '@panneau/core/internal';
 import { fieldsPlugin } from '@panneau/fields';
 import { creditsPlugin } from '@panneau/fields/credits';
 import { sessionsPlugin } from '@panneau/fields/sessions';

@@ -12,13 +12,12 @@ import {
 import {
     type Form,
     type WithDefinitionProps,
-    getLayoutFieldNames,
     selectErrorCount,
     selectVisible,
     useEntry,
     useFormSelector,
-    warnMissingEntry,
 } from '@panneau/core';
+import { getLayoutFieldNames, warnMissingEntry } from '@panneau/core/internal';
 import { NestedField, isWideField } from '@panneau/fields';
 import type { Field, LayoutNode } from '@panneau/protocol';
 import { getFieldLabel } from '@panneau/protocol/runtime';

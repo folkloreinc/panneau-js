@@ -3,7 +3,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { LeaveGuardsProvider, createLeaveGuards } from '@panneau/core';
+import { LeaveGuardsProvider } from '@panneau/core';
+import { createLeaveGuards } from '@panneau/core/internal';
 import {
     ApiError,
     type DataAdapter,

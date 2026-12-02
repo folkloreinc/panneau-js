@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ActionRunnerProvider } from '@panneau/actions';
-import { PanneauProvider, type PreviewProps, resolveResource } from '@panneau/core';
+import { PanneauProvider, type PreviewProps } from '@panneau/core';
+import { resolveResource } from '@panneau/core/internal';
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type ResourceInput, validateDefinition } from '@panneau/protocol';

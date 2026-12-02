@@ -18,14 +18,13 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { type Command, usePlugins } from '@panneau/core';
 import {
-    type Command,
     appliesTo,
     getCommands,
     getSearchableResources,
     resolveResource,
-    usePlugins,
-} from '@panneau/core';
+} from '@panneau/core/internal';
 import { isApiError } from '@panneau/data';
 import { useSearch } from '@panneau/data/query';
 import { appMessages, getActionLabel, uiMessages } from '@panneau/intl';

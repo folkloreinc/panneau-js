@@ -1,4 +1,4 @@
-import { canViewPage, findResource, resolveResource } from '@panneau/core';
+import { canViewPage, findResource, resolveResource } from '@panneau/core/internal';
 import type { Definition } from '@panneau/protocol';
 import { labelOrKey } from '@panneau/protocol/runtime';
 

@@ -2,13 +2,8 @@ import { ChevronDown, Plus } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useActionPreview } from '@panneau/actions';
-import {
-    type ResolvedResource,
-    getOpenMode,
-    getVisibleFields,
-    useList,
-    usePanneau,
-} from '@panneau/core';
+import { type ResolvedResource, useList, usePanneau } from '@panneau/core';
+import { getOpenMode, getVisibleFields } from '@panneau/core/internal';
 import {
     usePrefetchItem,
     useResourceItem,

@@ -1,4 +1,5 @@
-import { can, canViewPage } from '@panneau/core';
+import { can } from '@panneau/core';
+import { canViewPage } from '@panneau/core/internal';
 import type { Definition, MenuItem } from '@panneau/protocol';
 import { labelOrKey } from '@panneau/protocol/runtime';
 
