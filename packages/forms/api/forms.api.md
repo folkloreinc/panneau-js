@@ -22,6 +22,9 @@ import { UploadSource } from '@panneau/fields';
 export function Form(input: FormProps): JSX.Element;
 
 // @public
+export type FormPanelComponent = ComponentType<FormPanelProps>;
+
+// @public
 export interface FormPanelProps {
     children: ReactNode;
     fields: ReadonlyMap<string, Field>;
