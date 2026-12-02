@@ -1,4 +1,11 @@
-import { Children, type ReactNode, createContext, isValidElement, use } from 'react';
+import {
+    type CSSProperties,
+    Children,
+    type ReactNode,
+    createContext,
+    isValidElement,
+    use,
+} from 'react';
 import { Link } from 'react-aria-components';
 
 import { Icon, type IconComponent } from '../icon/Icon';
@@ -13,6 +20,12 @@ export interface TileProps {
     title: ReactNode;
     /** A line under the title. */
     description?: ReactNode;
+    /**
+     * The lines the description takes: `1` (the default) cuts it with an ellipsis, a whole number
+     * above clamps it to that many lines, and `all` shows it whole, wrapped. Another number (0,
+     * 2.5) is one line. The description says which in `data-lines`.
+     */
+    descriptionLines?: number | 'all';
     /** More content under the description. */
     children?: ReactNode;
     /** An icon, in a rounded square. */
@@ -42,6 +55,7 @@ const TileReorderContext = createContext<{ index: number; id: string; hasHandle:
 export function Tile({
     title,
     description,
+    descriptionLines = 1,
     children,
     icon,
     media,
@@ -52,6 +66,13 @@ export function Tile({
     size = 'md',
     className,
 }: TileProps) {
+    // A whole number of lines, at least 1: anything else is one line
+    const lines =
+        descriptionLines === 'all'
+            ? 'all'
+            : Number.isInteger(descriptionLines) && descriptionLines > 1
+              ? descriptionLines
+              : 1;
     const inGroup = use(TileGroupContext);
     const reorder = use(TileReorderContext);
     const Element = inGroup ? 'li' : 'div';
@@ -87,7 +108,21 @@ export function Tile({
                     <span className={styles.title}>{title}</span>
                 )}
                 {description !== undefined && description !== null ? (
-                    <span className={styles.description}>{description}</span>
+                    <span
+                        className={cx(
+                            styles.description,
+                            lines === 'all' && styles.wrapped,
+                            typeof lines === 'number' && lines > 1 && styles.clamped,
+                        )}
+                        data-lines={lines}
+                        style={
+                            typeof lines === 'number' && lines > 1
+                                ? ({ '--_panneau-tile-description-lines': lines } as CSSProperties)
+                                : undefined
+                        }
+                    >
+                        {description}
+                    </span>
                 ) : null}
                 {children !== undefined && children !== null ? (
                     <div className={styles.children}>{children}</div>

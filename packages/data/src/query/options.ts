@@ -8,6 +8,7 @@ import {
 
 import type {
     AggregateRequest,
+    DashboardPageResponse,
     Definition,
     Item,
     ListQuery,
@@ -140,10 +141,11 @@ export function searchQueryOptions(
 export function widgetDataQueryOptions(
     adapter: DataAdapter,
     widget: string,
-    { page, resource, query, period }: WidgetKeyOptions = {},
+    { page, resource, query, period, params }: WidgetKeyOptions = {},
 ): DataQueryOptions<unknown, ReturnType<typeof queryKeys.widget>> {
     const request = {
         ...(page !== undefined && { page }),
+        ...(params !== undefined && Object.keys(params).length > 0 && { params }),
         ...(resource !== undefined && { resource }),
         ...(query !== undefined && { query }),
         ...(period !== undefined && { period }),
@@ -152,6 +154,27 @@ export function widgetDataQueryOptions(
         queryKey: queryKeys.widget(widget, request),
         queryFn: ({ signal }) => adapter.getWidgetData(widget, { signal, ...request }),
         // The dashboard is a glance: a minute old is fresh enough when the user comes back to it.
+        staleTime: 60_000,
+    });
+}
+
+/**
+ * Query options of a dashboard page with params, for their values (decision 0120): its title, or
+ * a `NotFoundError` or a `ForbiddenError` when the backend can't find what they name or the user
+ * can't view it. Without `getDashboardPage()` in the adapter, no title.
+ */
+export function dashboardPageQueryOptions(
+    adapter: DataAdapter,
+    page: string,
+    params: Readonly<Record<string, string>> = {},
+): DataQueryOptions<DashboardPageResponse, ReturnType<typeof queryKeys.dashboardPage>> {
+    return queryOptions({
+        queryKey: queryKeys.dashboardPage(page, params),
+        // Without `getDashboardPage()`, the page has its label, and its widgets answer for it
+        queryFn: ({ signal }) =>
+            adapter.getDashboardPage !== undefined
+                ? adapter.getDashboardPage(page, { params, signal })
+                : Promise.resolve({ title: null }),
         staleTime: 60_000,
     });
 }

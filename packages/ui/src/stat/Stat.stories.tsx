@@ -66,6 +66,17 @@ export const Currency: Story = {
     },
 };
 
+/** No data (`null`): a dash, read as "No data", with its help. Unlike 0, which is a real zero. */
+export const NoValue: Story = {
+    args: { label: 'Revenue', value: null, help: 'Not reported yet for this month' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByText('No data')).toBeInTheDocument();
+        await expect(canvas.getByText('—')).toHaveAttribute('aria-hidden', 'true');
+        await expect(canvas.getByText('Not reported yet for this month')).toBeVisible();
+    },
+};
+
 /**
  * The change from the previous period: an arrow and what it is, said to assistive technologies,
  * in the tone of good or bad news only when the widget says which is which.

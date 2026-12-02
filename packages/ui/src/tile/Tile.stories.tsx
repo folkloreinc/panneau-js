@@ -33,6 +33,53 @@ export const Appearances: Story = {
     ),
 };
 
+const longDescription =
+    'Quarterly report of the readers of the site, with their sources of traffic, the pages they read the most and the newsletters they opened, sent to the board before each meeting.';
+
+/**
+ * A long description: cut on one line by default, clamped to a number of lines with
+ * `descriptionLines`, or whole with `descriptionLines="all"`.
+ */
+export const DescriptionLines: Story = {
+    render: (args) => (
+        <div
+            style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxWidth: '20rem' }}
+        >
+            <Tile {...args} appearance="outline" description={longDescription} />
+            <Tile
+                {...args}
+                appearance="outline"
+                description={longDescription}
+                descriptionLines={2}
+            />
+            <Tile
+                {...args}
+                appearance="outline"
+                description={longDescription}
+                descriptionLines="all"
+            />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [cut, clamped, whole] = within(canvasElement).getAllByText(longDescription);
+        const lineHeight = (element: HTMLElement) =>
+            Number.parseFloat(getComputedStyle(element).lineHeight);
+        // One line, two lines, then more
+        await expect(cut?.getBoundingClientRect().height).toBeLessThan(
+            lineHeight(cut as HTMLElement) * 1.5,
+        );
+        await expect(clamped?.getBoundingClientRect().height).toBeLessThan(
+            lineHeight(clamped as HTMLElement) * 2.5,
+        );
+        await expect(clamped?.getBoundingClientRect().height).toBeGreaterThan(
+            lineHeight(clamped as HTMLElement) * 1.5,
+        );
+        await expect(whole?.getBoundingClientRect().height).toBeGreaterThan(
+            lineHeight(whole as HTMLElement) * 2.5,
+        );
+    },
+};
+
 const navigate = fn();
 const onRemove = fn();
 

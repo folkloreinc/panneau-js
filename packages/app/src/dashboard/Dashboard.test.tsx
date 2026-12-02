@@ -7,7 +7,7 @@ import { type PanneauPlugin, PanneauProvider, type WidgetProps, definePlugin } f
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type DefinitionInput, type Widget, validateDefinition } from '@panneau/protocol';
-import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
+import { type MockPage, type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 
 import {
     AGGREGATE_WIDGETS,
@@ -18,6 +18,8 @@ import {
     DASHBOARD_ITEMS,
     DASHBOARD_WIDGETS,
     PERIOD_DATA,
+    TEXT_DATA,
+    TEXT_WIDGETS,
     createDashboardDefinition,
     createPeriodDefinition,
 } from '../__fixtures__/dashboard';
@@ -28,6 +30,8 @@ function renderDashboard({
     widgets = DASHBOARD_DATA,
     plugins = [],
     page,
+    params,
+    pages,
     requests = [],
     answer = () => undefined,
     delay = () => undefined,
@@ -36,6 +40,10 @@ function renderDashboard({
     widgets?: Record<string, MockWidget>;
     plugins?: PanneauPlugin[];
     page?: string;
+    /** The values of the page's params, from its path (decision 0120). */
+    params?: Record<string, string>;
+    /** What the dashboard pages with params answer (decision 0120). */
+    pages?: Record<string, MockPage>;
     /** The URLs of the requests, as they are sent. */
     requests?: string[];
     /** Answers a request in place of the mock backend, unless it returns `undefined`. */
@@ -43,7 +51,12 @@ function renderDashboard({
     /** Holds the answer to a request until the promise it returns resolves. */
     delay?: (url: string) => Promise<void> | undefined;
 } = {}) {
-    const backend = createMockBackend({ definition, items: DASHBOARD_ITEMS, widgets });
+    const backend = createMockBackend({
+        definition,
+        items: DASHBOARD_ITEMS,
+        widgets,
+        ...(pages !== undefined && { pages }),
+    });
     const adapter = createRestAdapter({
         baseUrl: '/panneau/api',
         fetch: (input, init) => {
@@ -67,6 +80,7 @@ function renderDashboard({
                         definition={parsed.data}
                         basePath="/panneau"
                         {...(page !== undefined && { page })}
+                        {...(params !== undefined && { params })}
                     />
                 </PanneauProvider>
             </DataAdapterProvider>
@@ -385,6 +399,82 @@ describe('Dashboard', () => {
         });
     });
 
+    describe('a dashboard page with params (decision 0120)', () => {
+        function withEntryPage() {
+            const definition = createDashboardDefinition();
+            definition.pages = {
+                ...definition.pages,
+                'entry-stats': {
+                    component: 'dashboard',
+                    label: 'Entry',
+                    params: ['entry'],
+                    widgets: [{ id: 'views', type: 'stat', label: 'Views' }],
+                },
+            };
+            return definition;
+        }
+        const pages: Record<string, MockPage> = {
+            'entry-stats': ({ params }) =>
+                params.entry === '1'
+                    ? { title: 'Stats: Spring photo' }
+                    : params.entry === '2'
+                      ? new Response(JSON.stringify({ title: 'Forbidden', status: 403 }), {
+                            status: 403,
+                            headers: { 'Content-Type': 'application/problem+json' },
+                        })
+                      : null,
+        };
+        const widgets: Record<string, MockWidget> = {
+            views: ({ params }) => ({ value: Number(params.entry) * 10 }),
+        };
+
+        it('has the title the backend gives, and sends the params with the data of its widgets', async () => {
+            const requests: string[] = [];
+            renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '1' },
+                pages,
+                widgets,
+                requests,
+            });
+            expect(
+                await screen.findByRole('heading', { level: 1, name: 'Stats: Spring photo' }),
+            ).toBeVisible();
+            expect(document.title).toBe('Stats: Spring photo');
+            expect(await widget('views').findByText('10')).toBeInTheDocument();
+            expect(requests.map((url) => decodeURIComponent(url))).toEqual(
+                expect.arrayContaining([
+                    '/panneau/api/dashboard/pages/entry-stats?params[entry]=1',
+                    '/panneau/api/dashboard/widgets/views?page=entry-stats&params[entry]=1',
+                ]),
+            );
+        });
+
+        it('is the not-found page when its params name nothing, and the forbidden one when the user can’t view it', async () => {
+            const { unmount } = renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '9' },
+                pages,
+                widgets,
+            });
+            expect(
+                await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+            ).toBeVisible();
+            expect(document.querySelector('[data-widget="views"]')).toBeNull();
+            unmount();
+            renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '2' },
+                pages,
+                widgets,
+            });
+            expect(await screen.findByRole('heading', { level: 1, name: /access/i })).toBeVisible();
+        });
+    });
+
     describe('the period of a dashboard page (decision 0084)', () => {
         afterEach(() => {
             vi.useRealTimers();
@@ -607,6 +697,74 @@ describe('Dashboard', () => {
             );
             expect(within(table).getByText('1 refused')).toHaveClass('panneau-tone-danger');
             expect(within(table).getAllByText('+100%')[0]).toHaveClass('panneau-tone-success');
+        });
+
+        it('wraps the descriptions of a list with `wrap`, and opens links to other sites in a new tab', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            // Whole on as many lines as it takes, or one line (their heights: the story)
+            const wrapped = await widget('definitions').findByText(/^The readers who came back/);
+            const cut = await widget('notes').findByText(/^The readers who came back/);
+            expect(wrapped).toHaveAttribute('data-lines', 'all');
+            expect(cut).toHaveAttribute('data-lines', '1');
+            expect(widget('definitions').getByRole('link', { name: 'Sources' })).toHaveAttribute(
+                'target',
+                '_blank',
+            );
+            const local = widget('notes').getByRole('link', { name: 'Loyal readers' });
+            expect(local).toHaveAttribute('href', '/panneau/resources/entries');
+            expect(local).not.toHaveAttribute('target');
+        });
+
+        it('writes the cells of a column of text as they are, aligned to the start', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            const table = await widget('contracts').findByRole('table', { name: 'Contracts' });
+            expect(
+                within(table)
+                    .getAllByRole('row')
+                    .map((row) =>
+                        [...row.querySelectorAll(':scope > td, :scope > th[scope="col"]')].map(
+                            (cell) => cell.textContent,
+                        ),
+                    ),
+            ).toEqual([
+                ['', 'Contract', 'Amount', 'Note'],
+                ['C-2026-0042', 'CA$12,500.00', ''],
+                // `null` is a dash, as for a number; a missing or empty text is nothing
+                ['—', '—', ''],
+            ]);
+            expect(within(table).getByText('C-2026-0042').closest('td')).toHaveAttribute(
+                'data-align',
+                'start',
+            );
+            expect(within(table).getByRole('columnheader', { name: 'Contract' })).toHaveAttribute(
+                'data-align',
+                'start',
+            );
+        });
+
+        it('draws a metric without a value as no data, with its help, and a real 0 as 0', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            const revenue = await widget('revenue').findByText('No data');
+            const card = revenue.closest('[data-widget]');
+            expect(card).toHaveTextContent('Revenue—No dataReported at the end of the month');
+            // Neutral, even with a tone in its data
+            expect(card?.querySelector('.panneau-stat')?.className).not.toMatch(/panneau-tone-/);
+            // No change, trend, target or parts of a number that isn't there
+            expect(widget('revenue').queryByRole('img')).toBeNull();
+            expect(widget('revenue').queryByRole('meter')).toBeNull();
+            expect(widget('revenue').queryByRole('list')).toBeNull();
+            expect(widget('revenue').queryByText(/from the previous/)).toBeNull();
+            expect(await widget('refunds').findByText('0')).toBeInTheDocument();
+            expect(widget('refunds').queryByText('No data')).toBeNull();
         });
 
         it('draws the data of their own, in the format of the widget, and hides empty widgets', async () => {

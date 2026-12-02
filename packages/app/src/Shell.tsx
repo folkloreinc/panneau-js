@@ -73,8 +73,8 @@ interface PageProps {
  * its own, or the cards of the resources without any.
  */
 export const builtInPages: Readonly<Record<string, ComponentType<CorePageProps>>> = {
-    dashboard: ({ id, definition, basePath }) => (
-        <Dashboard definition={definition} basePath={basePath} page={id} />
+    dashboard: ({ id, definition, basePath, params }) => (
+        <Dashboard definition={definition} basePath={basePath} page={id} params={params} />
     ),
 };
 

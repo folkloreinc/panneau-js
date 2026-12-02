@@ -44,10 +44,18 @@ export const WIDGET_SOURCES_MAX = 5;
 /** The most rows of a `table` widget, and of its `rows` on resources (decision 0089). */
 export const WIDGET_TABLE_MAX_ROWS = 8;
 
-/** The most columns of numbers of a `table` widget, after the column of the labels. */
+/**
+ * The most columns of a `table` widget, after the column of the labels: columns of numbers and of
+ * text alike, since a text takes at least the width of a number.
+ */
 export const WIDGET_TABLE_MAX_COLUMNS = 6;
 
-/** How the columns of a `table` align their numbers: `end` by default. */
+/** What the cells of a column of a `table` hold: numbers (the default), or text. */
+export const WIDGET_TABLE_COLUMN_TYPES = ['number', 'text'] as const;
+
+export type WidgetTableColumnType = (typeof WIDGET_TABLE_COLUMN_TYPES)[number];
+
+/** How the columns of a `table` align their cells: `end` for numbers, `start` for text, by default. */
 export const WIDGET_TABLE_ALIGNS = ['start', 'end'] as const;
 
 /** Whether a rise or a fall of a `metric` or a `table` is good news (`settings.goodWhen`). */
@@ -589,9 +597,10 @@ function checkPoints(points: unknown, path: string): string[] {
     return wrong;
 }
 
-function checkStat(data: Record<string, unknown>): string[] {
+/** A `stat`, or the number of a `metric`, which may be `null` for no data (`nullable`). */
+function checkStat(data: Record<string, unknown>, nullable = false): string[] {
     const wrong: string[] = [];
-    if (!isNumber(data.value)) {
+    if (!(isNumber(data.value) || (nullable && data.value === null))) {
         wrong.push('value');
     }
     if (!optional(data, 'help', isString)) {
@@ -746,7 +755,7 @@ function checkBreakdown(data: Record<string, unknown>): string[] {
 }
 
 function checkMetric(data: Record<string, unknown>): string[] {
-    const wrong = checkStat(data);
+    const wrong = checkStat(data, true);
     if (!optional(data, 'previous', isNumber)) {
         wrong.push('previous');
     }
@@ -768,6 +777,9 @@ function checkMetric(data: Record<string, unknown>): string[] {
     }
     return wrong;
 }
+
+/** A cell of a column of text: a string, or `null` for none. */
+const isTextCell = (cell: unknown): boolean => cell === null || isString(cell);
 
 const isCell = (cell: unknown): boolean =>
     cell === null ||
@@ -809,9 +821,22 @@ function checkTable(data: Record<string, unknown>): string[] {
             ) {
                 wrong.push(`${path}.align`);
             }
+            if (
+                !optional(column, 'type', (value) =>
+                    (WIDGET_TABLE_COLUMN_TYPES as readonly unknown[]).includes(value),
+                )
+            ) {
+                wrong.push(`${path}.type`);
+            }
             wrong.push(...checkFormat(column).map((key) => `${path}.${key}`));
         });
     }
+    // The keys of the columns of text, whose cells are strings
+    const textKeys = new Set(
+        (Array.isArray(data.columns) ? data.columns : [])
+            .filter((column: unknown) => isRecord(column) && column.type === 'text')
+            .map((column: unknown) => (column as Record<string, unknown>).key),
+    );
     if (!Array.isArray(data.rows) || data.rows.length > WIDGET_TABLE_MAX_ROWS) {
         wrong.push('rows');
     } else {
@@ -831,7 +856,7 @@ function checkTable(data: Record<string, unknown>): string[] {
                 wrong.push(`${path}.cells`);
             } else {
                 Object.entries(row.cells).forEach(([key, cell]) => {
-                    if (!isCell(cell)) {
+                    if (!(textKeys.has(key) ? isTextCell(cell) : isCell(cell))) {
                         wrong.push(`${path}.cells.${key}`);
                     }
                 });
@@ -890,9 +915,9 @@ const allZero = (points: unknown): boolean =>
 
 /**
  * Whether the data of a built-in widget has nothing to show (decision 0089), for
- * `settings.hideEmpty`: a `stat` at 0, a `metric` at 0 that was at 0 or has no previous value, a
- * `series` whose points are all 0, a `breakdown` whose parts and rest are all 0, a `list` without
- * items, a `table` without rows. Data of plugins is never empty.
+ * `settings.hideEmpty`: a `stat` at 0, a `metric` without a value (`null`), or at 0 that was at 0
+ * or has no previous value, a `series` whose points are all 0, a `breakdown` whose parts and rest
+ * are all 0, a `list` without items, a `table` without rows. Data of plugins is never empty.
  */
 export function isWidgetDataEmpty(type: string, data: unknown): boolean {
     if (!isRecord(data)) {
@@ -902,7 +927,7 @@ export function isWidgetDataEmpty(type: string, data: unknown): boolean {
         case 'stat':
             return data.value === 0;
         case 'metric':
-            return data.value === 0 && (data.previous ?? 0) === 0;
+            return data.value === null || (data.value === 0 && (data.previous ?? 0) === 0);
         case 'series':
             return Array.isArray(data.series)
                 ? data.series.every(

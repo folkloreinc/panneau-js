@@ -56,6 +56,7 @@ export interface MockBackendOptions {
         item: Item;
     }) => boolean;
     items?: Record<string, Values[]>;
+    pages?: Record<string, MockPage>;
     previewUrl?: (context: {
         resource: string;
         item: Item;
@@ -79,6 +80,12 @@ export interface MockMail {
     // (undocumented)
     token: string;
 }
+
+// @public
+export type MockPage = Response | DashboardPageResponse | null | ((context: {
+    params: Readonly<Record<string, string>>;
+    context: ContextValues;
+}) => Response | DashboardPageResponse | null);
 
 // @public
 export interface MockUser {
@@ -111,6 +118,7 @@ export interface MockWidgetContext {
     context: ContextValues;
     items: (resource: string) => Item[];
     page: string | null;
+    params: Readonly<Record<string, string>>;
     period: WidgetPeriod | null;
     query: WidgetListQuery;
     resource: string | null;
