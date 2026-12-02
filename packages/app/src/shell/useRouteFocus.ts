@@ -1,6 +1,11 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
-import { type ScrollPosition, getRestoredScroll, setScrollContainer } from '../location';
+import {
+    type ScrollPosition,
+    getRestoredScroll,
+    setScrollContainer,
+    useHistoryEntry,
+} from '../location';
 import { type AppRoute, routePath } from '../routes';
 
 /** Whether two routes are the same list, with or without the panel of an item. */
@@ -90,17 +95,37 @@ export function useRouteFocus(
     basePath: string,
 ): void {
     const previousRoute = useRef<AppRoute | null>(null);
+    const previousEntry = useRef<number | null>(null);
     const routeKey = JSON.stringify(route);
+    const entry = useHistoryEntry();
     // The history keeps the scroll of this element with each entry
     useEffect(() => setScrollContainer(main.current), [main]);
     useEffect(() => {
         const next = JSON.parse(routeKey) as AppRoute;
         const previous = previousRoute.current;
+        const entryChanged = previousEntry.current !== null && previousEntry.current !== entry;
         previousRoute.current = next;
+        previousEntry.current = entry;
         if (previous === null || main.current === null) {
             return undefined;
         }
         const element = main.current;
+        if (JSON.stringify(previous) === routeKey) {
+            // Another entry of the same page, as another query of a list: the focus stays where it
+            // is, and Back and Forward get the entry's scroll back. A new query keeps the scroll.
+            const restored = entryChanged ? getRestoredScroll() : null;
+            if (restored === null) {
+                return undefined;
+            }
+            let stop: (() => void) | undefined;
+            const frame = window.requestAnimationFrame(() => {
+                stop = restoreScroll(element, restored);
+            });
+            return () => {
+                window.cancelAnimationFrame(frame);
+                stop?.();
+            };
+        }
         // After the page renders, and after a dialog that navigated gave focus back
         let stop: (() => void) | undefined;
         const frame = window.requestAnimationFrame(() => {
@@ -110,5 +135,5 @@ export function useRouteFocus(
             window.cancelAnimationFrame(frame);
             stop?.();
         };
-    }, [main, routeKey, basePath]);
+    }, [main, routeKey, basePath, entry]);
 }
