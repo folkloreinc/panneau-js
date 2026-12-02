@@ -344,13 +344,19 @@ export const GoTo: Story = {
         const goTo = sidebar.getByRole('button', { name: 'Go to…' });
         await expect(goTo).toHaveTextContent(/^Go to…$/);
         await expect(goTo.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+K$/);
-        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
-        // hover only once a pointer event told it the pointer is in use, and entering the button
-        // tells it too late, so the tooltip would depend on the stories run before
-        await userEvent.hover(canvasElement);
-        await userEvent.hover(goTo);
+        // Its tooltip shows the shortcut. Opened from the keyboard, as a keyboard user does: a
+        // tooltip opens at once on keyboard focus, while on hover it waits for a warm-up timer that
+        // every tooltip of the page shares, and that another tooltip opening or closing cancels,
+        // such as those of the stories run before in the same page.
+        // From a known state: nothing focused, whatever the stories before left
+        if (canvasElement.ownerDocument.activeElement instanceof HTMLElement) {
+            canvasElement.ownerDocument.activeElement.blur();
+        }
+        for (let tabs = 0; tabs < 10 && !goTo.matches(':focus'); tabs += 1) {
+            await userEvent.tab();
+        }
+        await expect(goTo).toHaveFocus();
         await expect(await body.findByRole('tooltip')).toHaveTextContent(/^Go to…(⌘K|Ctrl\+K)$/);
-        await userEvent.unhover(goTo);
         const toggle = sidebar.getByRole('button', { name: 'Collapse the sidebar' });
         await expect(toggle.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+\\$/);
         await userEvent.click(goTo);

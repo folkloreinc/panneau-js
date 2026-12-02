@@ -120,14 +120,26 @@ node scripts/api-report.js --workspaces --check   # the same, with the declarati
 - **One report per entry point.** API Extractor reads one entry point at a time, so the script runs it for every subpath of `exports` that has `types`, with one TypeScript program for all of them: `.` writes `api/<name>.api.md` and `./mock` writes `api/<name>-mock.api.md` (`./text` in `@panneau/fields` would write `api/fields-text.api.md`). Reports of removed entry points are deleted by `npm run api`, and fail `npm run api:check`.
 - Other exports (JSON files, `./package.json`) have no report. `@panneau/protocol` checks its generated JSON files with its own tests.
 - Compiler errors in the declarations fail the run. Other API Extractor and TSDoc messages are written into the report, as `// Warning:` comments, so that they are reviewed with the API, except forgotten exports (below).
-- Release tags (`@public`, `@beta`…) are not used: everything an entry point exports is public.
+- Release tags (`@public`, `@beta`…) are not used: everything a public entry point exports is public. The internal entry point has its report too (`api/<name>-internal.api.md`), so that changes to it show in review, but it is outside semver (below).
 
 **Forgotten exports.** A public signature that uses a type its entry point doesn't export is an `ae-forgotten-export`: users can't name that type. It is not written into the report: it is printed as a warning, and fails `npm run api:check`. Export the type from the entry point, or stop using it in the public API.
 
 - **A type that another entry point of the same package exports is allowed.** `FieldProps` of `@panneau/fields` shows up in the signatures of every field subpath (`@panneau/fields/text`…): users import it from `@panneau/fields`, and re-exporting it from each subpath would repeat it in every report. `scripts/api-report.js` reads the names that each entry point exports, and ignores a forgotten export whose name another entry point of the package exports.
+- **Except `./internal`.** A type that only the internal entry point exports is still a forgotten export in a public entry point: users couldn't name it without importing an entry point outside semver. `./internal` itself may use the types of the public entry points. A public report that imports from another package's `./internal` (`import { … } from '@panneau/core/internal'`) fails the run too.
 - The match is by name: give the types of a package distinct names. A type that no entry point of the package exports fails the check.
 
 **TypeScript version.** API Extractor bundles its own TypeScript (5.9 with API Extractor 7.59), while the repository uses TypeScript 6. It only reads the `.d.ts` files that `tsc` 6 emits, which TypeScript 5.9 parses without errors for `@panneau/protocol` and the template, and it prints a notice that the project uses a newer TypeScript. The analysis uses its own compiler options (`compiler.overrideTsconfig` in the shared config), not the package's `tsconfig.json`, so TypeScript 6 options don't get in the way. If a declaration uses syntax that the bundled TypeScript doesn't know, the run fails with a compiler error: update `@microsoft/api-extractor`, or wait for a release that bundles a newer TypeScript.
+
+## Internal entry points
+
+A package that shares plumbing with other `@panneau/*` packages exports it from `./internal`, never from its main entry point ([decision 0121](decisions/0121-internal-api-between-packages.md)): resolvers, helpers, the hooks behind components, the message descriptors.
+
+- **Outside semver.** Anything `./internal` exports may change or go in any release. The packages depend on each other at exact versions, so a package always gets the `./internal` it was built with.
+- **For `@panneau/*` packages only.** ESLint forbids `@panneau/*/internal` outside `packages/`: the playground and the smoke apps use what a project can use.
+- **What stays public.** An export that another package imports stays in a public entry point only if a README, `docs/*.md` or the playground documents it for projects, or if it is a UI primitive component. Everything else goes to `./internal`, and an export that no other package imports leaves the entry points. Promoting an export later is additive; taking one back is a breaking change.
+- **No public signature relies on it.** A public entry point may not use a type that only `./internal` exports (the exception to the sibling rule, above), nor a type of another package's `./internal`. `npm run test:types` checks the packed packages: each `./internal` resolves through its `exports` map, and the declarations of the public entry points never reference one.
+- **Adding it.** `./internal` is a subpath like the others (see "Creating a package"): `'internal': 'src/internal.ts'` in `entries` in `vite.config.ts`, and `./internal` in `exports`. Its report is `api/<name>-internal.api.md`.
+- One `@panneau/fields/internal` serves `@panneau/fields` and every field subpath.
 
 ## Porting a component from `legacy/`
 

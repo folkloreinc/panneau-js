@@ -19,7 +19,9 @@
 // warning, which fails the check, unless another entry point of the package exports a type of that
 // name: users can import it from there (`FieldProps` from `@panneau/fields` in the reports of its
 // field subpaths), and re-exporting it from every subpath would only repeat it. See "API reports"
-// in docs/packages.md.
+// in docs/packages.md. The internal entry point (`./internal`, decision 0121) doesn't count as such
+// a sibling for the public entry points, and a public report may not import from the internal
+// entry point of another package: a public signature never depends on a type outside semver.
 //
 // Packages with CSS Modules also get api/<name>.classes.md: the stable class names their
 // stylesheets produce (decision 0024), which projects can target, so renaming one shows in review.
@@ -29,6 +31,7 @@ import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { stableClassName } from '../config/class-names.ts';
+import { internalImportsOfReport, isExportedBySibling, isInternalSubpath } from './internal-api.js';
 import { readWorkspacePackages, runInPackages } from './workspaces.js';
 
 const { values: options } = parseArgs({
@@ -86,30 +89,23 @@ for (const { types } of entryPoints) {
 }
 /** One TypeScript program for every entry point of the package. */
 let compilerState;
-/** The names that each entry point exports, by the path of its declarations. */
+/** Each entry point with the names it exports. */
 let exportedNames;
 
 /** The names that the entry points of the package export, from the shared program. */
 function readExportedNames(program) {
     const checker = program.getTypeChecker();
-    return new Map(
-        entryPoints.map(({ types }) => {
-            const sourceFile = program.getSourceFile(types);
-            const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
-            const names = moduleSymbol
-                ? checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name)
-                : [];
-            return [types, new Set(names)];
-        }),
-    );
+    return entryPoints.map(({ subpath, types }) => {
+        const sourceFile = program.getSourceFile(types);
+        const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+        const names = moduleSymbol
+            ? checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name)
+            : [];
+        return { subpath, names: new Set(names) };
+    });
 }
 
-/** Whether an entry point of the package other than `types` exports `name`. */
-function isExportedBySibling(name, types) {
-    return [...exportedNames].some(([other, names]) => other !== types && names.has(name));
-}
-
-for (const { types, report } of entryPoints) {
+for (const { subpath, types, report } of entryPoints) {
     const config = ExtractorConfig.prepare({
         configObject: {
             ...baseConfig,
@@ -135,7 +131,7 @@ for (const { types, report } of entryPoints) {
             }
             if (message.messageId === 'ae-forgotten-export') {
                 const name = /The symbol "([^"]+)"/.exec(message.text)?.[1];
-                if (name !== undefined && isExportedBySibling(name, types)) {
+                if (name !== undefined && isExportedBySibling(exportedNames, name, subpath)) {
                     message.logLevel = 'none';
                 }
             }
@@ -143,6 +139,18 @@ for (const { types, report } of entryPoints) {
     });
     if (result.apiReportChanged) {
         outdated.push(`api/${report}.api.md`);
+    }
+    // API Extractor writes the report it generated to the temporary folder, in both modes.
+    const generated = resolve(config.reportTempFolder, `${report}.api.md`);
+    if (!isInternalSubpath(subpath) && existsSync(generated)) {
+        for (const specifier of internalImportsOfReport(readFileSync(generated, 'utf8'))) {
+            failed = true;
+            console.error(
+                `${pkg.name}: the public API of "${subpath}" uses a type of ${specifier}, ` +
+                    'which is outside semver. Export that type from a public entry point, or stop ' +
+                    'using it in the public API (see "Internal entry points" in docs/packages.md).',
+            );
+        }
     }
     if (result.errorCount > 0 || (options.check && result.warningCount > 0)) {
         failed = true;
