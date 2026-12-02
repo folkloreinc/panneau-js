@@ -1,8 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { UploadItem, UploadItemStatus, UploadSource, UploadedFile, Uploader } from './types';
-import { useUploads } from './useUploads';
+import { type UseUploadsResult, useUploads } from './useUploads';
 
 const NO_ITEMS: never[] = [];
 
@@ -42,6 +43,63 @@ function createSource(): UploadSource & { destroyed: number } {
 }
 
 describe('useUploads', () => {
+    it('uploads a file added before its uploader exists once it does', () => {
+        const source = createSource();
+        const onUploaded = vi.fn();
+        let first: UseUploadsResult | null = null;
+        renderHook(() => {
+            const result = useUploads({ source, onUploaded });
+            first ??= result;
+            return result;
+        });
+        // The `add()` of the first render, before the effect made the uploader
+        act(() => first?.add([file('photo.png', 'image/png')]));
+        expect(onUploaded).not.toHaveBeenCalledWith(expect.any(File));
+        expect(onUploaded).toHaveBeenCalledWith(expect.objectContaining({ upload: 'upl_1' }));
+    });
+
+    it('keeps a file added before the first effect, and uploads it once the uploader exists', () => {
+        const source = createSource();
+        const createUploader = vi.spyOn(source, 'createUploader');
+        const onUploaded = vi.fn();
+        let added = false;
+        renderHook(() => {
+            const result = useUploads({ source, onUploaded });
+            // During the first render: no uploader yet, the file waits for it
+            if (!added) {
+                added = true;
+                result.add([file('photo.png', 'image/png')]);
+                expect(onUploaded).not.toHaveBeenCalled();
+            }
+            return result;
+        });
+        expect(createUploader).toHaveBeenCalledOnce();
+        expect(onUploaded).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ upload: 'upl_1', name: 'photo.png' }),
+        );
+    });
+
+    it('gives the files waiting for an uploader as they are when the source goes away', () => {
+        const source = createSource();
+        const createUploader = vi.spyOn(source, 'createUploader');
+        const onUploaded = vi.fn();
+        const photo = file('photo.png', 'image/png');
+        let added = false;
+        renderHook(() => {
+            const [current, setCurrent] = useState<UploadSource | null>(source);
+            const result = useUploads({ source: current, onUploaded });
+            // Added before the first effect, then the source goes before any uploader was made
+            if (!added) {
+                added = true;
+                result.add([photo]);
+                setCurrent(null);
+            }
+            return result;
+        });
+        expect(createUploader).not.toHaveBeenCalled();
+        expect(onUploaded).toHaveBeenCalledExactlyOnceWith(photo);
+    });
+
     it('is sending while a file uploads, is paused or completes, not once it failed', async () => {
         const status = (value: UploadItemStatus): UploadItem => ({
             id: value,

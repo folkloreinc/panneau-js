@@ -4,7 +4,11 @@ import { matchesMime } from './files';
 import type { UploadItem, UploadRejection, UploadSource, UploadedFile, Uploader } from './types';
 
 export interface UseUploadsOptions {
-    /** Where files are uploaded. Without one, `add()` gives the files themselves. */
+    /**
+     * Where files are uploaded. Without one, `add()` gives the files themselves. Make it once,
+     * outside of render: a new source makes a new uploader, and stops the uploads of the previous
+     * one.
+     */
     source: UploadSource | null;
     /** Accepted MIME types (`image/*`). Others are refused before they are sent. */
     accept?: readonly string[] | null;
@@ -63,16 +67,33 @@ export function useUploads(options: UseUploadsOptions): UseUploadsResult {
     const { source } = options;
     const [state, setState] = useState<{ source: UploadSource; uploader: Uploader } | null>(null);
     const uploader = state !== null && state.source === source ? state.uploader : null;
+    // The uploader of the latest source, for files added before a render shows it, and the files
+    // added before it exists: they wait for it instead of being given as they are.
+    const live = useRef<{ source: UploadSource; uploader: Uploader } | null>(null);
+    const waiting = useRef<File[]>([]);
 
     useEffect(() => {
+        const queued = waiting.current;
+        waiting.current = [];
         if (source === null) {
+            // No upload source anymore: the files waiting are given as they are
+            queued.forEach((file) => latest.current.onUploaded(file));
             return undefined;
         }
         const created = source.createUploader({
             onUploaded: (file) => latest.current.onUploaded(file),
         });
+        live.current = { source, uploader: created };
         setState({ source, uploader: created });
-        return () => created.destroy();
+        if (queued.length > 0) {
+            created.add(queued);
+        }
+        return () => {
+            if (live.current?.uploader === created) {
+                live.current = null;
+            }
+            created.destroy();
+        };
     }, [source]);
 
     const items = useSyncExternalStore(
@@ -90,10 +111,12 @@ export function useUploads(options: UseUploadsOptions): UseUploadsResult {
                 const rejection = rejects(file, latest.current);
                 if (rejection !== null) {
                     latest.current.onRejected?.(file, rejection);
-                } else if (uploader === null) {
+                } else if (latest.current.source === null) {
                     latest.current.onUploaded(file);
+                } else if (live.current?.source === latest.current.source) {
+                    live.current.uploader.add([file]);
                 } else {
-                    uploader.add([file]);
+                    waiting.current.push(file);
                 }
             }
         },

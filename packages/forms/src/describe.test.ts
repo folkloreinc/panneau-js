@@ -28,4 +28,30 @@ describe('describePath', () => {
         expect(describePath(FIELDS, 'seo.title')).toBe('SEO › Title');
         expect(describePath(FIELDS, 'other.path')).toBe('other.path');
     });
+
+    it('names a field of a block by the block type that the rest of the path fits', () => {
+        const blocks: Field[] = [
+            {
+                name: 'blocks',
+                type: 'repeater',
+                label: 'Blocks',
+                types: [
+                    {
+                        id: 'quote',
+                        label: 'Quote',
+                        fields: [{ name: 'body', type: 'text', label: 'Quote' }],
+                    },
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [
+                            { name: 'body', type: 'richtext', label: 'Body', localized: true },
+                        ],
+                    },
+                ],
+            },
+        ];
+        expect(describePath(blocks, 'blocks.2.body.fr')).toBe('Blocks › 3 › Body (fr)');
+        expect(describePath(blocks, 'blocks.0.body')).toBe('Blocks › 1 › Quote');
+    });
 });

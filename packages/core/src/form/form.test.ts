@@ -62,6 +62,69 @@ describe('createForm', () => {
         expect(getDefaultValues(fields, { status: 'published' })).toEqual({ status: 'published' });
     });
 
+    it('starts a new item from the defaults of the fields of its groups', () => {
+        const seo: FormOptions['fields'] = [
+            {
+                name: 'seo',
+                type: 'group',
+                fields: [
+                    { name: 'robots', type: 'text', default: 'index' },
+                    { name: 'title', type: 'text' },
+                ],
+            },
+            { name: 'body', type: 'text' },
+        ];
+        expect(createForm({ fields: seo }).getState().values).toEqual({
+            seo: { robots: 'index' },
+        });
+        expect(getDefaultValues(seo, { seo: { title: 'Home' } })).toEqual({
+            seo: { robots: 'index', title: 'Home' },
+        });
+        expect(getDefaultValues(seo, { seo: { robots: 'noindex' } })).toEqual({
+            seo: { robots: 'noindex' },
+        });
+        // Nothing to add: the same values
+        const values = { seo: { robots: 'noindex' } };
+        expect(getDefaultValues(seo, values)).toBe(values);
+    });
+
+    it('starts a new item from the defaults of the fields of a compound field', () => {
+        const fields: FormOptions['fields'] = [
+            {
+                name: 'cta',
+                type: 'call-to-action',
+                fields: [
+                    { name: 'label', type: 'text', default: 'Read more' },
+                    { name: 'url', type: 'url' },
+                ],
+            },
+        ];
+        expect(createForm({ fields }).getState().values).toEqual({
+            cta: { label: 'Read more' },
+        });
+    });
+
+    it('leaves the locales of a localized group alone', () => {
+        const fields: FormOptions['fields'] = [
+            {
+                name: 'seo',
+                type: 'group',
+                localized: true,
+                fields: [{ name: 'robots', type: 'text', default: 'index' }],
+            },
+            {
+                name: 'cta',
+                type: 'call-to-action',
+                localized: true,
+                fields: [{ name: 'label', type: 'text', default: 'Read more' }],
+            },
+        ];
+        // Not `{ seo: { robots: 'index' } }`: `robots` would be taken for a locale
+        expect(createForm({ fields }).getState().values).toEqual({});
+        const values = { seo: { fr: { robots: 'noindex' }, en: null } };
+        expect(getDefaultValues(fields, values)).toBe(values);
+    });
+
     it('shows client errors of touched fields, then of every field after a submit', async () => {
         const onSubmit = vi.fn();
         const form = setup({ onSubmit });
