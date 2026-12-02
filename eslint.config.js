@@ -57,6 +57,26 @@ export default defineConfig([
         },
     },
     {
+        // The internal entry points (`@panneau/*/internal`) are outside semver, for the packages
+        // only (decision 0121): the playground and the smoke apps use what a project can use.
+        files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+        ignores: ['packages/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            regex: '^@panneau/[^/]+/internal$',
+                            message:
+                                'The internal entry points are outside semver, for @panneau/* packages only: use the public API (see "Internal entry points" in docs/packages.md).',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         // The aliases of `variant` on buttons were removed before 5.0 (#349): buttons take a
         // `tone` and an `appearance`. `npx @panneau/codemods button-variants` rewrites them.
         files: ['packages/*/src/**/*.{ts,tsx}'],
