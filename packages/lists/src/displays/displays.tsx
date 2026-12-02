@@ -11,9 +11,9 @@ import { getLinkText, isLink } from '@panneau/fields/link';
 import { formatMoney } from '@panneau/fields/money';
 import { RegionFlag, getRegionCountry, getRegionName } from '@panneau/fields/region';
 import { fieldsMessages } from '@panneau/intl';
+import { getImageUrl } from '@panneau/protocol/runtime';
 import { Badge, Icon, type Tone, usePanneauIntl } from '@panneau/ui';
 
-import { getImageUrl } from '../images';
 import { messages } from '../messages';
 import type { DisplayEntry, DisplayProps } from '../types';
 import { findOption, getFieldOptions, isRecord, toText } from '../values';

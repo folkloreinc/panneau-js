@@ -13,15 +13,6 @@ import type { WidgetProps } from './widget';
 export type { Theme };
 
 /**
- * A component provided by a plugin, untyped.
- *
- * @deprecated The entries of each kind are typed by `PluginKinds` (decision 0097): use
- * `PluginKinds[kind]`.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above
-export type PluginComponent = ComponentType<any>;
-
-/**
  * The kinds of entries a plugin can give, and the type of their entries (decision 0097). Each
  * package adds the kinds it renders, by augmenting this interface:
  *
@@ -114,13 +105,6 @@ const KNOWN_KINDS = [
     'panels',
     'previews',
 ];
-
-/**
- * The kinds of components a plugin can provide.
- *
- * @deprecated Use `PluginKind`.
- */
-export type PluginComponentKind = PluginKind;
 
 /**
  * Everything the plugins provide, merged. A later plugin overrides an earlier one. Read the
