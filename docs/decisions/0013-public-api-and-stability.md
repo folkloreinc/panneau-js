@@ -1,6 +1,6 @@
 # 0013: Public API and stability rules
 
-- Status: accepted
+- Status: accepted, amended by [0121](0121-internal-api-between-packages.md): `./internal` entry points outside semver, and a check for breaking changes; and by [0122](0122-two-levels-of-public-api.md): only a small stable level keeps semver and deprecation, the rest of the public API may change in a minor with a CHANGELOG note
 - Date: 2026-10-14
 
 ## Context

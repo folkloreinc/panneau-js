@@ -38,7 +38,7 @@ Notes:
 - Internal dependencies are `dependencies` with the shared version. React and other libraries the host app shares (TanStack Query, React Aria) are `peerDependencies`.
 - A package declares every package its published code imports, types included, in `dependencies` or `peerDependencies`: a hoisted package resolves in this repository but not with a strict package manager, and the build bundles a copy of what isn't declared. `node scripts/check-dependencies.js` checks it, in the lint job of CI and in `npm run verify`. Tests and stories may also use `devDependencies`.
 
-Only what a package's `exports` map exposes is public ([decisions/0013](decisions/0013-public-api-and-stability.md)). Packages import each other through their public entry points, never through `src/` or `dist/` paths.
+Only what a package's `exports` map exposes is public ([decisions/0013](decisions/0013-public-api-and-stability.md)), at one of two levels (see [Stability levels](#stability-levels)). Packages import each other through their public entry points, never through `src/` or `dist/` paths.
 
 ## Creating a package
 
@@ -121,7 +121,7 @@ node scripts/api-report.js --workspaces --check   # the same, with the declarati
 - **The messages of `@panneau/intl`** get a report too, `api/intl.messages.md`: each id of the English catalog with its placeholders, the ICU type of each one and the branches of `plural` and `select`, without the English text. Message ids are public API ([decision 0121](decisions/0121-internal-api-between-packages.md)). `scripts/messages-report.js` reads the catalog from the sources, bundled in memory by Vite, so it needs no build.
 - Other exports (JSON files, `./package.json`) have no report. `@panneau/protocol` checks its generated JSON files with its own tests.
 - Compiler errors in the declarations fail the run. Other API Extractor and TSDoc messages are written into the report, as `// Warning:` comments, so that they are reviewed with the API, except forgotten exports (below).
-- Release tags (`@public`, `@beta`…) are not used: everything a public entry point exports is public. The internal entry point has its report too (`api/<name>-internal.api.md`), so that changes to it show in review, but it is outside semver (below).
+- Release tags (`@public`, `@beta`…) are not used: everything a public entry point exports is public, and the reports don't say which level it is at ([Stability levels](#stability-levels)). The internal entry point has its report too (`api/<name>-internal.api.md`), so that changes to it show in review, but it is outside semver (below).
 
 **Forgotten exports.** A public signature that uses a type its entry point doesn't export is an `ae-forgotten-export`: users can't name that type. It is not written into the report: it is printed as a warning, and fails `npm run api:check`. Export the type from the entry point, or stop using it in the public API.
 
@@ -131,20 +131,34 @@ node scripts/api-report.js --workspaces --check   # the same, with the declarati
 
 **TypeScript version.** API Extractor bundles its own TypeScript (5.9 with API Extractor 7.59), while the repository uses TypeScript 6. It only reads the `.d.ts` files that `tsc` 6 emits, which TypeScript 5.9 parses without errors for `@panneau/protocol` and the template, and it prints a notice that the project uses a newer TypeScript. The analysis uses its own compiler options (`compiler.overrideTsconfig` in the shared config), not the package's `tsconfig.json`, so TypeScript 6 options don't get in the way. If a declaration uses syntax that the bundled TypeScript doesn't know, the run fails with a compiler error: update `@microsoft/api-extractor`, or wait for a release that bundles a newer TypeScript.
 
+## Stability levels
+
+After 5.0.0, the public API has two levels ([decision 0122](decisions/0122-two-levels-of-public-api.md)):
+
+- **Stable**, with semver and deprecation before removal:
+    - `@panneau/protocol`: the schema of the definition, the HTTP API, the boot config;
+    - `definePlugin()` of `@panneau/core`, the kinds of entries of [extending.md](extending.md#kinds) and the props each one gets (`FieldEntryProps`, `DisplayProps`, `FilterControlProps`, `ListLayoutProps`, `ClientActionProps`, `LayoutComponentProps`, `FormPanelProps`, `PageProps`, `WidgetProps`, `PreviewProps`);
+    - `createPanneauApp()` and `<Panneau>` of `@panneau/app`, `PanneauProvider` of `@panneau/core`;
+    - the `DataAdapter` interface and `createRestAdapter()` of `@panneau/data`;
+    - the message ids of `@panneau/intl` and their placeholders (`api/intl.messages.md`).
+- **Public**: everything else a public entry point exports. Projects can use it, but it may change in a 5.x minor: the changeset says what changed and how to adapt.
+
+An export joins the stable level when a real project depends on it and asks for it, not before: the pull request that promotes it adds it to this list.
+
 ## Internal entry points
 
 A package that shares plumbing with other `@panneau/*` packages exports it from `./internal`, never from its main entry point ([decision 0121](decisions/0121-internal-api-between-packages.md)): resolvers, helpers, the hooks behind components, the message descriptors.
 
 - **Outside semver.** Anything `./internal` exports may change or go in any release. The packages depend on each other at exact versions, so a package always gets the `./internal` it was built with.
 - **For `@panneau/*` packages only.** ESLint forbids `@panneau/*/internal` outside `packages/`: the playground and the smoke apps use what a project can use.
-- **What stays public.** An export that another package imports stays in a public entry point only if a README, `docs/*.md` or the playground documents it for projects, or if it is a UI primitive component. Everything else goes to `./internal`, and an export that no other package imports leaves the entry points. Promoting an export later is additive; taking one back is a breaking change.
+- **What stays public.** An export that another package imports stays in a public entry point only if a README, `docs/*.md` or the playground documents it for projects, or if it is a UI primitive component. Everything else goes to `./internal`, and an export that no other package imports leaves the entry points. Taking a stable export back is a breaking change; any other public export can go in a minor, with a changeset that says how to adapt.
 - **No public signature relies on it.** A public entry point may not use a type that only `./internal` exports (the exception to the sibling rule, above), nor a type of another package's `./internal`. `npm run test:types` checks the packed packages: each `./internal` resolves through its `exports` map, and the declarations of the public entry points never reference one.
 - **Adding it.** `./internal` is a subpath like the others (see "Creating a package"): `'internal': 'src/internal.ts'` in `entries` in `vite.config.ts`, and `./internal` in `exports`. Its report is `api/<name>-internal.api.md`.
 - One `@panneau/fields/internal` serves `@panneau/fields` and every field subpath.
 
 ## Breaking changes
 
-From 5.0.0, a pull request that breaks the public API needs a `major` changeset ([decision 0121](decisions/0121-internal-api-between-packages.md)). [`scripts/api-breaking.js`](../scripts/api-breaking.js) compares the reports of the pull request with those of `v5.x`, and lists each breaking change with its old and new line:
+From 5.0.0, a pull request that breaks the public API needs a `major` changeset ([decision 0121](decisions/0121-internal-api-between-packages.md)), or, for an export outside the stable level, the `api-break-reviewed` label with `API break reviewed: not in the stable level (0122)` ([decision 0122](decisions/0122-two-levels-of-public-api.md)): the script doesn't know the levels. [`scripts/api-breaking.js`](../scripts/api-breaking.js) compares the reports of the pull request with those of `v5.x`, and lists each breaking change with its old and new line:
 
 - in `*.api.md`, without `*-internal.api.md`: a removed or changed declaration or member, or a required member added to an interface. An added declaration or optional member is not breaking;
 - in `*.classes.md`: a removed class name;

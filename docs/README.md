@@ -11,7 +11,7 @@ Panneau 5 is the next major version of both. They ship together under the same v
 
 Panneau 5 must be:
 
-- **Stable.** A written contract between frontend and backend, a public API that only breaks in a major version, and tests at every level.
+- **Stable.** A written contract between frontend and backend, a small stable API (the protocol, plugins, the app's entry, the data adapter) that only breaks in a major version, and tests at every level.
 - **Easy to use.** Install it on an existing Laravel site with one command. Add a resource without writing a controller.
 - **Powerful.** Flexible form layouts, client-side validation, rich lists, media editing, permissions, dashboards, search, preview and realtime collaboration.
 - **Modern.** React 19, TypeScript `strict`, accessible components, and theming through design tokens.
