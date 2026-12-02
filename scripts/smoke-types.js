@@ -8,10 +8,15 @@
 // `types`, and typechecks it with `tsc`, without `skipLibCheck`: a relative specifier that Node's
 // resolution can't follow in a `.d.ts` file fails the check, rather than leaving the types it
 // re-exports missing.
+//
+// The internal entry points (`./internal`, decision 0121) are imported too, so that each one
+// resolves through its `exports` map. Then the declarations that the public entry points reach,
+// in the installed packages, must not reference the internal entry point of any package.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { findInternalReferences, isInternalSubpath } from './internal-api.js';
 import { readWorkspacePackages } from './workspaces.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -129,4 +134,34 @@ run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock'], app);
 run('npx', ['tsc', '-p', 'tsconfig.json'], app);
 console.log(
     `The declarations of ${entryPoints.length} entry points typecheck under NodeNext, without skipLibCheck.`,
+);
+
+const read = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+const leaks = packages.flatMap(({ name, exports = {} }) =>
+    Object.entries(exports)
+        .filter(([subpath, target]) => !isInternalSubpath(subpath) && typeof target === 'object')
+        .filter(([, target]) => typeof target.types === 'string')
+        .flatMap(([subpath, target]) =>
+            findInternalReferences(resolve(app, 'node_modules', name, target.types), read).map(
+                (leak) => ({
+                    entry: subpath === '.' ? name : `${name}${subpath.slice(1)}`,
+                    ...leak,
+                }),
+            ),
+        ),
+);
+for (const { entry, file, specifier } of leaks) {
+    console.error(
+        `${entry} references ${specifier}, outside semver, in ${file.slice(app.length + 1)}.`,
+    );
+}
+if (leaks.length > 0) {
+    console.error(
+        'A public entry point may not rely on an internal entry point (see "Internal entry points" in docs/packages.md).',
+    );
+    process.exit(1);
+}
+const internals = entryPoints.filter((specifier) => specifier.endsWith('/internal')).length;
+console.log(
+    `${internals} internal entry points resolve, and no public declaration references one.`,
 );
