@@ -8,7 +8,8 @@ import {
 } from 'react';
 
 import type { List } from '@panneau/core';
-import { prefersReducedMotion, usePanneauIntl, useShortcut } from '@panneau/ui';
+import { usePanneauIntl, useShortcut } from '@panneau/ui';
+import { prefersReducedMotion } from '@panneau/ui/internal';
 
 import { messages } from './messages';
 

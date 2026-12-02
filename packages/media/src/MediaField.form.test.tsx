@@ -2,7 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LeaveGuardsProvider, createLeaveGuards, useForm } from '@panneau/core';
+import { LeaveGuardsProvider, useForm } from '@panneau/core';
+import { createLeaveGuards } from '@panneau/core/internal';
 import { type FieldEntryProps, getFieldProps } from '@panneau/fields';
 import { FormView } from '@panneau/forms';
 import type { Field, Item, MediaInfo, MediaReference } from '@panneau/protocol';

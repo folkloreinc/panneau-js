@@ -5,9 +5,9 @@ import {
     type PanneauPlugin,
     PanneauProvider,
     type PluginRegistry,
-    createPluginRegistry,
     resolveTheme,
 } from '@panneau/core';
+import { createPluginRegistry } from '@panneau/core/internal';
 import {
     type DataAdapter,
     ForbiddenError,
@@ -32,7 +32,8 @@ import {
     formatContextHeader,
     parseContextHeader,
 } from '@panneau/protocol';
-import { type NamedIconLoader, PanneauRoot, usePanneauIntl, usePreference } from '@panneau/ui';
+import { type NamedIconLoader, PanneauRoot, usePanneauIntl } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import styles from './Panneau.module.css';
 import { Shell } from './Shell';

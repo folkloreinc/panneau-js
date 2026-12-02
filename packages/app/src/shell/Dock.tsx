@@ -10,9 +10,9 @@ import {
     MenuSection,
     MenuTrigger,
     Tooltip,
-    useFormatShortcut,
     usePanneauIntl,
 } from '@panneau/ui';
+import { useFormatShortcut } from '@panneau/ui/internal';
 
 import { cx } from '../cx';
 import {

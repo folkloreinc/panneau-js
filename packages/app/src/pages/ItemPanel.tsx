@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import { type ResolvedResource, getItemActions, getVisibleFields } from '@panneau/core';
+import { type ResolvedResource } from '@panneau/core';
+import { getItemActions, getVisibleFields } from '@panneau/core/internal';
 import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useResourceItem } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl';
@@ -22,8 +23,8 @@ import {
     TabPanel,
     Tabs,
     usePanneauIntl,
-    usePreference,
 } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import { navigate } from '../location';
 import { useRecordRecentItem } from '../recentItems';

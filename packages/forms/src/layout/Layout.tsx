@@ -12,13 +12,12 @@ import {
 import {
     type Form,
     type WithDefinitionProps,
-    getLayoutFieldNames,
     selectErrorCount,
     selectVisible,
     useEntry,
     useFormSelector,
-    warnMissingEntry,
 } from '@panneau/core';
+import { getLayoutFieldNames, warnMissingEntry } from '@panneau/core/internal';
 import { NestedField } from '@panneau/fields';
 import { isWideField } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
@@ -32,8 +31,8 @@ import {
     TabPanel,
     Tabs,
     usePanneauIntl,
-    usePreference,
 } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import styles from '../Form.module.css';
 import { useFormContext } from '../context';

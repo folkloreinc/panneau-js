@@ -7,7 +7,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient } from '@tanstack/react-query';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { type PanneauPlugin, hasSelection } from '@panneau/core';
+import { type PanneauPlugin } from '@panneau/core';
+import { hasSelection } from '@panneau/core/internal';
 import { createRestAdapter } from '@panneau/data';
 import { validateBootConfig } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';

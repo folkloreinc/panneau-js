@@ -18,18 +18,17 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { type Command, usePlugins } from '@panneau/core';
 import {
-    type Command,
     appliesTo,
     getCommands,
     getSearchableResources,
     resolveResource,
-    usePlugins,
-} from '@panneau/core';
+} from '@panneau/core/internal';
 import { isApiError } from '@panneau/data';
 import { useSearch } from '@panneau/data/query';
 import { appMessages, getActionLabel, uiMessages } from '@panneau/intl';
-import { getActionIcon, toText } from '@panneau/lists';
+import { getActionIcon, toText } from '@panneau/lists/internal';
 import type { Definition, Item, Resource } from '@panneau/protocol';
 import {
     SEARCH_MAX_LIMIT,
@@ -47,8 +46,8 @@ import {
     type IconComponent,
     getNamedIcon,
     usePanneauIntl,
-    useShortcutHelp,
 } from '@panneau/ui';
+import { useShortcutHelp } from '@panneau/ui/internal';
 
 import { useCurrentPage } from '../currentPage';
 import { getInterfaceLocales } from '../interfaceLocales';

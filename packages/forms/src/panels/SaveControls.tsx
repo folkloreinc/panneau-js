@@ -2,7 +2,8 @@ import { CircleCheck } from 'lucide-react';
 import { type ReactNode, createContext, useId } from 'react';
 
 import type { Field } from '@panneau/protocol';
-import { Button, Icon, Tooltip, useFormatShortcut, usePanneauIntl } from '@panneau/ui';
+import { Button, Icon, Tooltip, usePanneauIntl } from '@panneau/ui';
+import { useFormatShortcut } from '@panneau/ui/internal';
 
 import styles from '../Form.module.css';
 import { cx } from '../cx';

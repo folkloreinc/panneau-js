@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { LeaveGuardsProvider, createLeaveGuards } from '@panneau/core';
+import { LeaveGuardsProvider } from '@panneau/core';
+import { createLeaveGuards } from '@panneau/core/internal';
 import type { Field } from '@panneau/protocol';
 import { PanneauRoot } from '@panneau/ui';
 
