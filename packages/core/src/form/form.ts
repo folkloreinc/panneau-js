@@ -176,8 +176,10 @@ export interface Form {
 }
 
 /**
- * Initial values of fields that have a `default` and no value, also inside groups. Returns `values`
- * itself when no default is missing.
+ * Initial values of fields that have a `default` and no value, also inside groups and compound
+ * fields. Returns `values` itself when no default is missing. A localized group is left as it is:
+ * its value is an object of locales (`{ fr: {…}, en: null }`), and filling every locale would make
+ * each one look started.
  */
 export function getDefaultValues(fields: readonly Field[], values: Values = {}): Values {
     return fields.reduce<Values>((result, field) => {
@@ -186,7 +188,11 @@ export function getDefaultValues(fields: readonly Field[], values: Values = {}):
             return { ...result, [field.name]: field.default };
         }
         const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
-        if (getNestedShape(field) === 'group' && (value === undefined || isObject)) {
+        if (
+            getNestedShape(field) === 'group' &&
+            field.localized !== true &&
+            (value === undefined || isObject)
+        ) {
             const group = (value ?? {}) as Values;
             const filled = getDefaultValues(field.fields ?? [], group);
             return filled !== group ? { ...result, [field.name]: filled } : result;
