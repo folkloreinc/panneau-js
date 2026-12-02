@@ -74,6 +74,20 @@ export default defineConfig([
                     ],
                 },
             ],
+            // `no-restricted-imports` only sees static imports: also `import()`, `require()` and
+            // `import x = require()`.
+            'no-restricted-syntax': [
+                'error',
+                ...[
+                    'ImportExpression > Literal.source',
+                    "CallExpression[callee.name='require'] > Literal.arguments",
+                    'TSExternalModuleReference > Literal.expression',
+                ].map((selector) => ({
+                    selector: `${selector}[value=/^@panneau\\u002F[^\\u002F]+\\u002Finternal$/]`,
+                    message:
+                        'The internal entry points are outside semver, for @panneau/* packages only: use the public API (see "Internal entry points" in docs/packages.md).',
+                })),
+            ],
         },
     },
     {

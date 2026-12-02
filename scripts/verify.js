@@ -123,6 +123,7 @@ const checks = [
     ['Test', 'npm', ['test']],
     ['Build', 'npm', ['run', 'build']],
     ['API reports', 'node', ['scripts/api-report.js', '--workspaces', '--check']],
+    ['API breaking changes', 'node', ['scripts/api-breaking.js']],
     ['Package template', 'npm', ['run', 'test:create-package']],
     ['Storybook tests', 'npm', ['run', 'test:storybook', '--', '--project', 'storybook']],
     [

@@ -71,6 +71,17 @@ describe('moduleSpecifiers', () => {
         );
     });
 
+    it('finds require() and the reference directives', () => {
+        const source = [
+            '/// <reference types="@panneau/ui/internal" />',
+            "/// <reference path='globals.d.ts' />",
+            "import x = require('@panneau/core/internal');",
+        ].join('\n');
+        expect(moduleSpecifiers(source).sort()).toEqual(
+            ['./globals.d.ts', '@panneau/core/internal', '@panneau/ui/internal'].sort(),
+        );
+    });
+
     it('reads imports that span several lines', () => {
         const source = "import {\n    a,\n    b,\n} from '@panneau/ui/internal';";
         expect(moduleSpecifiers(source)).toEqual(['@panneau/ui/internal']);
@@ -107,19 +118,43 @@ describe('findInternalReferences', () => {
         [resolve(dist, 'props.d.ts')]:
             "import type { GroupedAction } from '@panneau/core/internal';\nexport type Props = { a: GroupedAction };",
         [resolve(dist, 'utils/text.d.ts')]: "import type { Item } from '@panneau/protocol';",
+        [resolve(dist, 'Swatch.d.ts')]:
+            "import './Swatch.module.css';\nexport declare function Swatch(): null;",
         // Only the internal entry point reaches this file.
         [resolve(dist, 'internal.d.ts')]: "export * from '@panneau/core/internal';",
     };
     const read = (path) => files[path];
 
     it('follows the relative specifiers from the entry point', () => {
-        expect(findInternalReferences(resolve(dist, 'index.d.ts'), read)).toEqual([
-            { file: resolve(dist, 'props.d.ts'), specifier: '@panneau/core/internal' },
-        ]);
+        expect(findInternalReferences(resolve(dist, 'index.d.ts'), read)).toEqual({
+            references: [
+                { file: resolve(dist, 'props.d.ts'), specifier: '@panneau/core/internal' },
+            ],
+            missing: [],
+        });
+    });
+
+    it('reports the declaration files it could not read, without stylesheets', () => {
+        const withGap = {
+            ...files,
+            [resolve(dist, 'index.d.ts')]:
+                "export * from './Swatch.js';\nexport * from './Gone.js';\n/// <reference types=\"@panneau/lists/internal\" />",
+        };
+        expect(
+            findInternalReferences(resolve(dist, 'index.d.ts'), (path) => withGap[path]),
+        ).toEqual({
+            references: [
+                { file: resolve(dist, 'index.d.ts'), specifier: '@panneau/lists/internal' },
+            ],
+            missing: [resolve(dist, 'Gone.d.ts')],
+        });
     });
 
     it('finds nothing in files the entry point does not reach', () => {
-        expect(findInternalReferences(resolve(dist, 'utils/text.d.ts'), read)).toEqual([]);
+        expect(findInternalReferences(resolve(dist, 'utils/text.d.ts'), read)).toEqual({
+            references: [],
+            missing: [],
+        });
     });
 
     it('visits each file once, through cycles', () => {
@@ -127,6 +162,9 @@ describe('findInternalReferences', () => {
             [resolve(dist, 'a.d.ts')]: "export * from './b.js';",
             [resolve(dist, 'b.d.ts')]: "export * from './a.js';",
         };
-        expect(findInternalReferences(resolve(dist, 'a.d.ts'), (path) => cycle[path])).toEqual([]);
+        expect(findInternalReferences(resolve(dist, 'a.d.ts'), (path) => cycle[path])).toEqual({
+            references: [],
+            missing: [],
+        });
     });
 });

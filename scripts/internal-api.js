@@ -37,18 +37,29 @@ export function isInternalSpecifier(specifier) {
     return /^@panneau\/[^/]+\/internal$/.test(specifier);
 }
 
-/** The module specifiers of a declaration file: `import`, `export … from` and `import()`. */
+/**
+ * The module specifiers of a declaration file: `import`, `export … from`, `import()`, `require()`
+ * and the `/// <reference types="…" />` and `/// <reference path="…" />` directives.
+ */
 export function moduleSpecifiers(source) {
     const specifiers = [];
     const patterns = [
         /\b(?:import|export)\s+(?:type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g,
         /\bimport\s*['"]([^'"]+)['"]/g,
         /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+        /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
+        /^\s*\/\/\/\s*<reference\s+types\s*=\s*['"]([^'"]+)['"]/gm,
     ];
     for (const pattern of patterns) {
         for (const match of source.matchAll(pattern)) {
             specifiers.push(match[1]);
         }
+    }
+    // A path reference is relative to the file, even without `./`.
+    for (const match of source.matchAll(
+        /^\s*\/\/\/\s*<reference\s+path\s*=\s*['"]([^'"]+)['"]/gm,
+    )) {
+        specifiers.push(match[1].startsWith('.') ? match[1] : `./${match[1]}`);
     }
     return specifiers;
 }
@@ -59,13 +70,16 @@ export function internalImportsOfReport(report) {
 }
 
 /**
- * Follows the relative specifiers of declaration files from `entry`, and returns each file that
- * references the internal entry point of a `@panneau/*` package, with that specifier.
+ * Follows the relative specifiers of declaration files from `entry`. Returns each file that
+ * references the internal entry point of a `@panneau/*` package, with that specifier
+ * (`references`), and the declaration files that a specifier names but that don't exist
+ * (`missing`): the check can't vouch for what it couldn't read. Stylesheets are not followed.
  *
  * `read(path)` returns the content of a file, or `undefined` when it doesn't exist.
  */
 export function findInternalReferences(entry, read) {
-    const found = [];
+    const references = [];
+    const missing = [];
     const seen = new Set();
     const queue = [entry];
     while (queue.length > 0) {
@@ -76,17 +90,18 @@ export function findInternalReferences(entry, read) {
         seen.add(file);
         const source = read(file);
         if (source === undefined) {
+            missing.push(file);
             continue;
         }
         for (const specifier of moduleSpecifiers(source)) {
             if (isInternalSpecifier(specifier)) {
-                found.push({ file, specifier });
-            } else if (specifier.startsWith('.')) {
+                references.push({ file, specifier });
+            } else if (specifier.startsWith('.') && !/\.css$/.test(specifier)) {
                 queue.push(resolveDeclaration(file, specifier));
             }
         }
     }
-    return found;
+    return { references, missing };
 }
 
 /** The declaration file of a relative specifier: `./a.js` → `a.d.ts`. */

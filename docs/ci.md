@@ -31,6 +31,8 @@ Pushes to `v5.x` and the merge queue run everything, so a dependency that the sc
 
 **Cancelled runs.** A new push to a pull request cancels the run of its previous commit. Runs on `v5.x` and in the merge queue always finish.
 
+**Breaking changes.** The `API breaking changes` workflow ([`api-breaking.yml`](../.github/workflows/api-breaking.yml)) runs `scripts/api-breaking.js` on pull requests, and again when a label or the description changes, without running CI. The merge queue skips it. It does nothing while `v5.x` is in pre-release mode; see "Breaking changes" in [`packages.md`](packages.md#breaking-changes). Once 5.0.0 is out, a maintainer adds its job, `Breaking changes in the public API`, to the required checks below.
+
 ## The merge queue
 
 Pull requests to `v5.x` merge through GitHub's merge queue. The workflow runs on `merge_group`, and the changeset check, the only step that reads the pull request, only runs on `pull_request` events. The Release workflow only runs on pushes to `v5.x` (and by hand). The queue's temporary branches (`gh-readonly-queue/v5.x/…`) don't start it, and the push to `v5.x` at the end of a queued merge starts it as any merge does.

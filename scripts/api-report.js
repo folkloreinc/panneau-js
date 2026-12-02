@@ -32,6 +32,7 @@ import { parseArgs } from 'node:util';
 
 import { stableClassName } from '../config/class-names.ts';
 import { internalImportsOfReport, isExportedBySibling, isInternalSubpath } from './internal-api.js';
+import { loadEnglishCatalog, messagesReport } from './messages-report.js';
 import { readWorkspacePackages, runInPackages } from './workspaces.js';
 
 const { values: options } = parseArgs({
@@ -142,7 +143,13 @@ for (const { subpath, types, report } of entryPoints) {
     }
     // API Extractor writes the report it generated to the temporary folder, in both modes.
     const generated = resolve(config.reportTempFolder, `${report}.api.md`);
-    if (!isInternalSubpath(subpath) && existsSync(generated)) {
+    if (!existsSync(generated)) {
+        throw new Error(
+            `${pkg.name}: API Extractor wrote no report at ${relative(packageFolder, generated)}, ` +
+                'so the check of internal imports could not run.',
+        );
+    }
+    if (!isInternalSubpath(subpath)) {
         for (const specifier of internalImportsOfReport(readFileSync(generated, 'utf8'))) {
             failed = true;
             console.error(
@@ -233,6 +240,24 @@ if (cssModules.length > 0) {
         } else {
             writeFileSync(classesReport, content);
             console.log(`${pkg.name}: updated api/${unscopedName}.classes.md`);
+        }
+    }
+}
+
+// The messages of @panneau/intl: their ids and placeholders are public API (decision 0121).
+if (pkg.name === '@panneau/intl') {
+    const messagesFile = resolve(reportFolder, `${unscopedName}.messages.md`);
+    const content = messagesReport(
+        pkg.name,
+        await loadEnglishCatalog(resolve(packageFolder, 'src/catalogs.ts')),
+    );
+    const current = existsSync(messagesFile) ? readFileSync(messagesFile, 'utf8') : null;
+    if (current !== content) {
+        if (options.check) {
+            outdated.push(`api/${unscopedName}.messages.md`);
+        } else {
+            writeFileSync(messagesFile, content);
+            console.log(`${pkg.name}: updated api/${unscopedName}.messages.md`);
         }
     }
 }

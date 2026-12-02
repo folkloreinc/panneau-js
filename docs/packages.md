@@ -118,6 +118,7 @@ node scripts/api-report.js --workspaces --check   # the same, with the declarati
 
 - The shared config is [`api-extractor.json`](../api-extractor.json) at the root. Each package runs it through `scripts/api-report.js` in its `api` script, after emitting its declarations with `scripts/declarations.js` (`tsc -p tsconfig.build.json`, then explicit relative specifiers, so that the declarations work under `NodeNext`).
 - **One report per entry point.** API Extractor reads one entry point at a time, so the script runs it for every subpath of `exports` that has `types`, with one TypeScript program for all of them: `.` writes `api/<name>.api.md` and `./mock` writes `api/<name>-mock.api.md` (`./text` in `@panneau/fields` would write `api/fields-text.api.md`). Reports of removed entry points are deleted by `npm run api`, and fail `npm run api:check`.
+- **The messages of `@panneau/intl`** get a report too, `api/intl.messages.md`: each id of the English catalog with its placeholders, the ICU type of each one and the branches of `plural` and `select`, without the English text. Message ids are public API ([decision 0121](decisions/0121-internal-api-between-packages.md)). `scripts/messages-report.js` reads the catalog from the sources, bundled in memory by Vite, so it needs no build.
 - Other exports (JSON files, `./package.json`) have no report. `@panneau/protocol` checks its generated JSON files with its own tests.
 - Compiler errors in the declarations fail the run. Other API Extractor and TSDoc messages are written into the report, as `// Warning:` comments, so that they are reviewed with the API, except forgotten exports (below).
 - Release tags (`@public`, `@beta`…) are not used: everything a public entry point exports is public. The internal entry point has its report too (`api/<name>-internal.api.md`), so that changes to it show in review, but it is outside semver (below).
@@ -140,6 +141,22 @@ A package that shares plumbing with other `@panneau/*` packages exports it from 
 - **No public signature relies on it.** A public entry point may not use a type that only `./internal` exports (the exception to the sibling rule, above), nor a type of another package's `./internal`. `npm run test:types` checks the packed packages: each `./internal` resolves through its `exports` map, and the declarations of the public entry points never reference one.
 - **Adding it.** `./internal` is a subpath like the others (see "Creating a package"): `'internal': 'src/internal.ts'` in `entries` in `vite.config.ts`, and `./internal` in `exports`. Its report is `api/<name>-internal.api.md`.
 - One `@panneau/fields/internal` serves `@panneau/fields` and every field subpath.
+
+## Breaking changes
+
+From 5.0.0, a pull request that breaks the public API needs a `major` changeset ([decision 0121](decisions/0121-internal-api-between-packages.md)). [`scripts/api-breaking.js`](../scripts/api-breaking.js) compares the reports of the pull request with those of `v5.x`, and lists each breaking change with its old and new line:
+
+- in `*.api.md`, without `*-internal.api.md`: a removed or changed declaration or member, or a required member added to an interface. An added declaration or optional member is not breaking;
+- in `*.classes.md`: a removed class name;
+- in `intl.messages.md`: a removed id or placeholder, a placeholder whose ICU type changed, or a removed branch. An added branch or placeholder, or a new English text, is not.
+
+```bash
+node scripts/api-breaking.js --base origin/v5.x
+```
+
+- The check is off while `.changeset/pre.json` exists: until 5.0.0, breaking changes are expected.
+- It runs in its own workflow, [`api-breaking.yml`](../.github/workflows/api-breaking.yml), on pull requests, again when a label or the description changes.
+- **It is an alert, not a proof of compatibility.** It reads the reports, not the behavior: a change it lets through can still break a project, and a change it flags can be safe (a type widened in a parameter). For such a false positive, a maintainer adds the `api-break-reviewed` label after reviewing the change, and the description says why, on a line that starts with `API break reviewed:`. The label counts only when someone other than the author of the pull request added it.
 
 ## Porting a component from `legacy/`
 

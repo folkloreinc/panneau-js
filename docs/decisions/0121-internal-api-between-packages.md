@@ -1,10 +1,10 @@
 # 0121: Internal API between packages, and a check for breaking changes
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-02
 - Changes: the API reports and the stability rule of [0013](0013-public-api-and-stability.md)
 
-A proposal for [#553](https://github.com/folkloreinc/panneau-js/issues/553): two ways to give the API that packages share with each other a home outside semver, what each costs, and how CI catches a breaking change after 5.0.0. The maintainers chose option B, public message ids and one `@panneau/fields/internal`, and settled the rules below. Nothing is implemented yet: the record becomes accepted with the pull request that implements it.
+A proposal for [#553](https://github.com/folkloreinc/panneau-js/issues/553): two ways to give the API that packages share with each other a home outside semver, what each costs, and how CI catches a breaking change after 5.0.0. The maintainers chose option B, public message ids and one `@panneau/fields/internal`, and settled the rules below. The tooling, the move of each package and the check implement it.
 
 ## Context
 
@@ -78,7 +78,7 @@ Each package that shares plumbing gets an `./internal` entry point in its `expor
 
 ## The check for breaking changes
 
-A script, `scripts/api-breaking.js`, run on pull requests to `v5.x` in the `Build, API reports and Storybook build` job, after the reports are checked:
+A script, `scripts/api-breaking.js`, run on pull requests to `v5.x` by its own workflow, `.github/workflows/api-breaking.yml`, so that adding the label or editing the description runs it again without running CI. It reads the committed reports, which the `Build, API reports and Storybook build` job checks are up to date:
 
 1. **Diff the reports** of `git diff --name-only origin/v5.x...HEAD -- 'packages/*/api/*.md'`, without `*-internal.api.md`.
 2. **Split each report into declarations**: a report lists one declaration per `// @public` block, so each version gives a map from name to text, and for interfaces, from member to its line.
@@ -90,10 +90,10 @@ A script, `scripts/api-breaking.js`, run on pull requests to `v5.x` in the `Buil
     - a removed class name of `*.classes.md` ([0024](0024-theme-model.md)): **breaking**;
     - in `api/intl.messages.md`, a removed message id, a removed or renamed placeholder, a placeholder whose ICU type changed, or a removed `plural` or `select` branch: **breaking**. An added branch, or a changed English text, is not.
 4. **Read the pull request's changesets** (`.changeset/*.md` added since `origin/v5.x`). A breaking change needs a `major` bump of the package whose report changed.
-5. **An override**: the label `api-break-reviewed` lets a pull request through without a `major` changeset, with the precise reason in its description and a human review. It is for false positives, such as a type widened in a way that can't break a caller (`string` → `string | undefined` in a return position is breaking, in a parameter it isn't, and the script can't tell).
+5. **An override**: the label `api-break-reviewed` lets a pull request through without a `major` changeset, with the precise reason in its description (a line that starts with `API break reviewed:`) and a human review: the label counts only when someone other than the author of the pull request added it, so a pull request, from a fork or not, can't let itself through. The workflow reads the label from the event and the API through `env:`, never interpolated into a script. It is for false positives, such as a type widened in a way that can't break a caller (`string` → `string | undefined` in a return position is breaking, in a parameter it isn't, and the script can't tell).
 6. **Off while `v5.x` is in pre-release** (`.changeset/pre.json`): breaking changes are expected until 5.0.0. The script exits early while `pre.json` exists, so it turns itself on with the release that exits pre-release mode.
 
-**The messages get a report** like the class names: `npm run api` writes `packages/intl/api/intl.messages.md`, each id of the `en` catalog with the placeholders of its message, the ICU type of each, and the branches of a `plural` or `select` (`panneau.lists.selected: count (plural: one, other)`), sorted. A pull request that renames an id or a placeholder shows it in review, and the check reads it as above.
+**The messages get a report** like the class names: `npm run api` writes `packages/intl/api/intl.messages.md`, each id of the `en` catalog with the placeholders of its message, the ICU type of each, and the branches of a `plural` or `select` (`panneau.lists.selectedCount: count (plural: one, other)`), sorted. A pull request that renames an id or a placeholder shows it in review, and the check reads it as above.
 
 The script prints each breaking declaration with its old and new line, so the review reads the same list as CI. It is an alert, not a proof of compatibility: it reads the reports, not the behavior. `npm run verify` runs it too.
 
