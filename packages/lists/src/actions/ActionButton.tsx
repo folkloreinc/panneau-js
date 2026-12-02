@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { Action } from '@panneau/protocol';
 import { isExternalUrl } from '@panneau/protocol/runtime';
 import { Button, LinkButton, Tooltip, usePanneauIntl } from '@panneau/ui';

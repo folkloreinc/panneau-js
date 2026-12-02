@@ -2,7 +2,7 @@ import { Check, Info } from 'lucide-react';
 import { GridList, GridListItem } from 'react-aria-components';
 
 import { FileThumbnail, formatSize, getFileKind } from '@panneau/fields';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import { Badge, IconButton, usePanneauIntl } from '@panneau/ui';
 
 import styles from './MediaPicker.module.css';

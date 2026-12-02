@@ -1,4 +1,4 @@
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { LoadingRegion, Skeleton, usePanneauIntl, usePreference } from '@panneau/ui';
 
 import { cx } from '../cx';

@@ -2,7 +2,7 @@ import { CloudOff, Lock, SearchX, ServerCrash, TriangleAlert, WifiOff } from 'lu
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
 import { ForbiddenError, NetworkError, NotFoundError } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Button, Heading, Icon, type IconComponent, LinkButton, usePanneauIntl } from '@panneau/ui';
 
 import { cx } from '../cx';

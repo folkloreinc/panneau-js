@@ -9,7 +9,7 @@ import {
     ToggleButton,
 } from 'react-aria-components';
 
-import { editorMessages as messages } from '@panneau/intl';
+import { editorMessages as messages } from '@panneau/intl/internal';
 import type { RichTextStyle } from '@panneau/protocol';
 import {
     type IconComponent,

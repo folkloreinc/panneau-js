@@ -18,7 +18,7 @@ import {
     usePlugins,
 } from '@panneau/core';
 import { getFileKind, useFormatRuleFailure } from '@panneau/fields';
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { Action, Field, Filter, RuleFailure } from '@panneau/protocol';
 import { getImageUrl } from '@panneau/protocol/runtime';
 import {

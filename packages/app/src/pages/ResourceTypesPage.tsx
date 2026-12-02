@@ -2,7 +2,7 @@ import { FilePlus } from 'lucide-react';
 import { Link } from 'react-aria-components';
 
 import type { ResolvedResource } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { getCreatableTypes } from '@panneau/protocol/runtime';
 import { Icon, getNamedIcon, usePanneauIntl } from '@panneau/ui';
 

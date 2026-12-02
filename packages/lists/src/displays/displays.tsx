@@ -10,7 +10,7 @@ import { formatDuration, getDurationUnits } from '@panneau/fields/duration';
 import { getLinkText, isLink } from '@panneau/fields/link';
 import { formatMoney } from '@panneau/fields/money';
 import { RegionFlag, getRegionCountry, getRegionName } from '@panneau/fields/region';
-import { fieldsMessages } from '@panneau/intl';
+import { fieldsMessages } from '@panneau/intl/internal';
 import { getImageUrl } from '@panneau/protocol/runtime';
 import { Badge, Icon, type Tone, usePanneauIntl } from '@panneau/ui';
 

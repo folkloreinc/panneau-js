@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { MessageDescriptor } from 'react-intl';
 
-import { editorMessages as messages } from '@panneau/intl';
+import { editorMessages as messages } from '@panneau/intl/internal';
 import type { IconComponent } from '@panneau/ui';
 
 /**

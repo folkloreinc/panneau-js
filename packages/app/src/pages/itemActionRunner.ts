@@ -1,7 +1,7 @@
 import { type ActionOutcome, type ActionTarget, useActionRunner } from '@panneau/actions';
 import { useLeaveGuards } from '@panneau/core';
 import { useDataAdapter, useDuplicateItem } from '@panneau/data/query';
-import { actionsMessages } from '@panneau/intl';
+import { actionsMessages } from '@panneau/intl/internal';
 import type { Action, ActionPlacement, Resource } from '@panneau/protocol';
 import { usePanneauIntl, useToast } from '@panneau/ui';
 

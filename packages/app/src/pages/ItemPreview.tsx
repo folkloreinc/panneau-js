@@ -4,7 +4,7 @@ import { Link } from 'react-aria-components';
 
 import { resolveEntry, usePlugins } from '@panneau/core';
 import { useItemPreview } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Item, Resource } from '@panneau/protocol';
 import { Alert, Button, Icon, LoadingRegion, Skeleton, usePanneauIntl } from '@panneau/ui';
 

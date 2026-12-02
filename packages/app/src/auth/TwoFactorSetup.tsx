@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { PasswordConfirmationError, RateLimitedError } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type {
     RecoveryCodes as RecoveryCodesResponse,
     TwoFactorSetup as Setup,

@@ -3,7 +3,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { type FieldEntryProps, type FieldProps, getFieldProps } from '@panneau/fields';
-import { editorMessages as messages } from '@panneau/intl';
+import { editorMessages as messages } from '@panneau/intl/internal';
 import type { RichTextStyle } from '@panneau/protocol';
 import { Fieldset, usePanneauIntl } from '@panneau/ui';
 

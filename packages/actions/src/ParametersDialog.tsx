@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 
 import { useFormSelector } from '@panneau/core';
 import { Form, useFormContext, useLeaveConfirmation } from '@panneau/forms';
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { Action } from '@panneau/protocol';
 import { Button, Dialog, usePanneauIntl } from '@panneau/ui';
 

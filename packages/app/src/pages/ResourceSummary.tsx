@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Resource, ResourceSummary as Summary } from '@panneau/protocol';
 import { type WidgetListQuery, followsPeriod } from '@panneau/protocol/runtime';
 import { Disclosure, usePanneauIntl, usePreference } from '@panneau/ui';

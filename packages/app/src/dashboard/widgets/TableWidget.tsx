@@ -2,7 +2,7 @@ import { Link } from 'react-aria-components';
 import type { FormatNumberOptions } from 'react-intl';
 
 import type { WidgetProps } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { TableWidgetData } from '@panneau/protocol';
 import { readWidgetFormat } from '@panneau/protocol/runtime';
 import { Card, EmptyState, Sparkline, Text, type Tone, usePanneauIntl } from '@panneau/ui';

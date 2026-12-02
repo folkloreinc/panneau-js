@@ -1,4 +1,4 @@
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import { Button, Dialog, Text, usePanneauIntl } from '@panneau/ui';
 
 import styles from './MediaPicker.module.css';

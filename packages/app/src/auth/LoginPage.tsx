@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { type LoginCredentials, type TwoFactorAnswer, ValidationError } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { AUTH_ERROR_CODES, type Auth, type AuthErrorCode } from '@panneau/protocol';
 import { Alert, Button, Checkbox, LinkButton, TextInput, usePanneauIntl } from '@panneau/ui';
 

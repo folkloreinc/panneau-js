@@ -1,7 +1,7 @@
 import { Columns3, Ellipsis } from 'lucide-react';
 import { useState } from 'react';
 
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { Action } from '@panneau/protocol';
 import { Dialog, Menu, MenuItem, MenuSection, MenuTrigger, usePanneauIntl } from '@panneau/ui';
 

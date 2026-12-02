@@ -63,7 +63,7 @@ describe('@panneau/media/editor', () => {
     it('loads neither @panneau/data nor @panneau/core, and only the runtime of the protocol', () => {
         const packages = [...runtimePackages(resolve(import.meta.dirname, 'index.ts'))];
         expect(packages.filter((name) => name.startsWith('@panneau/')).sort()).toEqual([
-            '@panneau/intl',
+            '@panneau/intl/internal',
             '@panneau/protocol/runtime',
             '@panneau/ui',
         ]);

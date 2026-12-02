@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from 'react';
 
 import { FilePicker, UploadList, type UseUploadsResult, formatSize } from '@panneau/fields';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import { Alert, Heading, Spinner, Text, usePanneauIntl } from '@panneau/ui';
 
 import styles from './MediaPicker.module.css';

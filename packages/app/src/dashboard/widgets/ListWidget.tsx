@@ -1,7 +1,7 @@
 import { Link } from 'react-aria-components';
 
 import type { WidgetProps } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { ListWidgetData, Widget } from '@panneau/protocol';
 import { isExternalUrl } from '@panneau/protocol/runtime';
 import { Badge, Card, EmptyState, Tile, TileGroup, type Tone, usePanneauIntl } from '@panneau/ui';

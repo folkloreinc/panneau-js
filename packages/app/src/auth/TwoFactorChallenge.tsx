@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import type { TwoFactorAnswer } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Button, TextInput, usePanneauIntl } from '@panneau/ui';
 
 import { AuthForm, AuthLayout } from './AuthLayout';

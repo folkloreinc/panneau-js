@@ -2,7 +2,7 @@ import { Ellipsis } from 'lucide-react';
 import { type ReactNode, use } from 'react';
 
 import type { ItemAction } from '@panneau/core';
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { Action } from '@panneau/protocol';
 import { IconButton, Menu, MenuItem, MenuTrigger, usePanneauIntl } from '@panneau/ui';
 

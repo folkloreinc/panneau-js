@@ -12,7 +12,7 @@ import {
     useFormatRuleFailure,
 } from '@panneau/fields';
 import { FormView } from '@panneau/forms';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Field, Passkey, User } from '@panneau/protocol';
 import {
     Alert,

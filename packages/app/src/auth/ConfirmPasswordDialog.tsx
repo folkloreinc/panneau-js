@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 import { PasswordConfirmationError, ValidationError } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Alert, Button, Dialog, TextInput, usePanneauIntl } from '@panneau/ui';
 
 import styles from './LoginPage.module.css';

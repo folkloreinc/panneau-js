@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { type ResolvedResource, getItemActions, getVisibleFields } from '@panneau/core';
 import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useResourceItem } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { ItemDetails, type ItemDetailsColumn } from '@panneau/lists';
 import type { Field, Item, RouteReference } from '@panneau/protocol';
 import {

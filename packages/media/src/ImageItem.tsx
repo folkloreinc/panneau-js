@@ -1,7 +1,7 @@
 import { Crop, FileImage, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { fieldsMessages, mediaMessages as messages } from '@panneau/intl';
+import { fieldsMessages, mediaMessages as messages } from '@panneau/intl/internal';
 import type { MediaReference } from '@panneau/protocol';
 import {
     Badge,

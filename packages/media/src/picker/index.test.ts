@@ -64,7 +64,7 @@ describe('@panneau/media/picker', () => {
         const packages = [...runtimePackages(resolve(import.meta.dirname, 'index.ts'))];
         expect(packages.filter((name) => name.startsWith('@panneau/')).sort()).toEqual([
             '@panneau/fields',
-            '@panneau/intl',
+            '@panneau/intl/internal',
             '@panneau/protocol/runtime',
             '@panneau/ui',
         ]);

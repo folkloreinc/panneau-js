@@ -5,7 +5,7 @@ import { useId, useState } from 'react';
 
 import { useFieldsContext } from '@panneau/fields';
 import { type LinkPage, PagePicker } from '@panneau/fields/link';
-import { editorMessages as messages } from '@panneau/intl';
+import { editorMessages as messages } from '@panneau/intl/internal';
 import { isExternalUrl } from '@panneau/protocol/runtime';
 import { Button, Checkbox, Dialog, SegmentedControl, TextInput, usePanneauIntl } from '@panneau/ui';
 

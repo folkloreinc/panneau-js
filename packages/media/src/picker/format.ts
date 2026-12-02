@@ -1,5 +1,5 @@
 import { formatSize, matchesMime } from '@panneau/fields';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { usePanneauIntl } from '@panneau/ui';
 
 import type { MediaSort, MediaType, PickerMedia } from './types';

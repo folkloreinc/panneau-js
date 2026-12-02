@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { RateLimitedError, ValidationError } from '@panneau/data';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Alert, Button, Spinner, usePanneauIntl } from '@panneau/ui';
 
 import { AuthLayout } from './AuthLayout';

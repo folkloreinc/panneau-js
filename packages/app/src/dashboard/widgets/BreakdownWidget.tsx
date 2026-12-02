@@ -1,5 +1,5 @@
 import type { WidgetProps } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { BreakdownWidgetData } from '@panneau/protocol';
 import { BarChart, Card, EmptyState, Stat, type Tone, usePanneauIntl } from '@panneau/ui';
 

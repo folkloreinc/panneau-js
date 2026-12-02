@@ -1,4 +1,4 @@
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import { usePanneauIntl } from '@panneau/ui';
 

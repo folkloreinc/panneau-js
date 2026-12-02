@@ -2,7 +2,7 @@ import { Search } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-aria-components';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import { IconButton, useCommandShortcut, usePanneauIntl, useToastOffset } from '@panneau/ui';
 

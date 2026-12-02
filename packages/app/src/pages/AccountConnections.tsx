@@ -9,7 +9,7 @@ import {
     ValidationError,
 } from '@panneau/data';
 import { queryKeys, useDataAdapter } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Connection, ConnectionTokenResponse } from '@panneau/protocol';
 import {
     Alert,

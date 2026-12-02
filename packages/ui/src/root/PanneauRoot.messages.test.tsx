@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type * as Intl from '@panneau/intl';
-import { uiMessages } from '@panneau/intl';
+import { uiMessages } from '@panneau/intl/internal';
 
 import { usePanneauIntl } from '../intl/usePanneauIntl';
 import { PanneauRoot } from './PanneauRoot';

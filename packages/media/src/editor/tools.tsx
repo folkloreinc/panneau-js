@@ -2,7 +2,7 @@ import { Crop, FlipHorizontal2, FlipVertical2, Focus, RotateCcw, RotateCw } from
 import { type KeyboardEvent, type PointerEvent, useRef } from 'react';
 import { Label, Radio, RadioGroup } from 'react-aria-components';
 
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { MediaTransform } from '@panneau/protocol';
 import { matchesRatio, parseRatio } from '@panneau/protocol/runtime';
 import { Badge, Button, NumberInput, Text, usePanneauIntl } from '@panneau/ui';

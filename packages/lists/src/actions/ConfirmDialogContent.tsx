@@ -1,6 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
-import { actionsMessages, getActionLabel } from '@panneau/intl';
+import { actionsMessages, getActionLabel } from '@panneau/intl/internal';
 import { Button, Dialog, Spinner, usePanneauIntl } from '@panneau/ui';
 
 import { messages } from '../messages';

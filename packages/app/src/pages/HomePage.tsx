@@ -2,7 +2,7 @@ import { List } from 'lucide-react';
 import { Link } from 'react-aria-components';
 
 import { can } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import { Icon, getNamedIcon, usePanneauIntl } from '@panneau/ui';
 

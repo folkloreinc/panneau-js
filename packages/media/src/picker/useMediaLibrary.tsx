@@ -2,7 +2,7 @@ import { Images, Lock, SearchX } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { formatSize, useFieldsContext, useRejectionMessage, useUploads } from '@panneau/fields';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { FilterValue, MediaReference } from '@panneau/protocol';
 import {
     Alert,
