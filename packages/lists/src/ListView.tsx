@@ -14,11 +14,10 @@ import {
     asksConfirmation,
     currentMonth,
     fillActionUrl,
-    formatRuleFailure,
     selectItemActions,
     usePlugins,
 } from '@panneau/core';
-import { getFileKind } from '@panneau/fields';
+import { getFileKind, useFormatRuleFailure } from '@panneau/fields';
 import { getActionLabel } from '@panneau/intl';
 import type { Action, Field, Filter, RuleFailure } from '@panneau/protocol';
 import {
@@ -114,8 +113,8 @@ export interface ListViewInline {
     onEdit: ListInlineEditHandler;
     /**
      * The message of a portable rule that a value edited in place fails. Defaults to
-     * `formatRuleFailure()` of `@panneau/core`, in English; `useFormatRuleFailure()` of
-     * `@panneau/forms` translates them.
+     * `useFormatRuleFailure()` of `@panneau/fields`, with the fields of the columns: the message in
+     * the language of the interface.
      */
     formatError?: ((failure: RuleFailure, path: string) => string) | undefined;
 }
@@ -360,7 +359,11 @@ export function ListView({
     }: ListViewActions = actionOptions;
     const inlineEdit = inline?.fields ?? NO_INLINE_FIELDS;
     const onInlineEdit = inline?.onEdit;
-    const formatError = inline?.formatError ?? formatRuleFailure;
+    // Translated, from the fields that columns edit (`getInlineField()` returns `column.field`)
+    const translateError = useFormatRuleFailure(
+        allColumns.flatMap((column) => (column.field ? [column.field] : [])),
+    );
+    const formatError = inline?.formatError ?? translateError;
     const intl = usePanneauIntl();
     const toasts = useToast();
     const plugins = usePlugins();

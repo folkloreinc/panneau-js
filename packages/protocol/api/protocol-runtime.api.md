@@ -345,6 +345,9 @@ export function getMediaLibraries(definition: MediaLibrariesDefinition | null, f
 export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'>): NestedShape | null;
 
 // @public
+export function getPathSteps(fields: readonly Field[], path: string): PathStep[];
+
+// @public
 export function getPeriodRange(option: OverviewPeriodOption, today?: string | Date): PeriodRange;
 
 // @public
@@ -592,6 +595,16 @@ export type PartialTheme = Partial<Theme>;
 
 // @public
 export const PASSWORD_CONFIRMATION_PROBLEM_TYPE = "urn:panneau:problem:password-confirmation";
+
+// @public
+export interface PathStep {
+    // (undocumented)
+    field: Field;
+    // (undocumented)
+    index?: number;
+    // (undocumented)
+    locale?: string;
+}
 
 // @public
 export const PERIOD_PARAM = "period";

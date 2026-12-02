@@ -48,7 +48,7 @@ function EditPage({ item, onSave }) {
 `createForm(options)`, or `useForm(options)` in a component, manages:
 
 - **Values**, nested and localized, set by dot path (`form.setValue('title.fr', 'Accueil')`), and whether they changed (`dirty`).
-- **Client validation** with the portable rules (`checkValues()`): errors of a field show once it was blurred (`form.blur(path)`), and every error shows after a submit. Messages are English by default; `formatError` translates them.
+- **Client validation** with the portable rules (`checkValues()`): errors of a field show once it was blurred (`form.blur(path)`), and every error shows after a submit. `@panneau/core` has no UI text: without `formatError`, an error is the rule's own `message` or its name (`required`). `useFormatRuleFailure()` of `@panneau/fields` translates them, and `Form` of `@panneau/forms` uses it.
 - **Server errors**, by dot path, from a `422`. They go away when their value changes.
 - **Visibility:** `selectVisible(state, field)` evaluates `visibleWhen`. Hidden fields are not validated.
 - **Submit:** `onSubmit(values, { version, changes, mode })`. When it returns an item, the form continues from it, with its new version. When it throws an error that carries problem details (the errors of `@panneau/data` do), a `412` puts the form in the `conflict` status with the current item. `form.resolveConflict('reload')` takes their version; `'overwrite'` submits the local changes again over it.

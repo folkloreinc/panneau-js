@@ -70,15 +70,15 @@ describe('createForm', () => {
         expect(form.getState().errors).toEqual({});
 
         form.blur('title');
-        expect(form.getState().errors).toEqual({ 'title.fr': ['This field is required.'] });
+        expect(form.getState().errors).toEqual({ 'title.fr': ['required'] });
         expect(form.getErrors('title')).toEqual([]);
-        expect(form.getErrors('title', { nested: true })).toEqual(['This field is required.']);
+        expect(form.getErrors('title', { nested: true })).toEqual(['required']);
 
         expect(await form.submit()).toEqual({
             status: 'invalid',
             errors: {
-                'title.fr': ['This field is required.'],
-                'seo.description': ['This value must be at most 10.'],
+                'title.fr': ['required'],
+                'seo.description': ['max'],
             },
         });
         expect(onSubmit).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe('createForm', () => {
         form.setValue('status', 'published');
         expect(form.isVisible(publishedAt ?? {})).toBe(true);
         expect(form.validate()).toBe(false);
-        expect(form.getState().errors).toEqual({ published_at: ['This field is required.'] });
+        expect(form.getState().errors).toEqual({ published_at: ['required'] });
 
         expect(form.isVisible({ visibleWhen: { field: 'description', filled: true } }, 'seo')).toBe(
             true,

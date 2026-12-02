@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Field } from '@panneau/protocol';
-
-import { describePath } from './describe';
-import { getFieldAtPath, getPathSteps } from './paths';
+import { getPathSteps } from './paths';
+import type { Field } from './schemas/field';
 
 const FIELDS: Field[] = [
     { name: 'title', type: 'text', label: 'Title', localized: true },
@@ -34,8 +32,8 @@ describe('paths', () => {
             ['blocks', 2, undefined],
             ['body', undefined, 'fr'],
         ]);
-        expect(getFieldAtPath(FIELDS, 'seo.title')?.type).toBe('text');
-        expect(getFieldAtPath(FIELDS, 'nope')).toBeUndefined();
+        expect(getPathSteps(FIELDS, 'seo.title').at(-1)?.field.type).toBe('text');
+        expect(getPathSteps(FIELDS, 'nope')).toEqual([]);
     });
 
     it('follows the items of compound fields with multiple', () => {
@@ -51,12 +49,5 @@ describe('paths', () => {
             ['credits', 1],
             ['name', undefined],
         ]);
-    });
-
-    it('describes paths with labels', () => {
-        expect(describePath(FIELDS, 'title.fr')).toBe('Title (fr)');
-        expect(describePath(FIELDS, 'blocks.2.body.en')).toBe('Blocks › 3 › Body (en)');
-        expect(describePath(FIELDS, 'seo.title')).toBe('SEO › Title');
-        expect(describePath(FIELDS, 'other.path')).toBe('other.path');
     });
 });

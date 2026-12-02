@@ -3,7 +3,6 @@ import { checkValues, getValue } from '@panneau/protocol/runtime';
 
 import type { FormMode } from '../definition/form';
 import { type Values, isEqual, isPathWithin } from '../values';
-import { formatRuleFailure } from './messages';
 import { getItemValues, getProblem, isItem } from './problem';
 import { selectErrorCount, selectErrors, selectValue, selectVisible } from './selectors';
 import { type FormStore, createLocalStore } from './store';
@@ -79,7 +78,11 @@ export interface FormOptions {
     locales?: string[];
     /** Where the values live. Defaults to a local store. */
     store?: FormStore;
-    /** Message of a failed rule. Defaults to `formatRuleFailure()`. */
+    /**
+     * Message of a failed rule. Defaults to the rule's own `message`, or else its name
+     * (`required`): `@panneau/core` has no UI text. `useFormatRuleFailure()` of `@panneau/fields`
+     * translates them, and `Form` of `@panneau/forms` uses it.
+     */
     formatError?: (failure: RuleFailure, path: string) => string;
     /**
      * Saves the values. When it returns an item, the form continues from that item. When it
@@ -218,12 +221,15 @@ function mergeErrors(...sources: Record<string, string[]>[]): Record<string, str
     return merged;
 }
 
+/** The message of a failure without a translation: its own, or the name of its rule. */
+const untranslated = (failure: RuleFailure): string => failure.message ?? failure.rule;
+
 /** Creates a headless form. */
 export function createForm(options: FormOptions): Form {
     const current: Required<UpdatableFormOptions> = {
         fields: options.fields,
         locales: options.locales ?? [],
-        formatError: options.formatError ?? formatRuleFailure,
+        formatError: options.formatError ?? untranslated,
         onSubmit: options.onSubmit ?? (() => undefined),
     };
     const mode: FormMode =

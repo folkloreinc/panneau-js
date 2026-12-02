@@ -1160,6 +1160,32 @@ describe('ListView inline editing', () => {
         expect(onInlineEdit).not.toHaveBeenCalled();
     });
 
+    it('translates the failed rules without a formatError, from the field of the column', async () => {
+        const user = userEvent.setup();
+        const onInlineEdit = vi.fn<ListInlineEditHandler>();
+        const short: Field = {
+            ...nameField,
+            rules: [{ rule: 'required' }, { rule: 'max', value: 3 }],
+        };
+        renderList(
+            <ListView
+                list={createList()}
+                columns={[{ id: 'name', label: 'Name', field: short, display: 'text' }]}
+                items={people}
+                inline={{ fields: ['name'], onEdit: onInlineEdit }}
+            />,
+            { locale: 'fr', messages: fr },
+        );
+        await user.click(screen.getByRole('button', { name: 'Modifier Name de Ada' }));
+        await user.clear(screen.getByRole('textbox', { name: 'Name' }));
+        await user.keyboard('{Enter}');
+        expect(screen.getByText('Ce champ est obligatoire.')).toBeInTheDocument();
+        // `max` on a text counts characters
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Lovelace{Enter}');
+        expect(screen.getByText('Au plus 3 caractères.')).toBeInTheDocument();
+        expect(onInlineEdit).not.toHaveBeenCalled();
+    });
+
     it('shows the errors of the backend on the cell', async () => {
         const user = userEvent.setup();
         const onInlineEdit = vi.fn<ListInlineEditHandler>(() =>

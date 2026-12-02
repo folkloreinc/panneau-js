@@ -164,9 +164,6 @@ export interface Form {
     validate(): boolean;
 }
 
-// @public
-export function formatRuleFailure(failure: RuleFailure): string;
-
 // @public (undocumented)
 export interface FormConflict {
     current: Item | null;
@@ -629,19 +626,6 @@ export interface Router {
         replace?: boolean;
     }): void;
     subscribe(listener: () => void): () => void;
-}
-
-// @public
-export const ruleMessages: Readonly<Record<string, (values: RuleMessageValues) => string>>;
-
-// @public
-export interface RuleMessageValues {
-    // (undocumented)
-    providers?: readonly string[];
-    // (undocumented)
-    ratios?: readonly string[];
-    // (undocumented)
-    value?: number | string;
 }
 
 // @public
