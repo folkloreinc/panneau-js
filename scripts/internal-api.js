@@ -1,0 +1,102 @@
+// The `./internal` entry points of the packages (decision 0121): the API that `@panneau/*` packages
+// share with each other, outside semver. These helpers keep it from leaking into the public API:
+//
+// - `scripts/api-report.js` doesn't let a public entry point use a type that only `./internal`
+//   exports, and fails when a public report imports from another package's `./internal`;
+// - `scripts/smoke-types.js` checks the packed packages: `./internal` resolves through the
+//   `exports` map, and the declarations of the public entry points never reference it.
+import { dirname, resolve } from 'node:path';
+
+/** The subpath of the internal entry point of a package. */
+export const INTERNAL_SUBPATH = './internal';
+
+/** Whether a subpath of an `exports` map is the internal entry point. */
+export function isInternalSubpath(subpath) {
+    return subpath === INTERNAL_SUBPATH;
+}
+
+/**
+ * Whether an entry point other than `subpath` exports `name`, so that a public signature of
+ * `subpath` may use it without exporting it (the sibling rule of "API reports" in
+ * docs/packages.md). `./internal` doesn't count for a public entry point: its users couldn't name
+ * that type without importing an entry point outside semver.
+ *
+ * `entries` lists the entry points of the package, each with the names it exports.
+ */
+export function isExportedBySibling(entries, name, subpath) {
+    return entries.some(
+        (entry) =>
+            entry.subpath !== subpath &&
+            (isInternalSubpath(subpath) || !isInternalSubpath(entry.subpath)) &&
+            entry.names.has(name),
+    );
+}
+
+/** Whether a module specifier names the internal entry point of a `@panneau/*` package. */
+export function isInternalSpecifier(specifier) {
+    return /^@panneau\/[^/]+\/internal$/.test(specifier);
+}
+
+/** The module specifiers of a declaration file: `import`, `export … from` and `import()`. */
+export function moduleSpecifiers(source) {
+    const specifiers = [];
+    const patterns = [
+        /\b(?:import|export)\s+(?:type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g,
+        /\bimport\s*['"]([^'"]+)['"]/g,
+        /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+    ];
+    for (const pattern of patterns) {
+        for (const match of source.matchAll(pattern)) {
+            specifiers.push(match[1]);
+        }
+    }
+    return specifiers;
+}
+
+/** The `@panneau/*` internal entry points that an API report imports from. */
+export function internalImportsOfReport(report) {
+    return [...new Set(moduleSpecifiers(report).filter(isInternalSpecifier))].sort();
+}
+
+/**
+ * Follows the relative specifiers of declaration files from `entry`, and returns each file that
+ * references the internal entry point of a `@panneau/*` package, with that specifier.
+ *
+ * `read(path)` returns the content of a file, or `undefined` when it doesn't exist.
+ */
+export function findInternalReferences(entry, read) {
+    const found = [];
+    const seen = new Set();
+    const queue = [entry];
+    while (queue.length > 0) {
+        const file = queue.shift();
+        if (seen.has(file)) {
+            continue;
+        }
+        seen.add(file);
+        const source = read(file);
+        if (source === undefined) {
+            continue;
+        }
+        for (const specifier of moduleSpecifiers(source)) {
+            if (isInternalSpecifier(specifier)) {
+                found.push({ file, specifier });
+            } else if (specifier.startsWith('.')) {
+                queue.push(resolveDeclaration(file, specifier));
+            }
+        }
+    }
+    return found;
+}
+
+/** The declaration file of a relative specifier: `./a.js` → `a.d.ts`. */
+function resolveDeclaration(from, specifier) {
+    const path = resolve(dirname(from), specifier);
+    if (/\.d\.ts$/.test(path)) {
+        return path;
+    }
+    if (/\.[cm]?js$/.test(path)) {
+        return path.replace(/\.([cm]?)js$/, '.d.$1ts');
+    }
+    return `${path}.d.ts`;
+}
