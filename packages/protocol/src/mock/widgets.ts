@@ -33,6 +33,8 @@ export function createMockWidgets(
         const given = Object.keys(params);
         if (
             declared?.component !== 'dashboard' ||
+            // A page the user can't view at all: a 404, which tells nothing of its items
+            declared.abilities?.view === false ||
             names.length === 0 ||
             given.length !== names.length ||
             names.some((name) => params[name] === undefined)

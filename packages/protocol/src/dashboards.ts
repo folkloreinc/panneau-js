@@ -149,19 +149,24 @@ export function appendPageParams(
 /**
  * Reads the values of the params of a page from a query string (`params[content]=42`), as a
  * backend does: each name once, with a value that isn't empty and has at most
- * `PAGE_PARAM_MAX_LENGTH` characters. `null` when one is wrong: a `422`.
+ * `PAGE_PARAM_MAX_LENGTH` characters (code points). `null` when one is wrong: a `422`. Keys
+ * that only start with `params`, such as `paramsFoo`, are not params.
  */
 export function readPageParams(query: URLSearchParams): Record<string, string> | null {
     const params: Record<string, string> = {};
     for (const [key, value] of query) {
-        const name = /^params\[([A-Za-z_][A-Za-z0-9_]*)\]$/.exec(key)?.[1];
-        if (name === undefined) {
-            if (key.startsWith('params')) {
-                return null;
-            }
+        // `params` and `params[…]` only: `paramsFoo` is not a param, as for a PHP backend
+        if (key !== 'params' && !key.startsWith('params[')) {
             continue;
         }
-        if (value === '' || value.length > PAGE_PARAM_MAX_LENGTH || name in params) {
+        const name = /^params\[([A-Za-z_][A-Za-z0-9_]*)\]$/.exec(key)?.[1];
+        // Characters, as code points: a backend in PHP counts them so (`mb_strlen()`)
+        if (
+            name === undefined ||
+            value === '' ||
+            [...value].length > PAGE_PARAM_MAX_LENGTH ||
+            name in params
+        ) {
             return null;
         }
         params[name] = value;

@@ -329,6 +329,17 @@ describe('summaries (decision 0084)', () => {
             content: '1'.repeat(255),
         });
         expect(readPageParams(new URLSearchParams('params=4'))).toBe(null);
+        expect(readPageParams(new URLSearchParams('params[content][]=4'))).toBe(null);
+        // Not params
+        expect(readPageParams(new URLSearchParams('paramsFoo=4&params[content]=1'))).toEqual({
+            content: '1',
+        });
+        // Code points, as PHP counts them: 255 emoji are 510 UTF-16 units
+        expect(
+            readPageParams(new URLSearchParams({ 'params[content]': '😀'.repeat(255) })),
+        ).toEqual({
+            content: '😀'.repeat(255),
+        });
         expect(readPageParams(new URLSearchParams('page=a&params[a]=1&params[b]=2'))).toEqual({
             a: '1',
             b: '2',
@@ -400,6 +411,13 @@ describe('the dashboard pages with params in the mock backend (decision 0120)', 
                 label: 'Open',
                 widgets: [{ id: 'views', type: 'stat' }],
             },
+            hidden: {
+                component: 'dashboard',
+                label: 'Hidden',
+                params: ['content'],
+                abilities: { view: false },
+                widgets: [{ id: 'views', type: 'stat' }],
+            },
         };
         return createMockBackend({
             definition,
@@ -426,6 +444,9 @@ describe('the dashboard pages with params in the mock backend (decision 0120)', 
         expect((await get('pages/content-stats?params[other]=1')).status).toBe(404);
         expect((await get('pages/open')).status).toBe(404);
         expect((await get('pages/content-stats?params[content]=')).status).toBe(422);
+        // A page the user can't view: a 404, as for a PHP backend
+        expect((await get('pages/hidden?params[content]=abc')).status).toBe(404);
+        expect((await get('widgets/views?page=hidden&params[content]=abc')).status).toBe(404);
     });
 
     it('gives the params to the data of the widgets, which answer as their page does', async () => {
