@@ -175,6 +175,7 @@ describe('@panneau/protocol/runtime', () => {
             'getPathSteps',
             'getPeriodRange',
             'getPreviousRange',
+            'getRequiredLocales',
             'getResourceType',
             'getSummaryPeriodFilter',
             'getSummaryResources',

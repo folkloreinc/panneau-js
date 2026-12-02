@@ -44,6 +44,9 @@ jobs:
             - name: Lint
               run: npm run lint
 
+            - name: Check the layers
+              run: npm run check:layers
+
             - name: Check that packages declare what they import
               run: node scripts/check-dependencies.js
 

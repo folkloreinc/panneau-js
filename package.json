@@ -23,6 +23,7 @@
         "create-package": "node scripts/create-package.js",
         "test:create-package": "node scripts/check-create-package.js",
         "lint": "eslint .",
+        "check:layers": "node scripts/check-layers.js",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test": "vitest run",

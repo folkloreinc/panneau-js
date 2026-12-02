@@ -46,7 +46,15 @@ const DateBound = z.union([
 
 export const Rule = z
     .union([
-        z.looseObject({ rule: z.literal('required'), message, mode }),
+        z.looseObject({
+            rule: z.literal('required'),
+            locales: z.array(z.string().min(1)).optional().meta({
+                description:
+                    'The locales a `localized` field must be filled in: `["fr"]` requires French only, and leaves the other locales optional. Without it, every locale is required.',
+            }),
+            message,
+            mode,
+        }),
         z.looseObject({ rule: z.enum(['min', 'max']), value: z.number(), message, mode }),
         z.looseObject({
             rule: z.literal('pattern'),
