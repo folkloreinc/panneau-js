@@ -43,20 +43,28 @@ export function isInternalSpecifier(specifier) {
  */
 export function moduleSpecifiers(source) {
     const specifiers = [];
+    // Comments are not code: doc comments show `import('./lang/fr.json')` as examples. The
+    // reference directives are read before they go.
+    const directives = source;
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
     const patterns = [
         /\b(?:import|export)\s+(?:type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g,
         /\bimport\s*['"]([^'"]+)['"]/g,
         /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
         /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
-        /^\s*\/\/\/\s*<reference\s+types\s*=\s*['"]([^'"]+)['"]/gm,
     ];
     for (const pattern of patterns) {
-        for (const match of source.matchAll(pattern)) {
+        for (const match of code.matchAll(pattern)) {
             specifiers.push(match[1]);
         }
     }
+    for (const match of directives.matchAll(
+        /^\s*\/\/\/\s*<reference\s+types\s*=\s*['"]([^'"]+)['"]/gm,
+    )) {
+        specifiers.push(match[1]);
+    }
     // A path reference is relative to the file, even without `./`.
-    for (const match of source.matchAll(
+    for (const match of directives.matchAll(
         /^\s*\/\/\/\s*<reference\s+path\s*=\s*['"]([^'"]+)['"]/gm,
     )) {
         specifiers.push(match[1].startsWith('.') ? match[1] : `./${match[1]}`);

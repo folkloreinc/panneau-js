@@ -82,6 +82,19 @@ describe('moduleSpecifiers', () => {
         );
     });
 
+    it('skips the specifiers inside comments', () => {
+        const source = [
+            "/** A loader (`() => import('./lang/fr.json')`). */",
+            '/**',
+            " * const x = await import('./ChartField');",
+            ' */',
+            "// export { default as Agency } from './Agency'",
+            "export declare const url = 'https://example.com';",
+            "import { a } from './a.js'; // from './b.js'",
+        ].join('\n');
+        expect(moduleSpecifiers(source)).toEqual(['./a.js']);
+    });
+
     it('reads imports that span several lines', () => {
         const source = "import {\n    a,\n    b,\n} from '@panneau/ui/internal';";
         expect(moduleSpecifiers(source)).toEqual(['@panneau/ui/internal']);
