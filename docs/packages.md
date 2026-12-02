@@ -36,6 +36,7 @@ Notes:
 - **`codemods`** is a command for Node, outside the layers: it rewrites the code of v4 projects, and imports no other package. It only knows the v5 packages by name.
 - **Feature packages** (`editor`, `media`, `auth`, `intl`, `collab`) sit at the layer of what they need, so a project only loads the features it uses. `app` adds them through plugins.
 - Internal dependencies are `dependencies` with the shared version. React and other libraries the host app shares (TanStack Query, React Aria) are `peerDependencies`.
+- A package declares every package its published code imports, types included, in `dependencies` or `peerDependencies`: a hoisted package resolves in this repository but not with a strict package manager, and the build bundles a copy of what isn't declared. `node scripts/check-dependencies.js` checks it, in the lint job of CI and in `npm run verify`. Tests and stories may also use `devDependencies`.
 
 Only what a package's `exports` map exposes is public ([decisions/0013](decisions/0013-public-api-and-stability.md)). Packages import each other through their public entry points, never through `src/` or `dist/` paths.
 
@@ -79,9 +80,10 @@ A package depends on another one with the shared version in `dependencies` (`"@p
 `npm run check:layers` (`scripts/check-layers.js`) reads the [table of target packages](#target-packages) and every `packages/*/package.json`. It runs in CI, in the format and lint job, and in `npm run verify`. It fails when:
 
 - a package depends on a package its row doesn't list, in `dependencies`, `peerDependencies` or `optionalDependencies`;
-- a file in a package's `src/` imports a `@panneau/*` package that its `package.json` doesn't list. The import would still work in the workspace, where npm links every package at the root, but not for the users of the published package. Tests and stories may also import the packages of `devDependencies`;
 - a package of `packages/` has no row;
 - a row lists a package that isn't in a row above it, or has a last column that isn't `none` or names in backticks.
+
+An import that a `package.json` doesn't declare is checked by `scripts/check-dependencies.js` (see above).
 
 `devDependencies` aren't checked against the table: tests and stories may use a package of a higher layer (the stories of `forms` use `data`). They still can't make a cycle: `scripts/workspaces.js`, which orders the builds, fails on one, and so does the check.
 

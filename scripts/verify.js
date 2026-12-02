@@ -114,6 +114,7 @@ const checks = [
     ['Decisions', 'node', ['scripts/verify.js', '--decisions']],
     ['Lint', 'npm', ['run', 'lint']],
     ['Layers', 'npm', ['run', 'check:layers']],
+    ['Dependencies', 'node', ['scripts/check-dependencies.js']],
     ...(needsChangeset
         ? [['Changeset', 'npx', ['changeset', 'status', '--since=origin/v5.x']]]
         : []),

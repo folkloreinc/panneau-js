@@ -25,7 +25,7 @@ Nothing checked the rule. A wrong dependency, or an import of a package missing 
     `codemods` is outside the layers: it imports no other package.
 
 - **The table of target packages in [packages.md](../packages.md) is the only list of allowed dependencies.** Its rows go from the bottom layer to the top. The last column of each row is `none` or package names in backticks, all from rows above it. A row is a permission: a package may use fewer of them.
-- **`npm run check:layers`** (`scripts/check-layers.js`) checks it, in the format and lint job of CI and in `npm run verify`. It fails when a package depends on a package its row doesn't list (`dependencies`, `peerDependencies`, `optionalDependencies`), when a file in a package's `src/` imports a `@panneau/*` package that its `package.json` doesn't list, when a package has no row, and when a row can't be read or lists a package below it.
+- **`npm run check:layers`** (`scripts/check-layers.js`) checks it, in the format and lint job of CI and in `npm run verify`. It fails when a package depends on a package its row doesn't list (`dependencies`, `peerDependencies`, `optionalDependencies`), when a package has no row, and when a row can't be read or lists a package below it.
 - **`devDependencies` aren't checked against the table**: tests and stories may use a higher package (the stories of `forms` use `data`). A cycle through them still fails, here and in the build order of `scripts/workspaces.js`.
 
 ## Consequences

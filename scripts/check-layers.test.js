@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { checkLayers, parseLayerTable, readImports } from './check-layers.js';
+import { checkLayers, parseLayerTable } from './check-layers.js';
 import { readWorkspacePackages } from './workspaces.js';
 
 const TABLE = `
@@ -20,14 +20,13 @@ Notes.
 const { rows } = parseLayerTable(TABLE);
 
 /** A package with `@panneau/*` dependencies, by short name. */
-function pkg(name, { dependencies = [], devDependencies = [], imports = [] } = {}) {
+function pkg(name, { dependencies = [], devDependencies = [] } = {}) {
     const versions = (names) =>
         Object.fromEntries(names.map((short) => [`@panneau/${short}`, '5']));
     return {
         name: `@panneau/${name}`,
         dependencies: versions(dependencies),
         devDependencies: versions(devDependencies),
-        imports,
     };
 }
 
@@ -106,49 +105,14 @@ describe('checkLayers', () => {
             '@panneau/lists has no row in the table of docs/packages.md',
         ]);
     });
-
-    it('fails on an import of a package that the package.json does not list', () => {
-        const imports = [
-            { file: 'packages/core/src/a.ts', name: '@panneau/core', test: false },
-            { file: 'packages/core/src/b.ts', name: '@panneau/protocol', test: false },
-            { file: 'packages/core/src/c.ts', name: '@panneau/ui', test: false },
-        ];
-        expect(checkLayers(rows, [pkg('core', { dependencies: ['protocol'], imports })])).toEqual([
-            "@panneau/core imports @panneau/ui in packages/core/src/c.ts, which isn't in its package.json",
-        ]);
-    });
-
-    it('lets tests and stories import devDependencies, and nothing else', () => {
-        const imports = [
-            { file: 'packages/forms/src/Form.stories.tsx', name: '@panneau/data', test: true },
-            { file: 'packages/forms/src/Form.tsx', name: '@panneau/data', test: false },
-        ];
-        expect(checkLayers(rows, [pkg('forms', { devDependencies: ['data'], imports })])).toEqual([
-            '@panneau/forms imports @panneau/data in packages/forms/src/Form.tsx, which is only in its devDependencies',
-        ]);
-    });
 });
 
 describe('the packages of this repository', () => {
     it('follow the table of docs/packages.md', () => {
         const markdown = readFileSync(resolve(import.meta.dirname, '../docs/packages.md'), 'utf8');
         const table = parseLayerTable(markdown);
-        const packages = readWorkspacePackages().map((workspace) => ({
-            ...workspace,
-            imports: readImports(workspace.folder),
-        }));
+        const packages = readWorkspacePackages();
         expect(table.problems).toEqual([]);
         expect(checkLayers(table.rows, packages)).toEqual([]);
-    });
-
-    it('finds the imports of a package, and tells tests from the code', () => {
-        const [forms] = readWorkspacePackages().filter(({ name }) => name === '@panneau/forms');
-        const imports = readImports(forms.folder);
-        expect(imports).toContainEqual(
-            expect.objectContaining({ name: '@panneau/core', test: false }),
-        );
-        expect(
-            imports.filter(({ name }) => name === '@panneau/data').every(({ test }) => test),
-        ).toBe(true);
     });
 });

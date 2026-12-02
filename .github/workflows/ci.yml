@@ -47,6 +47,9 @@ jobs:
             - name: Check the layers
               run: npm run check:layers
 
+            - name: Check that packages declare what they import
+              run: node scripts/check-dependencies.js
+
             # "Version packages" pull requests consume the changesets instead of adding one: the
             # Release workflow opens them from changeset-release/* branches, and a maintainer may
             # open one by hand with that title. Only on pull requests: v5.x and the merge queue

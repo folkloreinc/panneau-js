@@ -83,6 +83,7 @@ export const BUILT_IN_FIELD_TYPES = [
     'color',
     'media',
     'image',
+    'file',
     'relation',
     'group',
     'repeater',

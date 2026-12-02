@@ -8,15 +8,14 @@
 //
 // - a package depends on a package its row doesn't list, in `dependencies`, `peerDependencies`
 //   or `optionalDependencies`;
-// - a file in a package's `src/` imports a `@panneau/*` package that its package.json doesn't
-//   list (tests and stories may also import its `devDependencies`);
 // - a package of `packages/` has no row;
 // - a row lists a package that isn't in a row above it, or its last column can't be read.
 //
 // `devDependencies` aren't checked against the table, but `readWorkspacePackages()` fails on a
-// cycle through them. It only uses Node's own modules.
-import { readFileSync, readdirSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+// cycle through them. An import that a package.json doesn't declare is the job of
+// scripts/check-dependencies.js. It only uses Node's own modules.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import { readWorkspacePackages } from './workspaces.js';
 
@@ -105,9 +104,7 @@ export function parseLayerTable(markdown) {
  *     dependencies?: Record<string, string>,
  *     peerDependencies?: Record<string, string>,
  *     optionalDependencies?: Record<string, string>,
- *     devDependencies?: Record<string, string>,
- *     imports?: { file: string, name: string, test: boolean }[],
- * }[]} packages With the `@panneau/*` imports of their sources, from `readImports()`.
+ * }[]} packages The packages of the workspace.
  */
 export function checkLayers(rows, packages) {
     const problems = [];
@@ -117,13 +114,11 @@ export function checkLayers(rows, packages) {
             problems.push(`${pkg.name} has no row in the table of docs/packages.md`);
             continue;
         }
-        const declared = new Set();
         for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
             for (const dependency of Object.keys(pkg[field] ?? {})) {
                 if (!dependency.startsWith(SCOPE)) {
                     continue;
                 }
-                declared.add(dependency);
                 if (!row.allowed.includes(dependency)) {
                     problems.push(
                         `${pkg.name} depends on ${dependency} (${field}), which its row in docs/packages.md doesn't allow`,
@@ -131,60 +126,8 @@ export function checkLayers(rows, packages) {
                 }
             }
         }
-        const dev = new Set(Object.keys(pkg.devDependencies ?? {}));
-        for (const { file, name, test } of pkg.imports ?? []) {
-            if (name === pkg.name || declared.has(name) || (test && dev.has(name))) {
-                continue;
-            }
-            problems.push(
-                dev.has(name)
-                    ? `${pkg.name} imports ${name} in ${file}, which is only in its devDependencies`
-                    : `${pkg.name} imports ${name} in ${file}, which isn't in its package.json`,
-            );
-        }
     }
     return problems;
-}
-
-/** Files that only tests and stories use, which may import `devDependencies`. */
-const TEST_FILE = /\.(test|stories)\.[cm]?[jt]sx?$/;
-
-/**
- * `import … from '@panneau/x'`, `export … from '@panneau/x'`, `import '@panneau/x'` and
- * `import('@panneau/x')`, with or without a subpath.
- */
-const IMPORT =
-    /(?:^\s*(?:import|export)\b[^'"]*?\bfrom\s*|^\s*import\s*|\bimport\(\s*)['"](@panneau\/[a-z0-9-]+)(?:\/[^'"]*)?['"]/gm;
-
-/**
- * The `@panneau/*` packages that the files in `folder/src` import, without the fixtures
- * (`__fixtures__`), which are code for tests to read, not to run.
- *
- * @returns {{ file: string, name: string, test: boolean }[]} With `file` relative to the root.
- */
-export function readImports(folder) {
-    const src = resolve(folder, 'src');
-    let paths;
-    try {
-        paths = readdirSync(src, { recursive: true, encoding: 'utf8' });
-    } catch {
-        return [];
-    }
-    const imports = [];
-    for (const path of paths) {
-        if (!/\.[cm]?[jt]sx?$/.test(path) || path.split(/[\\/]/).includes('__fixtures__')) {
-            continue;
-        }
-        const file = resolve(src, path);
-        // Without comments, which may name a package in an example.
-        const code = readFileSync(file, 'utf8')
-            .replace(/\/\*[\s\S]*?\*\//g, '')
-            .replace(/(^|[^:])\/\/.*$/gm, '$1');
-        for (const [, name] of code.matchAll(IMPORT)) {
-            imports.push({ file: relative(root, file), name, test: TEST_FILE.test(path) });
-        }
-    }
-    return imports;
 }
 
 if (process.argv[1] === import.meta.filename) {
@@ -192,10 +135,7 @@ if (process.argv[1] === import.meta.filename) {
         readFileSync(resolve(root, 'docs/packages.md'), 'utf8'),
     );
     // It throws on a cycle, through any kind of dependency.
-    const packages = readWorkspacePackages().map((pkg) => ({
-        ...pkg,
-        imports: readImports(pkg.folder),
-    }));
+    const packages = readWorkspacePackages();
     problems.push(...checkLayers(rows, packages));
     for (const problem of problems) {
         console.error(problem);
