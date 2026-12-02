@@ -496,13 +496,21 @@ function checkFieldValue(field: Field, value: unknown, path: string, context: Co
                 checkRules(others, localeValue, context.root, context.mode),
             );
             checkParts(field, localeValue, `${path}.${locale}`, context);
+            checkNested(field, localeValue, `${path}.${locale}`, context);
         });
         return;
     }
 
     addFailures(context, path, checkRules(rules, value, context.root, context.mode));
     checkParts(field, value, path, context);
+    checkNested(field, value, path, context);
+}
 
+/**
+ * The checks of the sub-fields of a group or a repeater, at the path of its value (with the
+ * locale, for each locale of a localized field: `gallery.fr.0.caption`).
+ */
+function checkNested(field: Field, value: unknown, path: string, context: Context) {
     // Compound fields of plugins check their `fields` as groups and repeaters do (decision 0065).
     const shape = getNestedShape(field);
     if (shape === 'group' && field.fields !== undefined && isRecord(value)) {
