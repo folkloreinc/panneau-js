@@ -364,6 +364,9 @@ The protocol is the only contract between a Panneau frontend and its backend. It
 | `providers`         | `embed` values: their `provider`        |
 
 - **`required`** fails on `null`, an empty or blank string, and an empty array or object. A file chosen in the browser (`File`), to send in `multipart/form-data`, is filled; `accept` and `maxSize` read its type and size.
+- **`required` with `locales`** requires a `localized` field in those locales only: `{ "rule": "required", "locales": ["fr"] }` requires French, and leaves the other locales optional (`requiredLocales()` of laravel-panneau). Without `locales`, every locale is required.
+    - Clients check, mark as required and mark as missing on the language switch the named locales only, among the form's locales. `getRequiredLocales(rule)` of `@panneau/protocol/runtime` gives them, and `isRequired(field, locale)` of `@panneau/fields` tells whether a field is required in a locale.
+    - A backend requires the value in each named locale, and accepts the others empty. On a field that isn't localized, `locales` has no effect.
 - **`postalCode`** refuses a postal code that doesn't normalize to the format of its country: Canada (`H2X 1Y4`) and the United States (`12345`, `12345-6789`) for now; others pass ([0054](decisions/0054-addresses.md)). Its `value` is the country, a code (`"CA"`) or another field of the form (`{ "field": "country" }`). The `address` type implies it on its postal code, with its own country.
 - **`mode`** limits a rule to one mode of the form: `create` (the item is created) or `update` (it is updated). Without it, a rule applies in both.
 

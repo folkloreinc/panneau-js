@@ -97,6 +97,29 @@ describe('Form without a definition', () => {
         expect(within(title).queryByRole('textbox', { name: 'English' })).toBeNull();
     });
 
+    it('saves a localized field required in some locales without the others', async () => {
+        const onSubmit = vi.fn();
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'title',
+                        type: 'text',
+                        label: 'Title',
+                        localized: true,
+                        rules: [{ rule: 'required', locales: ['fr'] }],
+                    },
+                ]}
+                locales={['fr', 'en']}
+                values={{ title: { fr: 'Été' } }}
+                onSubmit={onSubmit}
+            />,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
     it('lists the errors of a localized field in the order of the locales', async () => {
         renderForm(
             <Form

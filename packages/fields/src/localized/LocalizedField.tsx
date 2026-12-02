@@ -8,7 +8,7 @@ import { NestedField } from '../shared/DefinitionField';
 import { useFieldLocale } from '../shared/contentLocale';
 import { useFieldsContext } from '../shared/context';
 import { cx } from '../shared/cx';
-import { getFieldProps } from '../shared/entry';
+import { getFieldProps, isRequired } from '../shared/entry';
 import { messages } from '../shared/messages';
 import { useRevealer } from '../shared/reveal';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
@@ -54,6 +54,12 @@ export interface LocalizedFieldProps<V> extends FieldProps<LocalizedValue<V>> {
     onLocaleChange?: (locale: string) => void;
     /** Locales whose value has errors: their switch shows it. */
     invalidLocales?: readonly string[];
+    /**
+     * The locales a `required` field must be filled in (a `required` rule with `locales`). The
+     * others are optional: no required mark, and an empty one is a translation to add. Without
+     * it, every locale is required.
+     */
+    requiredLocales?: readonly string[];
     localeClassName?: string;
 }
 
@@ -81,6 +87,7 @@ export function LocalizedField<V>({
     locale,
     onLocaleChange,
     invalidLocales = [],
+    requiredLocales,
     className,
     labelClassName,
     descriptionClassName,
@@ -105,6 +112,8 @@ export function LocalizedField<V>({
         readOnly !== true
             ? locales.filter((option) => option !== current && isFilled(value?.[option]))
             : [];
+    const isRequiredIn = (option: string) =>
+        required === true && (requiredLocales === undefined || requiredLocales.includes(option));
     const copyFrom = (source: string) => {
         if (current !== undefined) {
             change({ ...value, [current]: value?.[source] ?? null });
@@ -115,8 +124,9 @@ export function LocalizedField<V>({
         const name = localeName(option);
         const invalid = invalidLocales.includes(option);
         const empty = !isFilled(value?.[option]);
-        // An empty locale after the first is a translation to add, unless every locale is required.
-        const addable = !invalid && empty && required !== true && index > 0;
+        const requiredHere = isRequiredIn(option);
+        // An empty locale after the first is a translation to add, unless it is required.
+        const addable = !invalid && empty && !requiredHere && index > 0;
         let textValue = name;
         if (invalid) {
             textValue = intl.formatMessage(messages.localeInvalid, { locale: name });
@@ -133,7 +143,7 @@ export function LocalizedField<V>({
                     {addable ? <Icon icon={Plus} size="sm" /> : null}
                     {option.toUpperCase()}
                     {invalid ? <span className={cx(styles.marker, styles.invalid)} /> : null}
-                    {!invalid && empty && required === true ? (
+                    {!invalid && empty && requiredHere ? (
                         <span className={cx(styles.marker, styles.empty)} />
                     ) : null}
                 </span>
@@ -188,7 +198,7 @@ export function LocalizedField<V>({
                         ...(onBlur !== undefined ? { onBlur } : {}),
                         ...(disabled !== undefined ? { disabled } : {}),
                         ...(readOnly !== undefined ? { readOnly } : {}),
-                        ...(required !== undefined ? { required } : {}),
+                        ...(required !== undefined ? { required: isRequiredIn(option) } : {}),
                     })}
                 </div>
             ))}
@@ -239,6 +249,7 @@ export function LocalizedFieldEntry(props: FieldEntryProps) {
             {...(locale !== undefined ? { locale } : {})}
             onLocaleChange={select}
             invalidLocales={invalidLocales}
+            requiredLocales={locales.filter((option) => isRequired(field, option))}
         >
             {(input) => (
                 <NestedField

@@ -386,7 +386,7 @@ export function getRuleNumber(field: Field, rule: 'min' | 'max'): number | undef
 export function isFileValue(value: unknown): value is FileValue;
 
 // @public
-export function isRequired(field: Field): boolean;
+export function isRequired(field: Field, locale?: string): boolean;
 
 // @public
 export function isWideField(field: Field): boolean;

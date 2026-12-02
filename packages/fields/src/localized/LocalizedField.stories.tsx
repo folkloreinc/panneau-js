@@ -32,6 +32,35 @@ export const Text: Story = {
     },
 };
 
+/**
+ * Required in some locales only (a `required` rule with `locales`): the others are optional, and
+ * an empty one is a translation to add.
+ */
+export const RequiredInSomeLocales: Story = {
+    args: { locales: ['fr', 'en', 'es'], required: true, requiredLocales: ['fr', 'en'] },
+    render: function Render(args) {
+        const [value, setValue] = useState<LocalizedValue<string> | null>({ fr: 'Été' });
+        return (
+            <LocalizedField<string> {...args} value={value} onChange={setValue}>
+                {(input) => (
+                    <TextField
+                        aria-label={input.label}
+                        value={input.value}
+                        onChange={input.onChange}
+                        {...(input.required !== undefined ? { required: input.required } : {})}
+                    />
+                )}
+            </LocalizedField>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole('radio', { name: 'English, empty' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('radio', { name: 'Add a translation: Spanish' }));
+        await expect(canvas.getByRole('textbox', { name: 'Spanish' })).not.toBeRequired();
+    },
+};
+
 /** An empty locale copies the value of the filled one, then is edited from there. */
 export const CopyFromAnotherLanguage: Story = {
     render: function Render(args) {

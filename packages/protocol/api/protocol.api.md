@@ -56,6 +56,7 @@ export const Action: z.ZodObject<{
         notInForm: z.ZodOptional<z.ZodBoolean>;
         rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
             rule: z.ZodLiteral<"required">;
+            locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
             message: z.ZodOptional<z.ZodString>;
             mode: z.ZodOptional<z.ZodEnum<{
                 update: "update";
@@ -2454,6 +2455,7 @@ export const Definition: z.ZodObject<{
             notInForm: z.ZodOptional<z.ZodBoolean>;
             rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 rule: z.ZodLiteral<"required">;
+                locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                 message: z.ZodOptional<z.ZodString>;
                 mode: z.ZodOptional<z.ZodEnum<{
                     update: "update";
@@ -2752,6 +2754,7 @@ export const Definition: z.ZodObject<{
                 notInForm: z.ZodOptional<z.ZodBoolean>;
                 rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                     rule: z.ZodLiteral<"required">;
+                    locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                     message: z.ZodOptional<z.ZodString>;
                     mode: z.ZodOptional<z.ZodEnum<{
                         update: "update";
@@ -4140,6 +4143,7 @@ export const Field: z.ZodObject<{
     notInForm: z.ZodOptional<z.ZodBoolean>;
     rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
         rule: z.ZodLiteral<"required">;
+        locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
         message: z.ZodOptional<z.ZodString>;
         mode: z.ZodOptional<z.ZodEnum<{
             update: "update";
@@ -4467,6 +4471,9 @@ export function getPeriodRange(option: OverviewPeriodOption, today?: string | Da
 
 // @public
 export function getPreviousRange(range: PeriodRange, option?: OverviewPeriodOption | null): PeriodRange;
+
+// @public
+export function getRequiredLocales(rule: Rule): readonly string[] | undefined;
 
 // @public
 export function getResourceType<T extends {
@@ -5442,6 +5449,7 @@ export const namedSchemas: {
     }, z.core.$loose>;
     Rule: z.ZodUnion<readonly [z.ZodObject<{
         rule: z.ZodLiteral<"required">;
+        locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
         message: z.ZodOptional<z.ZodString>;
         mode: z.ZodOptional<z.ZodEnum<{
             update: "update";
@@ -5603,6 +5611,7 @@ export const namedSchemas: {
         notInForm: z.ZodOptional<z.ZodBoolean>;
         rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
             rule: z.ZodLiteral<"required">;
+            locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
             message: z.ZodOptional<z.ZodString>;
             mode: z.ZodOptional<z.ZodEnum<{
                 update: "update";
@@ -6114,6 +6123,7 @@ export const namedSchemas: {
             notInForm: z.ZodOptional<z.ZodBoolean>;
             rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 rule: z.ZodLiteral<"required">;
+                locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                 message: z.ZodOptional<z.ZodString>;
                 mode: z.ZodOptional<z.ZodEnum<{
                     update: "update";
@@ -6659,6 +6669,7 @@ export const namedSchemas: {
             notInForm: z.ZodOptional<z.ZodBoolean>;
             rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 rule: z.ZodLiteral<"required">;
+                locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                 message: z.ZodOptional<z.ZodString>;
                 mode: z.ZodOptional<z.ZodEnum<{
                     update: "update";
@@ -6957,6 +6968,7 @@ export const namedSchemas: {
                 notInForm: z.ZodOptional<z.ZodBoolean>;
                 rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                     rule: z.ZodLiteral<"required">;
+                    locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                     message: z.ZodOptional<z.ZodString>;
                     mode: z.ZodOptional<z.ZodEnum<{
                         update: "update";
@@ -8786,6 +8798,7 @@ export const namedSchemas: {
                 notInForm: z.ZodOptional<z.ZodBoolean>;
                 rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                     rule: z.ZodLiteral<"required">;
+                    locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                     message: z.ZodOptional<z.ZodString>;
                     mode: z.ZodOptional<z.ZodEnum<{
                         update: "update";
@@ -9084,6 +9097,7 @@ export const namedSchemas: {
                     notInForm: z.ZodOptional<z.ZodBoolean>;
                     rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                         rule: z.ZodLiteral<"required">;
+                        locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                         message: z.ZodOptional<z.ZodString>;
                         mode: z.ZodOptional<z.ZodEnum<{
                             update: "update";
@@ -13642,6 +13656,7 @@ export const Resource: z.ZodObject<{
         notInForm: z.ZodOptional<z.ZodBoolean>;
         rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
             rule: z.ZodLiteral<"required">;
+            locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
             message: z.ZodOptional<z.ZodString>;
             mode: z.ZodOptional<z.ZodEnum<{
                 update: "update";
@@ -13940,6 +13955,7 @@ export const Resource: z.ZodObject<{
             notInForm: z.ZodOptional<z.ZodBoolean>;
             rules: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
                 rule: z.ZodLiteral<"required">;
+                locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
                 message: z.ZodOptional<z.ZodString>;
                 mode: z.ZodOptional<z.ZodEnum<{
                     update: "update";
@@ -14824,6 +14840,7 @@ export type RouteReference = z.infer<typeof RouteReference>;
 // @public (undocumented)
 export const Rule: z.ZodUnion<readonly [z.ZodObject<{
     rule: z.ZodLiteral<"required">;
+    locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
     message: z.ZodOptional<z.ZodString>;
     mode: z.ZodOptional<z.ZodEnum<{
         update: "update";

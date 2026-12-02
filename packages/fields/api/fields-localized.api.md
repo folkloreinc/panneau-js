@@ -28,6 +28,7 @@ export interface LocalizedFieldProps<V> extends FieldProps<LocalizedValue<V>> {
     locales: readonly string[];
     // (undocumented)
     onLocaleChange?: (locale: string) => void;
+    requiredLocales?: readonly string[];
 }
 
 // @public
