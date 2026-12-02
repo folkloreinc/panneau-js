@@ -12,13 +12,9 @@ import type { ReactNode } from 'react';
 // @public
 export function DurationField(input: DurationFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function DurationFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface DurationFieldProps extends FieldProps<number>, DurationUnits {
 }

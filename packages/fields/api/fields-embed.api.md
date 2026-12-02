@@ -23,13 +23,9 @@ export interface EmbedAdapter {
 // @public
 export function EmbedField(input: EmbedFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function EmbedFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface EmbedFieldProps extends FieldProps<EmbedValue> {
     embedSource?: EmbedSource | null;

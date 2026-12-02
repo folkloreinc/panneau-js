@@ -50,7 +50,6 @@ export function DataAdapterProvider(input: DataAdapterProviderProps): JSX.Elemen
 
 // @public (undocumented)
 export interface DataAdapterProviderProps {
-    // Warning: (ae-forgotten-export) The symbol "DataAdapter" needs to be exported by the entry point index.d.ts
     adapter: DataAdapter;
     // (undocumented)
     children?: ReactNode;
@@ -71,8 +70,6 @@ export function invalidateActionResult(client: QueryClient, resource: string, re
 // @public
 export function isRunFinished(run: ActionRun): boolean;
 
-// Warning: (ae-forgotten-export) The symbol "Values" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, id: string, values?: Values): DataQueryOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>;
 
@@ -202,8 +199,6 @@ export function useResourceItem(resource: string, id: string | null | undefined,
 // @public
 export function useResourceList(resource: string, query?: ListQuery, options?: QueryHookOptions<ListResponse, ReturnType<typeof queryKeys.list>>): UseQueryResult<ListResponse>;
 
-// Warning: (ae-forgotten-export) The symbol "ActionResponse" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function useRunAction(resource: string): UseMutationResult<ActionResponse, Error, RunActionVariables>;
 

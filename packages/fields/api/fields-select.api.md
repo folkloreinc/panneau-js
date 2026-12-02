@@ -25,8 +25,6 @@ export { OptionValue }
 // @public
 export function SelectField(props: SelectFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface SelectFieldBaseProps extends Omit<FieldProps<never>, 'value' | 'onChange'> {
     // (undocumented)
@@ -36,8 +34,6 @@ export interface SelectFieldBaseProps extends Omit<FieldProps<never>, 'value' | 
     placeholder?: string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function SelectFieldEntry(props: FieldEntryProps): JSX.Element;
 

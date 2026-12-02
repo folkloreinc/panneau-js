@@ -124,7 +124,12 @@ export {
     type SingleSelectProps,
 } from './select/Select';
 export { Inline, type InlineProps } from './inline/Inline';
-export { LineChart, type LineChartPoint, type LineChartProps } from './line-chart/LineChart';
+export {
+    LineChart,
+    type LineChartPoint,
+    type LineChartProps,
+    type LineChartSeries,
+} from './line-chart/LineChart';
 export { Meter, type MeterProps } from './meter/Meter';
 export {
     BREAKPOINTS,
