@@ -17,6 +17,7 @@ import { JSX } from 'react';
 import type { ListQuery } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import type { Rule } from '@panneau/protocol';
+import type { RuleFailure } from '@panneau/protocol';
 import type { StoredFile } from '@panneau/protocol';
 
 // @public
@@ -690,6 +691,9 @@ export function useFieldLocale(locales: readonly string[]): {
 
 // @public
 export function useFieldsContext(): FieldsContextValue;
+
+// @public
+export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string) => string;
 
 // @public
 export function useRejectionMessage(maxSize: number | null | undefined): (file: File, reason: UploadRejection) => string;

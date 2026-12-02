@@ -79,7 +79,7 @@ describe('form state with the React Compiler', () => {
 
         await user.click(screen.getByLabelText('Title'));
         await user.tab();
-        expect(screen.getByRole('alert')).toHaveTextContent('This field is required.');
+        expect(screen.getByRole('alert')).toHaveTextContent('required');
         expect(screen.getByText('Errors: 1')).toBeInTheDocument();
         expect(screen.queryByText('Summary')).not.toBeInTheDocument();
 
@@ -99,7 +99,7 @@ describe('form state with the React Compiler', () => {
 
         await user.click(screen.getByLabelText('Title'));
         await user.tab();
-        expect(form.getErrors('title')).toEqual(['This field is required.']);
+        expect(form.getErrors('title')).toEqual(['required']);
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.getByText('Errors: 0')).toBeInTheDocument();
     });

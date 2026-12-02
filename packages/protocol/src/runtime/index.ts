@@ -80,6 +80,7 @@ export {
 } from '../search';
 export { getValue, isFilled } from '../values';
 export { getLanguage, getLocalizedValue } from '../localized';
+export { type PathStep, getPathSteps } from '../paths';
 export { getFieldLabel, humanizeKey, labelOrKey } from '../labels';
 export {
     type ContextValues,
