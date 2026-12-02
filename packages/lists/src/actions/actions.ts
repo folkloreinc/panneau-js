@@ -1,4 +1,5 @@
-import { canRunAction, groupActions, isActionAllowedOn } from '@panneau/core';
+import { isActionAllowedOn } from '@panneau/core';
+import { canRunAction, groupActions } from '@panneau/core/internal';
 import type { Action, ActionPlacement } from '@panneau/protocol';
 
 import type { ListItem } from '../types';

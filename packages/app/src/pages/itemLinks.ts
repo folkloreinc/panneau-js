@@ -1,5 +1,5 @@
-import { getOpenMode } from '@panneau/core';
-import type { ActionItem } from '@panneau/core';
+import { getOpenMode } from '@panneau/core/internal';
+import type { ActionItem } from '@panneau/core/internal';
 import type { Abilities, Action, Definition, Resource, RouteReference } from '@panneau/protocol';
 import { PERIOD_PARAM, getOpenPage } from '@panneau/protocol/runtime';
 

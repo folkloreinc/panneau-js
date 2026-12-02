@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { getEntries, usePlugins, warnMissingEntry } from '@panneau/core';
+import { getEntries, usePlugins } from '@panneau/core';
+import { warnMissingEntry } from '@panneau/core/internal';
 import { summarizeCompound, useFieldsContext } from '@panneau/fields';
 import { useLocaleName } from '@panneau/fields/localized';
 import { isCompoundField } from '@panneau/protocol/runtime';

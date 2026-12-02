@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RouterProvider } from 'react-aria-components';
 import { expect, within } from 'storybook/test';
 
-import { resolveResource } from '@panneau/core';
+import { resolveResource } from '@panneau/core/internal';
 import { Resource } from '@panneau/protocol';
 
 import { ResourceTypesPage } from './ResourceTypesPage';

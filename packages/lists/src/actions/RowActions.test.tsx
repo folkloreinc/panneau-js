@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ItemAction } from '@panneau/core';
+import type { ItemAction } from '@panneau/core/internal';
 import type { Action } from '@panneau/protocol';
 
 import { renderList } from '../__fixtures__/render';

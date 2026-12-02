@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-import { getItemValues, isEqual } from '@panneau/core';
+import { getItemValues } from '@panneau/core';
+import { isEqual } from '@panneau/core/internal';
 import type { Field, Item } from '@panneau/protocol';
 import { getFieldLabel } from '@panneau/protocol/runtime';
 import { Button, Dialog, usePanneauIntl } from '@panneau/ui';

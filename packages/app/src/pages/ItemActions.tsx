@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { type ActionOutcome, type ActionTarget, useActionRunner } from '@panneau/actions';
-import { type ItemAction, asksConfirmation, usePanneau } from '@panneau/core';
+import { asksConfirmation, usePanneau } from '@panneau/core';
+import { type ItemAction } from '@panneau/core/internal';
 import { actionsMessages, getActionLabel, listsMessages } from '@panneau/intl';
 import type { ListActionEvent } from '@panneau/lists';
 import { ActionButton, ConfirmDialog } from '@panneau/lists/internal';

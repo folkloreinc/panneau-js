@@ -14,7 +14,6 @@ import {
     PanneauProvider,
     createMemoryRouter,
     getItemValues,
-    getLayoutFieldNames,
     resolveForm,
     selectVisible,
     useForm,
@@ -23,6 +22,7 @@ import {
     usePanneau,
     useResource,
 } from '@panneau/core';
+import { getLayoutFieldNames } from '@panneau/core/internal';
 import type { Item } from '@panneau/protocol';
 
 import { BASE_URL, createBackend, jsonResponse } from './__fixtures__/backend';

@@ -5,9 +5,9 @@ import {
     type PanneauPlugin,
     PanneauProvider,
     type PluginRegistry,
-    createPluginRegistry,
     resolveTheme,
 } from '@panneau/core';
+import { createPluginRegistry } from '@panneau/core/internal';
 import {
     type DataAdapter,
     ForbiddenError,

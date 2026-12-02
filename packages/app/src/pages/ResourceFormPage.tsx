@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { type ResolvedResource, getItemActions, getItemValues, resolveForm } from '@panneau/core';
+import { type ResolvedResource, getItemValues, resolveForm } from '@panneau/core';
+import { getItemActions } from '@panneau/core/internal';
 import { NotFoundError } from '@panneau/data';
 import { useCreateItem, useDataAdapter, useResourceItem, useUpdateItem } from '@panneau/data/query';
 import { createFieldCheckSource } from '@panneau/fields';
