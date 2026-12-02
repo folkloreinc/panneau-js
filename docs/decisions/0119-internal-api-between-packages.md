@@ -1,0 +1,100 @@
+# 0119: Internal API between packages, and a check for breaking changes
+
+- Status: proposed
+- Date: 2026-12-02
+- Changes: the API reports and the stability rule of [0013](0013-public-api-and-stability.md)
+
+A proposal for [#553](https://github.com/folkloreinc/panneau-js/issues/553): two ways to give the API that packages share with each other a home outside semver, what each costs, which this record recommends, and how CI would catch a breaking change after 5.0.0. Nothing is implemented yet; the questions at the end are for the maintainers.
+
+## Context
+
+Decision 0013 says that the public API is what a package exports and documents, and that "a breaking change fails CI on a minor or patch". Today:
+
+- **Every export is public.** Release tags are not used and `ae-missing-release-tag` is off (`api-extractor.json`); `docs/packages.md` says "everything an entry point exports is public". The reports of the 13 packages hold 1,770 exported declarations.
+- **Packages share plumbing through their public entry points**, because there is no other way to import across packages: deep imports are forbidden (`docs/packages.md`, 0013). Helpers that only exist so that `lists` can draw a field's value, or so that `app` can build its palette, become semver API at 5.0.0.
+- **Some exports aren't shared at all.** `FormBinding` (`@panneau/forms`) and `findRule` (`@panneau/fields`) are exported, but no other package imports them: they only need to leave the entry point.
+- **CI only checks that the reports are up to date** (`node scripts/api-report.js --workspaces --check`), not that a release keeps them compatible.
+
+### What is plumbing today
+
+Found by reading the reports: for each name an entry point exports, the packages whose published code (`src/`, without tests and stories) imports it, and whether a README, `docs/*.md` or the playground mention it. 291 exported names are imported by another package and mentioned nowhere; 142 of them are types and helpers of `@panneau/protocol`, which is the contract and stays public. The rest, sorted by what they are:
+
+| Package                             | Plumbing (who imports it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Why it isn't public API                                                                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `@panneau/intl`                     | the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages`, `mediaMessages` (ui, fields, forms, lists, actions, app, editor, media), with their `PanneauMessage<Values>` types; `getActionLabel` (actions, app, lists)                                                                                                                                                                                                                                                                            | Projects reword a message by its id (`withPanneauMessages()`), not through the descriptor. See question 2.                              |
+| `@panneau/core`                     | the app's resolvers: `resolveResource`, `findResource`, `getVisibleFields`, `getItemActions`, `getOpenMode`, `canViewPage`, `getSearchableResources`, `getCommands`, `getShortcuts`, `appliesTo`, `createLeaveGuards`, `useLeaveGuards`, `createPluginRegistry` (app); the list engine's helpers: `selectItemActions`, `groupActions`, `canRunAction`, `fillActionUrl`, `formatRuleFailure`, `currentMonth`, `shiftMonth`, `isMonth`, `DEFAULT_CALENDAR_PER_PAGE` (lists); `getLayoutFieldNames`, `isEqual` (forms); `getProblem` (forms, lists); `warnMissingEntry` (forms, lists) | Steps of what `app`, `lists` and `forms` draw. Their public face is `useResource()`, `useEntry()`, `ListView`.                          |
+| `@panneau/fields`                   | `FormBinding`'s counterparts `FieldBindingProps`, `FieldCheckSource`, `RevealContext`, `RevealRegistry`, `createRevealRegistry`, `ContentLocaleContext`, `isWideField` (forms); `summarizeCompound`, `toReferences`, `getFileKind`, `FileKind` (lists); the value helpers of field subpaths that lists use to draw a value: `isAddress`, `getSwatchColor`, `getCountryFlag`, `isCountryCode`, `getBoundDay`, `getDateRangeSettings`, `isDateRangeValue`, `getDurationUnits`, `isLink`, `RegionFlag`, `getRegionCountry`, `getRegionName` (lists); `findRule` (fields only)          | How forms bind fields and how lists draw field values; a project writes a field with `FieldEntryProps` and `getFieldProps()`.           |
+| `@panneau/forms`                    | `FormBinding` (forms only); `useFormatRuleFailure` (app)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `Form` is the public way to render a form.                                                                                              |
+| `@panneau/lists`                    | `ActionButton`, `ConfirmDialog`, `ItemDetailsColumn`, `getActionIcon`, `getPagingProps`, `toText`, `useListState` (app)                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Pieces of the item page and the item panel of `app`.                                                                                    |
+| `@panneau/ui`                       | `useCommandShortcut`, `useShortcutHelp`, `usePortalContainer`, `isApplePlatform`, `isReorderDrag`, `useReorderMoves`, `useActionsFit`, `prefersReducedMotion` (app, fields, forms, lists)                                                                                                                                                                                                                                                                                                                                                                                           | Hooks behind components. The components themselves (`Tile`, `Tabs`, `ReorderList`, `CommandPalette`) are UI primitives and stay public. |
+| `@panneau/actions`, `@panneau/data` | `ActionOutcome`, `ActionTarget` (app); none in `data`: its query hooks and errors are public API that `app` happens to be the first user of                                                                                                                                                                                                                                                                                                                                                                                                                                         |                                                                                                                                         |
+
+Not plumbing, despite the issue: **`getFieldProps`** is documented for projects that write their own field entries (`docs/migration.md`), so it stays public. **`warnMissingEntry`** is named in the README of `@panneau/core`, but only to say that `resolveEntry()` warns: the README would drop the name.
+
+The table is a starting point: the heuristic can't tell a UI primitive that is merely undocumented from plumbing, so each package's owner confirms its row when the move happens.
+
+## Option A: `@internal` TSDoc tags
+
+Tag each plumbing declaration `/** @internal */`, keep it in its entry point, and let API Extractor leave it out of the public report.
+
+- **API Extractor**: `apiReport.reportVariants: ["public", "complete"]` (supported by 7.59) writes `<name>.public.api.md` without internal declarations, and `<name>.api.md` with everything. The breaking-change check reads the public variant.
+- **`ae-missing-release-tag` back on** means every exported declaration needs a tag: 1,770 `@public` comments to add, and one for every new export. It can stay off: an untagged declaration is public by default, and only `@internal` ones need a tag. Without it, nothing forces a decision on new exports.
+- **`ae-incompatible-release-tags`** fails a public signature that uses an internal type, which keeps internals from leaking through types.
+- **What users see**: the same import path as public API. Editors show the tag on hover, but nothing in the code that imports it says "internal". The declarations stay in `dist/*.d.ts` (no `.d.ts` rollup), so projects can still use them, by accident.
+- **Cost here**: a comment on about 150 declarations; no import moves; two report files per entry point (57 reports become 114); `scripts/api-report.js` handles the variants.
+
+## Option B: one `./internal` subpath per package
+
+Each package that shares plumbing gets an `./internal` entry point in its `exports` map, documented as outside semver, and the plumbing moves there.
+
+- **The boundary is in the import path**: `import { summarizeCompound } from '@panneau/fields/internal'`. A project that imports it knows what it signed up for, and a grep finds every use.
+- **It is safe between packages**: the `@panneau/*` packages are versioned together (`fixed` in `.changeset/config.json`) and depend on each other with an exact version (`"@panneau/core": "5.0.0-alpha.54"`), so `lists` always runs with the `fields/internal` it was built against.
+- **Reports**: `api/<name>-internal.api.md` is written as any other report, so internal changes still show in review; the breaking-change check skips `*-internal.api.md`.
+- **The forgotten-export check already guards the boundary**: a public signature that uses a type only `./internal` exports is allowed by the sibling rule of `docs/packages.md`. That rule would need one exception: a public entry point may not rely on a type that only `./internal` exports.
+- **Lint**: `@typescript-eslint/no-restricted-imports` forbids `@panneau/*/internal` outside `packages/`, so the playground and the smoke apps show what a project can use.
+- **Cost here**: seven `./internal` entry points (`intl`, `core`, `fields`, `forms`, `lists`, `ui`, `actions`), each in `vite.config.ts`, `exports` and `api/`; the imports of about 150 names change their specifier (mechanical); the field subpaths' value helpers move into `@panneau/fields/internal` or a `/internal` of each subpath (question 3). Bundles don't change: builds are one file per module.
+
+## Recommendation: option B
+
+- The boundary is where readers look: in the import, in review, in a project's code. A tag only shows on hover.
+- It needs no tag on 1,770 declarations, nor a rule that makes every new export choose one.
+- Exact versions between packages make an internal entry point safe without any tooling.
+- Its cost is one move, done once before 5.0.0, with `npm run api` showing the result.
+
+Exports that no other package imports (`FormBinding`, `findRule`) leave their entry point under either option.
+
+## The check for breaking changes
+
+A script, `scripts/api-breaking.js`, run on pull requests to `v5.x` in the `Build, API reports and Storybook build` job, after the reports are checked:
+
+1. **Diff the reports** of `git diff --name-only origin/v5.x...HEAD -- 'packages/*/api/*.md'`, without `*-internal.api.md`.
+2. **Split each report into declarations**: a report lists one declaration per `// @public` block, so each version gives a map from name to text, and for interfaces, from member to its line.
+3. **Classify**:
+    - a removed declaration, or a removed member: **breaking**;
+    - a changed line of an existing declaration or member (its type, its parameters): **breaking**;
+    - an added required member of an interface: **breaking** (a project that builds that object no longer type-checks);
+    - an added declaration, or an added optional member: not breaking;
+    - a removed class name of `*.classes.md` ([0024](0024-theme-model.md)): **breaking**.
+4. **Read the pull request's changesets** (`.changeset/*.md` added since `origin/v5.x`). A breaking change needs a `major` bump of the package whose report changed.
+5. **An override**: the label `api-break-reviewed` lets a pull request through without a `major` changeset, with the reason in its description. It is for false positives, such as a type widened in a way that can't break a caller (`string` → `string | undefined` in a return position is breaking, in a parameter it isn't, and the script can't tell).
+6. **Off while `v5.x` is in pre-release** (`.changeset/pre.json`): breaking changes are expected until 5.0.0. The script exits early while `pre.json` exists, so it turns itself on with the release that exits pre-release mode.
+
+The script prints each breaking declaration with its old and new line, so the review reads the same list as CI. `npm run verify` runs it too.
+
+Since every `@panneau/*` package shares one version (`fixed`), a `major` changeset on any package makes the next release 6.0.0 for all of them. That is what 0001 decided (aligned versions), and it makes a breaking change expensive on purpose.
+
+## Questions for the maintainers
+
+1. **Option A or option B** (this record recommends B).
+2. **Are message ids public API?** Projects reword messages by id (`withPanneauMessages('fr', { 'panneau.forms.save': … })`). If ids are public, renaming one is breaking, and the check should also diff the catalogs (`en`, `fr`) by id; the descriptors themselves can be internal either way.
+3. **Field subpaths**: one `@panneau/fields/internal` with the value helpers of every field (simpler, but it imports every field's helpers when lists only need some), or an `/internal` of each subpath that has helpers (`@panneau/fields/daterange/internal`, more entry points)?
+4. **The override label**: a label with a reason in the description, or no override at all (a false positive then needs a `major` changeset or a change to the script)?
+5. **The table above**: confirm, package by package, what moves; in particular the UI hooks (`usePreference`, `useFormatShortcut`, `useUndoToast`), which projects may want for their own components.
+
+## Consequences
+
+If accepted with option B:
+
+- `docs/packages.md`: the rule for `./internal` (outside semver, imported only by `@panneau/*` packages, not checked for breaking changes), and the exception to the forgotten-export rule.
+- Decision 0013: amended by this record; the stability rule is enforced by `scripts/api-breaking.js` from 5.0.0.
+- One pull request per package moves its plumbing to `./internal` and updates its importers, before 5.0.0; one pull request adds the check.
