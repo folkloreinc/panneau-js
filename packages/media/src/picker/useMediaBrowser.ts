@@ -56,6 +56,25 @@ function initialState(query: BrowseQuery): BrowseState {
     return { query, items: [], pinned: [], nextCursor: null, total: null, status: 'idle' };
 }
 
+/**
+ * The states kept for a later opening, without their pending requests: closing aborts them, so a
+ * page that was loading is asked for again, and a next page can be loaded again.
+ */
+function settled(states: ReadonlyMap<string, BrowseState>): ReadonlyMap<string, BrowseState> {
+    const result = new Map<string, BrowseState>();
+    for (const [sourceId, state] of states) {
+        result.set(
+            sourceId,
+            state.status === 'loading'
+                ? { ...state, status: 'idle' }
+                : state.status === 'more'
+                  ? { ...state, status: 'ready' }
+                  : state,
+        );
+    }
+    return result;
+}
+
 function isEmpty(value: FilterValue | undefined): boolean {
     return (
         value === undefined ||
@@ -134,8 +153,8 @@ export function useMediaBrowser({
     stateKey,
 }: UseMediaBrowserOptions): MediaBrowser {
     const restored = stateKey !== undefined ? kept.get(stateKey) : undefined;
-    const [states, setStates] = useState<ReadonlyMap<string, BrowseState>>(
-        () => restored?.states ?? new Map(),
+    const [states, setStates] = useState<ReadonlyMap<string, BrowseState>>(() =>
+        restored !== undefined ? settled(restored.states) : new Map(),
     );
     // Scroll positions change too often to render: a ref, kept with the states.
     const scroll = useRef<Map<string, number> | null>(null);

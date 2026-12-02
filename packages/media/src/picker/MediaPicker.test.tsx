@@ -391,6 +391,59 @@ describe('MediaPicker', () => {
         expect(await card('autumn forest')).toBeInTheDocument();
     });
 
+    it('asks for the first page again when it opens after closing before the page came', async () => {
+        const media = createMemorySource({ id: 'media', label: 'Media', items: libraryMedia });
+        const answer = media.list.bind(media);
+        let release = (): void => undefined;
+        const gate = new Promise<void>((done) => {
+            release = done;
+        });
+        const list = vi
+            .spyOn(media, 'list')
+            .mockImplementation((query, options) => gate.then(() => answer(query, options)));
+        const first = open({ sources: [media], stateKey: 'pending-first-page' });
+        await waitFor(() => expect(list).toHaveBeenCalledTimes(1));
+        first.unmount();
+        release();
+
+        open({ sources: [media], stateKey: 'pending-first-page' });
+        expect(await card('autumn forest')).toBeInTheDocument();
+        expect(list).toHaveBeenCalledTimes(2);
+    });
+
+    it('loads more when it opens after closing before the next page came', async () => {
+        const media = createMemorySource({
+            id: 'media',
+            label: 'Media',
+            items: libraryMedia,
+            perPage: 5,
+        });
+        const answer = media.list.bind(media);
+        let release = (): void => undefined;
+        const gate = new Promise<void>((done) => {
+            release = done;
+        });
+        const list = vi
+            .spyOn(media, 'list')
+            .mockImplementation((query, options) =>
+                query.cursor === undefined
+                    ? answer(query, options)
+                    : gate.then(() => answer(query, options)),
+            );
+        const first = open({ sources: [media], stateKey: 'pending-next-page' });
+        await card('harbour at dawn');
+        await userEvent.click(within(dialog()).getByRole('button', { name: 'Load more' }));
+        await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+        first.unmount();
+        release();
+
+        open({ sources: [media], stateKey: 'pending-next-page' });
+        expect(within(dialog()).getAllByRole('row')).toHaveLength(5);
+        await userEvent.click(within(dialog()).getByRole('button', { name: 'Load more' }));
+        await waitFor(() => expect(within(dialog()).getAllByRole('row')).toHaveLength(10));
+        expect(list).toHaveBeenCalledTimes(3);
+    });
+
     it('searches once the user stops typing, and at once on Enter', async () => {
         const media = createMemorySource({ id: 'media', label: 'Media', items: libraryMedia });
         const list = vi.spyOn(media, 'list');
