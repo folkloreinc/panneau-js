@@ -17,38 +17,11 @@ import { IconComponent } from '@panneau/ui';
 import { JSX } from 'react';
 import { List as List_2 } from '@panneau/core';
 import { ListOptions } from '@panneau/core';
-import type { ListQuery } from '@panneau/protocol';
-import type { ListResponse } from '@panneau/protocol';
-import type { ListSelection } from '@panneau/core';
-import type { ListState } from '@panneau/core';
 import type { Option as Option_2 } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import { ResolvedCalendar } from '@panneau/core';
 import type { RuleFailure } from '@panneau/protocol';
 import type { Selection as Selection_2 } from '@panneau/protocol';
-import { Tone } from '@panneau/ui';
-
-// @public
-export function ActionButton(input: ActionButtonProps): JSX.Element;
-
-// @public (undocumented)
-export interface ActionButtonProps {
-    'aria-label'?: string;
-    // (undocumented)
-    action: Action;
-    href: string | null;
-    iconOnly?: boolean;
-    icons?: ActionIcons | undefined;
-    inHeader?: boolean;
-    // (undocumented)
-    isDisabled?: boolean;
-    // (undocumented)
-    isPending?: boolean;
-    // (undocumented)
-    onPress: () => void;
-    // (undocumented)
-    size?: 'sm' | 'md';
-}
 
 // @public
 export type ActionIcons = Readonly<Record<string, IconComponent>>;
@@ -57,21 +30,7 @@ export type ActionIcons = Readonly<Record<string, IconComponent>>;
 export function AddressDisplay(input: DisplayProps): JSX.Element;
 
 // @public
-export function applyListQuery<T extends ListItem>(items: readonly T[], query: ListQuery, options?: LocalQueryOptions): LocalQueryResult<T>;
-
-// @public
 export function BooleanDisplay(input: DisplayProps): JSX.Element;
-
-// @public
-export const builtInDisplays: Readonly<Record<string, DisplayEntry>>;
-
-// @public
-export const builtInFilters: Readonly<Record<string, FilterEntry>>;
-
-// @public
-export const builtInLayouts: Readonly<Record<string, ListLayoutEntry>> & {
-    table: ListLayoutEntry;
-};
 
 // @public
 export function CalendarLayout(input: ListLayoutProps): JSX.Element;
@@ -83,35 +42,7 @@ export function CardsLayout(input: ListLayoutProps): JSX.Element;
 export function ColorDisplay(input: DisplayProps): JSX.Element;
 
 // @public
-export function ConfirmDialog(input: ConfirmDialogProps): JSX.Element | null;
-
-// @public (undocumented)
-export interface ConfirmDialogProps {
-    event: ListActionEvent | null;
-    itemLabel?: string | undefined;
-    labels?: {
-        readonly singular: string;
-        readonly plural: string;
-    } | undefined;
-    // (undocumented)
-    onCancel: () => void;
-    // (undocumented)
-    onConfirm: (event: ListActionEvent) => void;
-    preview?: ConfirmPreview | null;
-}
-
-// @public
-export type ConfirmPreview = {
-    status: 'loading';
-} | ({
-    status: 'done';
-} & ListActionPreview);
-
-// @public
 export function CountryDisplay(input: DisplayProps): JSX.Element;
-
-// @public
-export function countSelected(selection: ListSelection, total: number): number;
 
 // @public
 export function CursorPagination(input: CursorPaginationProps): JSX.Element;
@@ -201,36 +132,6 @@ export type FilterEntry = ComponentType<FilterControlProps>;
 export function GalleryLayout(input: ListLayoutProps): JSX.Element;
 
 // @public
-export function getActionIcon(action: Action, icons?: ActionIcons): IconComponent | undefined;
-
-// @public
-export function getActionTone(action: Action): Tone;
-
-// @public
-export function getListFields(input: ListFieldsOptions): string[] | undefined;
-
-// @public
-export function getPageSelection(selection: ListSelection, items: readonly ListItem[]): 'all' | 'some' | 'none';
-
-// @public
-export function getPagingProps(meta: ListResponse['meta'] | undefined): {
-    total?: number;
-    cursors?: {
-        next: string | null;
-        previous?: string | null;
-    };
-};
-
-// @public
-export function groupListActions(actions: ListActions | undefined): Record<ActionPlacement, Action[]>;
-
-// @public
-export function isAllowedOn(action: Action, item: ListItem): boolean;
-
-// @public
-export function isItemSelected(selection: ListSelection, id: string): boolean;
-
-// @public
 export function ItemDetails(input: ItemDetailsProps): JSX.Element;
 
 // @public
@@ -314,16 +215,6 @@ export interface ListColumn {
     sortable?: boolean;
     // (undocumented)
     width?: number | string;
-}
-
-// @public (undocumented)
-export interface ListFieldsOptions {
-    builtIn?: boolean;
-    calendar?: Pick<ResolvedCalendar, 'field'> | null | undefined;
-    columns: readonly ListColumn[];
-    itemImage?: string | undefined;
-    itemTitle?: string | undefined;
-    layout: string;
 }
 
 // @public
@@ -483,18 +374,6 @@ export interface ListViewProps {
     total?: number | undefined;
 }
 
-// @public (undocumented)
-export interface LocalQueryOptions {
-    columns?: readonly ListColumn[];
-    locale?: string;
-}
-
-// @public (undocumented)
-export interface LocalQueryResult<T extends ListItem> {
-    items: T[];
-    total: number;
-}
-
 // @public
 export function LocationDisplay(input: DisplayProps): JSX.Element;
 
@@ -573,9 +452,6 @@ export function TimeDisplay(input: DisplayProps): JSX.Element;
 export function ToggleFilter(input: FilterControlProps): JSX.Element;
 
 // @public
-export function toText(value: unknown, locale: string): string;
-
-// @public
 export function UrlDisplay(input: DisplayProps): JSX.Element;
 
 // @public
@@ -595,9 +471,6 @@ export interface UseListFieldsOptions {
     layouts?: readonly string[];
     list: List_2;
 }
-
-// @public
-export function useListState(list: List_2): ListState;
 
 // (No @packageDocumentation comment for this package)
 
