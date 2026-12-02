@@ -1,4 +1,4 @@
-import { formsMessages as messages } from '@panneau/intl';
+import { formsMessages as messages } from '@panneau/intl/internal';
 import type { Field, RuleFailure } from '@panneau/protocol';
 import { getNestedShape, getPathSteps } from '@panneau/protocol/runtime';
 import { usePanneauIntl } from '@panneau/ui';

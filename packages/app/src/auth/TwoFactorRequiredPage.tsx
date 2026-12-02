@@ -1,4 +1,4 @@
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Button, usePanneauIntl } from '@panneau/ui';
 
 import { AuthLayout } from './AuthLayout';

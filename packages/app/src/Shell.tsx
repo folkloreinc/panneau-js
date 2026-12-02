@@ -16,7 +16,7 @@ import {
     resolveResource,
 } from '@panneau/core/internal';
 import { invalidateActionResult, useDataAdapter } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import {
     IDS_FILTER,

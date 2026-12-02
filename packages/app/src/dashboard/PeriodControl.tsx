@@ -1,4 +1,4 @@
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Widget } from '@panneau/protocol';
 import { type OverviewPeriodOption, isOverviewPeriod } from '@panneau/protocol/runtime';
 import { SegmentedControl, usePanneauIntl } from '@panneau/ui';

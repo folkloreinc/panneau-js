@@ -1,7 +1,7 @@
 // What the built-in widgets share: the format of their numbers and dates, and their changes.
 import type { FormatNumberOptions } from 'react-intl';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { SeriesWidgetData, Widget } from '@panneau/protocol';
 import {
     type OverviewPeriodOption,

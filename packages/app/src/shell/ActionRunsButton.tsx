@@ -2,7 +2,7 @@ import { ListChecks } from 'lucide-react';
 import { Button } from 'react-aria-components';
 
 import { ActionRuns, useActionRuns } from '@panneau/actions';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import {
     Badge,
     Heading,

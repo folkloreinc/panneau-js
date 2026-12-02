@@ -1,7 +1,7 @@
 import { Rows2, Rows3, Rows4 } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { DefinitionTheme } from '@panneau/protocol';
 import { type Density, type IconComponent, usePanneauIntl } from '@panneau/ui';
 

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 
 import { NestedField, formatSize } from '@panneau/fields';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { Field } from '@panneau/protocol';
 import { Alert, Button, Heading, Text, usePanneauIntl } from '@panneau/ui';
 

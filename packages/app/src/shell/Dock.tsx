@@ -1,7 +1,7 @@
 import { Ellipsis, Search, UserRound } from 'lucide-react';
 import { Button, Link } from 'react-aria-components';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import {
     Icon,

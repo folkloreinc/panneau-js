@@ -2,7 +2,7 @@ import { ChevronRight, Keyboard, LogOut, Monitor, Moon, Sun } from 'lucide-react
 import { type ReactElement, useId, useState } from 'react';
 import { Link } from 'react-aria-components';
 
-import { appMessages, uiMessages } from '@panneau/intl';
+import { appMessages, uiMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import {
     Avatar,

@@ -3,7 +3,7 @@ import { GridList, GridListItem } from 'react-aria-components';
 
 import { FileThumbnail, formatSize } from '@panneau/fields';
 import { getFileKind } from '@panneau/fields/internal';
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import { Badge, IconButton, usePanneauIntl } from '@panneau/ui';
 
 import styles from './MediaPicker.module.css';

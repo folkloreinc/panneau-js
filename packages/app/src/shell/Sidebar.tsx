@@ -10,7 +10,7 @@ import {
 import { type ReactNode, useId, useState } from 'react';
 import { Button, Link } from 'react-aria-components';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import { Icon, IconButton, Tooltip, usePanneauIntl } from '@panneau/ui';
 import { useFormatShortcut, usePreference } from '@panneau/ui/internal';

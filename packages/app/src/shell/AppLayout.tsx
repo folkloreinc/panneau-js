@@ -2,7 +2,7 @@ import { Menu, Search } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { Dialog, Link, Modal, ModalOverlay } from 'react-aria-components';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
 import { IconButton, useCommandShortcut, usePanneauIntl, useShortcut } from '@panneau/ui';
 import { usePortalContainer, usePreference } from '@panneau/ui/internal';

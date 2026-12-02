@@ -19,7 +19,7 @@ import {
 import { createLaravelAdapter } from '@panneau/data/laravel';
 import { DataAdapterProvider, definitionQueryOptions, queryKeys } from '@panneau/data/query';
 import { FieldsProvider, type MapsConfig, createEmbedSource } from '@panneau/fields';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import {
     AUTH_ERROR_PARAM,
     type Auth,

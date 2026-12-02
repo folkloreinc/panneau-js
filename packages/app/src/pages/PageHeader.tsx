@@ -2,7 +2,7 @@ import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-aria-components';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Breadcrumbs, Heading, Icon, Skeleton, usePanneauIntl } from '@panneau/ui';
 
 import { cx } from '../cx';

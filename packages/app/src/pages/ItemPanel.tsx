@@ -4,7 +4,7 @@ import { type ResolvedResource } from '@panneau/core';
 import { getItemActions, getVisibleFields } from '@panneau/core/internal';
 import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useResourceItem } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { ItemDetails, type ItemDetailsColumn } from '@panneau/lists';
 import type { Field, Item, RouteReference } from '@panneau/protocol';
 import {

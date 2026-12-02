@@ -1,1 +1,1 @@
-export { listsMessages as messages } from '@panneau/intl';
+export { listsMessages as messages } from '@panneau/intl/internal';

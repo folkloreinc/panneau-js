@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import { Alert, Button, usePanneauIntl } from '@panneau/ui';
 
 import styles from './LoginPage.module.css';

@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { use, useEffect } from 'react';
 import { ProgressBar } from 'react-aria-components';
 
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { ActionRun } from '@panneau/protocol';
 import { Button, IconButton, usePanneauIntl } from '@panneau/ui';
 

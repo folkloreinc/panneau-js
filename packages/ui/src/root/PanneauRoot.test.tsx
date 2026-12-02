@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
-import { uiMessages } from '@panneau/intl';
+import { uiMessages } from '@panneau/intl/internal';
 
 import { usePanneauIntl } from '../intl/usePanneauIntl';
 import { bootstrapTheme } from '../theme/bootstrap';

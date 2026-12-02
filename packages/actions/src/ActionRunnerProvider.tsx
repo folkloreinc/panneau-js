@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { resolveEntry, usePanneau } from '@panneau/core';
-import { getActionLabel } from '@panneau/intl';
+import { getActionLabel } from '@panneau/intl/internal';
 import type { ActionResult, ActionRun, RouteReference } from '@panneau/protocol';
 import { usePanneauIntl, useToast } from '@panneau/ui';
 

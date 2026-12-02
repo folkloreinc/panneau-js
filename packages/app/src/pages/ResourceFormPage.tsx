@@ -6,7 +6,7 @@ import { NotFoundError } from '@panneau/data';
 import { useCreateItem, useDataAdapter, useResourceItem, useUpdateItem } from '@panneau/data/query';
 import { createFieldCheckSource } from '@panneau/fields';
 import { Form } from '@panneau/forms';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Item, RouteReference } from '@panneau/protocol';
 import { ITEM_TYPE_KEY, getItemType, getResourceType } from '@panneau/protocol/runtime';
 import { usePanneauIntl } from '@panneau/ui';

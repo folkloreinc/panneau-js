@@ -1,5 +1,5 @@
 import type { WidgetProps } from '@panneau/core';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { MetricWidgetData } from '@panneau/protocol';
 import { WIDGET_METRIC_MAX_PARTS } from '@panneau/protocol/runtime';
 import { BarChart, Card, Sparkline, Stat, type Tone, usePanneauIntl } from '@panneau/ui';

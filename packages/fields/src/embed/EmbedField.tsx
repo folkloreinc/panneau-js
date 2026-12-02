@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 
-import { formsMessages } from '@panneau/intl';
+import { formsMessages } from '@panneau/intl/internal';
 import type { EmbedValue } from '@panneau/protocol';
 import { LinkButton, Spinner, TextInput, Tooltip, usePanneauIntl } from '@panneau/ui';
 

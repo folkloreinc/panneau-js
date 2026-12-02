@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Widget } from '@panneau/protocol';
 import { HOME_PAGE, getDashboardWidgets, labelOrKey } from '@panneau/protocol/runtime';
 import { Card, LoadingRegion, Skeleton, Stat, usePanneauIntl } from '@panneau/ui';

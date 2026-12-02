@@ -2,7 +2,7 @@ import { type CSSProperties, Component, type ReactNode, createElement } from 're
 
 import { type WidgetProps, getEntries, resolveEntry, usePanneau, usePlugins } from '@panneau/core';
 import { useDashboardPage } from '@panneau/data/query';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Widget } from '@panneau/protocol';
 import {
     HOME_PAGE,

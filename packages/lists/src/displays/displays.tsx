@@ -22,7 +22,7 @@ import {
 } from '@panneau/fields/internal';
 import { getLinkText } from '@panneau/fields/link';
 import { formatMoney } from '@panneau/fields/money';
-import { fieldsMessages } from '@panneau/intl';
+import { fieldsMessages } from '@panneau/intl/internal';
 import { getImageUrl } from '@panneau/protocol/runtime';
 import { Badge, Icon, type Tone, usePanneauIntl } from '@panneau/ui';
 

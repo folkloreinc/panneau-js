@@ -27,7 +27,7 @@ import {
 } from '@panneau/core/internal';
 import { isApiError } from '@panneau/data';
 import { useSearch } from '@panneau/data/query';
-import { appMessages, getActionLabel, uiMessages } from '@panneau/intl';
+import { appMessages, getActionLabel, uiMessages } from '@panneau/intl/internal';
 import { getActionIcon, toText } from '@panneau/lists/internal';
 import type { Definition, Item, Resource } from '@panneau/protocol';
 import {

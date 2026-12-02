@@ -19,7 +19,7 @@ import {
     useUploads,
 } from '@panneau/fields';
 import { useHold, useRejectionMessage } from '@panneau/fields/internal';
-import { fieldsMessages, mediaMessages as messages } from '@panneau/intl';
+import { fieldsMessages, mediaMessages as messages } from '@panneau/intl/internal';
 import type { Definition, Field, Item, MediaInfo, MediaReference } from '@panneau/protocol';
 import { getMediaLibraries } from '@panneau/protocol/runtime';
 import {

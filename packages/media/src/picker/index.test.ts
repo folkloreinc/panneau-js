@@ -65,7 +65,7 @@ describe('@panneau/media/picker', () => {
         expect(packages.filter((name) => name.startsWith('@panneau/')).sort()).toEqual([
             '@panneau/fields',
             '@panneau/fields/internal',
-            '@panneau/intl',
+            '@panneau/intl/internal',
             '@panneau/protocol/runtime',
             '@panneau/ui',
         ]);

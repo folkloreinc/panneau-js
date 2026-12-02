@@ -1,7 +1,7 @@
 import { Lock, Search, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { Filter, FilterValue } from '@panneau/protocol';
 import { isFilterRange, labelOrKey } from '@panneau/protocol/runtime';
 import {

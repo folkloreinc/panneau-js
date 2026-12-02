@@ -15,9 +15,9 @@ const messages = { ...(await loadPanneauMessages(locale)), ...appMessages };
 </IntlProvider>;
 ```
 
-| Export          | Content                                                                                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@panneau/intl` | `en`, `fr`, `panneauMessages`, `getPanneauMessages()`, `withPanneauMessages()`, `loadPanneauMessages()`, `getLoadedPanneauMessages()`, the message descriptors |
+| Export          | Content                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `@panneau/intl` | `en`, `fr`, `panneauMessages`, `getPanneauMessages()`, `withPanneauMessages()`, `loadPanneauMessages()`, `getLoadedPanneauMessages()` |
 
 ## Messages of every package
 
@@ -32,11 +32,11 @@ English is also the default text of every message (`defaultMessage`), so compone
 
 Plugins don't carry Panneau's messages: `loadMessages(registry, locale)` of `@panneau/core` returns only those of the plugins, which an app adds after Panneau's.
 
-## Descriptors
+## Message ids
 
-`uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages` and `actionsMessages` are the message descriptors the components format, with their ids and English text. Their type, `PanneauMessage<Values>`, gives react-intl the values each message takes, so `formatMessage()` checks them.
+Message ids are part of the public API: an app rewords a Panneau message by its id, so renaming one, or changing the placeholders a message takes, breaks the apps that override it. Ids start with `panneau.<package>.`.
 
-Message ids are part of the public API: renaming one breaks the apps that override it. Ids start with `panneau.<package>.`.
+The message descriptors the components format, with their ids and English text, are internal: the packages import them from `@panneau/intl/internal`, which is outside semver (decision 0121).
 
 ## Translations
 

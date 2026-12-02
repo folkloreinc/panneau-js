@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { uiMessages } from '@panneau/intl';
+import { uiMessages } from '@panneau/intl/internal';
 import type { Option } from '@panneau/protocol';
 import { ComboBox, type OptionValue, usePanneauIntl } from '@panneau/ui';
 

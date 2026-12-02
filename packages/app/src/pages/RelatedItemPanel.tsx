@@ -7,7 +7,7 @@ import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useCreateItem, useDataAdapter, useResourceItem, useUpdateItem } from '@panneau/data/query';
 import { type RelationSource, createFieldCheckSource, useFieldsContext } from '@panneau/fields';
 import { Form, useLeaveConfirmation } from '@panneau/forms';
-import { appMessages } from '@panneau/intl';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Item } from '@panneau/protocol';
 import {
     ITEM_TYPE_KEY,

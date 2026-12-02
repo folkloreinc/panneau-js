@@ -1,7 +1,7 @@
 import { ArrowLeft, Undo2 } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 
-import { mediaMessages as messages } from '@panneau/intl';
+import { mediaMessages as messages } from '@panneau/intl/internal';
 import type { MediaTransform } from '@panneau/protocol';
 import { matchesRatio, parseRatio } from '@panneau/protocol/runtime';
 import { Alert, Button, Dialog, SegmentedControl, Text, usePanneauIntl } from '@panneau/ui';

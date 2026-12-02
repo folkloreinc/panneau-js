@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 
-import { formsMessages } from '@panneau/intl';
+import { formsMessages } from '@panneau/intl/internal';
 import { Button, Dialog, usePanneauIntl } from '@panneau/ui';
 
 export interface CloseConfirmation {
