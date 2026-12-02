@@ -16,6 +16,7 @@ import {
     getFieldProps,
     getMaxSize,
     useFieldsContext,
+    useHold,
     useRejectionMessage,
     useUploads,
 } from '@panneau/fields';
@@ -430,6 +431,9 @@ export function MediaField(props: MediaFieldProps) {
         onRejected: (file, reason) =>
             setProblems((current) => [...current, rejectionMessage(file, reason)]),
     });
+    // The value changes once the media is created: the form waits for it to save, and guards
+    // the page meanwhile.
+    useHold(props.hold, upload.sending || creating.length > 0);
 
     // Files chosen, dropped anywhere on the field or pasted in it: one only, without `multiple`.
     const addFiles = (files: readonly File[]) => {
@@ -873,6 +877,7 @@ export function MediaFieldEntry(props: FieldEntryProps) {
     const image = field.type === 'image' ? getImageOptions(field) : null;
     const common = {
         ...getFieldProps(props),
+        ...(props.hold !== undefined ? { hold: props.hold } : {}),
         resource: library?.id ?? (typeof field.resource === 'string' ? field.resource : ''),
         itemTitle,
         accept: getAccept(field) ?? (image !== null ? ['image/*'] : null),

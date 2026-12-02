@@ -33,9 +33,14 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
     // The dashboards and the summaries (decisions 0064 and 0084): the data of the widgets with data
     // of their own on each dashboard page and in the summary of each resource, the lists that feed
     // the widgets on a resource, and a widget that isn't on a page or in a summary.
+    // Not the pages with params (decision 0120): the kit doesn't know what their values name.
     const dashboardPages = () => {
         const current = definition as Definition | null;
-        return current !== null ? getDashboardPages(current) : [];
+        return current !== null
+            ? getDashboardPages(current).filter(
+                  (page) => (current.pages?.[page]?.params ?? []).length === 0,
+              )
+            : [];
     };
     const summaryResources = () => {
         const current = definition as Definition | null;
@@ -361,6 +366,66 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                     await expectMissing(
                         widgetPath(elsewhere.widget.id, place),
                         `Widget ${widgetName(elsewhere.widget.id, elsewhere.place)} on ${placeName(place)}`,
+                    );
+                }
+            }
+        },
+    );
+
+    await run(
+        'dashboard.pages.params',
+        'A dashboard page with params, or its widgets, asked for without them, and a page without params asked for with some, are a 404 problem (decision 0120)',
+        async (check) => {
+            const current = definition as Definition | null;
+            const all = current !== null ? getDashboardPages(current) : [];
+            const withParams = all.filter(
+                (page) => (current?.pages?.[page]?.params ?? []).length > 0,
+            );
+            const without = all.filter(
+                (page) => page !== HOME_PAGE && (current?.pages?.[page]?.params ?? []).length === 0,
+            );
+            if (withParams.length === 0 && without.length === 0) {
+                check.skip('The definition has no dashboard page other than home.');
+                return;
+            }
+            const expectMissing = async (path: string, what: string) => {
+                const reply = await request(path);
+                if (
+                    check.expect(
+                        reply.status === 404,
+                        `${what}: expected status 404, got ${reply.status}.`,
+                    )
+                ) {
+                    check.expectProblem(reply, 404);
+                }
+            };
+            for (const page of withParams) {
+                await expectMissing(
+                    `/dashboard/pages/${encodeURIComponent(page)}`,
+                    `The page ${page} without its params`,
+                );
+                const widget = getDashboardWidgets(current as Definition, page).find(
+                    (candidate) => !readsResources(candidate),
+                );
+                if (widget !== undefined) {
+                    await expectMissing(
+                        `/dashboard/widgets/${encodeURIComponent(widget.id)}?page=${encodeURIComponent(page)}`,
+                        `Widget ${widget.id} of ${page} without its params`,
+                    );
+                }
+            }
+            for (const page of without) {
+                await expectMissing(
+                    `/dashboard/pages/${encodeURIComponent(page)}?params%5Bid%5D=1`,
+                    `The page ${page}, which has no params, with params`,
+                );
+                const widget = getDashboardWidgets(current as Definition, page).find(
+                    (candidate) => !readsResources(candidate),
+                );
+                if (widget !== undefined) {
+                    await expectMissing(
+                        `/dashboard/widgets/${encodeURIComponent(widget.id)}?page=${encodeURIComponent(page)}&params%5Bid%5D=1`,
+                        `Widget ${widget.id} of ${page}, which has no params, with params`,
                     );
                 }
             }

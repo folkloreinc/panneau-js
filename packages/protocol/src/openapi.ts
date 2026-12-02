@@ -81,6 +81,18 @@ const queryParameter = (name: string, description: string, schema: JsonObject): 
     schema,
 });
 
+/** The values of the `params` of a dashboard page (decision 0120): `params[content]=42`. */
+const pageParamsParameter = {
+    name: 'params',
+    in: 'query',
+    required: false,
+    style: 'deepObject',
+    explode: true,
+    description:
+        'The values of the `params` of the dashboard page, from its path (decision 0120): `params[content]=42`, each one once, none empty, and all of them. Wrong params are a `422` keyed by `params`; params that the page does not declare, or that name nothing, a `404`. Not with `resource`.',
+    schema: { type: 'object', additionalProperties: { type: 'string', minLength: 1 } },
+};
+
 const listParameters = [
     queryParameter('page', 'Page number, from 1.', { type: 'integer', minimum: 1 }),
     queryParameter('perPage', 'Items per page, at most 100: a backend caps it there.', {
@@ -1001,6 +1013,19 @@ export function createOpenApiDocument(): JsonObject {
                     },
                 },
             },
+            '/dashboard/pages/{page}': {
+                parameters: [pathParameter('page', 'The id of a dashboard page with `params`.')],
+                get: {
+                    operationId: 'getDashboardPage',
+                    description:
+                        'A dashboard page with `params`, for their values (decision 0120): the backend resolves what they name, checks that the user can view it, and gives the title of the page. The app asks for it before it draws the page: a `404` is the not-found page (an unknown page, a page without `params` or that is not a dashboard, params that are missing, unknown or name nothing), a `403` the forbidden page. The widgets of the page get the same params, and the same answers.',
+                    parameters: [pageParamsParameter],
+                    responses: {
+                        200: ok('The page for these params.', ref('DashboardPageResponse')),
+                        ...problems(401, 403, 404, 422),
+                    },
+                },
+            },
             '/dashboard/widgets/{widget}': {
                 parameters: [pathParameter('widget', 'Widget id.')],
                 get: {
@@ -1021,6 +1046,7 @@ export function createOpenApiDocument(): JsonObject {
                         ...listParameters.filter((parameter) =>
                             ['filter', 'q'].includes(String(parameter.name)),
                         ),
+                        pageParamsParameter,
                         {
                             name: 'period',
                             in: 'query',

@@ -3,6 +3,7 @@ import {
     type ListQuery,
     PROBLEM_CONTENT_TYPE,
     type Problem,
+    appendPageParams,
     formatContextHeader,
     toAggregateParams,
     toSearchParams,
@@ -14,6 +15,7 @@ import type {
     Connection,
     ConnectionTokenResponse,
     ContextOption,
+    DashboardPageResponse,
     EmbedResponse,
     FieldCheckResponse,
     Item,
@@ -99,6 +101,7 @@ function hasBlob(value: unknown): boolean {
  * - objects use their keys and arrays their indexes: `blocks[0][title][fr]`, `values[columns][0]`;
  * - an empty array or object, and `null`, are sent as `''`, which Laravel turns into `null`;
  * - booleans are sent as `'1'` and `'0'`, numbers and strings as strings;
+ * - a `Date` is sent in ISO 8601, as in a JSON body;
  * - a `File` or `Blob` is a file part. `undefined` is left out.
  */
 function appendFormData(data: FormData, key: string, value: unknown) {
@@ -107,6 +110,11 @@ function appendFormData(data: FormData, key: string, value: unknown) {
     }
     if (isBlob(value)) {
         data.append(key, value);
+        return;
+    }
+    if (value instanceof Date) {
+        // As in a JSON body: ISO 8601, and null for an invalid date
+        appendFormData(data, key, value.toJSON());
         return;
     }
     if (value !== null && typeof value === 'object') {
@@ -486,6 +494,14 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
             const query = toWidgetDataParams(request);
             return json<unknown>({
                 path: `/dashboard/widgets/${encode(widget)}`,
+                ...(query.toString() !== '' && { query }),
+                signal,
+            });
+        },
+        getDashboardPage(page, { signal, params } = {}) {
+            const query = appendPageParams(new URLSearchParams(), params);
+            return json<DashboardPageResponse>({
+                path: `/dashboard/pages/${encode(page)}`,
                 ...(query.toString() !== '' && { query }),
                 signal,
             });

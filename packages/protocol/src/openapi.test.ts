@@ -114,6 +114,7 @@ describe('OpenAPI document', () => {
             'resource',
             'filter',
             'q',
+            'params',
             'period',
         ]);
         expect(Object.keys(widget?.get?.responses ?? {})).toContain('422');

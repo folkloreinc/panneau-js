@@ -118,7 +118,7 @@ describe('the period of a widget', () => {
         expect(params.toString()).toBe(
             'page=activity&period%5Boption%5D=30d&period%5Bfrom%5D=2026-10-19&period%5Bto%5D=2026-11-17',
         );
-        expect(readWidgetDataQuery(params)).toEqual({ page: 'activity', period });
+        expect(readWidgetDataQuery(params)).toEqual({ page: 'activity', period, params: {} });
         expect(readWidgetDataQuery(toWidgetDataParams({ resource: 'pages', period }))).toEqual({
             resource: 'pages',
             query: {},

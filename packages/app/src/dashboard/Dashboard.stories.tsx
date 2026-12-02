@@ -11,7 +11,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type DefinitionInput, type Widget, validateDefinition } from '@panneau/protocol';
-import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
+import { type MockPage, type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 
 import {
     ACTIVITY_WIDGETS,
@@ -23,6 +23,8 @@ import {
     DASHBOARD_ITEMS,
     DASHBOARD_WIDGETS,
     PERIOD_DATA,
+    TEXT_DATA,
+    TEXT_WIDGETS,
     createDashboardDefinition,
     createPeriodDefinition,
     createRecentItems,
@@ -35,6 +37,10 @@ interface DashboardStoryProps {
     activity?: Widget[];
     /** The page of the dashboard: the home page without it. */
     page?: string;
+    /** The values of the page's params, from its path (decision 0120). */
+    params?: Record<string, string>;
+    /** What the dashboard pages with params answer (decision 0120). */
+    pages?: Record<string, MockPage>;
     data?: Record<string, MockWidget>;
     /** Requests never answer: every widget loads. */
     pending?: boolean;
@@ -47,6 +53,8 @@ function DashboardStory({
     widgets = DASHBOARD_WIDGETS,
     activity = ACTIVITY_WIDGETS,
     page,
+    params,
+    pages,
     data = DASHBOARD_DATA,
     pending = false,
     definition: createDefinition,
@@ -58,6 +66,7 @@ function DashboardStory({
             definition,
             items: items?.() ?? DASHBOARD_ITEMS,
             widgets: data,
+            ...(pages !== undefined && { pages }),
         });
         const parsed = validateDefinition(definition);
         if (!parsed.success) {
@@ -79,6 +88,7 @@ function DashboardStory({
                     definition={state.definition}
                     basePath="/panneau"
                     {...(page !== undefined && { page })}
+                    {...(params !== undefined && { params })}
                 />
             </DataAdapterProvider>
         </QueryClientProvider>
@@ -276,6 +286,60 @@ export const DashboardPage: Story = {
     },
 };
 
+/** A dashboard page about one entry, with its param in the path, and the title of the entry. */
+const entryPage = () => {
+    const definition = createDashboardDefinition();
+    definition.pages = {
+        ...definition.pages,
+        'entry-stats': {
+            component: 'dashboard',
+            label: 'Entry',
+            params: ['entry'],
+            widgets: [
+                { id: 'views', type: 'stat', label: 'Views' },
+                { id: 'readers', type: 'stat', label: 'Readers' },
+            ],
+        },
+    };
+    return definition;
+};
+
+/**
+ * A dashboard page with params (decision 0120): the backend resolves the entry of its path, gives
+ * its title, and its widgets get the param.
+ */
+export const PageWithParams: Story = {
+    args: {
+        page: 'entry-stats',
+        params: { entry: '12' },
+        definition: entryPage,
+        pages: { 'entry-stats': ({ params }) => ({ title: `Stats: entry ${params.entry}` }) },
+        data: {
+            views: ({ params }) => ({ value: Number(params.entry) * 100 }),
+            readers: ({ params }) => ({ value: Number(params.entry) * 7 }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        await expect(
+            await within(canvasElement).findByRole('heading', {
+                level: 1,
+                name: 'Stats: entry 12',
+            }),
+        ).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'views').findByText('1,200')).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'readers').findByText('84')).toBeVisible();
+    },
+};
+
+/** While the backend resolves the params of a page: a skeleton of its title. */
+export const PageWithParamsLoading: Story = {
+    args: { page: 'entry-stats', params: { entry: '12' }, definition: entryPage, pending: true },
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
+        await expect(within(canvasElement).getByRole('status')).toBeInTheDocument();
+    },
+};
+
 /** A dashboard page without widgets says so, without the cards of the resources. */
 export const EmptyDashboardPage: Story = {
     args: { page: 'activity', activity: [] },
@@ -456,5 +520,32 @@ export const CombinedData: Story = {
         await waitFor(() =>
             expect(canvasElement.querySelector('[data-widget="quiet"]')).toBeNull(),
         );
+    },
+};
+
+/**
+ * Text and no data (decision 0119): a list whose descriptions wrap, with a link to another site in
+ * a new tab, a table with columns of text, a metric without data, and one at a real 0.
+ */
+export const TextAndNoData: Story = {
+    args: { widgets: TEXT_WIDGETS, data: TEXT_DATA },
+    play: async ({ canvasElement }) => {
+        const definitions = widgetOf(canvasElement, 'definitions');
+        const wrapped = await definitions.findByText(/^The readers who came back/);
+        const cut = await widgetOf(canvasElement, 'notes').findByText(/^The readers who came back/);
+        // Whole on several lines, or cut on one
+        await expect(wrapped.getBoundingClientRect().height).toBeGreaterThan(
+            cut.getBoundingClientRect().height * 1.5,
+        );
+        await expect(definitions.getByRole('link', { name: 'Sources' })).toHaveAttribute(
+            'target',
+            '_blank',
+        );
+        const contracts = widgetOf(canvasElement, 'contracts');
+        await expect(await contracts.findByText('C-2026-0042')).toBeVisible();
+        const revenue = widgetOf(canvasElement, 'revenue');
+        await expect(await revenue.findByText('No data')).toBeInTheDocument();
+        await expect(revenue.getByText('Reported at the end of the month')).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'refunds').findByText('0')).toBeVisible();
     },
 };

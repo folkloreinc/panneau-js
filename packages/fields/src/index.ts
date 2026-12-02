@@ -102,5 +102,6 @@ export {
     type UploadedFile,
     type Uploader,
 } from './upload/types';
+export { useHold } from './shared/useHold';
 export { useRejectionMessage } from './upload/useRejectionMessage';
 export { type UseUploadsOptions, type UseUploadsResult, useUploads } from './upload/useUploads';

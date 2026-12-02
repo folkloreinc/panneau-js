@@ -29,6 +29,7 @@ export const formsMessages = {
         defaultMessage: '{locale}, required values missing',
     }),
     unsaved: defineMessage({ id: 'panneau.forms.unsaved', defaultMessage: 'Unsaved changes' }),
+    sending: defineMessage({ id: 'panneau.forms.sending', defaultMessage: 'Sending a file…' }),
     errorCount: defineMessage<{ count: number }>({
         id: 'panneau.forms.errorCount',
         defaultMessage: '{count, plural, one {# error} other {# errors}}',

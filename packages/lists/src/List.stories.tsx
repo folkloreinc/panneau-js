@@ -710,6 +710,10 @@ export const ToolbarInPlace: Story = {
         };
         const start = place();
         const columnsButton = canvas.getByRole('button', { name: 'Columns' });
+        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
+        // hover only once a pointer event told it the pointer is in use, and entering the button
+        // tells it too late, so the tooltip would depend on the stories run before
+        await userEvent.hover(canvasElement);
         await userEvent.hover(columnsButton);
         await expect(await body.findByRole('tooltip')).toHaveTextContent('Columns');
         await userEvent.unhover(columnsButton);

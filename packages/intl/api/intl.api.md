@@ -741,6 +741,7 @@ export const formsMessages: {
     locale: string;
     }>;
     unsaved: PanneauMessage<Record<never, never>>;
+    sending: PanneauMessage<Record<never, never>>;
     errorCount: PanneauMessage<    {
     count: number;
     }>;
@@ -1349,6 +1350,7 @@ export const uiMessages: {
     chartDate: PanneauMessage<Record<never, never>>;
     statChangeUp: PanneauMessage<Record<never, never>>;
     statChangeDown: PanneauMessage<Record<never, never>>;
+    statNoValue: PanneauMessage<Record<never, never>>;
     avatarStatus: PanneauMessage<    {
     name: string;
     status: string;

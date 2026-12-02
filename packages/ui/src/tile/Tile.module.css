@@ -110,6 +110,22 @@
     font-size: var(--panneau-font-size-xs);
 }
 
+/* `descriptionLines="all"`: the whole description, wrapped. */
+.wrapped {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* `descriptionLines` above 1: clamped to that many lines, set inline. */
+.clamped {
+    display: -webkit-box;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-line-clamp: var(--_panneau-tile-description-lines);
+    line-clamp: var(--_panneau-tile-description-lines);
+    -webkit-box-orient: vertical;
+}
+
 .children {
     margin-top: var(--panneau-space-1);
     font-size: var(--panneau-font-size-sm);

@@ -92,6 +92,7 @@ export function FormBinding({ field, path, parentPath, render }: FieldBindingPro
                     value,
                     onChange: (value) => form.setValue(path, value),
                     onBlur: () => form.blur(path),
+                    hold: () => form.hold(path),
                     // The errors of a list's items follow them when they move
                     onMoveItems: (mapping) => form.moveErrors(path, mapping),
                     errors,

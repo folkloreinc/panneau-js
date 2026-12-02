@@ -52,6 +52,20 @@ describe('Stat', () => {
         expect(screen.getByText('n/a')).toBeInTheDocument();
     });
 
+    it('draws a dash without a value, read as no data, unlike 0', () => {
+        const { container, rerender } = render(
+            <Stat label="Revenue" value={null} help="Not reported yet" target={1000} />,
+        );
+        expect(container.querySelector('.panneau-stat')).toHaveTextContent('Revenue—No data');
+        expect(screen.getByText('—')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText('Not reported yet')).toBeInTheDocument();
+        expect(screen.queryByRole('meter')).toBeNull();
+        expect(container.querySelector('.panneau-skeleton')).toBeNull();
+        rerender(<Stat label="Revenue" value={0} />);
+        expect(screen.getByText('0')).toBeInTheDocument();
+        expect(screen.queryByText('No data')).toBeNull();
+    });
+
     it('draws a meter of its target, in its tone or danger past it', () => {
         const { rerender } = render(<Stat label="Spent" value={600} target={1000} />);
         const meter = screen.getByRole('meter', { name: 'Spent' });

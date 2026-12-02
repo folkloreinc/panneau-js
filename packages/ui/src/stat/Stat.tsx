@@ -30,10 +30,11 @@ export interface StatProps {
     /** What the number counts. */
     label?: ReactNode;
     /**
-     * The number, formatted for the locale, or text already formatted. Left `undefined` while it
-     * loads: a skeleton of the number and its help, in a `LoadingRegion` of the caller.
+     * The number, formatted for the locale, or text already formatted. `null` when there is no
+     * data: a dash, which assistive technologies read as "No data", unlike 0. Left `undefined`
+     * while it loads: a skeleton of the number and its help, in a `LoadingRegion` of the caller.
      */
-    value?: number | string | undefined;
+    value?: number | string | null | undefined;
     /** Options of `Intl.NumberFormat` for a number: a currency, a percent, compact. */
     format?: FormatNumberOptions;
     /** A line under the number: `3 more than last week`. */
@@ -95,7 +96,18 @@ export function Stat({
             ) : (
                 <>
                     <div className={styles.value}>
-                        {typeof value === 'number' ? intl.formatNumber(value, format) : value}
+                        {value === null ? (
+                            <>
+                                <span aria-hidden="true">—</span>
+                                <span className={styles.visuallyHidden}>
+                                    {intl.formatMessage(messages.statNoValue)}
+                                </span>
+                            </>
+                        ) : typeof value === 'number' ? (
+                            intl.formatNumber(value, format)
+                        ) : (
+                            value
+                        )}
                     </div>
                     {change !== undefined ? (
                         <div

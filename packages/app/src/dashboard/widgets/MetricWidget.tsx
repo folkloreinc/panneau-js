@@ -9,20 +9,22 @@ import { type BodyProps, changeOf, formatOf } from './format';
 
 /**
  * A `metric` (decision 0089): its number, its change from the previous period, its trend as a
- * small line, and its largest parts as bars, the rest as "Other".
+ * small line, and its largest parts as bars, the rest as "Other". Without a value (`null`), a dash
+ * read as "No data" and its help: nothing that would compare or draw a number that isn't there.
  */
 function MetricBody({ widget, data, currency, period }: BodyProps<MetricWidgetData>) {
     const intl = usePanneauIntl();
     const format = formatOf(widget, data, currency);
     const formatValue = (value: number) => intl.formatNumber(value, format);
-    const points = data.points ?? [];
+    const hasValue = data.value !== null;
+    const points = hasValue ? (data.points ?? []) : [];
     const first = points[0];
     const last = points.at(-1);
-    const parts = [...(data.parts ?? [])].sort((a, b) => b.value - a.value);
+    const parts = [...((hasValue ? data.parts : null) ?? [])].sort((a, b) => b.value - a.value);
     const shown = parts.slice(0, WIDGET_METRIC_MAX_PARTS);
     const rest =
         parts.slice(WIDGET_METRIC_MAX_PARTS).reduce((sum, part) => sum + part.value, 0) +
-        (data.other ?? 0);
+        (hasValue ? (data.other ?? 0) : 0);
     return (
         <Card className={styles.widget}>
             <div className={styles.metric}>
@@ -31,14 +33,19 @@ function MetricBody({ widget, data, currency, period }: BodyProps<MetricWidgetDa
                     value={data.value}
                     format={format}
                     help={data.help ?? undefined}
-                    tone={(data.tone ?? undefined) as Tone | undefined}
+                    // A dash is neutral: no data calls for no attention
+                    tone={hasValue ? ((data.tone ?? undefined) as Tone | undefined) : undefined}
                     href={data.url ?? undefined}
                     target={data.target}
-                    change={changeOf(intl, data.value, data.previous, {
-                        format,
-                        period,
-                        goodWhen: widget.settings?.goodWhen,
-                    })}
+                    change={
+                        data.value !== null
+                            ? changeOf(intl, data.value, data.previous, {
+                                  format,
+                                  period,
+                                  goodWhen: widget.settings?.goodWhen,
+                              })
+                            : undefined
+                    }
                 />
                 {first !== undefined && last !== undefined && points.length > 1 ? (
                     <Sparkline
