@@ -21,6 +21,13 @@ export interface BoundFieldProps {
      */
     invalidPaths?: readonly string[];
     /**
+     * Tells the form that the field has work pending before it sets its value, such as a file
+     * being sent: the form waits for it to save, and guards the page meanwhile. Returns the
+     * function that releases the hold. Given by the form's binding; without one, there is nothing
+     * to tell.
+     */
+    hold?: () => () => void;
+    /**
      * Tells the form that the items of the list at the field's path were added, removed or moved,
      * just before `onChange` gives the new list: `mapping` gives the new index of each old index,
      * or `null` for an item removed. The form moves the server errors of each item with it.

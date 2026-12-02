@@ -146,6 +146,7 @@ export interface Form {
     // (undocumented)
     getState(): FormState;
     getValue(path: string): unknown;
+    hold(key: string): () => void;
     isVisible(target: {
         visibleWhen?: Condition | undefined;
     }, parentPath?: string): boolean;
@@ -191,6 +192,7 @@ export interface FormState {
     dirty: boolean;
     error: unknown;
     errors: Record<string, string[]>;
+    held: readonly string[];
     initialValues: Values;
     newer: Item | null;
     // (undocumented)
@@ -682,6 +684,10 @@ export type SubmitResult = {
 } | {
     status: 'error';
     error: unknown;
+}
+/** A `reset()` came while the submit waited for the work that holds the form. */
+| {
+    status: 'cancelled';
 };
 
 export { Theme }
