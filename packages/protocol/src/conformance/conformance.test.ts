@@ -388,6 +388,27 @@ describe('runConformance', () => {
         );
     });
 
+    it('checks the params of dashboard pages without knowing their values (decision 0120)', async () => {
+        const backend = createBackend();
+        const passing = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: backend.fetch,
+        });
+        expect(passing.checks.find(({ id }) => id === 'dashboard.pages.params')?.status).toBe(
+            'passed',
+        );
+        // A backend that ignores the params of a page
+        const report = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: (input, init) => backend.fetch(input.replace(/&params%5Bid%5D=1$/, ''), init),
+        });
+        const check = report.checks.find(({ id }) => id === 'dashboard.pages.params');
+        expect(check?.status).toBe('failed');
+        expect(check?.issues).toContain(
+            'Widget signups of activity, which has no params, with params: expected status 404, got 200.',
+        );
+    });
+
     it('asks for the widgets of a summary with its resource, and only there', async () => {
         const backend = createBackend();
         const requested: string[] = [];
@@ -755,6 +776,7 @@ describe('runConformance', () => {
             'list.aggregate.invalid',
             'dashboard.widgets.period',
             'dashboard.widgets.unknown',
+            'dashboard.pages.params',
             'create.invalid',
             'create.implied-rules',
             'update.parts',

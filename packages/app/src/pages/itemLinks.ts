@@ -1,36 +1,79 @@
 import { getOpenMode } from '@panneau/core';
 import type { ActionItem } from '@panneau/core';
-import type { Abilities, Action, Resource, RouteReference } from '@panneau/protocol';
+import type { Abilities, Action, Definition, Resource, RouteReference } from '@panneau/protocol';
+import { PERIOD_PARAM, getOpenPage } from '@panneau/protocol/runtime';
 
 import { routePath } from '../routes';
+
+/** What a link to an item reads of the definition: its pages. */
+export type ItemLinkDefinition = Pick<Definition, 'pages'>;
 
 /**
  * Whether an item opens in its form (`open` of its resource, `edit` by default, decision 0082). An
  * item that can't be updated (without `abilities.update: true`) still opens in the panel of its
- * details.
+ * details. The show route of an item that opens a page stays its details (decision 0120).
  */
 export function opensInForm(resource: Resource, abilities: Abilities | undefined): boolean {
     return getOpenMode(resource) === 'edit' && abilities?.update === true;
 }
 
+/** The part of the query string of a list that a page of an item keeps: its `period`. */
+function periodOf(search: string): string {
+    const period = new URLSearchParams(search).get(PERIOD_PARAM);
+    return period !== null ? `?${new URLSearchParams({ [PERIOD_PARAM]: period }).toString()}` : '';
+}
+
 /**
- * Where an item's title goes: its edit form, or the show route, with the list's query string
- * (`search`), which opens its details in a panel next to the list.
+ * The page of the app about an item, when its resource opens one (`page:{page}`, decision 0120):
+ * the page whose one param is the item's id. `null` when the definition doesn't have that page
+ * for the user, or the user can't view it: the item then opens as with `edit`.
+ */
+function getItemPagePath(
+    resource: Resource,
+    id: string,
+    basePath: string,
+    definition: ItemLinkDefinition | undefined,
+): string | null {
+    const name = getOpenPage(resource.open);
+    const page = name !== null ? definition?.pages?.[name] : undefined;
+    if (name === null || page === undefined || page.abilities?.view === false) {
+        return null;
+    }
+    return (page.params ?? []).length === 1
+        ? routePath({ name: 'page', page: name, segments: [id] }, basePath)
+        : null;
+}
+
+/**
+ * Where an item's title goes: its edit form, the show route, which opens its details in a panel
+ * next to the list, with the list's query string (`search`), or a page of the app about the item
+ * (decision 0120, with the `definition`), with the list's period only.
  */
 export function getItemPath(
     resource: Resource,
     item: { id: string; abilities?: Abilities | undefined },
     basePath: string,
     search = '',
+    definition?: ItemLinkDefinition,
 ): string {
-    return opensInForm(resource, item.abilities)
+    const page = getItemPagePath(resource, item.id, basePath, definition);
+    if (page !== null) {
+        return `${page}${periodOf(search)}`;
+    }
+    // An item whose page the user can't open opens as with `edit`
+    const toForm =
+        getOpenMode(resource) === 'page'
+            ? item.abilities?.update === true
+            : opensInForm(resource, item.abilities);
+    return toForm
         ? routePath({ name: 'resource.edit', resource: resource.id, id: item.id }, basePath)
         : `${routePath({ name: 'resource.show', resource: resource.id, id: item.id }, basePath)}${search}`;
 }
 
 /**
  * The link of a built-in `show` or `edit` action without a `url` or a `route`: the routes of the
- * app. `show` goes where the item's title goes.
+ * app. `show` goes where the item's title goes, but for an item that opens a page, whose details
+ * stay in their panel.
  */
 export function getBuiltInLinkPath(
     resource: Resource,
@@ -43,7 +86,10 @@ export function getBuiltInLinkPath(
         return routePath({ name: 'resource.edit', resource: resource.id, id: item.id }, basePath);
     }
     if (action.id === 'show') {
-        return getItemPath(resource, item, basePath, search);
+        // The details of an item that opens a page, in their panel
+        return getOpenMode(resource) === 'page'
+            ? `${routePath({ name: 'resource.show', resource: resource.id, id: item.id }, basePath)}${search}`
+            : getItemPath(resource, item, basePath, search);
     }
     return null;
 }

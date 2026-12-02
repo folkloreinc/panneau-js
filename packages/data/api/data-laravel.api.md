@@ -13,6 +13,7 @@ import type { ConnectionTokenRequest } from '@panneau/protocol';
 import type { ConnectionTokenResponse } from '@panneau/protocol';
 import type { ContextOption } from '@panneau/protocol';
 import type { ContextValues } from '@panneau/protocol';
+import type { DashboardPageResponse } from '@panneau/protocol';
 import type { Definition } from '@panneau/protocol';
 import type { EmbedValue } from '@panneau/protocol';
 import type { FieldCheckRequest } from '@panneau/protocol';
