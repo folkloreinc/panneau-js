@@ -23,7 +23,7 @@ import type {
 
 import type { ActionResponse, Values } from '../adapter';
 import { ConflictError } from '../errors';
-import { useDataAdapter } from './context';
+import { useDataAdapter, useDataContext } from './context';
 import { type SearchKeyOptions, type WidgetKeyOptions, queryKeys } from './keys';
 import type { PendingEdit } from './optimistic';
 import {
@@ -44,13 +44,16 @@ export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<
 >;
 
 /**
- * The definition for the current user. Pass `initialData` when the server inlines it in the page.
+ * The definition for the current user, in the current context of the `DataAdapterProvider`. Pass
+ * `initialData` when the server inlines it in the page. In the app, it is the app's own query: it
+ * makes no request of its own.
  */
 export function useDefinition(
     options: QueryHookOptions<Definition, ReturnType<typeof queryKeys.definition>> = {},
 ): UseQueryResult<Definition> {
     const adapter = useDataAdapter();
-    return useQuery({ ...definitionQueryOptions(adapter), ...options });
+    const context = useDataContext();
+    return useQuery({ ...definitionQueryOptions(adapter, context), ...options });
 }
 
 /** A page of items of a resource. */

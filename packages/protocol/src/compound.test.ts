@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { getNestedShape, isBuiltInFieldType, isCompoundField } from './compound';
+import { BUILT_IN_FIELD_TYPES } from './constants';
 import { checkValues } from './rules';
 import type { Field } from './schemas';
 
@@ -38,7 +40,24 @@ describe('isCompoundField', () => {
         expect(isCompoundField({ type: 'credits' })).toBe(false);
         expect(isCompoundField({ type: 'group', fields: [] })).toBe(false);
         expect(isBuiltInFieldType('repeater')).toBe(true);
+        expect(isBuiltInFieldType('file')).toBe(true);
+        expect(isCompoundField({ type: 'file', fields: [] })).toBe(false);
         expect(isBuiltInFieldType('credits')).toBe(false);
+    });
+});
+
+describe('BUILT_IN_FIELD_TYPES', () => {
+    it('matches the built-in field types documented in the protocol', () => {
+        const protocol = readFileSync(
+            new URL('../../../docs/protocol.md', import.meta.url),
+            'utf8',
+        );
+        const documentedTypes = protocol
+            .match(/Built-in types:([\s\S]*?)- \*\*`text` settings:/)?.[1]
+            ?.match(/`([^`]+)`/g)
+            ?.map((type) => type.slice(1, -1));
+
+        expect(new Set(documentedTypes)).toEqual(new Set(BUILT_IN_FIELD_TYPES));
     });
 });
 

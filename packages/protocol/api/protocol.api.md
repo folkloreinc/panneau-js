@@ -2057,7 +2057,7 @@ export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItem>;
 export const BUILT_IN_ACTIONS: readonly ["show", "edit", "duplicate", "delete", "restore", "export", "import"];
 
 // @public
-export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
+export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "file", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
 
 // @public
 export const BUILT_IN_ITEM_ACTIONS: readonly ["show", "edit", "duplicate", "delete"];
@@ -2270,8 +2270,6 @@ export type ContextParam = z.infer<typeof ContextParam>;
 // @public
 export type ContextValues = Readonly<Record<string, string>>;
 
-// Warning: (ae-forgotten-export) The symbol "JsonObject" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createAgentsJsonSchema(): JsonObject;
 
@@ -2326,6 +2324,9 @@ export type CursorPagination = z.infer<typeof CursorPagination>;
 
 // @public
 export const DASHBOARD_COMPONENT = "dashboard";
+
+// @public
+export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
 
 // @public
 export const DATE_RANGE_OPEN_BOUNDS: readonly ["start", "end", "both"];
@@ -4376,8 +4377,6 @@ export type FilterValue = string | number | boolean | Array<string | number | bo
 // @public
 export function findPeriodOption(range: unknown, period: PeriodLike, today?: string | Date): OverviewPeriodOption | null;
 
-// Warning: (ae-forgotten-export) The symbol "WidgetLike" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function followsList(widget: WidgetLike, resource: string): boolean;
 
@@ -4412,8 +4411,6 @@ export function getCreatableTypes<T extends {
 // @public
 export function getCurrencyDigits(code: string): number;
 
-// Warning: (ae-forgotten-export) The symbol "DashboardsOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getDashboardPages(definition: DashboardsOf): string[];
 
@@ -4478,8 +4475,6 @@ export function getResourceType<T extends {
 // @public
 export function getSummaryPeriodFilter(resource: Pick<ResourceInput, 'summary' | 'list'>): string | null;
 
-// Warning: (ae-forgotten-export) The symbol "SummariesOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getSummaryResources(definition: SummariesOf): string[];
 
@@ -4645,6 +4640,9 @@ export const ItemResponse: z.ZodObject<{
 export type ItemResponse = z.infer<typeof ItemResponse>;
 
 // @public
+export type JsonObject = Record<string, unknown>;
+
+// @public
 export function labelOrKey(label: string | null | undefined, key: string): string;
 
 // @public (undocumented)
@@ -4683,9 +4681,9 @@ export const LinkSettings: z.ZodObject<{
     types: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
         email: "email";
         url: "url";
+        file: "file";
         tel: "tel";
         page: "page";
-        file: "file";
     }>, z.ZodObject<{
         id: z.ZodString;
         label: z.ZodString;
@@ -5832,9 +5830,9 @@ export const namedSchemas: {
         types: z.ZodOptional<z.ZodArray<z.ZodUnion<readonly [z.ZodEnum<{
             email: "email";
             url: "url";
+            file: "file";
             tel: "tel";
             page: "page";
-            file: "file";
         }>, z.ZodObject<{
             id: z.ZodString;
             label: z.ZodString;
@@ -15545,6 +15543,9 @@ export const StoredFile: z.ZodObject<{
 // @public (undocumented)
 export type StoredFile = z.infer<typeof StoredFile>;
 
+// @public
+export type SummariesOf = Pick<DefinitionInput, 'resources'>;
+
 // @public (undocumented)
 export const SummaryPeriod: z.ZodObject<{
     options: z.ZodArray<z.ZodEnum<{
@@ -18999,6 +19000,14 @@ export const widgetDataSchemas: {
 
 // @public (undocumented)
 export type WidgetGoodWhen = (typeof WIDGET_GOOD_WHEN)[number];
+
+// @public
+export interface WidgetLike {
+    // (undocumented)
+    settings?: Record<string, unknown> | undefined;
+    // (undocumented)
+    type: string;
+}
 
 // @public
 export type WidgetListQuery = Pick<ListQuery, 'filter' | 'q'>;

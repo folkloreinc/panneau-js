@@ -61,6 +61,12 @@ export interface FieldEntryProps {
      * to tell.
      */
     hold?: () => () => void;
+    /**
+     * From the form's binding: tells the form that the items of a list field were added, removed
+     * or moved, just before `onChange` gives the new list. `mapping` gives the new index of each
+     * old index, or `null` for an item removed.
+     */
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     disabled?: boolean;
     readOnly?: boolean;
     /**

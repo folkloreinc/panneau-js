@@ -27,6 +27,12 @@ export interface BoundFieldProps {
      * to tell.
      */
     hold?: () => () => void;
+    /**
+     * Tells the form that the items of the list at the field's path were added, removed or moved,
+     * just before `onChange` gives the new list: `mapping` gives the new index of each old index,
+     * or `null` for an item removed. The form moves the server errors of each item with it.
+     */
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
 }
 
 /** Props of a binding: it decides whether a field shows, and where its value comes from. */
@@ -85,7 +91,12 @@ export function useFieldsContext(): FieldsContextValue {
 }
 
 export interface FieldsProviderProps {
-    /** Registry entries by type, added over those of a parent provider. */
+    /**
+     * Registry entries by type, added over those of a parent provider. They replace the built-in
+     * ones and, in forms, those of the plugins: a type renders the same inside and outside forms.
+     * The `components` of a form replace them in turn. `DefinitionField` falls back to the
+     * built-in entries without them.
+     */
     components?: Readonly<Record<string, FieldEntry>>;
     locales?: readonly string[];
     relationSource?: RelationSource | null;

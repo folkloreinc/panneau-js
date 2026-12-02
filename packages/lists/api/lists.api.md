@@ -13,7 +13,6 @@ import type { Field } from '@panneau/protocol';
 import type { FileKind } from '@panneau/fields';
 import type { Filter } from '@panneau/protocol';
 import type { FilterValue } from '@panneau/protocol';
-import { getImageUrl } from '@panneau/protocol/runtime';
 import { IconComponent } from '@panneau/ui';
 import { JSX } from 'react';
 import { List as List_2 } from '@panneau/core';
@@ -206,8 +205,6 @@ export function getActionIcon(action: Action, icons?: ActionIcons): IconComponen
 
 // @public
 export function getActionTone(action: Action): Tone;
-
-export { getImageUrl }
 
 // @public
 export function getListFields(input: ListFieldsOptions): string[] | undefined;

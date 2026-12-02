@@ -11,13 +11,9 @@ import { ReactNode } from 'react';
 // @public
 export function ColorField(input: ColorFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function ColorFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "TextFieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface ColorFieldProps extends Omit<TextFieldProps, 'type' | 'prefix' | 'maxLength'> {
     palette?: readonly ColorPaletteEntry[] | null;

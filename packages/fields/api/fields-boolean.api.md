@@ -11,13 +11,9 @@ import type { ReactNode } from 'react';
 // @public
 export function BooleanField(input: BooleanFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function BooleanFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface BooleanFieldProps extends Omit<FieldProps<boolean>, 'labelClassName'> {
     // (undocumented)

@@ -41,6 +41,7 @@ export interface FieldEntryProps {
     onBlur?: () => void;
     // (undocumented)
     onChange: (value: unknown) => void;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     parentValue?: unknown;
     path: string;
     // (undocumented)

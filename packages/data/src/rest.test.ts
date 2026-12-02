@@ -243,8 +243,104 @@ describe('createRestAdapter', () => {
         const body = await requests[0]?.formData();
         expect(requests[0]?.headers.get('Content-Type')).toMatch(/^multipart\/form-data/);
         expect(body?.get('values[file]')).toBeInstanceOf(Blob);
-        expect(body?.getAll('values[columns][]')).toEqual(['title']);
+        expect(body?.getAll('values[columns][0]')).toEqual(['title']);
+        expect(body?.has('values[columns][]')).toBe(false);
         expect(body?.get('values[header]')).toBe('1');
+    });
+
+    describe('multipart encoding', () => {
+        const file = () => new File(['png'], 'photo.png', { type: 'image/png' });
+
+        /** Decodes bracket keys as PHP does (`parse_str`), into plain objects keyed by strings. */
+        function decode(body: FormData): Record<string, unknown> {
+            const root: Record<string, unknown> = {};
+            body.forEach((value, key) => {
+                const [first = '', ...rest] = key.split('[');
+                const path = [first, ...rest.map((part) => part.replace(/\]$/, ''))];
+                let target = root;
+                path.forEach((name, index) => {
+                    if (index === path.length - 1) {
+                        target[name] = value;
+                    } else {
+                        target[name] ??= {};
+                        target = target[name] as Record<string, unknown>;
+                    }
+                });
+            });
+            return root;
+        }
+
+        async function send(values: Record<string, unknown>): Promise<FormData> {
+            const { fetch, requests } = createStubFetch(() =>
+                jsonResponse(201, { data: { id: '1', version: '1', abilities: {} } }),
+            );
+            const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch });
+            await adapter.create('pages', { file: file(), ...values });
+            const body = await requests[0]?.formData();
+            if (body === undefined) {
+                throw new Error('No request body.');
+            }
+            return body;
+        }
+
+        it('keeps the objects of an array together with indexed keys', async () => {
+            const body = await send({
+                blocks: [{ type: 'text', body: 'x', title: { fr: 'a' } }, { type: 'image' }],
+                authors: [
+                    { id: '1', label: 'Ada' },
+                    { id: '2', label: 'Grace' },
+                ],
+            });
+            expect([...body.keys()]).toEqual([
+                'file',
+                'blocks[0][type]',
+                'blocks[0][body]',
+                'blocks[0][title][fr]',
+                'blocks[1][type]',
+                'authors[0][id]',
+                'authors[0][label]',
+                'authors[1][id]',
+                'authors[1][label]',
+            ]);
+            const { file: _file, ...values } = decode(body);
+            expect(values).toEqual({
+                blocks: {
+                    0: { type: 'text', body: 'x', title: { fr: 'a' } },
+                    1: { type: 'image' },
+                },
+                authors: {
+                    0: { id: '1', label: 'Ada' },
+                    1: { id: '2', label: 'Grace' },
+                },
+            });
+        });
+
+        it('sends an empty array, an empty object and null as empty strings', async () => {
+            const body = await send({ tags: [], title: {}, image: null, skipped: undefined });
+            expect([...body.keys()]).toEqual(['file', 'tags', 'title', 'image']);
+            expect(body.get('tags')).toBe('');
+            expect(body.get('title')).toBe('');
+            expect(body.get('image')).toBe('');
+        });
+
+        it('sends numbers as strings and booleans as 1 and 0', async () => {
+            const body = await send({
+                price: { amount: 1500, currency: 'CAD' },
+                ratio: 0.5,
+                dates: { start: '2026-01-01', end: '2026-01-02', allDay: true },
+                featured: false,
+            });
+            expect(body.get('price[amount]')).toBe('1500');
+            expect(body.get('ratio')).toBe('0.5');
+            expect(body.get('dates[allDay]')).toBe('1');
+            expect(body.get('featured')).toBe('0');
+        });
+
+        it('keeps a file inside an array as a file part', async () => {
+            const body = await send({ gallery: [{ image: file(), caption: 'A' }] });
+            expect(body.get('gallery[0][image]')).toBeInstanceOf(File);
+            expect(body.get('gallery[0][caption]')).toBe('A');
+        });
     });
 
     describe('multipartMethodOverride', () => {

@@ -11,13 +11,9 @@ import { ReactNode } from 'react';
 // @public
 export function EmailField(input: EmailFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function EmailFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "TextFieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export type EmailFieldProps = Omit<TextFieldProps, 'type' | 'inputMode'>;
 

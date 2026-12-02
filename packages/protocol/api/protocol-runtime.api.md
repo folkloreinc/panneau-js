@@ -42,10 +42,6 @@ export type AggregateGroup = {
     field: string;
 };
 
-// Warning: (ae-forgotten-export) The symbol "StatWidgetData" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "SeriesWidgetData" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "BreakdownWidgetData" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function aggregateItems(items: readonly Record<string, unknown>[], query: AggregateQuery, options: AggregateItemsOptions): StatWidgetData | SeriesWidgetData | BreakdownWidgetData;
 
@@ -107,7 +103,7 @@ export const BOOT_CONFIG_ELEMENT_ID = "panneau-boot";
 export const BUILT_IN_ACTIONS: readonly ["show", "edit", "duplicate", "delete", "restore", "export", "import"];
 
 // @public
-export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
+export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "file", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
 
 // @public
 export const BUILT_IN_ITEM_ACTIONS: readonly ["show", "edit", "duplicate", "delete"];
@@ -159,13 +155,9 @@ export interface CheckOptions {
     partial?: boolean;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Rule" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function checkRules(rules: Rule[], value: unknown, root?: Record<string, unknown>, mode?: CheckOptions['mode']): RuleFailure[];
 
-// Warning: (ae-forgotten-export) The symbol "Field" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function checkValues(fields: Field[], values: Record<string, unknown>, options?: CheckOptions): Record<string, RuleFailure[]>;
 
@@ -206,6 +198,9 @@ export interface CursorPageMeta {
 export const DASHBOARD_COMPONENT = "dashboard";
 
 // @public
+export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
+
+// @public
 export const DATE_RANGE_OPEN_BOUNDS: readonly ["start", "end", "both"];
 
 // @public
@@ -229,8 +224,6 @@ export type DurationUnit = (typeof DURATION_UNITS)[number];
 // @public
 export const EMAIL_UNVERIFIED_PROBLEM_TYPE = "urn:panneau:problem:email-unverified";
 
-// Warning: (ae-forgotten-export) The symbol "Condition" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function evaluateCondition(condition: Condition, values: unknown): boolean;
 
@@ -248,8 +241,6 @@ export type FilterValue = string | number | boolean | Array<string | number | bo
 // @public
 export function findPeriodOption(range: unknown, period: PeriodLike, today?: string | Date): OverviewPeriodOption | null;
 
-// Warning: (ae-forgotten-export) The symbol "WidgetLike" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function followsList(widget: WidgetLike, resource: string): boolean;
 
@@ -284,18 +275,12 @@ export function getCreatableTypes<T extends {
 // @public
 export function getCurrencyDigits(code: string): number;
 
-// Warning: (ae-forgotten-export) The symbol "DashboardsOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getDashboardPages(definition: DashboardsOf): string[];
 
-// Warning: (ae-forgotten-export) The symbol "OverviewPeriod" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getDashboardPeriod(definition: DashboardsOf, page?: string): OverviewPeriod | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "Widget" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getDashboardWidgets(definition: DashboardsOf, page?: string): Widget[];
 
@@ -351,13 +336,9 @@ export function getResourceType<T extends {
     types?: readonly T[] | undefined;
 }, id: unknown): T | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "ResourceInput" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getSummaryPeriodFilter(resource: Pick<ResourceInput, 'summary' | 'list'>): string | null;
 
-// Warning: (ae-forgotten-export) The symbol "SummariesOf" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function getSummaryResources(definition: SummariesOf): string[];
 
@@ -456,8 +437,6 @@ export function isOverviewPeriod(value: unknown): value is OverviewPeriodOption;
 // @public
 export function isPostalCode(code: string, country?: string | null): boolean;
 
-// Warning: (ae-forgotten-export) The symbol "Problem" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function isProblem(value: unknown): value is Problem;
 
@@ -498,8 +477,6 @@ export interface LinkType {
     placeholder?: string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "DefinitionInput" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function lintDefinition(definition: DefinitionInput): ValidationIssue[];
 
@@ -549,8 +526,6 @@ export interface MediaLibrariesDefinition {
     }[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "Theme" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function mergeThemes(...themes: readonly PartialTheme[]): Theme;
 
@@ -675,13 +650,9 @@ export type ReadWidgetDataQueryResult = {
     resource?: undefined;
 };
 
-// Warning: (ae-forgotten-export) The symbol "WidgetNumberFormat" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function readWidgetFormat(...formats: unknown[]): WidgetNumberFormat | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "MediaTransform" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function renderedCropSize(transform: Pick<MediaTransform, 'crop' | 'rotate'>): {
     width: number;
@@ -751,6 +722,9 @@ export interface SearchQuery {
 
 // @public
 export function startOfPeriod(day: string, period: WidgetSeriesPeriod): string;
+
+// @public
+export type SummariesOf = Pick<DefinitionInput, 'resources'>;
 
 // @public
 export function toAggregateParams(request: AggregateRequest): URLSearchParams;
@@ -881,6 +855,14 @@ export interface WidgetDataRequest {
 
 // @public (undocumented)
 export type WidgetGoodWhen = (typeof WIDGET_GOOD_WHEN)[number];
+
+// @public
+export interface WidgetLike {
+    // (undocumented)
+    settings?: Record<string, unknown> | undefined;
+    // (undocumented)
+    type: string;
+}
 
 // @public
 export type WidgetListQuery = Pick<ListQuery, 'filter' | 'q'>;

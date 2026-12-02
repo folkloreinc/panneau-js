@@ -12,13 +12,9 @@ import { ReactNode } from 'react';
 // @public
 export function RepeaterField(input: RepeaterFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function RepeaterFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface RepeaterFieldProps extends FieldProps<RepeaterItem[]> {
     collapsible?: boolean;
@@ -29,6 +25,7 @@ export interface RepeaterFieldProps extends FieldProps<RepeaterItem[]> {
     itemTitle?: (item: RepeaterItem, index: number) => string | null;
     max?: number;
     min?: number;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     path?: string;
     renderFields?: (parts: Readonly<Record<string, ReactNode>>, item: RepeaterItem) => ReactNode;
     types?: readonly BlockType[];

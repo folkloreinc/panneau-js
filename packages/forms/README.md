@@ -27,7 +27,7 @@ import { PanneauRoot } from '@panneau/ui';
 ```
 
 - **Validation:** the portable rules of each field are checked on blur and on submit, with messages translated by react-intl.
-- **Server errors:** when `onSubmit` throws an error that carries problem details (`error.problem`, as the errors of `@panneau/data` do), a `422` shows its errors by path, next to their fields. A `412` opens the conflict dialog.
+- **Server errors:** when `onSubmit` throws an error that carries problem details (`error.problem`, as the errors of `@panneau/data` do), a `422` shows its errors by path, next to their fields. The errors of a repeater's items follow them when items are added, removed or moved. A `412` opens the conflict dialog.
 - When `onSubmit` returns an item (`id`, `version`, `abilities`), the form continues from it.
 
 ## From a definition

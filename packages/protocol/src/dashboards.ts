@@ -9,7 +9,7 @@ export const HOME_PAGE = 'home';
 export const DASHBOARD_COMPONENT = 'dashboard';
 
 /** The parts of a definition that declare dashboards: its pages, and `dashboard`. */
-type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
+export type DashboardsOf = Pick<DefinitionInput, 'pages' | 'dashboard'>;
 
 /**
  * The widgets of the dashboard of a page, in order (decisions 0064 and 0084): the `widgets` of a
@@ -77,7 +77,7 @@ export function getSummaryPeriodFilter(
 }
 
 /** The parts of a definition that declare summaries: its resources. */
-type SummariesOf = Pick<DefinitionInput, 'resources'>;
+export type SummariesOf = Pick<DefinitionInput, 'resources'>;
 
 /**
  * The widgets of the summary above the list of a resource, in order (decision 0084): its
