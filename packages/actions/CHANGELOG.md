@@ -1,5 +1,47 @@
 # @panneau/actions
 
+## 5.0.0-alpha.56
+
+### Patch Changes
+
+- Updated dependencies [27869b6]
+- Updated dependencies [257945a]
+  - @panneau/core@5.0.0-alpha.56
+  - @panneau/forms@5.0.0-alpha.56
+  - @panneau/intl@5.0.0-alpha.56
+  - @panneau/data@5.0.0-alpha.56
+  - @panneau/ui@5.0.0-alpha.56
+  - @panneau/protocol@5.0.0-alpha.56
+
+## 5.0.0-alpha.55
+
+### Patch Changes
+
+- Updated dependencies [fd26781]
+- Updated dependencies [701b67c]
+- Updated dependencies [8fb43dd]
+- Updated dependencies [86edcae]
+- Updated dependencies [d4d906c]
+- Updated dependencies [62b636f]
+- Updated dependencies [665b5b6]
+- Updated dependencies [05550b5]
+- Updated dependencies [a9e834f]
+- Updated dependencies [ba1e852]
+- Updated dependencies [94d89c7]
+- Updated dependencies [bcc61ea]
+- Updated dependencies [2f83888]
+- Updated dependencies [b16ac84]
+- Updated dependencies [56fd301]
+- Updated dependencies [4bf11f6]
+- Updated dependencies [cb9cfa2]
+- Updated dependencies [cb39961]
+  - @panneau/core@5.0.0-alpha.55
+  - @panneau/protocol@5.0.0-alpha.55
+  - @panneau/data@5.0.0-alpha.55
+  - @panneau/ui@5.0.0-alpha.55
+  - @panneau/forms@5.0.0-alpha.55
+  - @panneau/intl@5.0.0-alpha.55
+
 ## 5.0.0-alpha.54
 
 ### Patch Changes

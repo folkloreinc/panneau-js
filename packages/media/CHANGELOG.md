@@ -1,5 +1,51 @@
 # @panneau/media
 
+## 5.0.0-alpha.56
+
+### Patch Changes
+
+- 257945a: A form no longer loses a media still being created, or a file still being uploaded. `form.hold(key)` tells the form that work is pending, and returns the function that releases it: a submit waits for the release, then sends the values as they are; a `reset()` before the release cancels it, and it gives `{ status: 'cancelled' }`. Fields get it as their `hold` prop from the form's binding (`useHold()` holds while a condition is true). `MediaField` holds while it creates a media and `FileField` while it uploads (a paused file counts: `useUploads()` returns `sending` until each file is sent or failed); meanwhile the footer says "Sending a file…" and leaving the page asks for confirmation.
+- Updated dependencies [27869b6]
+- Updated dependencies [257945a]
+  - @panneau/core@5.0.0-alpha.56
+  - @panneau/fields@5.0.0-alpha.56
+  - @panneau/intl@5.0.0-alpha.56
+  - @panneau/data@5.0.0-alpha.56
+  - @panneau/ui@5.0.0-alpha.56
+  - @panneau/protocol@5.0.0-alpha.56
+
+## 5.0.0-alpha.55
+
+### Patch Changes
+
+- 9be7a46: A media field no longer makes its form dirty when it reads a processing media again: what it learns (the media ready, its thumbnail) is shown on the card but not written into the value, so Save stays disabled and leaving asks nothing when the user changed nothing.
+- d2fe037: The media picker no longer stays loading when it opens again, with a `stateKey`, after closing before a page arrived: the first page is asked for again, and "Load more" works again when the next page was pending.
+- Updated dependencies [fd26781]
+- Updated dependencies [701b67c]
+- Updated dependencies [8fb43dd]
+- Updated dependencies [86edcae]
+- Updated dependencies [d4d906c]
+- Updated dependencies [62b636f]
+- Updated dependencies [665b5b6]
+- Updated dependencies [05550b5]
+- Updated dependencies [3b7a372]
+- Updated dependencies [a9e834f]
+- Updated dependencies [ba1e852]
+- Updated dependencies [94d89c7]
+- Updated dependencies [bcc61ea]
+- Updated dependencies [2f83888]
+- Updated dependencies [b16ac84]
+- Updated dependencies [56fd301]
+- Updated dependencies [4bf11f6]
+- Updated dependencies [cb9cfa2]
+- Updated dependencies [cb39961]
+  - @panneau/core@5.0.0-alpha.55
+  - @panneau/protocol@5.0.0-alpha.55
+  - @panneau/data@5.0.0-alpha.55
+  - @panneau/ui@5.0.0-alpha.55
+  - @panneau/fields@5.0.0-alpha.55
+  - @panneau/intl@5.0.0-alpha.55
+
 ## 5.0.0-alpha.54
 
 ### Patch Changes

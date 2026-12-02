@@ -18,6 +18,7 @@ import { useFieldsContext } from '../shared/context';
 import { getAccept, getFieldProps, getMaxSize } from '../shared/entry';
 import { messages } from '../shared/messages';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
+import { useHold } from '../shared/useHold';
 import { FilePicker } from '../upload/FilePicker';
 import { FileThumbnail, extensionOfName, getFileKind, kindOfMime } from '../upload/FileThumbnail';
 import { UploadList } from '../upload/UploadList';
@@ -292,6 +293,8 @@ export function FileField(props: FileFieldProps) {
         onRejected: (file, reason) =>
             setRejections((current) => [...current, rejectionMessage(file, reason)]),
     });
+    // The value changes once a file is uploaded: the form waits for it to save.
+    useHold(props.hold, upload.sending);
 
     // Several files reorder, by a handle or a menu of moves, unless the field is read only.
     const reorderable = multiple && editable;
@@ -371,6 +374,7 @@ export function FileFieldEntry(props: FieldEntryProps) {
     const { field, value, onChange } = props;
     const common = {
         ...getFieldProps(props),
+        ...(props.hold !== undefined ? { hold: props.hold } : {}),
         accept: getAccept(field),
         maxSize: getMaxSize(field),
     };

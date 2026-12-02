@@ -10,8 +10,11 @@ import { messages } from '../messages';
 import { SAVE_KEYS } from '../saveKeys';
 
 export interface SaveState {
-    /** What the status says: the failure of the last save, unsaved changes, or "Saved". */
-    status: 'error' | 'unsaved' | 'saved' | null;
+    /**
+     * What the status says: the failure of the last save, a file being sent by a field (the form
+     * is held), unsaved changes, or "Saved".
+     */
+    status: 'error' | 'sending' | 'unsaved' | 'saved' | null;
     isSubmitting: boolean;
     /**
      * Whether the form has something to save. An update without changes has none: its button is
@@ -58,6 +61,8 @@ export function SaveControls({ status, isSubmitting, canSave, actions, submitLab
                     <span key={status} className={styles.statusText}>
                         {status === 'error' ? (
                             intl.formatMessage(messages.saveFailed)
+                        ) : status === 'sending' ? (
+                            intl.formatMessage(messages.sending)
                         ) : status === 'unsaved' ? (
                             intl.formatMessage(messages.unsaved)
                         ) : (

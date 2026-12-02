@@ -1,5 +1,16 @@
 # @panneau/codemods
 
+## 5.0.0-alpha.56
+
+No changes in this release.
+
+## 5.0.0-alpha.55
+
+### Patch Changes
+
+- bb2299d: Point password field migrations to `TextField` with `secret`.
+- 4bf11f6: `useDefinition()` shares the app's query of the definition: in the app, it reads the inlined or loaded definition without a request of its own. `queryKeys.definition()` and `definitionQueryOptions()` take the current context as an optional argument, and `DataAdapterProvider` takes a `context` prop, which keys the definition. The codemods send `usePanneauResources` to `usePanneau().definition` of `@panneau/core` in the app.
+
 ## 5.0.0-alpha.54
 
 No changes in this release.

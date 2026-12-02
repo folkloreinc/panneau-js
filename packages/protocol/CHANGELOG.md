@@ -1,5 +1,44 @@
 # @panneau/protocol
 
+## 5.0.0-alpha.56
+
+No changes in this release.
+
+## 5.0.0-alpha.55
+
+### Minor Changes
+
+- 701b67c: Dashboard pages with params, and items that open a page ([decision 0120](https://github.com/folkloreinc/panneau-js/blob/v5.x/docs/decisions/0120-dashboard-pages-with-params.md)):
+  
+  - A dashboard page with `params` (`{basePath}/pages/content-stats/{content}`) asks the backend for them first, `GET /dashboard/pages/{page}?params[content]=42`: its title, or the not-found or forbidden page. Its widgets get the same `params[content]=42` with their data, next to the period. `useDashboardPage()` and `getDashboardPage()` of `@panneau/data`, `params` in `WidgetDataRequest`, `readPageParams()` (each param once, at most `PAGE_PARAM_MAX_LENGTH` characters), `pages` in the mock backend, and a conformance check, `dashboard.pages.params`.
+  - `"open": "page:content-stats"` on a resource: a page with one param that gets the item's id. List rows, the global search, recent items, `list` widgets and the links of `relation` fields go there, with the list's period; the `show` action still opens the details. Without the page for the user, or with `abilities.view: false`, the item opens as with `edit`. Older clients read the value as `edit`. `getOpenPage()`, and `getOpenMode()` of `@panneau/core` returns `page`.
+- 05550b5: Resolve localized values one way, and load Panneau's messages one way (#559).
+  
+  - `@panneau/protocol/runtime` exports `getLanguage(locale)` (`fr` for `fr-CA`) and `getLocalizedValue(value, locale, filled?)`: the value in the locale, its language, then the first filled one. Lists, the repeater's item headers, link labels and credits use it. **Credits now fall back to the language of a regional locale:** in `fr-CA`, a role `{ en, fr }` shows its `fr` text, not whichever comes first.
+  - **Breaking:** `getLocalizedValue` is no longer exported by `@panneau/lists`: import it from `@panneau/protocol/runtime`.
+  - **Breaking:** `fieldsPlugin` and `listsPlugin` no longer have `locales`, so `loadMessages(registry, locale)` of `@panneau/core` no longer returns Panneau's catalog as plugin messages. `PanneauRoot` and `createPanneauApp()` already load Panneau's messages. An app with its own `IntlProvider` adds them to its messages with `loadPanneauMessages(locale)` of `@panneau/intl`, which loads only the language shown.
+  - `@panneau/intl` now depends on `@panneau/protocol`. The docs recommend `loadPanneauMessages()` for an app with its own `IntlProvider`, and say that `withPanneauMessages()`, `en`, `fr` and `panneauMessages` put every language in the app's bundle.
+- 56fd301: Failed rules become messages in one place, translated (#558, decision 0118).
+  
+  - **`ListView` translates the messages of the rules** that a value edited in place fails, without a `formatError`. It uses the fields of its columns.
+  - **Breaking:** `useFormatRuleFailure()` moved from `@panneau/forms` to `@panneau/fields`. Import it from there.
+  - **Breaking:** `@panneau/core` has no UI text. `ruleMessages`, `formatRuleFailure()` and `RuleMessageValues` are gone. Without a `formatError`, `createForm()` and `useForm()` show a failure's own `message` or the name of its rule (`required`). Pass `useFormatRuleFailure(fields)` of `@panneau/fields` for translated messages, as `Form` of `@panneau/forms` does.
+  - `@panneau/protocol/runtime` exports `getPathSteps(fields, path)`: the fields along a dot path, with the locale or the item index of each step.
+  - The account page of `@panneau/app` shows its errors in the language of the interface.
+- cb39961: Text and no data in the built-in dashboard widgets ([decision 0119](https://github.com/folkloreinc/panneau-js/blob/v5.x/docs/decisions/0119-text-and-no-data-in-widgets.md)):
+  
+  - `settings.wrap: true` on a `list` widget shows the whole description of each item, wrapped, instead of one line cut with an ellipsis. An item whose `url` is on another origin opens in a new tab.
+  - A `table` widget takes columns of text: `{ "key", "label", "type": "text" }`, whose cells are strings (or `null`), written as they are and aligned to the start. They count in the 6 columns of a table.
+  - The `value` of a `metric` widget can be `null`, for no data: drawn as "—", read "No data", with its help, and without its change, trend, target or parts. A 0 stays a 0.
+  - `@panneau/ui`: `Tile` takes `descriptionLines` (`1` by default, a number of lines, or `'all'`), and `Stat` takes `value={null}` for no data.
+
+### Patch Changes
+
+- 8fb43dd: Export the types that public signatures use: `JsonObject`, `WidgetLike`, `DashboardsOf` and `SummariesOf` from `@panneau/protocol` (the last three also from `@panneau/protocol/runtime`), `Connection` and `Values` from `@panneau/protocol/mock`, `LineChartSeries` from `@panneau/ui`, `NamedIconLoader` from `@panneau/ui/named-icons`, and `RelationSearchResults` from `@panneau/fields/relation`.
+- 665b5b6: `checkValues()` checks the sub-fields of a localized group or repeater in each locale (`gallery.fr.0.caption`): a localized field used to stop after its own rules, so these sub-fields were never checked on the client.
+- 94d89c7: Recognize `file` as a built-in field type.
+- b16ac84: The `required` rule of a localized field can name its locales: `{ "rule": "required", "locales": ["fr"] }`, as laravel-panneau's `requiredLocales()` sends it. The other locales are optional: `checkValues()` doesn't require them, their inputs have no required mark, the language switch doesn't mark them as missing, and an empty one is a translation to add. Without `locales`, every locale is required, as before. New: `getRequiredLocales(rule)` in `@panneau/protocol/runtime`, `isRequired(field, locale)` in `@panneau/fields`, and the `requiredLocales` prop of `LocalizedField`.
+
 ## 5.0.0-alpha.54
 
 ### Minor Changes

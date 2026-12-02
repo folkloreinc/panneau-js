@@ -344,6 +344,10 @@ export const GoTo: Story = {
         const goTo = sidebar.getByRole('button', { name: 'Go to…' });
         await expect(goTo).toHaveTextContent(/^Go to…$/);
         await expect(goTo.getAttribute('aria-keyshortcuts')).toMatch(/^(Meta|Control)\+K$/);
+        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
+        // hover only once a pointer event told it the pointer is in use, and entering the button
+        // tells it too late, so the tooltip would depend on the stories run before
+        await userEvent.hover(canvasElement);
         await userEvent.hover(goTo);
         await expect(await body.findByRole('tooltip')).toHaveTextContent(/^Go to…(⌘K|Ctrl\+K)$/);
         await userEvent.unhover(goTo);

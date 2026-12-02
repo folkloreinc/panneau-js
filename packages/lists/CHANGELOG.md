@@ -1,5 +1,66 @@
 # @panneau/lists
 
+## 5.0.0-alpha.56
+
+### Patch Changes
+
+- Updated dependencies [27869b6]
+- Updated dependencies [257945a]
+  - @panneau/core@5.0.0-alpha.56
+  - @panneau/fields@5.0.0-alpha.56
+  - @panneau/intl@5.0.0-alpha.56
+  - @panneau/ui@5.0.0-alpha.56
+  - @panneau/protocol@5.0.0-alpha.56
+
+## 5.0.0-alpha.55
+
+### Major Changes
+
+- fd26781: Remove the deprecated `PluginComponent`, `PluginComponentKind`, and `getImageUrl` exports. Use
+  `PluginKinds[kind]`, `PluginKind`, and `getImageUrl` from `@panneau/protocol/runtime` instead.
+
+### Minor Changes
+
+- 62b636f: Lists take the keyboard, on the registry of shortcuts (decision 0112), listed in the "?" help: `j`/`k` and the arrows move between the rows of the table and the cards, Enter opens the focused item, `x` selects it, Shift with a move or a click on a checkbox extends the selection, Esc clears it, `/` goes to the search. On the page of a resource, `c` does what "New …" does.
+- 05550b5: Resolve localized values one way, and load Panneau's messages one way (#559).
+  
+  - `@panneau/protocol/runtime` exports `getLanguage(locale)` (`fr` for `fr-CA`) and `getLocalizedValue(value, locale, filled?)`: the value in the locale, its language, then the first filled one. Lists, the repeater's item headers, link labels and credits use it. **Credits now fall back to the language of a regional locale:** in `fr-CA`, a role `{ en, fr }` shows its `fr` text, not whichever comes first.
+  - **Breaking:** `getLocalizedValue` is no longer exported by `@panneau/lists`: import it from `@panneau/protocol/runtime`.
+  - **Breaking:** `fieldsPlugin` and `listsPlugin` no longer have `locales`, so `loadMessages(registry, locale)` of `@panneau/core` no longer returns Panneau's catalog as plugin messages. `PanneauRoot` and `createPanneauApp()` already load Panneau's messages. An app with its own `IntlProvider` adds them to its messages with `loadPanneauMessages(locale)` of `@panneau/intl`, which loads only the language shown.
+  - `@panneau/intl` now depends on `@panneau/protocol`. The docs recommend `loadPanneauMessages()` for an app with its own `IntlProvider`, and say that `withPanneauMessages()`, `en`, `fr` and `panneauMessages` put every language in the app's bundle.
+- 56fd301: Failed rules become messages in one place, translated (#558, decision 0118).
+  
+  - **`ListView` translates the messages of the rules** that a value edited in place fails, without a `formatError`. It uses the fields of its columns.
+  - **Breaking:** `useFormatRuleFailure()` moved from `@panneau/forms` to `@panneau/fields`. Import it from there.
+  - **Breaking:** `@panneau/core` has no UI text. `ruleMessages`, `formatRuleFailure()` and `RuleMessageValues` are gone. Without a `formatError`, `createForm()` and `useForm()` show a failure's own `message` or the name of its rule (`required`). Pass `useFormatRuleFailure(fields)` of `@panneau/fields` for translated messages, as `Form` of `@panneau/forms` does.
+  - `@panneau/protocol/runtime` exports `getPathSteps(fields, path)`: the fields along a dot path, with the locale or the item index of each step.
+  - The account page of `@panneau/app` shows its errors in the language of the interface.
+
+### Patch Changes
+
+- c3a68a0: A localized value in a list counts a locale as filled as `isFilled()` of `@panneau/protocol/runtime` does (#559). A text with only spaces, an empty array or an empty object now falls through to the next locale, where only `null`, `undefined` and `''` did before.
+- Updated dependencies [fd26781]
+- Updated dependencies [701b67c]
+- Updated dependencies [8fb43dd]
+- Updated dependencies [86edcae]
+- Updated dependencies [d4d906c]
+- Updated dependencies [62b636f]
+- Updated dependencies [665b5b6]
+- Updated dependencies [05550b5]
+- Updated dependencies [3b7a372]
+- Updated dependencies [94d89c7]
+- Updated dependencies [bcc61ea]
+- Updated dependencies [2f83888]
+- Updated dependencies [b16ac84]
+- Updated dependencies [56fd301]
+- Updated dependencies [cb9cfa2]
+- Updated dependencies [cb39961]
+  - @panneau/core@5.0.0-alpha.55
+  - @panneau/protocol@5.0.0-alpha.55
+  - @panneau/ui@5.0.0-alpha.55
+  - @panneau/fields@5.0.0-alpha.55
+  - @panneau/intl@5.0.0-alpha.55
+
 ## 5.0.0-alpha.54
 
 ### Patch Changes
