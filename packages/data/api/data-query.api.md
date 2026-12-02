@@ -54,6 +54,7 @@ export interface DataAdapterProviderProps {
     adapter: DataAdapter;
     // (undocumented)
     children?: ReactNode;
+    context?: string;
 }
 
 // @public
@@ -62,7 +63,7 @@ export type DataQueryOptions<TData, TKey extends QueryKey> = UseQueryOptions<TDa
 };
 
 // @public
-export function definitionQueryOptions(adapter: DataAdapter): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>>;
+export function definitionQueryOptions(adapter: DataAdapter, context?: string): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>>;
 
 // @public
 export function invalidateActionResult(client: QueryClient, resource: string, result: ActionResult, selection?: Selection_2): Promise<void>;
@@ -81,7 +82,7 @@ export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<UseQ
 // @public
 export const queryKeys: {
     all: readonly ["panneau"];
-    definition: () => readonly ["panneau", "definition"];
+    definition: (context?: string) => readonly ["panneau", "definition"] | readonly ["panneau", "definition", string];
     resource: (resource: string) => readonly ["panneau", "resources", string];
     lists: (resource: string) => readonly ["panneau", "resources", string, "list"];
     list: (resource: string, query?: ListQuery) => readonly ["panneau", "resources", string, "list", ListQuery];

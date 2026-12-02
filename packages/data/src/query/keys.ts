@@ -23,7 +23,14 @@ export interface SearchKeyOptions {
  */
 export const queryKeys = {
     all: ['panneau'] as const,
-    definition: () => ['panneau', 'definition'] as const,
+    /**
+     * The definition, with the current context (the value of the `Panneau-Context` header) when
+     * there is one: each context has its own definition.
+     */
+    definition: (context?: string) =>
+        context === undefined
+            ? (['panneau', 'definition'] as const)
+            : (['panneau', 'definition', context] as const),
     resource: (resource: string) => ['panneau', 'resources', resource] as const,
     lists: (resource: string) => ['panneau', 'resources', resource, 'list'] as const,
     list: (resource: string, query: ListQuery = {}) =>

@@ -59,6 +59,23 @@ describe('transformSources', () => {
         );
     });
 
+    it('sends `usePanneauResources` to the definition of the app', () => {
+        const { messages } = run({
+            'Menu.jsx': [
+                "import { usePanneauResources } from '@panneau/core/contexts';",
+                '',
+                'export function Menu() {',
+                '    const resources = usePanneauResources();',
+                '    return resources.length;',
+                '}',
+                '',
+            ].join('\n'),
+        });
+        expect(messages).toEqual([
+            'Menu.jsx:1 `usePanneauResources` of `@panneau/core/contexts`: in the app, `usePanneau().definition` of `@panneau/core` gives the definition, with its `resources`; outside it, `useDefinition()` of `@panneau/data/query` loads it',
+        ]);
+    });
+
     it('reports the ids of `useFieldComponent()` it cannot replace', () => {
         const { output, messages } = run({
             'Field.jsx': [
