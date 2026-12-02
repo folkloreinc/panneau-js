@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { UploadSource, UploadedFile, Uploader } from './types';
-import { useUploads } from './useUploads';
+import { type UseUploadsResult, useUploads } from './useUploads';
 
 const NO_ITEMS: never[] = [];
 
@@ -42,6 +42,21 @@ function createSource(): UploadSource & { destroyed: number } {
 }
 
 describe('useUploads', () => {
+    it('uploads a file added before its uploader exists once it does', () => {
+        const source = createSource();
+        const onUploaded = vi.fn();
+        let first: UseUploadsResult | null = null;
+        renderHook(() => {
+            const result = useUploads({ source, onUploaded });
+            first ??= result;
+            return result;
+        });
+        // The `add()` of the first render, before the effect made the uploader
+        act(() => first?.add([file('photo.png', 'image/png')]));
+        expect(onUploaded).not.toHaveBeenCalledWith(expect.any(File));
+        expect(onUploaded).toHaveBeenCalledWith(expect.objectContaining({ upload: 'upl_1' }));
+    });
+
     it('uploads files through its source, and gives their upload', async () => {
         const source = createSource();
         const onUploaded = vi.fn();

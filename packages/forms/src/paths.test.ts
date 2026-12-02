@@ -53,6 +53,33 @@ describe('paths', () => {
         ]);
     });
 
+    it('follows the field of the block type that the rest of the path fits', () => {
+        const blocks: Field[] = [
+            {
+                name: 'blocks',
+                type: 'repeater',
+                label: 'Blocks',
+                types: [
+                    {
+                        id: 'quote',
+                        label: 'Quote',
+                        fields: [{ name: 'body', type: 'text', label: 'Quote' }],
+                    },
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [
+                            { name: 'body', type: 'richtext', label: 'Body', localized: true },
+                        ],
+                    },
+                ],
+            },
+        ];
+        expect(describePath(blocks, 'blocks.2.body.fr')).toBe('Blocks › 3 › Body (fr)');
+        expect(getFieldAtPath(blocks, 'blocks.2.body.fr')?.type).toBe('richtext');
+        expect(describePath(blocks, 'blocks.0.body')).toBe('Blocks › 1 › Quote');
+    });
+
     it('describes paths with labels', () => {
         expect(describePath(FIELDS, 'title.fr')).toBe('Title (fr)');
         expect(describePath(FIELDS, 'blocks.2.body.en')).toBe('Blocks › 3 › Body (en)');

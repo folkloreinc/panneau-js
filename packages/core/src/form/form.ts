@@ -1,5 +1,5 @@
 import type { Condition, Field, Item, RuleFailure } from '@panneau/protocol';
-import { checkValues, getValue } from '@panneau/protocol/runtime';
+import { checkValues, getNestedShape, getValue } from '@panneau/protocol/runtime';
 
 import type { FormMode } from '../definition/form';
 import { type Values, isEqual, isPathWithin } from '../values';
@@ -175,15 +175,24 @@ export interface Form {
     resolveConflict(choice: 'reload' | 'overwrite'): Promise<SubmitResult | null>;
 }
 
-/** Initial values of fields that have a `default` and no value. */
+/**
+ * Initial values of fields that have a `default` and no value, also inside groups. Returns `values`
+ * itself when no default is missing.
+ */
 export function getDefaultValues(fields: readonly Field[], values: Values = {}): Values {
-    return fields.reduce<Values>(
-        (result, field) =>
-            field.default !== undefined && result[field.name] === undefined
-                ? { ...result, [field.name]: field.default }
-                : result,
-        values,
-    );
+    return fields.reduce<Values>((result, field) => {
+        const value = result[field.name];
+        if (value === undefined && field.default !== undefined) {
+            return { ...result, [field.name]: field.default };
+        }
+        const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (getNestedShape(field) === 'group' && (value === undefined || isObject)) {
+            const group = (value ?? {}) as Values;
+            const filled = getDefaultValues(field.fields ?? [], group);
+            return filled !== group ? { ...result, [field.name]: filled } : result;
+        }
+        return result;
+    }, values);
 }
 
 /**
