@@ -10,8 +10,7 @@ import {
     builtInFields,
 } from '@panneau/fields';
 import type { Field } from '@panneau/protocol';
-import { PanneauRoot } from '@panneau/ui';
-import { useCommandShortcut } from '@panneau/ui/internal';
+import { PanneauRoot, useCommandShortcut } from '@panneau/ui';
 
 import { RichTextField } from './RichTextField';
 import { ckeditor5 } from './__fixtures__/ckeditor';

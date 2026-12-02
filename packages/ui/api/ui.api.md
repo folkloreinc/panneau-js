@@ -896,6 +896,9 @@ export interface InlineProps extends HTMLAttributes<HTMLElement> {
 }
 
 // @public
+export function isApplePlatform(): boolean;
+
+// @public
 export type Justification = 'start' | 'center' | 'end' | 'between';
 
 // @public
@@ -1833,6 +1836,13 @@ export interface TooltipProps {
     placement?: TooltipProps_2['placement'];
     shortcut?: ShortcutKeys | undefined;
 }
+
+// @public
+export function useCommandShortcut(onToggle: () => void, input?: {
+    isOpen?: boolean;
+    enabled?: boolean;
+    label?: string;
+}): void;
 
 // @public
 export function usePanneauIntl(): IntlShape;

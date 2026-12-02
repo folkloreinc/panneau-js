@@ -7,8 +7,14 @@ import { useForm } from '@panneau/core';
 import { editorPlugin } from '@panneau/editor';
 import { type UploadSource, useFieldsContext } from '@panneau/fields';
 import type { Field, LayoutNode } from '@panneau/protocol';
-import { Button, CommandPalette, Dialog, DialogTrigger, TextArea } from '@panneau/ui';
-import { useCommandShortcut } from '@panneau/ui/internal';
+import {
+    Button,
+    CommandPalette,
+    Dialog,
+    DialogTrigger,
+    TextArea,
+    useCommandShortcut,
+} from '@panneau/ui';
 
 import { FormView, type FormViewProps } from './FormView';
 import { problemError, renderForm } from './__fixtures__/render';

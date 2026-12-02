@@ -4,8 +4,7 @@ import { Link } from 'react-aria-components';
 
 import { appMessages } from '@panneau/intl';
 import type { Definition } from '@panneau/protocol';
-import { IconButton, usePanneauIntl, useToastOffset } from '@panneau/ui';
-import { useCommandShortcut } from '@panneau/ui/internal';
+import { IconButton, useCommandShortcut, usePanneauIntl, useToastOffset } from '@panneau/ui';
 
 import { type AppRoute, routePath } from '../routes';
 import { ActionRunsButton } from './ActionRunsButton';

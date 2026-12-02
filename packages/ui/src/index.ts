@@ -29,7 +29,8 @@ export {
 } from './chart-legend/ChartLegend';
 export { CommandPalette, type CommandPaletteProps } from './command-palette/CommandPalette';
 export { type CommandPaletteGroup, type CommandPaletteItem } from './command-palette/match';
-export { type ShortcutKeys } from './shortcuts/keys';
+export { useCommandShortcut } from './command-palette/useCommandShortcut';
+export { type ShortcutKeys, isApplePlatform } from './shortcuts/keys';
 export { type ShortcutOptions, type ShortcutScope } from './shortcuts/registry';
 export { useShortcut } from './shortcuts/useShortcut';
 export { Container, type ContainerProps } from './container/Container';

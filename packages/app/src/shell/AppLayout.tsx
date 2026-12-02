@@ -4,8 +4,8 @@ import { Dialog, Link, Modal, ModalOverlay } from 'react-aria-components';
 
 import { appMessages } from '@panneau/intl';
 import type { Definition } from '@panneau/protocol';
-import { IconButton, usePanneauIntl, useShortcut } from '@panneau/ui';
-import { useCommandShortcut, usePortalContainer, usePreference } from '@panneau/ui/internal';
+import { IconButton, useCommandShortcut, usePanneauIntl, useShortcut } from '@panneau/ui';
+import { usePortalContainer, usePreference } from '@panneau/ui/internal';
 
 import { cx } from '../cx';
 import { type AppRoute, routePath } from '../routes';

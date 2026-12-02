@@ -4,8 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { editorPlugin } from '@panneau/editor';
 import type { Field, Item, LayoutNode } from '@panneau/protocol';
-import { Button } from '@panneau/ui';
-import { isApplePlatform } from '@panneau/ui/internal';
+import { Button, isApplePlatform } from '@panneau/ui';
 
 import { Form } from './Form';
 import { useLeaveConfirmation } from './unsaved';

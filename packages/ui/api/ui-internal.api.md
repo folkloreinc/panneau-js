@@ -21,9 +21,6 @@ export interface FormattedShortcut {
 }
 
 // @public
-export function isApplePlatform(): boolean;
-
-// @public
 export function isReorderDrag(types: {
     has: (type: string) => boolean;
 }): boolean;
@@ -56,13 +53,6 @@ export interface UndoToastContent {
 
 // @public
 export function useActionsFit(): ActionsFit;
-
-// @public
-export function useCommandShortcut(onToggle: () => void, input?: {
-    isOpen?: boolean;
-    enabled?: boolean;
-    label?: string;
-}): void;
 
 // @public
 export function useFormatShortcut(): (keys: ShortcutKeys) => FormattedShortcut;
