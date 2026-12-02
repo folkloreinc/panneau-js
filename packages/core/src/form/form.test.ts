@@ -315,6 +315,28 @@ describe('createForm', () => {
 
             expect(form.getState().errors).toEqual({ 'blocks.0.title': ['Wrong.'] });
         });
+
+        it('forgets a move that no change followed when a submit gets a 422', async () => {
+            const form = createForm({
+                fields: [{ name: 'name', type: 'text' }, ...blockFields],
+                values: { name: '', blocks: [{ title: '' }, { title: 'Filled' }] },
+                version: '1',
+                onSubmit: () => {
+                    throw problemError({
+                        status: 422,
+                        errors: { 'blocks.0.title': ['Wrong.'] },
+                    });
+                },
+            });
+            form.subscribe(() => undefined);
+
+            // A move whose change didn't reach the store
+            form.moveErrors('blocks', [1, 0]);
+            expect(await form.submit()).toMatchObject({ status: 'invalid' });
+            form.setValue('name', 'Ada');
+
+            expect(form.getState().errors).toEqual({ 'blocks.0.title': ['Wrong.'] });
+        });
     });
 
     it('goes into the conflict status on a 412, then reloads the current item', async () => {

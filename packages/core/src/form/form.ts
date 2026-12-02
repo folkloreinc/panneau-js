@@ -422,6 +422,8 @@ export function createForm(options: FormOptions): Form {
             if (problem?.status === 422 && problem.errors !== undefined) {
                 status = 'invalid';
                 serverErrors = problem.errors;
+                // The errors are about the values sent, not a move that no change followed
+                moved = null;
                 update();
                 return { status: 'invalid', errors: problem.errors };
             }
