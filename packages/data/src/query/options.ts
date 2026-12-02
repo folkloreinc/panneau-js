@@ -30,12 +30,16 @@ export type DataQueryOptions<TData, TKey extends QueryKey> = UseQueryOptions<
     TKey
 > & { queryKey: DataTag<TKey, TData, Error> };
 
-/** Query options of the definition, for `useQuery()`, prefetching or route loaders. */
+/**
+ * Query options of the definition, for `useQuery()`, prefetching or route loaders. Pass the
+ * current context when the adapter sends one (`DataAdapterProvider`'s `context`).
+ */
 export function definitionQueryOptions(
     adapter: DataAdapter,
+    context?: string,
 ): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>> {
     return queryOptions({
-        queryKey: queryKeys.definition(),
+        queryKey: queryKeys.definition(context),
         queryFn: ({ signal }) => adapter.getDefinition({ signal }),
         // The definition only changes with the user or the deployment.
         staleTime: Infinity,

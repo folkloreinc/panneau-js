@@ -123,6 +123,73 @@ describe('Form without a definition', () => {
         await waitFor(() => expect(screen.getByRole('textbox', { name: 'French' })).toHaveFocus());
     });
 
+    it('shows the inputs of a localized field whose condition holds', async () => {
+        renderForm(
+            <Form
+                fields={[
+                    { name: 'published', type: 'boolean', label: 'Published' },
+                    {
+                        name: 'title',
+                        type: 'text',
+                        label: 'Title',
+                        localized: true,
+                        visibleWhen: { field: 'published', equals: true },
+                    },
+                ]}
+                locales={['fr', 'en']}
+                values={{ published: true, title: { fr: 'Bonjour', en: 'Hello' } }}
+                onSubmit={vi.fn()}
+            />,
+        );
+        const title = screen.getByRole('group', { name: 'Title' });
+        expect(within(title).getByRole('textbox', { name: 'French' })).toHaveValue('Bonjour');
+        await userEvent.click(within(title).getByRole('radio', { name: 'English' }));
+        expect(within(title).getByRole('textbox', { name: 'English' })).toHaveValue('Hello');
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Published' }));
+        expect(screen.queryByRole('group', { name: 'Title' })).toBeNull();
+        expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('shows the inputs of a localized field of a block whose condition holds', async () => {
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'blocks',
+                        type: 'repeater',
+                        label: 'Blocks',
+                        types: [
+                            {
+                                id: 'text',
+                                label: 'Text',
+                                fields: [
+                                    { name: 'titled', type: 'boolean', label: 'Titled' },
+                                    {
+                                        name: 'title',
+                                        type: 'text',
+                                        label: 'Title',
+                                        localized: true,
+                                        visibleWhen: { field: 'titled', equals: true },
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ]}
+                locales={['fr', 'en']}
+                values={{ blocks: [{ type: 'text', titled: true, title: { fr: 'Bonjour' } }] }}
+                onSubmit={vi.fn()}
+            />,
+        );
+        // The repeater loads its code first
+        await screen.findByRole('checkbox', { name: 'Titled', hidden: true });
+        await userEvent.click(screen.getByRole('button', { name: /Text/, expanded: false }));
+        const title = screen.getByRole('group', { name: 'Title' });
+        expect(within(title).getByRole('textbox', { name: 'French' })).toHaveValue('Bonjour');
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Titled' }));
+        expect(screen.queryByRole('group', { name: 'Title' })).toBeNull();
+    });
+
     it('lays out short fields that no layout places side by side', () => {
         renderForm(<Form fields={FIELDS} layout={[{ type: 'field', name: 'bio' }]} />);
         // The layout places the bio; the others flow after it.
@@ -311,6 +378,60 @@ describe('Form without a definition', () => {
         await userEvent.type(email, 'x');
         expect(email).not.toHaveAttribute('aria-invalid');
     });
+
+    it('moves the errors of the server with the items of a repeater', async () => {
+        const onSubmit = vi.fn(async () => {
+            throw problemError({
+                status: 422,
+                errors: {
+                    'blocks.0.title': ['The first title is wrong.'],
+                    'blocks.1.title': ['The second title is wrong.'],
+                },
+            });
+        });
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'blocks',
+                        type: 'repeater',
+                        label: 'Blocks',
+                        fields: [{ name: 'title', type: 'text', label: 'Title' }],
+                    },
+                ]}
+                layout={[
+                    {
+                        type: 'section',
+                        label: 'Content',
+                        collapsible: true,
+                        children: [{ type: 'field', name: 'blocks' }],
+                    },
+                ]}
+                values={{ blocks: [{ title: '' }, { title: '' }] }}
+                onSubmit={onSubmit}
+            />,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const summary = await screen.findByRole('alert');
+        expect(summary).toHaveTextContent('2 errors prevent saving');
+        expect(screen.getByRole('button', { name: /^Content/ })).toHaveAccessibleName(
+            'Content 2 errors',
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove item 1' }));
+        await waitFor(() => expect(summary).toHaveTextContent('1 error prevents saving'));
+        expect(
+            within(summary)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent),
+        ).toEqual([expect.stringContaining('The second title is wrong.')]);
+        expect(screen.getByRole('button', { name: /^Content/ })).toHaveAccessibleName(
+            'Content 1 error',
+        );
+        expect(screen.getByRole('textbox', { name: /Title/ })).toHaveAccessibleDescription(
+            'The second title is wrong.',
+        );
+    }, 20_000);
 
     it('shows a network error with a retry', async () => {
         const onSubmit = vi

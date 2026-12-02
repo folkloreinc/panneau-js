@@ -17,13 +17,9 @@ export type SlugCheck = (value: string, options: {
 // @public
 export function SlugField(input: SlugFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function SlugFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "TextFieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface SlugFieldProps extends Omit<TextFieldProps, 'type' | 'suffix'> {
     checkDelay?: number;

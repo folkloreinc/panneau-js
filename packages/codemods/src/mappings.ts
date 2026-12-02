@@ -249,7 +249,7 @@ export const FIELD_TARGETS: Readonly<Record<string, FieldTarget>> = {
 /** v4 fields with no v5 component, and what replaces them. */
 export const FIELDS_WITHOUT_TARGET: Readonly<Record<string, string>> = {
     html: 'the `richtext` field of `@panneau/editor` replaces it',
-    password: 'Panneau 5 has no password field',
+    password: 'use `TextField` with `secret` from `@panneau/fields/text`',
     autocomplete: 'Panneau 5 has no autocomplete field: a `select` or a `relation` replaces it',
     display: 'Panneau 5 has no display field: read-only fields (`readOnly`) replace it',
     'input-group':
@@ -474,7 +474,7 @@ export const REPLACEMENTS: Readonly<Record<string, Readonly<Record<string, strin
         usePanneauResource:
             '`useResource(id)` of `@panneau/core` gives `{ resource, form, list }`: the fields of the resource are `resource.fields`, fields of the protocol',
         usePanneauResources:
-            '`useDefinition()` of `@panneau/data/query` gives the definition, with its `resources`',
+            'in the app, `usePanneau().definition` of `@panneau/core` gives the definition, with its `resources`; outside it, `useDefinition()` of `@panneau/data/query` loads it',
         useResource:
             'a field of Panneau 5 gets its values from its props: `useResource(id)` of `@panneau/core` resolves a resource of the definition',
         useUrlGenerator:

@@ -23,13 +23,9 @@ export function isMoneyValue(value: unknown): value is MoneyFieldValue;
 // @public
 export function MoneyField(input: MoneyFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function MoneyFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface MoneyFieldProps extends FieldProps<MoneyFieldValue> {
     // (undocumented)

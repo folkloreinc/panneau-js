@@ -11,13 +11,9 @@ import type { ReactNode } from 'react';
 // @public
 export function GroupField(input: GroupFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function GroupFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface GroupFieldProps extends FieldProps<GroupValue> {
     fields: readonly Field[];

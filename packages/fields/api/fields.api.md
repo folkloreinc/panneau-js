@@ -28,6 +28,7 @@ export interface BoundFieldProps {
     onBlur?: () => void;
     // (undocumented)
     onChange: (value: unknown) => void;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     // (undocumented)
     value: unknown;
 }
@@ -170,6 +171,7 @@ export interface FieldEntryProps {
     onBlur?: () => void;
     // (undocumented)
     onChange: (value: unknown) => void;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     parentValue?: unknown;
     path: string;
     // (undocumented)
@@ -227,7 +229,6 @@ export interface FieldsContextValue {
 export const fieldsPlugin: {
     id: string;
     fields: Readonly<Record<string, FieldEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 };
 
 // @public

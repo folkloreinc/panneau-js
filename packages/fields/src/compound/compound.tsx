@@ -58,6 +58,7 @@ export function defineCompoundField(options: CompoundFieldOptions = {}): Compoun
                     {...(props.invalidPaths !== undefined
                         ? { invalidPaths: props.invalidPaths }
                         : {})}
+                    {...(props.onMoveItems !== undefined ? { onMoveItems: props.onMoveItems } : {})}
                 />
             );
         }

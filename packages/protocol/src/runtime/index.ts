@@ -73,6 +73,7 @@ export {
     toSearchQueryParams,
 } from '../search';
 export { getValue, isFilled } from '../values';
+export { getLanguage, getLocalizedValue } from '../localized';
 export { getFieldLabel, humanizeKey, labelOrKey } from '../labels';
 export {
     type ContextValues,
@@ -83,7 +84,9 @@ export {
 export { isProblem } from '../problem';
 export { type PartialTheme, mergeThemes } from '../themes';
 export {
+    type DashboardsOf,
     type ReadWidgetDataQueryResult,
+    type SummariesOf,
     type WidgetDataRequest,
     type WidgetListQuery,
     DASHBOARD_COMPONENT,
@@ -104,6 +107,7 @@ export {
     type WidgetAggregateRole,
     type WidgetChange,
     type WidgetGoodWhen,
+    type WidgetLike,
     type WidgetResource,
     type WidgetSeriesPeriod,
     type WidgetSource,

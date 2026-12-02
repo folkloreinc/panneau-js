@@ -1,5 +1,3 @@
-import { loadPanneauMessages } from '@panneau/intl';
-
 import { BooleanFieldEntry } from '../boolean/BooleanField';
 import { DateFieldEntry } from '../date/DateField';
 import { DateTimeFieldEntry } from '../datetime/DateTimeField';
@@ -75,18 +73,15 @@ export const builtInFields: Readonly<Record<string, FieldEntry>> = {
 };
 
 /**
- * The built-in fields as a `@panneau/core` plugin: their entries, and the French messages of
- * every Panneau package (`@panneau/ui`, `@panneau/fields`, `@panneau/forms`…, from
- * `@panneau/intl`), loaded on first use. Pass it before the plugins that override a type.
- * `@panneau/fields` doesn't depend on `@panneau/core`: the plugin is typed as `definePlugin()`
- * would type it.
+ * The built-in fields as a `@panneau/core` plugin. Pass it before the plugins that override a
+ * type. It has no messages: `PanneauRoot` and the app load those of every Panneau package
+ * (`loadPanneauMessages()` of `@panneau/intl`). `@panneau/fields` doesn't depend on
+ * `@panneau/core`: the plugin is typed as `definePlugin()` would type it.
  */
 export const fieldsPlugin: {
     id: string;
     fields: Readonly<Record<string, FieldEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 } = {
     id: 'panneau.fields',
     fields: builtInFields,
-    locales: { fr: () => loadPanneauMessages('fr') },
 };

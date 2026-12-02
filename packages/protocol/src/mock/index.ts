@@ -190,10 +190,12 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
 
 export { createExampleDefinition } from './example';
 export type { MockAuthOptions, MockMail, MockUser } from './auth';
+export type { Connection } from '../schemas/api';
 export type {
     MockBackend,
     MockBackendOptions,
     MockContextOptions,
     MockWidget,
     MockWidgetContext,
+    Values,
 } from './types';

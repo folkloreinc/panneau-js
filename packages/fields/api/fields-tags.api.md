@@ -12,13 +12,9 @@ import { TagSuggestion } from '@panneau/ui';
 // @public
 export function TagsField(input: TagsFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function TagsFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface TagsFieldProps extends FieldProps<string[]> {
     allowCustom?: boolean;
