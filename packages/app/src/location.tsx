@@ -1,5 +1,7 @@
 import { type ComponentProps, type MouseEvent, useSyncExternalStore } from 'react';
 
+import type { Router } from '@panneau/core';
+
 // A minimal history-mode location. Each entry of the app keeps its position in the history
 // (`panneauIndex`), so that a guard can undo going back or forward and ask first.
 
@@ -129,6 +131,15 @@ export function usePathname(): string {
 }
 
 /**
+ * The position of the current entry in the history, which changes on every navigation that adds
+ * an entry and on back and forward: pages that stay on the same route, as a list whose query
+ * changes, know from it when the browser went back or forward to another of their entries.
+ */
+export function useHistoryEntry(): number {
+    return useSyncExternalStore(subscribe, () => current);
+}
+
+/**
  * Sets what guards going back and forward: the shell's leave guards. Returns a function that
  * removes it.
  */
@@ -161,6 +172,33 @@ export function navigate(path: string, { replace = false }: { replace?: boolean 
         window.history.pushState({ [INDEX_KEY]: current }, '', path);
     }
     notify();
+}
+
+/**
+ * The `Router` of `@panneau/core` for the lists of the app, over this history: a change of a list's
+ * query (filter, sort, page) is a navigation, whose entry gets its own position and its own scroll,
+ * and that the guards and the pages hear about. Its listeners are called when the query string
+ * changes, not on every navigation.
+ */
+export function createLocationRouter(): Router {
+    const getSearch = () => window.location.search.replace(/^\?/, '');
+    return {
+        getSearch,
+        setSearch(search, { replace = false } = {}) {
+            const { pathname, hash } = window.location;
+            navigate(`${pathname}${search !== '' ? `?${search}` : ''}${hash}`, { replace });
+        },
+        subscribe(listener) {
+            let last = getSearch();
+            return subscribe(() => {
+                const next = getSearch();
+                if (next !== last) {
+                    last = next;
+                    listener();
+                }
+            });
+        },
+    };
 }
 
 /**

@@ -5,7 +5,6 @@ import {
     type PanneauPlugin,
     PanneauProvider,
     type PluginRegistry,
-    createHistoryRouter,
     createPluginRegistry,
     resolveTheme,
 } from '@panneau/core';
@@ -55,7 +54,7 @@ import {
     TwoFactorRequiredPage,
     VerifyEmailPage,
 } from './lazyPages';
-import { loadPage, navigate, usePathname } from './location';
+import { createLocationRouter, loadPage, navigate, usePathname } from './location';
 import { usePluginMessages } from './messages';
 import { usePageStyles } from './pageStyles';
 import { ErrorPage, getErrorPageKind } from './pages/ErrorPage';
@@ -175,7 +174,8 @@ function Content({
         maps: MapsConfig | null;
         session: SessionState;
     }) {
-    const [router] = useState(createHistoryRouter);
+    // The lists' router is the app's history: one owner numbers its entries and keeps their scroll
+    const [router] = useState(createLocationRouter);
     // The items that relation fields create in a panel over the page (decision 0110)
     const [relatedItems] = useState(createRelatedItemRequests);
     const queryClient = useQueryClient();
