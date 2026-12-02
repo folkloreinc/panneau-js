@@ -137,25 +137,32 @@ console.log(
 );
 
 const read = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
-const leaks = packages.flatMap(({ name, exports = {} }) =>
+const publicEntries = packages.flatMap(({ name, exports = {} }) =>
     Object.entries(exports)
         .filter(([subpath, target]) => !isInternalSubpath(subpath) && typeof target === 'object')
         .filter(([, target]) => typeof target.types === 'string')
-        .flatMap(([subpath, target]) =>
-            findInternalReferences(resolve(app, 'node_modules', name, target.types), read).map(
-                (leak) => ({
-                    entry: subpath === '.' ? name : `${name}${subpath.slice(1)}`,
-                    ...leak,
-                }),
-            ),
-        ),
+        .map(([subpath, target]) => ({
+            entry: subpath === '.' ? name : `${name}${subpath.slice(1)}`,
+            types: resolve(app, 'node_modules', name, target.types),
+        })),
 );
-for (const { entry, file, specifier } of leaks) {
-    console.error(
-        `${entry} references ${specifier}, outside semver, in ${file.slice(app.length + 1)}.`,
-    );
+let leaked = false;
+for (const { entry, types } of publicEntries) {
+    const { references, missing } = findInternalReferences(types, read);
+    for (const { file, specifier } of references) {
+        leaked = true;
+        console.error(
+            `${entry} references ${specifier}, outside semver, in ${file.slice(app.length + 1)}.`,
+        );
+    }
+    for (const file of missing) {
+        leaked = true;
+        console.error(
+            `${entry}: ${file.slice(app.length + 1)} is missing from the package, so its references could not be checked.`,
+        );
+    }
 }
-if (leaks.length > 0) {
+if (leaked) {
     console.error(
         'A public entry point may not rely on an internal entry point (see "Internal entry points" in docs/packages.md).',
     );
