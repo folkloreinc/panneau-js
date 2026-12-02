@@ -505,6 +505,7 @@ export const TEXT_DATA: Record<string, MockWidget> = {
         value: null,
         previous: 1200,
         help: 'Reported at the end of the month',
+        tone: 'danger',
         points: [
             { date: '2026-10-05', value: 400 },
             { date: '2026-10-06', value: 800 },

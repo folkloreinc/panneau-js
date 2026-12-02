@@ -21,8 +21,9 @@ export interface TileProps {
     /** A line under the title. */
     description?: ReactNode;
     /**
-     * The lines the description takes: `1` (the default) cuts it with an ellipsis, a number above
-     * clamps it to that many lines, and `all` shows it whole, wrapped.
+     * The lines the description takes: `1` (the default) cuts it with an ellipsis, a whole number
+     * above clamps it to that many lines, and `all` shows it whole, wrapped. Another number (0,
+     * 2.5) is one line. The description says which in `data-lines`.
      */
     descriptionLines?: number | 'all';
     /** More content under the description. */
@@ -65,6 +66,13 @@ export function Tile({
     size = 'md',
     className,
 }: TileProps) {
+    // A whole number of lines, at least 1: anything else is one line
+    const lines =
+        descriptionLines === 'all'
+            ? 'all'
+            : Number.isInteger(descriptionLines) && descriptionLines > 1
+              ? descriptionLines
+              : 1;
     const inGroup = use(TileGroupContext);
     const reorder = use(TileReorderContext);
     const Element = inGroup ? 'li' : 'div';
@@ -103,16 +111,13 @@ export function Tile({
                     <span
                         className={cx(
                             styles.description,
-                            descriptionLines === 'all' && styles.wrapped,
-                            typeof descriptionLines === 'number' &&
-                                descriptionLines > 1 &&
-                                styles.clamped,
+                            lines === 'all' && styles.wrapped,
+                            typeof lines === 'number' && lines > 1 && styles.clamped,
                         )}
+                        data-lines={lines}
                         style={
-                            typeof descriptionLines === 'number' && descriptionLines > 1
-                                ? ({
-                                      '--_panneau-tile-description-lines': descriptionLines,
-                                  } as CSSProperties)
+                            typeof lines === 'number' && lines > 1
+                                ? ({ '--_panneau-tile-description-lines': lines } as CSSProperties)
                                 : undefined
                         }
                     >

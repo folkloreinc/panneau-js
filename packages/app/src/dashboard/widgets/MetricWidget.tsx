@@ -33,7 +33,8 @@ function MetricBody({ widget, data, currency, period }: BodyProps<MetricWidgetDa
                     value={data.value}
                     format={format}
                     help={data.help ?? undefined}
-                    tone={(data.tone ?? undefined) as Tone | undefined}
+                    // A dash is neutral: no data calls for no attention
+                    tone={hasValue ? ((data.tone ?? undefined) as Tone | undefined) : undefined}
                     href={data.url ?? undefined}
                     target={data.target}
                     change={

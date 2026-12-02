@@ -616,9 +616,11 @@ describe('Dashboard', () => {
                 definition: createDashboardDefinition(TEXT_WIDGETS),
                 widgets: TEXT_DATA,
             });
+            // Whole on as many lines as it takes, or one line (their heights: the story)
             const wrapped = await widget('definitions').findByText(/^The readers who came back/);
             const cut = await widget('notes').findByText(/^The readers who came back/);
-            expect(wrapped.className).not.toBe(cut.className);
+            expect(wrapped).toHaveAttribute('data-lines', 'all');
+            expect(cut).toHaveAttribute('data-lines', '1');
             expect(widget('definitions').getByRole('link', { name: 'Sources' })).toHaveAttribute(
                 'target',
                 '_blank',
@@ -666,6 +668,8 @@ describe('Dashboard', () => {
             const revenue = await widget('revenue').findByText('No data');
             const card = revenue.closest('[data-widget]');
             expect(card).toHaveTextContent('Revenue—No dataReported at the end of the month');
+            // Neutral, even with a tone in its data
+            expect(card?.querySelector('.panneau-stat')?.className).not.toMatch(/panneau-tone-/);
             // No change, trend, target or parts of a number that isn't there
             expect(widget('revenue').queryByRole('img')).toBeNull();
             expect(widget('revenue').queryByRole('meter')).toBeNull();

@@ -56,8 +56,20 @@ describe('Tile', () => {
         expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('');
         rerender(<Tile title="Report" description="A long description" descriptionLines={3} />);
         expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('3');
+        expect(description).toHaveAttribute('data-lines', '3');
         rerender(<Tile title="Report" description="A long description" descriptionLines="all" />);
         expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe('');
+        expect(description).toHaveAttribute('data-lines', 'all');
+        // Not a whole number of lines above 0: one line, never an invalid clamp
+        for (const lines of [0, -2, 2.5, Number.NaN]) {
+            rerender(
+                <Tile title="Report" description="A long description" descriptionLines={lines} />,
+            );
+            expect(description).toHaveAttribute('data-lines', '1');
+            expect(description.style.getPropertyValue('--_panneau-tile-description-lines')).toBe(
+                '',
+            );
+        }
     });
 
     it('opens an external link in a new tab', () => {
