@@ -31,8 +31,8 @@ import {
     TabPanel,
     Tabs,
     usePanneauIntl,
-    usePreference,
 } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import styles from '../Form.module.css';
 import { ErrorSectionsContext, RevealContext, useFormContext } from '../context';

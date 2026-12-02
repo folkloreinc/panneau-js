@@ -1,5 +1,6 @@
 import { appMessages } from '@panneau/intl';
-import { LoadingRegion, Skeleton, usePanneauIntl, usePreference } from '@panneau/ui';
+import { LoadingRegion, Skeleton, usePanneauIntl } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import { cx } from '../cx';
 import { SIDEBAR_STATES } from './AppLayout';

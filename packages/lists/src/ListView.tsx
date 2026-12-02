@@ -27,10 +27,10 @@ import {
     Checkbox,
     EmptyState,
     LinkButton,
-    prefersReducedMotion,
     usePanneauIntl,
     useToast,
 } from '@panneau/ui';
+import { prefersReducedMotion } from '@panneau/ui/internal';
 
 import { ListSkeleton } from './ListSkeleton';
 import styles from './ListView.module.css';

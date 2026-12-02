@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useState } from 'react';
 
-import { prefersReducedMotion } from '@panneau/ui';
+import { prefersReducedMotion } from '@panneau/ui/internal';
 
 import type { ListItem } from './types';
 

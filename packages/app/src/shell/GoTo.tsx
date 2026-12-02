@@ -47,8 +47,8 @@ import {
     type IconComponent,
     getNamedIcon,
     usePanneauIntl,
-    useShortcutHelp,
 } from '@panneau/ui';
+import { useShortcutHelp } from '@panneau/ui/internal';
 
 import { useCurrentPage } from '../currentPage';
 import { getInterfaceLocales } from '../interfaceLocales';

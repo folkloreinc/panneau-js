@@ -22,8 +22,8 @@ import {
     TabPanel,
     Tabs,
     usePanneauIntl,
-    usePreference,
 } from '@panneau/ui';
+import { usePreference } from '@panneau/ui/internal';
 
 import { navigate } from '../location';
 import { useRecordRecentItem } from '../recentItems';

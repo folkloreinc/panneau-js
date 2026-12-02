@@ -432,6 +432,18 @@ toasts.show(
 - **Quiet**: a success has the neutral look with its icon; only warnings and errors color the edge.
 - **At the bottom, centered**, above what sticks to the bottom of the page: such an element calls `useToastOffset(ref)`, as the footer of a form does. `PanneauRoot`'s `toastPlacement` puts them at `bottom-end` or `top-end` instead. On a phone, they take the whole width.
 
+### Shortcuts
+
+`useShortcut(options)` registers a keyboard shortcut in the registry of the closest `PanneauRoot`, which lists it in the help ([decision 0112](../../docs/decisions/0112-one-registry-of-keyboard-shortcuts.md)). For a `CommandPalette` that a project renders itself:
+
+```tsx
+const [isOpen, setOpen] = useState(false);
+useCommandShortcut(() => setOpen((open) => !open), { isOpen });
+```
+
+- `useCommandShortcut(onToggle, { isOpen, enabled, label })` toggles the palette on ⌘K (Apple) or Ctrl+K (elsewhere), listed in the help as `label` ("Search" by default). It leaves the key to what already handled it (an editor that links with Mod-K) and to an open modal dialog.
+- `isApplePlatform()` says whether the platform's shortcut key is ⌘ rather than Ctrl, to show the right one in a label.
+
 ## Icons
 
 Components take icons as components: any Lucide icon (`icon={Pencil}`), or a component with the same props.
