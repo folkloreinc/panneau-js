@@ -1,5 +1,71 @@
 # @panneau/app
 
+## 5.0.0-alpha.55
+
+### Minor Changes
+
+- 701b67c: Dashboard pages with params, and items that open a page ([decision 0120](https://github.com/folkloreinc/panneau-js/blob/v5.x/docs/decisions/0120-dashboard-pages-with-params.md)):
+  
+  - A dashboard page with `params` (`{basePath}/pages/content-stats/{content}`) asks the backend for them first, `GET /dashboard/pages/{page}?params[content]=42`: its title, or the not-found or forbidden page. Its widgets get the same `params[content]=42` with their data, next to the period. `useDashboardPage()` and `getDashboardPage()` of `@panneau/data`, `params` in `WidgetDataRequest`, `readPageParams()` (each param once, at most `PAGE_PARAM_MAX_LENGTH` characters), `pages` in the mock backend, and a conformance check, `dashboard.pages.params`.
+  - `"open": "page:content-stats"` on a resource: a page with one param that gets the item's id. List rows, the global search, recent items, `list` widgets and the links of `relation` fields go there, with the list's period; the `show` action still opens the details. Without the page for the user, or with `abilities.view: false`, the item opens as with `edit`. Older clients read the value as `edit`. `getOpenPage()`, and `getOpenMode()` of `@panneau/core` returns `page`.
+- d4d906c: The density picker of the user's menu and "Go to…" offers Compact, Comfortable and Large (the `touch` density) instead of "Default". Until the user chooses, the button that matches the definition's density is checked, and choosing it again goes back to the definition's. A value kept by the old "Default" reads as no choice (decision 0104).
+- 62b636f: Lists take the keyboard, on the registry of shortcuts (decision 0112), listed in the "?" help: `j`/`k` and the arrows move between the rows of the table and the cards, Enter opens the focused item, `x` selects it, Shift with a move or a click on a checkbox extends the selection, Esc clears it, `/` goes to the search. On the page of a resource, `c` does what "New …" does.
+- bcc61ea: The "Go to…" palette acts on the current page (decision 0116). A new "On this page" group, at the top, offers the actions of the item open in its form or panel, which run as their buttons do (same confirmation, runner and toasts), and the commands of plugins that apply. `CommandContext` gets the current `page` (`route`, `resource`, `item`, `selection`), a `Command` declares when it applies with `when(context)`, and `perform(context)` gets the context. Commands without `when` show in their group as before. `@panneau/core` adds `appliesTo()` and `hasSelection()`.
+- cb39961: Text and no data in the built-in dashboard widgets ([decision 0119](https://github.com/folkloreinc/panneau-js/blob/v5.x/docs/decisions/0119-text-and-no-data-in-widgets.md)):
+  
+  - `settings.wrap: true` on a `list` widget shows the whole description of each item, wrapped, instead of one line cut with an ellipsis. An item whose `url` is on another origin opens in a new tab.
+  - A `table` widget takes columns of text: `{ "key", "label", "type": "text" }`, whose cells are strings (or `null`), written as they are and aligned to the start. They count in the 6 columns of a table.
+  - The `value` of a `metric` widget can be `null`, for no data: drawn as "—", read "No data", with its help, and without its change, trend, target or parts. A 0 stays a 0.
+  - `@panneau/ui`: `Tile` takes `descriptionLines` (`1` by default, a number of lines, or `'all'`), and `Stat` takes `value={null}` for no data.
+
+### Patch Changes
+
+- 0789108: The lists of the app change their query (filter, sort, page) through the app's history: each query gets its own history entry, so Back and Forward between the queries of a list restore the scroll each one was left at, and the leave guards see those moves (#562). `createHistoryRouter` of `@panneau/core` is unchanged, for lists outside the app.
+- 05550b5: Resolve localized values one way, and load Panneau's messages one way (#559).
+  
+  - `@panneau/protocol/runtime` exports `getLanguage(locale)` (`fr` for `fr-CA`) and `getLocalizedValue(value, locale, filled?)`: the value in the locale, its language, then the first filled one. Lists, the repeater's item headers, link labels and credits use it. **Credits now fall back to the language of a regional locale:** in `fr-CA`, a role `{ en, fr }` shows its `fr` text, not whichever comes first.
+  - **Breaking:** `getLocalizedValue` is no longer exported by `@panneau/lists`: import it from `@panneau/protocol/runtime`.
+  - **Breaking:** `fieldsPlugin` and `listsPlugin` no longer have `locales`, so `loadMessages(registry, locale)` of `@panneau/core` no longer returns Panneau's catalog as plugin messages. `PanneauRoot` and `createPanneauApp()` already load Panneau's messages. An app with its own `IntlProvider` adds them to its messages with `loadPanneauMessages(locale)` of `@panneau/intl`, which loads only the language shown.
+  - `@panneau/intl` now depends on `@panneau/protocol`. The docs recommend `loadPanneauMessages()` for an app with its own `IntlProvider`, and say that `withPanneauMessages()`, `en`, `fr` and `panneauMessages` put every language in the app's bundle.
+- 56fd301: Failed rules become messages in one place, translated (#558, decision 0118).
+  
+  - **`ListView` translates the messages of the rules** that a value edited in place fails, without a `formatError`. It uses the fields of its columns.
+  - **Breaking:** `useFormatRuleFailure()` moved from `@panneau/forms` to `@panneau/fields`. Import it from there.
+  - **Breaking:** `@panneau/core` has no UI text. `ruleMessages`, `formatRuleFailure()` and `RuleMessageValues` are gone. Without a `formatError`, `createForm()` and `useForm()` show a failure's own `message` or the name of its rule (`required`). Pass `useFormatRuleFailure(fields)` of `@panneau/fields` for translated messages, as `Form` of `@panneau/forms` does.
+  - `@panneau/protocol/runtime` exports `getPathSteps(fields, path)`: the fields along a dot path, with the locale or the item index of each step.
+  - The account page of `@panneau/app` shows its errors in the language of the interface.
+- 4bf11f6: `useDefinition()` shares the app's query of the definition: in the app, it reads the inlined or loaded definition without a request of its own. `queryKeys.definition()` and `definitionQueryOptions()` take the current context as an optional argument, and `DataAdapterProvider` takes a `context` prop, which keys the definition. The codemods send `usePanneauResources` to `usePanneau().definition` of `@panneau/core` in the app.
+- adfee1b: When the period of a dashboard changes, a widget no longer keeps the data of the previous period while the next one loads or after its request fails: it shows its skeleton, then its error, until the data of the new period arrives. A widget that follows its list still keeps its data while the list's other filters change.
+- Updated dependencies [fd26781]
+- Updated dependencies [701b67c]
+- Updated dependencies [8fb43dd]
+- Updated dependencies [86edcae]
+- Updated dependencies [d4d906c]
+- Updated dependencies [62b636f]
+- Updated dependencies [665b5b6]
+- Updated dependencies [c3a68a0]
+- Updated dependencies [05550b5]
+- Updated dependencies [3b7a372]
+- Updated dependencies [a9e834f]
+- Updated dependencies [ba1e852]
+- Updated dependencies [94d89c7]
+- Updated dependencies [bcc61ea]
+- Updated dependencies [2f83888]
+- Updated dependencies [b16ac84]
+- Updated dependencies [56fd301]
+- Updated dependencies [4bf11f6]
+- Updated dependencies [cb9cfa2]
+- Updated dependencies [cb39961]
+  - @panneau/core@5.0.0-alpha.55
+  - @panneau/lists@5.0.0-alpha.55
+  - @panneau/protocol@5.0.0-alpha.55
+  - @panneau/data@5.0.0-alpha.55
+  - @panneau/ui@5.0.0-alpha.55
+  - @panneau/fields@5.0.0-alpha.55
+  - @panneau/forms@5.0.0-alpha.55
+  - @panneau/intl@5.0.0-alpha.55
+  - @panneau/actions@5.0.0-alpha.55
+
 ## 5.0.0-alpha.54
 
 ### Minor Changes
