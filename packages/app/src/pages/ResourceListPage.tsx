@@ -381,7 +381,9 @@ export function ResourceListPage({
                         layouts={{ available: layouts }}
                         perPageOptions={definitionList.perPageOptions}
                         // Titles open the panel, with the list's query, or the form (`open` of the resource)
-                        getItemHref={(item) => getItemPath(resource, item, basePath, search)}
+                        getItemHref={(item) =>
+                            getItemPath(resource, item, basePath, search, definition ?? undefined)
+                        }
                         // Hovering or focusing a title loads its item, so it opens from the cache
                         onItemIntent={(item) => prefetchItem(item.id)}
                         getLinkHref={createLinkResolver(resource, basePath, {

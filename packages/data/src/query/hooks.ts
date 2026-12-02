@@ -13,6 +13,7 @@ import type {
     ActionRequest,
     ActionRun,
     AggregateRequest,
+    DashboardPageResponse,
     Definition,
     Item,
     ListQuery,
@@ -27,6 +28,7 @@ import { useDataAdapter, useDataContext } from './context';
 import { type SearchKeyOptions, type WidgetKeyOptions, queryKeys } from './keys';
 import type { PendingEdit } from './optimistic';
 import {
+    dashboardPageQueryOptions,
     definitionQueryOptions,
     itemPreviewQueryOptions,
     resourceAggregateQueryOptions,
@@ -138,14 +140,31 @@ export function useWidgetData(
         resource,
         query,
         period,
+        params,
         ...options
     }: QueryHookOptions<unknown, ReturnType<typeof queryKeys.widget>> & WidgetKeyOptions = {},
 ): UseQueryResult<unknown> {
     const adapter = useDataAdapter();
     return useQuery({
-        ...widgetDataQueryOptions(adapter, widget, { page, resource, query, period }),
+        ...widgetDataQueryOptions(adapter, widget, { page, resource, query, period, params }),
         ...options,
     });
+}
+
+/**
+ * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision 0118):
+ * its title. A `404` fails with a `NotFoundError`, a `403` with a `ForbiddenError`.
+ */
+export function useDashboardPage(
+    page: string,
+    params: Readonly<Record<string, string>>,
+    options: QueryHookOptions<
+        DashboardPageResponse,
+        ReturnType<typeof queryKeys.dashboardPage>
+    > = {},
+): UseQueryResult<DashboardPageResponse> {
+    const adapter = useDataAdapter();
+    return useQuery({ ...dashboardPageQueryOptions(adapter, page, params), ...options });
 }
 
 /**

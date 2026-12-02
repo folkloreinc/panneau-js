@@ -8,6 +8,7 @@ import type {
     ConnectionTokenResponse,
     ContextOption,
     ContextValues,
+    DashboardPageResponse,
     Definition,
     EmbedValue,
     FieldCheckRequest,
@@ -319,6 +320,14 @@ export interface DataAdapter {
      * defines.
      */
     getWidgetData(widget: string, options?: WidgetDataOptions): Promise<unknown>;
+    /**
+     * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision
+     * 0118): its title. Optional: without it, the app draws such a page with its label.
+     */
+    getDashboardPage?(
+        page: string,
+        options?: RequestOptions & { params?: Readonly<Record<string, string>> },
+    ): Promise<DashboardPageResponse>;
     /**
      * The count or the sum of the items of a list, with its filters and search, grouped by a
      * period or a field (`GET /resources/{resource}/aggregate`, decision 0084): in the shape of a

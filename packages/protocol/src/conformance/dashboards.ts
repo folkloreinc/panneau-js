@@ -33,9 +33,14 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
     // The dashboards and the summaries (decisions 0064 and 0084): the data of the widgets with data
     // of their own on each dashboard page and in the summary of each resource, the lists that feed
     // the widgets on a resource, and a widget that isn't on a page or in a summary.
+    // Not the pages with params (decision 0118): the kit doesn't know what their values name.
     const dashboardPages = () => {
         const current = definition as Definition | null;
-        return current !== null ? getDashboardPages(current) : [];
+        return current !== null
+            ? getDashboardPages(current).filter(
+                  (page) => (current.pages?.[page]?.params ?? []).length === 0,
+              )
+            : [];
     };
     const summaryResources = () => {
         const current = definition as Definition | null;

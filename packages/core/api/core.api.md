@@ -250,7 +250,7 @@ export function getItemValues(item: Item, names?: readonly string[]): Values;
 export function getLayoutFieldNames(layout: readonly LayoutNode[]): string[];
 
 // @public
-export function getOpenMode(resource: Resource): 'panel' | 'edit';
+export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page';
 
 // @public
 export function getProblem(error: unknown): Problem | null;

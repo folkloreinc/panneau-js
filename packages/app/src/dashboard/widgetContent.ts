@@ -76,6 +76,8 @@ interface ResourceDataOptions {
     untitled: (id: string) => string;
     /** `settings.target` of a `stat`. */
     target: number | undefined;
+    /** The pages and the context of the definition, for the links of items that open a page. */
+    definition: Definition;
 }
 
 /** The target of a stat on a resource, from its settings. */
@@ -88,7 +90,7 @@ function targetOf(widget: Widget): number | undefined {
 function fromList(
     type: string,
     list: ListResponse,
-    { resource, read, basePath, locale, untitled, target }: ResourceDataOptions,
+    { resource, read, basePath, locale, untitled, target, definition }: ResourceDataOptions,
 ): StatWidgetData | ListWidgetData | null {
     const url = widgetListHref(read, basePath);
     if (type === 'stat') {
@@ -101,7 +103,7 @@ function fromList(
     return {
         items: list.data.slice(0, WIDGET_LIST_MAX_ITEMS).map((item) => ({
             title: getItemTitle(item, resource.itemTitle, locale) ?? untitled(item.id),
-            url: getItemPath(resource, item, basePath),
+            url: getItemPath(resource, item, basePath, '', definition),
             badge: badgeOf(resource, item),
         })),
         url,
@@ -256,6 +258,8 @@ interface UseWidgetContentOptions {
     widget: Widget;
     /** The dashboard page of the widget: the home page without it, or a summary. */
     page?: string | undefined;
+    /** The values of the `params` of its dashboard page, from its path (decision 0118). */
+    params?: Readonly<Record<string, string>> | undefined;
     /** The summary of a resource that holds the widget, instead of a page (decision 0084). */
     summary?: WidgetSummary | undefined;
     /** The period chosen in the overview of the widget (decision 0084). */
@@ -289,6 +293,7 @@ export function useWidgetContent(options: UseWidgetContentOptions): WidgetConten
 function useContent({
     widget,
     page,
+    params,
     summary,
     period = null,
     definition,
@@ -351,7 +356,7 @@ function useContent({
     const data = useWidgetData(widget.id, {
         ...(summary !== undefined
             ? { resource: summary.resource, ...(follows && { query: summary.query }) }
-            : { page }),
+            : { page, ...(params !== undefined && { params }) }),
         ...(period !== null && periodFilter !== false && { period }),
         enabled: enabled && !readsResources(widget),
         placeholderData: keepWithinPeriod(
@@ -381,6 +386,7 @@ function useContent({
             locale: definition.locale,
             untitled,
             target: targetOf(widget),
+            definition,
         };
         if (aggregate !== null) {
             const answer = fromAggregate(widget, totals.data, options);

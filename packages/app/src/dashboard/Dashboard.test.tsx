@@ -7,7 +7,7 @@ import { type PanneauPlugin, PanneauProvider, type WidgetProps, definePlugin } f
 import { createRestAdapter } from '@panneau/data';
 import { DataAdapterProvider } from '@panneau/data/query';
 import { type DefinitionInput, type Widget, validateDefinition } from '@panneau/protocol';
-import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
+import { type MockPage, type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 
 import {
     AGGREGATE_WIDGETS,
@@ -28,6 +28,8 @@ function renderDashboard({
     widgets = DASHBOARD_DATA,
     plugins = [],
     page,
+    params,
+    pages,
     requests = [],
     answer = () => undefined,
     delay = () => undefined,
@@ -36,6 +38,10 @@ function renderDashboard({
     widgets?: Record<string, MockWidget>;
     plugins?: PanneauPlugin[];
     page?: string;
+    /** The values of the page's params, from its path (decision 0118). */
+    params?: Record<string, string>;
+    /** What the dashboard pages with params answer (decision 0118). */
+    pages?: Record<string, MockPage>;
     /** The URLs of the requests, as they are sent. */
     requests?: string[];
     /** Answers a request in place of the mock backend, unless it returns `undefined`. */
@@ -43,7 +49,12 @@ function renderDashboard({
     /** Holds the answer to a request until the promise it returns resolves. */
     delay?: (url: string) => Promise<void> | undefined;
 } = {}) {
-    const backend = createMockBackend({ definition, items: DASHBOARD_ITEMS, widgets });
+    const backend = createMockBackend({
+        definition,
+        items: DASHBOARD_ITEMS,
+        widgets,
+        ...(pages !== undefined && { pages }),
+    });
     const adapter = createRestAdapter({
         baseUrl: '/panneau/api',
         fetch: (input, init) => {
@@ -67,6 +78,7 @@ function renderDashboard({
                         definition={parsed.data}
                         basePath="/panneau"
                         {...(page !== undefined && { page })}
+                        {...(params !== undefined && { params })}
                     />
                 </PanneauProvider>
             </DataAdapterProvider>
@@ -382,6 +394,82 @@ describe('Dashboard', () => {
             expect(screen.getByText('Welcome, Ada.')).toBeVisible();
             expect(await widget('answers').findByText('128')).toBeInTheDocument();
             expect(document.querySelector('[data-widget="overdue"]')).toBeNull();
+        });
+    });
+
+    describe('a dashboard page with params (decision 0118)', () => {
+        function withEntryPage() {
+            const definition = createDashboardDefinition();
+            definition.pages = {
+                ...definition.pages,
+                'entry-stats': {
+                    component: 'dashboard',
+                    label: 'Entry',
+                    params: ['entry'],
+                    widgets: [{ id: 'views', type: 'stat', label: 'Views' }],
+                },
+            };
+            return definition;
+        }
+        const pages: Record<string, MockPage> = {
+            'entry-stats': ({ params }) =>
+                params.entry === '1'
+                    ? { title: 'Stats: Spring photo' }
+                    : params.entry === '2'
+                      ? new Response(JSON.stringify({ title: 'Forbidden', status: 403 }), {
+                            status: 403,
+                            headers: { 'Content-Type': 'application/problem+json' },
+                        })
+                      : null,
+        };
+        const widgets: Record<string, MockWidget> = {
+            views: ({ params }) => ({ value: Number(params.entry) * 10 }),
+        };
+
+        it('has the title the backend gives, and sends the params with the data of its widgets', async () => {
+            const requests: string[] = [];
+            renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '1' },
+                pages,
+                widgets,
+                requests,
+            });
+            expect(
+                await screen.findByRole('heading', { level: 1, name: 'Stats: Spring photo' }),
+            ).toBeVisible();
+            expect(document.title).toBe('Stats: Spring photo');
+            expect(await widget('views').findByText('10')).toBeInTheDocument();
+            expect(requests.map((url) => decodeURIComponent(url))).toEqual(
+                expect.arrayContaining([
+                    '/panneau/api/dashboard/pages/entry-stats?params[entry]=1',
+                    '/panneau/api/dashboard/widgets/views?page=entry-stats&params[entry]=1',
+                ]),
+            );
+        });
+
+        it('is the not-found page when its params name nothing, and the forbidden one when the user can’t view it', async () => {
+            const { unmount } = renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '9' },
+                pages,
+                widgets,
+            });
+            expect(
+                await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+            ).toBeVisible();
+            expect(document.querySelector('[data-widget="views"]')).toBeNull();
+            unmount();
+            renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '2' },
+                pages,
+                widgets,
+            });
+            expect(await screen.findByRole('heading', { level: 1, name: /access/i })).toBeVisible();
         });
     });
 

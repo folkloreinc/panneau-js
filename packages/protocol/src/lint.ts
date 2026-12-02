@@ -363,7 +363,31 @@ export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
     });
     checkDashboards(definition, issues);
     checkParents(definition, issues);
+    checkOpenPages(definition, issues);
     return issues;
+}
+
+/** The pages that items open (decision 0118): a page of `pages` with one param, for its id. */
+function checkOpenPages(definition: DefinitionInput, issues: ValidationIssue[]) {
+    definition.resources.forEach((resource, index) => {
+        const open = resource.open;
+        if (typeof open !== 'object') {
+            return;
+        }
+        const path = `resources.${index}.open.page`;
+        const page = definition.pages?.[open.page];
+        if (page === undefined) {
+            issues.push({ path, message: `No page \`${open.page}\`.` });
+            return;
+        }
+        const count = (page.params ?? []).length;
+        if (count !== 1) {
+            issues.push({
+                path,
+                message: `The page \`${open.page}\` needs one param, for the id of the item: it has ${count}.`,
+            });
+        }
+    });
 }
 
 /**

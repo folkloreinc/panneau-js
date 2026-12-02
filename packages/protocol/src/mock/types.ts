@@ -3,7 +3,7 @@ import type { ContextValues } from '../context';
 import type { WidgetListQuery } from '../dashboards';
 import type { WidgetPeriod } from '../periods';
 import type { ContextOption, DefinitionInput } from '../schemas';
-import type { EmbedValue, Item } from '../schemas/api';
+import type { DashboardPageResponse, EmbedValue, Item } from '../schemas/api';
 import type { MockAuthOptions } from './auth';
 
 /** The values of an item, as requests send them. */
@@ -50,6 +50,14 @@ export interface MockBackendOptions {
      */
     widgets?: Record<string, MockWidget>;
     /**
+     * The dashboard pages with `params`, per page id (decision 0118): what
+     * `GET /dashboard/pages/{page}?params[…]` answers for the values of their params, a function
+     * that returns it, `null` for params that name nothing (a `404`), or a `Response` (a `403`).
+     * The widgets of the page get the same answer when it isn't a `200`. Without an entry, a page
+     * with params answers `{ "title": null }` for any values.
+     */
+    pages?: Record<string, MockPage>;
+    /**
      * Whether something else uses an item, so that it can't be deleted: `delete` skips it with
      * the reason `in_use`, and its `undo` leaves it out. Without it, no item is in use.
      */
@@ -63,6 +71,16 @@ export type MockWidget =
     | ((
           context: MockWidgetContext,
       ) => Response | Record<string, unknown> | Promise<Response | Record<string, unknown>>);
+
+/** A dashboard page with params in the mock backend: what it answers for their values. */
+export type MockPage =
+    | Response
+    | DashboardPageResponse
+    | null
+    | ((context: {
+          params: Readonly<Record<string, string>>;
+          context: ContextValues;
+      }) => Response | DashboardPageResponse | null);
 
 /** What the function of a widget of the mock backend gets. */
 export interface MockWidgetContext {
@@ -79,6 +97,8 @@ export interface MockWidgetContext {
     query: WidgetListQuery;
     /** The period of the overview (`period[option]`, `period[from]`, `period[to]`), or `null`. */
     period: WidgetPeriod | null;
+    /** The values of the params of the dashboard page (decision 0118): `{}` without any. */
+    params: Readonly<Record<string, string>>;
     /** The current items of a resource, in the context. */
     items: (resource: string) => Item[];
 }

@@ -703,6 +703,7 @@ export const AgentDescribeResult: z.ZodUnion<readonly [z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
+            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -1097,6 +1098,7 @@ export const AgentResourceList: z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
+            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -1295,6 +1297,7 @@ export const agentToolSchemas: {
                     required: z.ZodOptional<z.ZodBoolean>;
                     fixed: z.ZodOptional<z.ZodBoolean>;
                     allLabel: z.ZodOptional<z.ZodString>;
+                    hidden: z.ZodOptional<z.ZodBoolean>;
                     options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         value: z.ZodString;
                         label: z.ZodString;
@@ -2255,6 +2258,7 @@ export const ContextParam: z.ZodObject<{
     required: z.ZodOptional<z.ZodBoolean>;
     fixed: z.ZodOptional<z.ZodBoolean>;
     allLabel: z.ZodOptional<z.ZodString>;
+    hidden: z.ZodOptional<z.ZodBoolean>;
     options: z.ZodOptional<z.ZodArray<z.ZodObject<{
         value: z.ZodString;
         label: z.ZodString;
@@ -2438,7 +2442,10 @@ export const Definition: z.ZodObject<{
         open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
             edit: "edit";
             panel: "panel";
-        }>, z.ZodString]>>;
+        }>, z.ZodString, z.ZodObject<{
+            page: z.ZodString;
+            context: z.ZodOptional<z.ZodString>;
+        }, z.core.$loose>]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -3854,6 +3861,7 @@ export const Definition: z.ZodObject<{
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
+            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -3956,6 +3964,7 @@ export const DefinitionContext: z.ZodObject<{
         required: z.ZodOptional<z.ZodBoolean>;
         fixed: z.ZodOptional<z.ZodBoolean>;
         allLabel: z.ZodOptional<z.ZodString>;
+        hidden: z.ZodOptional<z.ZodBoolean>;
         options: z.ZodOptional<z.ZodArray<z.ZodObject<{
             value: z.ZodString;
             label: z.ZodString;
@@ -6640,7 +6649,10 @@ export const namedSchemas: {
         open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
             edit: "edit";
             panel: "panel";
-        }>, z.ZodString]>>;
+        }>, z.ZodString, z.ZodObject<{
+            page: z.ZodString;
+            context: z.ZodOptional<z.ZodString>;
+        }, z.core.$loose>]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -8538,6 +8550,7 @@ export const namedSchemas: {
         required: z.ZodOptional<z.ZodBoolean>;
         fixed: z.ZodOptional<z.ZodBoolean>;
         allLabel: z.ZodOptional<z.ZodString>;
+        hidden: z.ZodOptional<z.ZodBoolean>;
         options: z.ZodOptional<z.ZodArray<z.ZodObject<{
             value: z.ZodString;
             label: z.ZodString;
@@ -8553,6 +8566,7 @@ export const namedSchemas: {
             required: z.ZodOptional<z.ZodBoolean>;
             fixed: z.ZodOptional<z.ZodBoolean>;
             allLabel: z.ZodOptional<z.ZodString>;
+            hidden: z.ZodOptional<z.ZodBoolean>;
             options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 value: z.ZodString;
                 label: z.ZodString;
@@ -8767,7 +8781,10 @@ export const namedSchemas: {
             open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
                 edit: "edit";
                 panel: "panel";
-            }>, z.ZodString]>>;
+            }>, z.ZodString, z.ZodObject<{
+                page: z.ZodString;
+                context: z.ZodOptional<z.ZodString>;
+            }, z.core.$loose>]>>;
             itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
             fields: z.ZodArray<z.ZodObject<{
                 name: z.ZodString;
@@ -10183,6 +10200,7 @@ export const namedSchemas: {
                 required: z.ZodOptional<z.ZodBoolean>;
                 fixed: z.ZodOptional<z.ZodBoolean>;
                 allLabel: z.ZodOptional<z.ZodString>;
+                hidden: z.ZodOptional<z.ZodBoolean>;
                 options: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     value: z.ZodString;
                     label: z.ZodString;
@@ -13623,7 +13641,10 @@ export const Resource: z.ZodObject<{
     open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
         edit: "edit";
         panel: "panel";
-    }>, z.ZodString]>>;
+    }>, z.ZodString, z.ZodObject<{
+        page: z.ZodString;
+        context: z.ZodOptional<z.ZodString>;
+    }, z.core.$loose>]>>;
     itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
     fields: z.ZodArray<z.ZodObject<{
         name: z.ZodString;

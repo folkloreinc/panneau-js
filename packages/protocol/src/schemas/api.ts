@@ -557,6 +557,18 @@ export const EmbedValue = z
 
 export const EmbedResponse = z.looseObject({ data: EmbedValue });
 
+export const DashboardPageResponse = z
+    .looseObject({
+        title: z.string().nullable().optional().meta({
+            description:
+                'The title of the page for these params, translated: `Stats: My article`. The `label` of the page without it.',
+        }),
+    })
+    .meta({
+        description:
+            'A dashboard page with `params` for their values (decision 0118): the backend found what they name and lets the user view it.',
+    });
+
 export const LocationValue = z
     .looseObject({
         lat: z.number().min(-90).max(90),
@@ -711,6 +723,7 @@ export type SearchResponse = z.infer<typeof SearchResponse>;
 export type PreviewResponse = z.infer<typeof PreviewResponse>;
 export type EmbedValue = z.infer<typeof EmbedValue>;
 export type EmbedResponse = z.infer<typeof EmbedResponse>;
+export type DashboardPageResponse = z.infer<typeof DashboardPageResponse>;
 export type LocationValue = z.infer<typeof LocationValue>;
 export type AddressValue = z.infer<typeof AddressValue>;
 export type LinkValue = z.infer<typeof LinkValue>;

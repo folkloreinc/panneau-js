@@ -169,10 +169,13 @@ export function getResourceActions(resource: Resource): Action[] {
 
 /**
  * Where the title of an item goes (`open` of the resource, decision 0082): `edit`, its form, the
- * default, or `panel`, the show route with the item's details next to the list. A value it doesn't
- * know is `edit`.
+ * default, or `panel`, the show route with the item's details next to the list, or `page`, a page
+ * of the app about the item (decision 0118). A string it doesn't know is `edit`.
  */
-export function getOpenMode(resource: Resource): 'panel' | 'edit' {
+export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page' {
+    if (typeof resource.open === 'object') {
+        return 'page';
+    }
     return resource.open === 'panel' ? 'panel' : 'edit';
 }
 

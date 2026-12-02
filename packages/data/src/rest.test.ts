@@ -550,6 +550,8 @@ describe('createRestAdapter', () => {
         await adapter.getWidgetData('sign ups', {
             period: { option: '7d', from: '2026-11-11', to: '2026-11-17' },
         });
+        await adapter.getWidgetData('views', { page: 'content-stats', params: { content: '4 2' } });
+        await adapter.getDashboardPage?.('content-stats', { params: { content: '4 2' } });
         await adapter.getResourceAggregate?.('pages', {
             filter: { status: 'draft', published_at: { from: '2026-10-01' } },
             q: 'été',
@@ -575,6 +577,8 @@ describe('createRestAdapter', () => {
             'GET /panneau/api/dashboard/widgets/sign%20ups?page=activity+log',
             'GET /panneau/api/dashboard/widgets/health?resource=pages&filter%5Bstatus%5D=draft&q=%C3%A9t%C3%A9',
             'GET /panneau/api/dashboard/widgets/sign%20ups?period%5Boption%5D=7d&period%5Bfrom%5D=2026-11-11&period%5Bto%5D=2026-11-17',
+            'GET /panneau/api/dashboard/widgets/views?page=content-stats&params%5Bcontent%5D=4+2',
+            'GET /panneau/api/dashboard/pages/content-stats?params%5Bcontent%5D=4+2',
             'GET /panneau/api/resources/pages/aggregate?filter%5Bstatus%5D=draft&filter%5Bpublished_at%5D%5Bfrom%5D=2026-10-01&q=%C3%A9t%C3%A9&measure=sum%3Aprice&group=week%3Apublished_at',
         ]);
         expect(await requests[3]?.json()).toEqual({

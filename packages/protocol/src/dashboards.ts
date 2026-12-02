@@ -112,6 +112,42 @@ export interface WidgetDataRequest {
     query?: WidgetListQuery;
     /** The period chosen in the overview, unless the widget has `settings.period: false`. */
     period?: WidgetPeriod;
+    /**
+     * The values of the `params` of the dashboard page, from its path (decision 0118):
+     * `params[content]=42`. Not in a summary.
+     */
+    params?: Readonly<Record<string, string>>;
+}
+
+/** Writes the values of the params of a page: `params[content]=42`, in the order given. */
+export function appendPageParams(
+    query: URLSearchParams,
+    params: Readonly<Record<string, string>> | undefined,
+): URLSearchParams {
+    Object.entries(params ?? {}).forEach(([name, value]) => query.set(`params[${name}]`, value));
+    return query;
+}
+
+/**
+ * Reads the values of the params of a page from a query string (`params[content]=42`), as a
+ * backend does: each name once, with a value that isn't empty. `null` when one is wrong.
+ */
+export function readPageParams(query: URLSearchParams): Record<string, string> | null {
+    const params: Record<string, string> = {};
+    for (const [key, value] of query) {
+        const name = /^params\[([A-Za-z_][A-Za-z0-9_]*)\]$/.exec(key)?.[1];
+        if (name === undefined) {
+            if (key.startsWith('params')) {
+                return null;
+            }
+            continue;
+        }
+        if (value === '' || name in params) {
+            return null;
+        }
+        params[name] = value;
+    }
+    return params;
 }
 
 /** Writes the period of a widget: `period[option]`, `period[from]` and `period[to]`. */
@@ -141,7 +177,10 @@ export function toWidgetDataParams(request: WidgetDataRequest = {}): URLSearchPa
         return appendPeriod(params, request.period);
     }
     const page = request.page ?? HOME_PAGE;
-    return appendPeriod(new URLSearchParams(page !== HOME_PAGE ? { page } : {}), request.period);
+    return appendPeriod(
+        appendPageParams(new URLSearchParams(page !== HOME_PAGE ? { page } : {}), request.params),
+        request.period,
+    );
 }
 
 /** What `readWidgetDataQuery()` reads: where the widget is, or the errors of its parameters. */
@@ -151,6 +190,8 @@ export type ReadWidgetDataQueryResult =
           resource?: undefined;
           query?: undefined;
           period: WidgetPeriod | null;
+          /** The values of the params of the page (decision 0118): `{}` without any. */
+          params: Record<string, string>;
           errors?: undefined;
       }
     | {
@@ -185,9 +226,9 @@ function readPeriod(params: URLSearchParams): WidgetPeriod | null | string {
 /**
  * Reads the query parameters of `GET /dashboard/widgets/{widget}` (decision 0084), as a backend
  * does: a widget of the summary of `resource`, with the filters and the search of its list, or of
- * the dashboard page `page`, `home` without it, and the period of the overview, or `null`. `page`
- * and `resource` together, an empty one, or a wrong period are errors keyed by `page`, `resource`
- * or `period`: a `422`.
+ * the dashboard page `page`, `home` without it, with the values of its params (decision 0118), and
+ * the period of the overview, or `null`. `page` and `resource` together, an empty one, a wrong
+ * period, or wrong params are errors keyed by `page`, `resource`, `period` or `params`: a `422`.
  */
 export function readWidgetDataQuery(params: URLSearchParams): ReadWidgetDataQueryResult {
     const page = params.get('page');
@@ -205,6 +246,18 @@ export function readWidgetDataQuery(params: URLSearchParams): ReadWidgetDataQuer
     if (typeof period === 'string') {
         return { errors: { period: [period] } };
     }
+    const pageParams = readPageParams(params);
+    if (pageParams === null || (resource !== null && Object.keys(pageParams).length > 0)) {
+        return {
+            errors: {
+                params: [
+                    resource !== null
+                        ? 'A widget of a summary has no params.'
+                        : 'Each param of the page once, with a value: params[name]=value.',
+                ],
+            },
+        };
+    }
     if (resource !== null) {
         const { filter, q } = fromSearchParams(params);
         return {
@@ -213,5 +266,5 @@ export function readWidgetDataQuery(params: URLSearchParams): ReadWidgetDataQuer
             period,
         };
     }
-    return { page: page ?? HOME_PAGE, period };
+    return { page: page ?? HOME_PAGE, period, params: pageParams };
 }

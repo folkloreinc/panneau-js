@@ -3,6 +3,7 @@ import {
     type ListQuery,
     PROBLEM_CONTENT_TYPE,
     type Problem,
+    appendPageParams,
     formatContextHeader,
     toAggregateParams,
     toSearchParams,
@@ -14,6 +15,7 @@ import type {
     Connection,
     ConnectionTokenResponse,
     ContextOption,
+    DashboardPageResponse,
     EmbedResponse,
     FieldCheckResponse,
     Item,
@@ -486,6 +488,14 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
             const query = toWidgetDataParams(request);
             return json<unknown>({
                 path: `/dashboard/widgets/${encode(widget)}`,
+                ...(query.toString() !== '' && { query }),
+                signal,
+            });
+        },
+        getDashboardPage(page, { signal, params } = {}) {
+            const query = appendPageParams(new URLSearchParams(), params);
+            return json<DashboardPageResponse>({
+                path: `/dashboard/pages/${encode(page)}`,
                 ...(query.toString() !== '' && { query }),
                 signal,
             });

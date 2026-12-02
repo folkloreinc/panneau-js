@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { createDefinition } from './__fixtures__/definition';
 import {
+    appendPageParams,
     getDashboardPages,
     getDashboardWidgets,
     getSummaryResources,
     getSummaryWidgets,
+    readPageParams,
     readWidgetDataQuery,
     toWidgetDataParams,
 } from './dashboards';
@@ -286,10 +288,15 @@ describe('summaries (decision 0084)', () => {
             query: { filter: { status: 'draft', published_at: { from: '2026-10-01' } }, q: 'été' },
             period: null,
         });
-        expect(readWidgetDataQuery(new URLSearchParams())).toEqual({ page: 'home', period: null });
+        expect(readWidgetDataQuery(new URLSearchParams())).toEqual({
+            page: 'home',
+            period: null,
+            params: {},
+        });
         expect(readWidgetDataQuery(new URLSearchParams('page=activity&sort=title'))).toEqual({
             page: 'activity',
             period: null,
+            params: {},
         });
         expect(
             readWidgetDataQuery(new URLSearchParams('resource=pages&page=2')).errors,
@@ -297,6 +304,30 @@ describe('summaries (decision 0084)', () => {
         expect(readWidgetDataQuery(new URLSearchParams('resource=')).errors).toHaveProperty(
             'resource',
         );
+    });
+
+    it('writes and reads the params of a dashboard page (decision 0118)', () => {
+        const query = toWidgetDataParams({ page: 'content-stats', params: { content: '42' } });
+        expect(decodeURIComponent(query.toString())).toBe('page=content-stats&params[content]=42');
+        expect(readWidgetDataQuery(query)).toEqual({
+            page: 'content-stats',
+            period: null,
+            params: { content: '42' },
+        });
+        // Not in a summary, each one once, never empty
+        expect(
+            readWidgetDataQuery(new URLSearchParams('resource=pages&params[content]=4')).errors,
+        ).toHaveProperty('params');
+        expect(readPageParams(new URLSearchParams('params[content]=4&params[content]=5'))).toBe(
+            null,
+        );
+        expect(readPageParams(new URLSearchParams('params[content]='))).toBe(null);
+        expect(readPageParams(new URLSearchParams('params=4'))).toBe(null);
+        expect(readPageParams(new URLSearchParams('page=a&params[a]=1&params[b]=2'))).toEqual({
+            a: '1',
+            b: '2',
+        });
+        expect(appendPageParams(new URLSearchParams(), undefined).toString()).toBe('');
     });
 });
 
@@ -345,5 +376,63 @@ describe('the widgets of summaries in the mock backend', () => {
         expect((await fetchWidget('health?resource=pages', createBackend(definition))).status).toBe(
             403,
         );
+    });
+});
+
+describe('the dashboard pages with params in the mock backend (decision 0118)', () => {
+    function createBackend() {
+        const definition = createDefinition();
+        definition.pages = {
+            'content-stats': {
+                component: 'dashboard',
+                label: 'Content',
+                params: ['content'],
+                widgets: [{ id: 'views', type: 'stat' }],
+            },
+            open: {
+                component: 'dashboard',
+                label: 'Open',
+                widgets: [{ id: 'views', type: 'stat' }],
+            },
+        };
+        return createMockBackend({
+            definition,
+            pages: {
+                'content-stats': ({ params }) =>
+                    params.content === 'gone'
+                        ? null
+                        : params.content === 'secret'
+                          ? new Response(null, { status: 403 })
+                          : { title: `Stats: ${params.content}` },
+            },
+            widgets: { views: ({ params }) => ({ value: params.content?.length ?? 0 }) },
+        });
+    }
+    const get = (path: string) => createBackend().fetch(`/panneau/api/dashboard/${path}`);
+
+    it('answers the page for its params, or a 404, a 403 or a 422', async () => {
+        const page = await get('pages/content-stats?params[content]=abc');
+        expect(page.status).toBe(200);
+        expect(await page.json()).toEqual({ title: 'Stats: abc' });
+        expect((await get('pages/content-stats?params[content]=gone')).status).toBe(404);
+        expect((await get('pages/content-stats?params[content]=secret')).status).toBe(403);
+        expect((await get('pages/content-stats')).status).toBe(404);
+        expect((await get('pages/content-stats?params[other]=1')).status).toBe(404);
+        expect((await get('pages/open')).status).toBe(404);
+        expect((await get('pages/content-stats?params[content]=')).status).toBe(422);
+    });
+
+    it('gives the params to the data of the widgets, which answer as their page does', async () => {
+        const widget = await get('widgets/views?page=content-stats&params[content]=abc');
+        expect(await widget.json()).toEqual({ value: 3 });
+        expect((await get('widgets/views?page=content-stats&params[content]=gone')).status).toBe(
+            404,
+        );
+        expect((await get('widgets/views?page=content-stats&params[content]=secret')).status).toBe(
+            403,
+        );
+        expect((await get('widgets/views?page=content-stats')).status).toBe(404);
+        expect((await get('widgets/views?page=open&params[content]=abc')).status).toBe(404);
+        expect(await (await get('widgets/views?page=open')).json()).toEqual({ value: 0 });
     });
 });

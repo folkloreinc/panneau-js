@@ -42,7 +42,7 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
     const { handleUploads, resolveValues } = createMockUploads(state);
     const { search } = createMockSearch(state);
     const { names, choicesOf, readContext, definitionFor } = createMockContext(state);
-    const { answerWidget } = createMockWidgets(state, definitionFor);
+    const { answerWidget, answerPage } = createMockWidgets(state, definitionFor);
 
     const handle = async (request: Request): Promise<Response> => {
         const response = await answer(request);
@@ -129,6 +129,14 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
         if (
             segments.length === 3 &&
             segments[0] === 'dashboard' &&
+            segments[1] === 'pages' &&
+            method === 'GET'
+        ) {
+            return answerPage(segments[2] ?? '', url.searchParams, context);
+        }
+        if (
+            segments.length === 3 &&
+            segments[0] === 'dashboard' &&
             segments[1] === 'widgets' &&
             method === 'GET'
         ) {
@@ -195,6 +203,7 @@ export type {
     MockBackend,
     MockBackendOptions,
     MockContextOptions,
+    MockPage,
     MockWidget,
     MockWidgetContext,
     Values,

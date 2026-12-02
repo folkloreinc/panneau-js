@@ -120,11 +120,25 @@ export const Resource = z
                 "The field that holds the state of an item (Draft, Archived), usually a `select` whose options have tones: its label, in its option's tone, shows as a badge next to the item's title in relation pickers and cards (decision 0103).",
         }),
         open: z
-            .union([z.enum(['panel', 'edit']), z.string().min(1)])
+            .union([
+                z.enum(['panel', 'edit']),
+                z.string().min(1),
+                z
+                    .looseObject({
+                        page: z.string().min(1).meta({
+                            description:
+                                'A page of `pages` with one param, which gets the id of the item.',
+                        }),
+                    })
+                    .meta({
+                        description:
+                            'A page of the app about the item (decision 0118): `{ "page": "content-stats" }` opens `{basePath}/pages/content-stats/{id}`.',
+                    }),
+            ])
             .optional()
             .meta({
                 description:
-                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. Clients treat a value they don't know as `edit`.",
+                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. A page (decision 0118): a page of the app about the item, with the query string of the list. Clients treat a string they don't know as `edit`.",
             }),
         itemActions: z.array(z.string().min(1)).optional().meta({
             description:

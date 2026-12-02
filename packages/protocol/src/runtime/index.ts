@@ -96,6 +96,8 @@ export {
     getSummaryPeriodFilter,
     getSummaryResources,
     getSummaryWidgets,
+    appendPageParams,
+    readPageParams,
     readWidgetDataQuery,
     toWidgetDataParams,
 } from '../dashboards';

@@ -1,6 +1,7 @@
 import { type CSSProperties, Component, type ReactNode, createElement } from 'react';
 
 import { type WidgetProps, getEntries, resolveEntry, usePanneau, usePlugins } from '@panneau/core';
+import { useDashboardPage } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl';
 import type { Definition, Widget } from '@panneau/protocol';
 import {
@@ -29,6 +30,7 @@ import {
 } from '@panneau/ui';
 
 import { useDocumentTitle } from '../documentTitle';
+import { ErrorPage, getErrorPageKind } from '../pages/ErrorPage';
 import { HomePage } from '../pages/HomePage';
 import { PageHeader, PageLayout } from '../pages/PageHeader';
 import pageStyles from '../pages/pages.module.css';
@@ -44,6 +46,8 @@ export interface DashboardProps {
     basePath: string;
     /** The id of the page in `pages` (decision 0084): `home`, the home page, by default. */
     page?: string;
+    /** The values of the page's `params`, from its path (decision 0118). */
+    params?: Readonly<Record<string, string>> | undefined;
 }
 
 /** Keeps a widget that throws while it draws from taking the others down. */
@@ -179,6 +183,7 @@ function WidgetBody({
 function DashboardWidget({
     widget,
     page,
+    params,
     summary,
     period,
     definition,
@@ -190,6 +195,7 @@ function DashboardWidget({
     const content = useWidgetContent({
         widget,
         page,
+        params,
         summary,
         period,
         definition,
@@ -241,6 +247,8 @@ export interface DashboardGridProps {
     widgets: Widget[];
     /** The page whose dashboard holds them, for the data of their own: the home page without it. */
     page?: string | undefined;
+    /** The values of the page's `params`, which the data of their own gets (decision 0118). */
+    params?: Readonly<Record<string, string>> | undefined;
     /**
      * The summary of a resource that holds them, instead of a page (decision 0084): the widgets on
      * that resource and those with data of their own get the current query of its list.
@@ -260,6 +268,7 @@ export interface DashboardGridProps {
 export function DashboardGrid({
     widgets,
     page,
+    params,
     summary,
     period,
     definition,
@@ -272,6 +281,7 @@ export function DashboardGrid({
                     key={widget.id}
                     widget={widget}
                     page={page}
+                    params={params}
                     summary={summary}
                     period={period}
                     definition={definition}
@@ -328,11 +338,13 @@ function HomeDashboard({ widgets, definition, basePath }: DashboardGridProps) {
 function PageDashboard({
     widgets,
     page,
+    params,
+    title: resolvedTitle,
     definition,
     basePath,
-}: DashboardGridProps & { page: string }) {
+}: DashboardGridProps & { page: string; title?: string | null | undefined }) {
     const intl = usePanneauIntl();
-    const title = labelOrKey(definition.pages?.[page]?.label, page);
+    const title = resolvedTitle ?? labelOrKey(definition.pages?.[page]?.label, page);
     const options = getDashboardPeriod(definition, page)?.options;
     const period = useDashboardPeriod(getDashboardPeriod(definition, page), usePanneau().router);
     useDocumentTitle([title]);
@@ -343,6 +355,7 @@ function PageDashboard({
                 <DashboardGrid
                     widgets={widgets}
                     page={page}
+                    params={params}
                     period={period.period}
                     definition={definition}
                     basePath={basePath}
@@ -355,12 +368,71 @@ function PageDashboard({
 }
 
 /**
+ * A dashboard page with params (decision 0118): the backend resolves what they name first, then
+ * the page has its title, and its widgets get the params. While it loads, a skeleton of its
+ * title; what the params name nothing of is the not-found page, and what the user can't view
+ * the forbidden page.
+ */
+function ParamsPageDashboard({
+    widgets,
+    page,
+    params,
+    definition,
+    basePath,
+}: DashboardGridProps & { page: string; params: Readonly<Record<string, string>> }) {
+    const resolved = useDashboardPage(page, params);
+    if (resolved.error !== null) {
+        return (
+            <ErrorPage
+                kind={getErrorPageKind(resolved.error)}
+                homeHref={basePath === '' ? '/' : basePath}
+                onRetry={() => void resolved.refetch()}
+            />
+        );
+    }
+    if (resolved.data === undefined) {
+        return (
+            <PageLayout>
+                <LoadingRegion>
+                    <PageHeader
+                        title={labelOrKey(definition.pages?.[page]?.label, page)}
+                        isLoading
+                    />
+                </LoadingRegion>
+            </PageLayout>
+        );
+    }
+    return (
+        <PageDashboard
+            widgets={widgets}
+            page={page}
+            params={params}
+            title={resolved.data.title}
+            definition={definition}
+            basePath={basePath}
+        />
+    );
+}
+
+/**
  * The built-in `dashboard` page (decisions 0064 and 0084): the widgets of its page, in a grid.
  * The home page has the name of the app and a welcome above them, and the cards of the resources
  * without widgets. Another page has its label above them, and says when it has none.
  */
-export function Dashboard({ definition, basePath, page = HOME_PAGE }: DashboardProps) {
+export function Dashboard({ definition, basePath, page = HOME_PAGE, params }: DashboardProps) {
     const widgets = getDashboardWidgets(definition, page);
+    if (page !== HOME_PAGE && params !== undefined && Object.keys(params).length > 0) {
+        return (
+            <ParamsPageDashboard
+                key={`${page}:${JSON.stringify(params)}`}
+                widgets={widgets}
+                page={page}
+                params={params}
+                definition={definition}
+                basePath={basePath}
+            />
+        );
+    }
     if (page !== HOME_PAGE) {
         return (
             <PageDashboard
