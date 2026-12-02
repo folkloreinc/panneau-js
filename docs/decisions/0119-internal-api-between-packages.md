@@ -4,7 +4,7 @@
 - Date: 2026-12-02
 - Changes: the API reports and the stability rule of [0013](0013-public-api-and-stability.md)
 
-A proposal for [#553](https://github.com/folkloreinc/panneau-js/issues/553): two ways to give the API that packages share with each other a home outside semver, what each costs, which this record recommends, and how CI would catch a breaking change after 5.0.0. Nothing is implemented yet; the questions at the end are for the maintainers.
+A proposal for [#553](https://github.com/folkloreinc/panneau-js/issues/553): two ways to give the API that packages share with each other a home outside semver, what each costs, and how CI catches a breaking change after 5.0.0. The maintainers chose option B, public message ids and one `@panneau/fields/internal` (below). Nothing is implemented yet: the record becomes accepted with the pull request that implements it, and two questions remain open.
 
 ## Context
 
@@ -21,7 +21,7 @@ Found by reading the reports: for each name an entry point exports, the packages
 
 | Package                             | Plumbing (who imports it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Why it isn't public API                                                                                                                 |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `@panneau/intl`                     | the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages`, `mediaMessages` (ui, fields, forms, lists, actions, app, editor, media), with their `PanneauMessage<Values>` types; `getActionLabel` (actions, app, lists)                                                                                                                                                                                                                                                                            | Projects reword a message by its id (`withPanneauMessages()`), not through the descriptor. See question 2.                              |
+| `@panneau/intl`                     | the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages`, `mediaMessages` (ui, fields, forms, lists, actions, app, editor, media), with their `PanneauMessage<Values>` types; `getActionLabel` (actions, app, lists)                                                                                                                                                                                                                                                                            | Projects reword a message by its id (`withPanneauMessages()`), not through the descriptor: ids stay public (below).                     |
 | `@panneau/core`                     | the app's resolvers: `resolveResource`, `findResource`, `getVisibleFields`, `getItemActions`, `getOpenMode`, `canViewPage`, `getSearchableResources`, `getCommands`, `getShortcuts`, `appliesTo`, `createLeaveGuards`, `useLeaveGuards`, `createPluginRegistry` (app); the list engine's helpers: `selectItemActions`, `groupActions`, `canRunAction`, `fillActionUrl`, `formatRuleFailure`, `currentMonth`, `shiftMonth`, `isMonth`, `DEFAULT_CALENDAR_PER_PAGE` (lists); `getLayoutFieldNames`, `isEqual` (forms); `getProblem` (forms, lists); `warnMissingEntry` (forms, lists) | Steps of what `app`, `lists` and `forms` draw. Their public face is `useResource()`, `useEntry()`, `ListView`.                          |
 | `@panneau/fields`                   | `FormBinding`'s counterparts `FieldBindingProps`, `FieldCheckSource`, `RevealContext`, `RevealRegistry`, `createRevealRegistry`, `ContentLocaleContext`, `isWideField` (forms); `summarizeCompound`, `toReferences`, `getFileKind`, `FileKind` (lists); the value helpers of field subpaths that lists use to draw a value: `isAddress`, `getSwatchColor`, `getCountryFlag`, `isCountryCode`, `getBoundDay`, `getDateRangeSettings`, `isDateRangeValue`, `getDurationUnits`, `isLink`, `RegionFlag`, `getRegionCountry`, `getRegionName` (lists); `findRule` (fields only)          | How forms bind fields and how lists draw field values; a project writes a field with `FieldEntryProps` and `getFieldProps()`.           |
 | `@panneau/forms`                    | `FormBinding` (forms only); `useFormatRuleFailure` (app)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `Form` is the public way to render a form.                                                                                              |
@@ -52,9 +52,15 @@ Each package that shares plumbing gets an `./internal` entry point in its `expor
 - **Reports**: `api/<name>-internal.api.md` is written as any other report, so internal changes still show in review; the breaking-change check skips `*-internal.api.md`.
 - **The forgotten-export check already guards the boundary**: a public signature that uses a type only `./internal` exports is allowed by the sibling rule of `docs/packages.md`. That rule would need one exception: a public entry point may not rely on a type that only `./internal` exports.
 - **Lint**: `@typescript-eslint/no-restricted-imports` forbids `@panneau/*/internal` outside `packages/`, so the playground and the smoke apps show what a project can use.
-- **Cost here**: seven `./internal` entry points (`intl`, `core`, `fields`, `forms`, `lists`, `ui`, `actions`), each in `vite.config.ts`, `exports` and `api/`; the imports of about 150 names change their specifier (mechanical); the field subpaths' value helpers move into `@panneau/fields/internal` or a `/internal` of each subpath (question 3). Bundles don't change: builds are one file per module.
+- **Cost here**: seven `./internal` entry points (`intl`, `core`, `fields`, `forms`, `lists`, `ui`, `actions`), each in `vite.config.ts`, `exports` and `api/`; the imports of about 150 names change their specifier (mechanical); the field subpaths' value helpers move into `@panneau/fields/internal`. Bundles don't change: builds are one file per module.
 
-## Recommendation: option B
+## Decided
+
+- **Option B**: one `./internal` subpath per package that shares plumbing, outside semver.
+- **Message ids are public API.** A project rewords a message by its id, so removing an id, or changing the placeholders a message takes, is a breaking change. The descriptors (`uiMessages`…) move to `@panneau/intl/internal`: the ids and their placeholders are the contract, not the objects that carry them.
+- **One `@panneau/fields/internal`** for the shared helpers of `@panneau/fields` and of every field subpath, rather than an `/internal` per subpath. Builds keep one file per module and `sideEffects` only lists CSS, so a bundle that imports one helper from it doesn't load the others.
+
+## Why option B
 
 - The boundary is where readers look: in the import, in review, in a project's code. A tag only shows on hover.
 - It needs no tag on 1,770 declarations, nor a rule that makes every new export choose one.
@@ -74,10 +80,13 @@ A script, `scripts/api-breaking.js`, run on pull requests to `v5.x` in the `Buil
     - a changed line of an existing declaration or member (its type, its parameters): **breaking**;
     - an added required member of an interface: **breaking** (a project that builds that object no longer type-checks);
     - an added declaration, or an added optional member: not breaking;
-    - a removed class name of `*.classes.md` ([0024](0024-theme-model.md)): **breaking**.
+    - a removed class name of `*.classes.md` ([0024](0024-theme-model.md)): **breaking**;
+    - a removed message id, or a changed list of placeholders, in `api/intl.messages.md`: **breaking**. A changed English text is not.
 4. **Read the pull request's changesets** (`.changeset/*.md` added since `origin/v5.x`). A breaking change needs a `major` bump of the package whose report changed.
 5. **An override**: the label `api-break-reviewed` lets a pull request through without a `major` changeset, with the reason in its description. It is for false positives, such as a type widened in a way that can't break a caller (`string` → `string | undefined` in a return position is breaking, in a parameter it isn't, and the script can't tell).
 6. **Off while `v5.x` is in pre-release** (`.changeset/pre.json`): breaking changes are expected until 5.0.0. The script exits early while `pre.json` exists, so it turns itself on with the release that exits pre-release mode.
+
+**The messages get a report** like the class names: `npm run api` writes `packages/intl/api/intl.messages.md`, each id of the `en` catalog with the placeholders of its message (`panneau.lists.selected: count`), sorted. A pull request that renames an id or a placeholder shows it in review, and the check reads it as above.
 
 The script prints each breaking declaration with its old and new line, so the review reads the same list as CI. `npm run verify` runs it too.
 
@@ -85,16 +94,16 @@ Since every `@panneau/*` package shares one version (`fixed`), a `major` changes
 
 ## Questions for the maintainers
 
-1. **Option A or option B** (this record recommends B).
-2. **Are message ids public API?** Projects reword messages by id (`withPanneauMessages('fr', { 'panneau.forms.save': … })`). If ids are public, renaming one is breaking, and the check should also diff the catalogs (`en`, `fr`) by id; the descriptors themselves can be internal either way.
-3. **Field subpaths**: one `@panneau/fields/internal` with the value helpers of every field (simpler, but it imports every field's helpers when lists only need some), or an `/internal` of each subpath that has helpers (`@panneau/fields/daterange/internal`, more entry points)?
-4. **The override label**: a label with a reason in the description, or no override at all (a false positive then needs a `major` changeset or a change to the script)?
-5. **The table above**: confirm, package by package, what moves; in particular the UI hooks (`usePreference`, `useFormatShortcut`, `useUndoToast`), which projects may want for their own components.
+Option, message ids and field subpaths are decided (above). Still open:
+
+1. **The override label**: a label with a reason in the description, or no override at all (a false positive then needs a `major` changeset or a change to the script)?
+2. **The table above**: confirm, package by package, what moves; in particular the UI hooks (`usePreference`, `useFormatShortcut`, `useUndoToast`), which projects may want for their own components.
 
 ## Consequences
 
-If accepted with option B:
+With option B:
 
 - `docs/packages.md`: the rule for `./internal` (outside semver, imported only by `@panneau/*` packages, not checked for breaking changes), and the exception to the forgotten-export rule.
 - Decision 0013: amended by this record; the stability rule is enforced by `scripts/api-breaking.js` from 5.0.0.
+- `@panneau/intl`: the descriptors move to `./internal`; `api/intl.messages.md` lists the public ids and their placeholders.
 - One pull request per package moves its plumbing to `./internal` and updates its importers, before 5.0.0; one pull request adds the check.
