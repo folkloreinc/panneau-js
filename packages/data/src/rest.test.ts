@@ -323,6 +323,26 @@ describe('createRestAdapter', () => {
             expect(body.get('image')).toBe('');
         });
 
+        it('sends an emptied relation, media list and repeater as empty strings', async () => {
+            // Laravel turns '' into null, and laravel-panneau empties a list given null: a
+            // multiple relation is synced to no items, a media list and a repeater are saved null
+            const body = await send({ authors: [], gallery: [], blocks: [] });
+            expect(
+                Object.fromEntries([...body.entries()].filter(([key]) => key !== 'file')),
+            ).toEqual({ authors: '', gallery: '', blocks: '' });
+        });
+
+        it('sends a date as JSON does, in ISO 8601', async () => {
+            const body = await send({
+                published_at: new Date('2026-10-15T12:00:00Z'),
+                dates: { start: new Date('2026-01-01T00:00:00Z') },
+                invalid: new Date(Number.NaN),
+            });
+            expect(body.get('published_at')).toBe('2026-10-15T12:00:00.000Z');
+            expect(body.get('dates[start]')).toBe('2026-01-01T00:00:00.000Z');
+            expect(body.get('invalid')).toBe('');
+        });
+
         it('sends numbers as strings and booleans as 1 and 0', async () => {
             const body = await send({
                 price: { amount: 1500, currency: 'CAD' },

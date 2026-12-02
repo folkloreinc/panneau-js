@@ -12,7 +12,13 @@ export {
     isCurrencyCode,
     toMinorUnits,
 } from '../currencies';
-export { type CheckOptions, type RuleFailure, checkRules, checkValues } from '../rules';
+export {
+    type CheckOptions,
+    type RuleFailure,
+    checkRules,
+    checkValues,
+    getRequiredLocales,
+} from '../rules';
 export { evaluateCondition } from '../conditions';
 export { type NestedShape, getNestedShape, isBuiltInFieldType, isCompoundField } from '../compound';
 export {
@@ -73,6 +79,8 @@ export {
     toSearchQueryParams,
 } from '../search';
 export { getValue, isFilled } from '../values';
+export { getLanguage, getLocalizedValue } from '../localized';
+export { type PathStep, getPathSteps } from '../paths';
 export { getFieldLabel, humanizeKey, labelOrKey } from '../labels';
 export {
     type ContextValues,

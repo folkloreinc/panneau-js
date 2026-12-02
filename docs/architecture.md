@@ -7,35 +7,43 @@ Status: accepted direction for Panneau 5. Details will change as the work lands.
 Panneau 5 is built as independent layers. The full admin app is only one way to assemble them.
 
 ```
-                ┌──────────────────────────────────────────────┐
-  full admin →  │ @panneau/app   shell: routes, layout, auth,  │
-                │                dashboard, search, media      │
-                ├──────────────────────────────────────────────┤
-  definition →  │ @panneau/core  engine: plugins, definition → │
-  driven        │                forms and lists, validation   │
-                ├───────────────────────┬──────────────────────┤
-  pieces     →  │ @panneau/fields,      │ @panneau/data        │
-                │ forms, lists, ui      │ adapter interface,   │
-                │ (controlled, no fetch)│ REST adapter         │
-                ├───────────────────────┴──────────────────────┤
-  contract   →  │ @panneau/protocol  definition schema,        │
-                │                    OpenAPI, conformance kit  │
-                └──────────────────────────────────────────────┘
-                                     ▲
-                                     │ HTTP (protocol)
-                ┌────────────────────┴─────────────────────────┐
-                │ laravel-panneau (reference) │ any backend     │
-                └──────────────────────────────────────────────┘
+                ┌─────────────────────────────────────────────────────────┐
+  full admin →  │ @panneau/app   shell: routes, layout, auth, dashboard,  │
+                │                search, media library                    │
+                ├─────────────────────────────────────────────────────────┤
+  features   →  │ @panneau/actions, media   action runner, media field    │
+                │                           and library                   │
+                ├──────────────────────────────────────┬──────────────────┤
+  views      →  │ @panneau/forms, lists                │ @panneau/data    │
+                │ render the engine's state with the   │ adapter          │
+                │ fields                               │ interface, REST  │
+                ├───────────────────┬──────────────────┤ adapter, query   │
+  pieces     →  │ @panneau/fields,  │ @panneau/core    │ hooks            │
+                │ editor, ui, intl  │ engine: plugins, │                  │
+                │ (controlled, no   │ definition →     │                  │
+                │ fetch)            │ form and list    │                  │
+                │                   │ state. No UI     │                  │
+                ├───────────────────┴──────────────────┴──────────────────┤
+  contract   →  │ @panneau/protocol  definition schema, OpenAPI,          │
+                │                    conformance kit                      │
+                └─────────────────────────────────────────────────────────┘
+                                          ▲
+                                          │ HTTP (protocol)
+                ┌─────────────────────────┴───────────────────────────────┐
+                │ laravel-panneau (reference) │ any backend               │
+                └─────────────────────────────────────────────────────────┘
 ```
 
-Each layer only depends on the layers below it. A project picks the highest layer that fits:
+Each package only depends on packages below it. The fields and the engine sit side by side and don't know each other: fields work without `@panneau/core`, and the engine renders no UI. Forms and lists bring both, and `@panneau/data` only needs the protocol. The exact list of what each package may depend on is the table of [packages.md](packages.md#target-packages), which `npm run check:layers` checks ([decisions/0117](decisions/0117-layers-as-the-packages-depend-on-each-other.md)).
 
-| Project                                        | Uses                                                                                |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Client site that needs a complete admin panel  | `laravel-panneau` + `@panneau/app`                                                  |
-| Laravel site with a few custom admin screens   | `laravel-panneau` + `@panneau/core` + `@panneau/forms`/`lists` inside its own pages |
-| Product with its own API and interface (Niche) | `@panneau/fields`, `forms`, `lists`, `ui`, plus its own data adapter or none        |
-| Node site (Next.js or another)                 | `@panneau/app` or the pieces, against a backend that implements the protocol        |
+A project picks the highest layer that fits:
+
+| Project                                        | Uses                                                                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client site that needs a complete admin panel  | `laravel-panneau` + `@panneau/app`                                                                                                                         |
+| Laravel site with a few custom admin screens   | `laravel-panneau` + `@panneau/forms`/`lists`, which bring `@panneau/core`, inside its own pages, and `@panneau/data` if it loads items through the adapter |
+| Product with its own API and interface (Niche) | `@panneau/fields` and `ui` alone, or `forms` and `lists` with the engine they bring (no router, no network), plus its own data adapter or none             |
+| Node site (Next.js or another)                 | `@panneau/app` or the pieces, against a backend that implements the protocol                                                                               |
 
 ## Layers
 
@@ -48,13 +56,11 @@ The contract between frontend and backend. See [protocol.md](protocol.md).
 - **Conformance kit:** fixtures and checks that any backend can run against its own responses. `laravel-panneau` runs them in its test suite.
 - **Versioning:** the protocol carries its own version (`protocol: 1`). It follows the same compatibility rules as the packages (see [decisions/0013](decisions/0013-public-api-and-stability.md)).
 
-### UI primitives (`@panneau/ui`, `@panneau/fields`, `@panneau/forms`, `@panneau/lists`)
+### UI primitives (`@panneau/intl`, `@panneau/ui`, `@panneau/fields`, `@panneau/editor`)
 
-Components that work without a definition, a router or a network.
+Components that work without a definition, a router, a network or the engine.
 
 - **Fields** are controlled components: `value`, `onChange`, `errors`, `disabled`, plus field-specific props. Any React app can use `<TextField>` or `<MediaField>` directly.
-- **Forms** render a list of fields and a layout tree, and handle values, errors and dirty state. They don't save anything themselves; the caller passes `onSubmit`.
-- **Lists** render items with columns, layouts (table, cards, gallery, calendar), selection, sorting and filter controls. Items come from props, and the query and selection from the list state of the engine ([decisions/0022](decisions/0022-lists-render-core-state.md)).
 - **UI** provides the design tokens and accessible primitives (buttons, dialogs, menus, popovers, tabs, toasts), built on React Aria. Components ship CSS Modules and read CSS variables. They don't import any global CSS (see [decisions/0005](decisions/0005-styling-and-theming.md)).
 
 ### Engine (`@panneau/core`)
@@ -69,7 +75,14 @@ Turns a definition into working forms and lists, and is the extension point.
 - **Form state.** Values, dirty tracking, nested and localized values, client validation with the portable rules, mapping of server errors, and unsaved-changes guards. A field with work pending before it sets its value, such as a file being sent, holds the form (`form.hold()`, given to fields as their `hold` prop by the binding): a submit waits for it, and the page is guarded meanwhile. Behind a store interface, so a realtime store (Yjs) can replace the local one later.
 - **List state.** Query (filters, sort, page), synchronized with the URL when a router is present.
 
-`@panneau/core` doesn't render any UI. It provides hooks and providers.
+`@panneau/core` doesn't render any UI, and doesn't import the UI packages. It provides hooks and providers.
+
+### Views (`@panneau/forms`, `@panneau/lists`)
+
+They render the state of the engine with the fields, and still work without a definition, a router or a network: the engine needs neither.
+
+- **Forms** render a list of fields and a layout tree, on the form state of the engine: values, errors and dirty state ([decisions/0021](decisions/0021-forms-render-core-state.md)). They don't save anything themselves; the caller passes `onSubmit`.
+- **Lists** render items with columns, layouts (table, cards, gallery, calendar), selection, sorting and filter controls. Items come from props, and the query and selection from the list state of the engine ([decisions/0022](decisions/0022-lists-render-core-state.md)).
 
 ### Data (`@panneau/data`)
 

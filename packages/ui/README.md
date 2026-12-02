@@ -460,13 +460,18 @@ import { lucideIconLoader } from '@panneau/ui/named-icons';
 Strings go through react-intl, with English defaults.
 
 - **Without an `IntlProvider`**, `PanneauRoot` provides one, with the messages of every Panneau package in its `locale`: `<PanneauRoot locale="fr">` renders in French. Without a `locale`, or with one that Panneau doesn't translate, it renders in English.
-- **With an `IntlProvider`** (an app that uses react-intl for its own strings), the root keeps it and adds nothing. Add the messages of every Panneau package to the app's with [`@panneau/intl`](../intl):
+- **With an `IntlProvider`** (an app that uses react-intl for its own strings), the root keeps it and adds nothing. Add the messages of every Panneau package to the app's with [`@panneau/intl`](../intl), before rendering:
 
 ```tsx
-import { withPanneauMessages } from '@panneau/intl';
+import { loadPanneauMessages } from '@panneau/intl';
 
-<IntlProvider locale="fr" messages={withPanneauMessages('fr', appMessages)}>
+// Loads the language the app shows, with an `import()`, the first time
+const messages = { ...(await loadPanneauMessages(locale)), ...appMessages };
+
+<IntlProvider locale={locale} messages={messages}>
 ```
+
+`withPanneauMessages(locale, appMessages)` does the same without waiting, but imports the catalog of every language Panneau translates into the app's bundle.
 
 ## Peer dependencies
 

@@ -5,7 +5,12 @@ import { useState } from 'react';
 import { useForm } from '@panneau/core';
 import { PasswordConfirmationError, ValidationError } from '@panneau/data';
 import { queryKeys, useDataAdapter } from '@panneau/data/query';
-import { type FieldEntry, type FieldEntryProps, getFieldProps } from '@panneau/fields';
+import {
+    type FieldEntry,
+    type FieldEntryProps,
+    getFieldProps,
+    useFormatRuleFailure,
+} from '@panneau/fields';
 import { FormView } from '@panneau/forms';
 import { appMessages } from '@panneau/intl';
 import type { Definition, Field, Passkey, User } from '@panneau/protocol';
@@ -95,8 +100,10 @@ function ProfileForm({ user }: { user: User }) {
             rules: [{ rule: 'required' }],
         },
     ];
+    const formatError = useFormatRuleFailure(fields);
     const { form } = useForm({
         fields,
+        formatError,
         values: { name: user.name, email: user.email ?? '' },
         mode: 'update',
         onSubmit: async (values) => {
