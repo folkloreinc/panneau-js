@@ -838,6 +838,9 @@ export const WIDGET_SOURCES_MAX = 5;
 export const WIDGET_TABLE_ALIGNS: readonly ["start", "end"];
 
 // @public
+export const WIDGET_TABLE_COLUMN_TYPES: readonly ["number", "text"];
+
+// @public
 export const WIDGET_TABLE_MAX_COLUMNS = 6;
 
 // @public
@@ -949,6 +952,9 @@ export interface WidgetSourceAlert {
     query: ListQuery;
     tone: string;
 }
+
+// @public (undocumented)
+export type WidgetTableColumnType = (typeof WIDGET_TABLE_COLUMN_TYPES)[number];
 
 // (No @packageDocumentation comment for this package)
 

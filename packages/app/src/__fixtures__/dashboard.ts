@@ -445,3 +445,74 @@ export const COMBINED_DATA: Record<string, MockWidget> = {
         ],
     },
 };
+
+/**
+ * Widgets that hold text or no data: a list whose descriptions wrap (`settings.wrap`), with a link
+ * to another site, a table with a column of text, and a metric without a value.
+ */
+export const TEXT_WIDGETS: Widget[] = [
+    { id: 'definitions', type: 'list', label: 'Definitions', settings: { wrap: true } },
+    { id: 'notes', type: 'list', label: 'Notes' },
+    { id: 'contracts', type: 'table', label: 'Contracts' },
+    {
+        id: 'revenue',
+        type: 'metric',
+        label: 'Revenue',
+        settings: { format: { style: 'currency', currency: 'CAD' }, goodWhen: 'up' },
+    },
+    { id: 'refunds', type: 'metric', label: 'Refunds' },
+];
+
+const LONG_DESCRIPTION =
+    'The readers who came back at least three times over the period, counted once each, whatever the device they read on, and only when they accepted the measurement of their visits.';
+
+/** The data of the widgets of `TEXT_WIDGETS`. */
+export const TEXT_DATA: Record<string, MockWidget> = {
+    definitions: {
+        items: [
+            { title: 'Loyal readers', description: LONG_DESCRIPTION },
+            {
+                title: 'Sources',
+                description: 'Where the readers come from.',
+                url: 'https://example.com/docs/sources',
+            },
+        ],
+    },
+    notes: {
+        items: [
+            {
+                title: 'Loyal readers',
+                description: LONG_DESCRIPTION,
+                url: '/panneau/resources/entries',
+            },
+        ],
+    },
+    contracts: {
+        columns: [
+            { key: 'contract', label: 'Contract', type: 'text' },
+            { key: 'amount', label: 'Amount', format: { style: 'currency', currency: 'CAD' } },
+            { key: 'note', label: 'Note', type: 'text' },
+        ],
+        rows: [
+            {
+                label: 'Spring campaign',
+                cells: { contract: 'C-2026-0042', amount: 12500, note: '' },
+            },
+            { label: 'Fall campaign', cells: { contract: null, amount: null } },
+        ],
+    },
+    revenue: {
+        value: null,
+        previous: 1200,
+        help: 'Reported at the end of the month',
+        tone: 'danger',
+        points: [
+            { date: '2026-10-05', value: 400 },
+            { date: '2026-10-06', value: 800 },
+        ],
+        period: 'day',
+        parts: [{ label: 'Ads', value: 800 }],
+        target: 2000,
+    },
+    refunds: { value: 0, previous: 0, help: 'None this month' },
+};

@@ -3226,6 +3226,7 @@ export const Definition: z.ZodObject<{
                         }, z.core.$loose>>;
                     }, z.core.$loose>>>;
                     stacked: z.ZodOptional<z.ZodBoolean>;
+                    wrap: z.ZodOptional<z.ZodBoolean>;
                     rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         resource: z.ZodString;
                         label: z.ZodString;
@@ -3514,6 +3515,7 @@ export const Definition: z.ZodObject<{
                     }, z.core.$loose>>;
                 }, z.core.$loose>>>;
                 stacked: z.ZodOptional<z.ZodBoolean>;
+                wrap: z.ZodOptional<z.ZodBoolean>;
                 rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     resource: z.ZodString;
                     label: z.ZodString;
@@ -3817,6 +3819,7 @@ export const Definition: z.ZodObject<{
                     }, z.core.$loose>>;
                 }, z.core.$loose>>>;
                 stacked: z.ZodOptional<z.ZodBoolean>;
+                wrap: z.ZodOptional<z.ZodBoolean>;
                 rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     resource: z.ZodString;
                     label: z.ZodString;
@@ -5203,7 +5206,7 @@ export function mergeThemes(...themes: readonly PartialTheme[]): Theme;
 
 // @public (undocumented)
 export const MetricWidgetData: z.ZodObject<{
-    value: z.ZodNumber;
+    value: z.ZodNullable<z.ZodNumber>;
     previous: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -6620,6 +6623,7 @@ export const namedSchemas: {
                     }, z.core.$loose>>;
                 }, z.core.$loose>>>;
                 stacked: z.ZodOptional<z.ZodBoolean>;
+                wrap: z.ZodOptional<z.ZodBoolean>;
                 rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     resource: z.ZodString;
                     label: z.ZodString;
@@ -7449,6 +7453,7 @@ export const namedSchemas: {
                         }, z.core.$loose>>;
                     }, z.core.$loose>>>;
                     stacked: z.ZodOptional<z.ZodBoolean>;
+                    wrap: z.ZodOptional<z.ZodBoolean>;
                     rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         resource: z.ZodString;
                         label: z.ZodString;
@@ -7789,6 +7794,7 @@ export const namedSchemas: {
                     }, z.core.$loose>>;
                 }, z.core.$loose>>>;
                 stacked: z.ZodOptional<z.ZodBoolean>;
+                wrap: z.ZodOptional<z.ZodBoolean>;
                 rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     resource: z.ZodString;
                     label: z.ZodString;
@@ -8276,6 +8282,7 @@ export const namedSchemas: {
             }, z.core.$loose>>;
         }, z.core.$loose>>>;
         stacked: z.ZodOptional<z.ZodBoolean>;
+        wrap: z.ZodOptional<z.ZodBoolean>;
         rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
             resource: z.ZodString;
             label: z.ZodString;
@@ -8538,6 +8545,7 @@ export const namedSchemas: {
                 }, z.core.$loose>>;
             }, z.core.$loose>>>;
             stacked: z.ZodOptional<z.ZodBoolean>;
+            wrap: z.ZodOptional<z.ZodBoolean>;
             rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 resource: z.ZodString;
                 label: z.ZodString;
@@ -9578,6 +9586,7 @@ export const namedSchemas: {
                             }, z.core.$loose>>;
                         }, z.core.$loose>>>;
                         stacked: z.ZodOptional<z.ZodBoolean>;
+                        wrap: z.ZodOptional<z.ZodBoolean>;
                         rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                             resource: z.ZodString;
                             label: z.ZodString;
@@ -9866,6 +9875,7 @@ export const namedSchemas: {
                         }, z.core.$loose>>;
                     }, z.core.$loose>>>;
                     stacked: z.ZodOptional<z.ZodBoolean>;
+                    wrap: z.ZodOptional<z.ZodBoolean>;
                     rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         resource: z.ZodString;
                         label: z.ZodString;
@@ -10169,6 +10179,7 @@ export const namedSchemas: {
                         }, z.core.$loose>>;
                     }, z.core.$loose>>>;
                     stacked: z.ZodOptional<z.ZodBoolean>;
+                    wrap: z.ZodOptional<z.ZodBoolean>;
                     rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         resource: z.ZodString;
                         label: z.ZodString;
@@ -11673,7 +11684,7 @@ export const namedSchemas: {
         }, z.core.$loose>>>;
     }, z.core.$loose>;
     MetricWidgetData: z.ZodObject<{
-        value: z.ZodNumber;
+        value: z.ZodNullable<z.ZodNumber>;
         previous: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -11895,6 +11906,10 @@ export const namedSchemas: {
     TableWidgetColumn: z.ZodObject<{
         key: z.ZodString;
         label: z.ZodString;
+        type: z.ZodOptional<z.ZodEnum<{
+            number: "number";
+            text: "text";
+        }>>;
         align: z.ZodOptional<z.ZodEnum<{
             start: "start";
             end: "end";
@@ -12095,7 +12110,7 @@ export const namedSchemas: {
             }>>;
         }, z.core.$loose>>>;
     }, z.core.$loose>;
-    TableWidgetCell: z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+    TableWidgetCell: z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
         value: z.ZodNullable<z.ZodNumber>;
         tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -12298,7 +12313,7 @@ export const namedSchemas: {
     TableWidgetRow: z.ZodObject<{
         label: z.ZodString;
         url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-        cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+        cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
             value: z.ZodNullable<z.ZodNumber>;
             tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -12507,6 +12522,10 @@ export const namedSchemas: {
         columns: z.ZodArray<z.ZodObject<{
             key: z.ZodString;
             label: z.ZodString;
+            type: z.ZodOptional<z.ZodEnum<{
+                number: "number";
+                text: "text";
+            }>>;
             align: z.ZodOptional<z.ZodEnum<{
                 start: "start";
                 end: "end";
@@ -12710,7 +12729,7 @@ export const namedSchemas: {
         rows: z.ZodArray<z.ZodObject<{
             label: z.ZodString;
             url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-            cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+            cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
                 value: z.ZodNullable<z.ZodNumber>;
                 tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -13415,6 +13434,7 @@ export const Page: z.ZodObject<{
                 }, z.core.$loose>>;
             }, z.core.$loose>>>;
             stacked: z.ZodOptional<z.ZodBoolean>;
+            wrap: z.ZodOptional<z.ZodBoolean>;
             rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 resource: z.ZodString;
                 label: z.ZodString;
@@ -14459,6 +14479,7 @@ export const Resource: z.ZodObject<{
                     }, z.core.$loose>>;
                 }, z.core.$loose>>>;
                 stacked: z.ZodOptional<z.ZodBoolean>;
+                wrap: z.ZodOptional<z.ZodBoolean>;
                 rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     resource: z.ZodString;
                     label: z.ZodString;
@@ -14758,6 +14779,7 @@ export const ResourceSummary: z.ZodObject<{
                 }, z.core.$loose>>;
             }, z.core.$loose>>>;
             stacked: z.ZodOptional<z.ZodBoolean>;
+            wrap: z.ZodOptional<z.ZodBoolean>;
             rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 resource: z.ZodString;
                 label: z.ZodString;
@@ -15632,7 +15654,7 @@ export const SummaryPeriod: z.ZodObject<{
 export type SummaryPeriod = z.infer<typeof SummaryPeriod>;
 
 // @public (undocumented)
-export const TableWidgetCell: z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+export const TableWidgetCell: z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
     value: z.ZodNullable<z.ZodNumber>;
     tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -15840,6 +15862,10 @@ export type TableWidgetCell = z.infer<typeof TableWidgetCell>;
 export const TableWidgetColumn: z.ZodObject<{
     key: z.ZodString;
     label: z.ZodString;
+    type: z.ZodOptional<z.ZodEnum<{
+        number: "number";
+        text: "text";
+    }>>;
     align: z.ZodOptional<z.ZodEnum<{
         start: "start";
         end: "end";
@@ -16049,6 +16075,10 @@ export const TableWidgetData: z.ZodObject<{
     columns: z.ZodArray<z.ZodObject<{
         key: z.ZodString;
         label: z.ZodString;
+        type: z.ZodOptional<z.ZodEnum<{
+            number: "number";
+            text: "text";
+        }>>;
         align: z.ZodOptional<z.ZodEnum<{
             start: "start";
             end: "end";
@@ -16252,7 +16282,7 @@ export const TableWidgetData: z.ZodObject<{
     rows: z.ZodArray<z.ZodObject<{
         label: z.ZodString;
         url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-        cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+        cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
             value: z.ZodNullable<z.ZodNumber>;
             tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -16668,7 +16698,7 @@ export type TableWidgetData = z.infer<typeof TableWidgetData>;
 export const TableWidgetRow: z.ZodObject<{
     label: z.ZodString;
     url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-    cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+    cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
         value: z.ZodNullable<z.ZodNumber>;
         tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -17429,6 +17459,7 @@ export const Widget: z.ZodObject<{
             }, z.core.$loose>>;
         }, z.core.$loose>>>;
         stacked: z.ZodOptional<z.ZodBoolean>;
+        wrap: z.ZodOptional<z.ZodBoolean>;
         rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
             resource: z.ZodString;
             label: z.ZodString;
@@ -17492,6 +17523,9 @@ export const WIDGET_SOURCES_MAX = 5;
 
 // @public
 export const WIDGET_TABLE_ALIGNS: readonly ["start", "end"];
+
+// @public
+export const WIDGET_TABLE_COLUMN_TYPES: readonly ["number", "text"];
 
 // @public
 export const WIDGET_TABLE_MAX_COLUMNS = 6;
@@ -18226,7 +18260,7 @@ export const widgetDataSchemas: {
         }, z.core.$loose>>>;
     }, z.core.$loose>;
     readonly metric: z.ZodObject<{
-        value: z.ZodNumber;
+        value: z.ZodNullable<z.ZodNumber>;
         previous: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -18449,6 +18483,10 @@ export const widgetDataSchemas: {
         columns: z.ZodArray<z.ZodObject<{
             key: z.ZodString;
             label: z.ZodString;
+            type: z.ZodOptional<z.ZodEnum<{
+                number: "number";
+                text: "text";
+            }>>;
             align: z.ZodOptional<z.ZodEnum<{
                 start: "start";
                 end: "end";
@@ -18652,7 +18690,7 @@ export const widgetDataSchemas: {
         rows: z.ZodArray<z.ZodObject<{
             label: z.ZodString;
             url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-            cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodObject<{
+            cells: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull, z.ZodString, z.ZodObject<{
                 value: z.ZodNullable<z.ZodNumber>;
                 tone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 help: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -19559,6 +19597,7 @@ export const WidgetSettings: z.ZodObject<{
         }, z.core.$loose>>;
     }, z.core.$loose>>>;
     stacked: z.ZodOptional<z.ZodBoolean>;
+    wrap: z.ZodOptional<z.ZodBoolean>;
     rows: z.ZodOptional<z.ZodArray<z.ZodObject<{
         resource: z.ZodString;
         label: z.ZodString;
@@ -19603,6 +19642,9 @@ export interface WidgetSourceAlert {
     query: ListQuery;
     tone: string;
 }
+
+// @public (undocumented)
+export type WidgetTableColumnType = (typeof WIDGET_TABLE_COLUMN_TYPES)[number];
 
 // (No @packageDocumentation comment for this package)
 

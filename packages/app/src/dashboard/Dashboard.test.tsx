@@ -18,6 +18,8 @@ import {
     DASHBOARD_ITEMS,
     DASHBOARD_WIDGETS,
     PERIOD_DATA,
+    TEXT_DATA,
+    TEXT_WIDGETS,
     createDashboardDefinition,
     createPeriodDefinition,
 } from '../__fixtures__/dashboard';
@@ -695,6 +697,74 @@ describe('Dashboard', () => {
             );
             expect(within(table).getByText('1 refused')).toHaveClass('panneau-tone-danger');
             expect(within(table).getAllByText('+100%')[0]).toHaveClass('panneau-tone-success');
+        });
+
+        it('wraps the descriptions of a list with `wrap`, and opens links to other sites in a new tab', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            // Whole on as many lines as it takes, or one line (their heights: the story)
+            const wrapped = await widget('definitions').findByText(/^The readers who came back/);
+            const cut = await widget('notes').findByText(/^The readers who came back/);
+            expect(wrapped).toHaveAttribute('data-lines', 'all');
+            expect(cut).toHaveAttribute('data-lines', '1');
+            expect(widget('definitions').getByRole('link', { name: 'Sources' })).toHaveAttribute(
+                'target',
+                '_blank',
+            );
+            const local = widget('notes').getByRole('link', { name: 'Loyal readers' });
+            expect(local).toHaveAttribute('href', '/panneau/resources/entries');
+            expect(local).not.toHaveAttribute('target');
+        });
+
+        it('writes the cells of a column of text as they are, aligned to the start', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            const table = await widget('contracts').findByRole('table', { name: 'Contracts' });
+            expect(
+                within(table)
+                    .getAllByRole('row')
+                    .map((row) =>
+                        [...row.querySelectorAll(':scope > td, :scope > th[scope="col"]')].map(
+                            (cell) => cell.textContent,
+                        ),
+                    ),
+            ).toEqual([
+                ['', 'Contract', 'Amount', 'Note'],
+                ['C-2026-0042', 'CA$12,500.00', ''],
+                // `null` is a dash, as for a number; a missing or empty text is nothing
+                ['—', '—', ''],
+            ]);
+            expect(within(table).getByText('C-2026-0042').closest('td')).toHaveAttribute(
+                'data-align',
+                'start',
+            );
+            expect(within(table).getByRole('columnheader', { name: 'Contract' })).toHaveAttribute(
+                'data-align',
+                'start',
+            );
+        });
+
+        it('draws a metric without a value as no data, with its help, and a real 0 as 0', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition(TEXT_WIDGETS),
+                widgets: TEXT_DATA,
+            });
+            const revenue = await widget('revenue').findByText('No data');
+            const card = revenue.closest('[data-widget]');
+            expect(card).toHaveTextContent('Revenue—No dataReported at the end of the month');
+            // Neutral, even with a tone in its data
+            expect(card?.querySelector('.panneau-stat')?.className).not.toMatch(/panneau-tone-/);
+            // No change, trend, target or parts of a number that isn't there
+            expect(widget('revenue').queryByRole('img')).toBeNull();
+            expect(widget('revenue').queryByRole('meter')).toBeNull();
+            expect(widget('revenue').queryByRole('list')).toBeNull();
+            expect(widget('revenue').queryByText(/from the previous/)).toBeNull();
+            expect(await widget('refunds').findByText('0')).toBeInTheDocument();
+            expect(widget('refunds').queryByText('No data')).toBeNull();
         });
 
         it('draws the data of their own, in the format of the widget, and hides empty widgets', async () => {

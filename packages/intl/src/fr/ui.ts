@@ -31,6 +31,7 @@ export const uiFr: Record<string, string> = {
     'panneau.ui.chartDate': 'Date',
     'panneau.ui.statChangeUp': 'En hausse',
     'panneau.ui.statChangeDown': 'En baisse',
+    'panneau.ui.statNoValue': 'Aucune donnée',
     'panneau.ui.avatarStatus': '{name} ({status})',
     'panneau.ui.avatarMore': '+{count, number}',
     'panneau.ui.avatarOthers': '{count, plural, one {# autre} other {# autres}}',

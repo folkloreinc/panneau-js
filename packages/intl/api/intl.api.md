@@ -1349,6 +1349,7 @@ export const uiMessages: {
     chartDate: PanneauMessage<Record<never, never>>;
     statChangeUp: PanneauMessage<Record<never, never>>;
     statChangeDown: PanneauMessage<Record<never, never>>;
+    statNoValue: PanneauMessage<Record<never, never>>;
     avatarStatus: PanneauMessage<    {
     name: string;
     status: string;
