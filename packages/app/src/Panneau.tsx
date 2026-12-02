@@ -18,7 +18,7 @@ import {
     isApiError,
 } from '@panneau/data';
 import { createLaravelAdapter } from '@panneau/data/laravel';
-import { DataAdapterProvider, queryKeys } from '@panneau/data/query';
+import { DataAdapterProvider, definitionQueryOptions, queryKeys } from '@panneau/data/query';
 import { FieldsProvider, type MapsConfig, createEmbedSource } from '@panneau/fields';
 import { appMessages } from '@panneau/intl';
 import {
@@ -208,10 +208,8 @@ function Content({
     }
     const scoped = bound.key === contextKey ? bound.adapter : adapter;
     const definitionQuery = useQuery({
-        // `definitionQueryOptions()`, with the values of the context in the key
-        queryKey: [...queryKeys.definition(), contextKey],
-        queryFn: ({ signal }) => scoped.getDefinition({ signal }),
-        staleTime: Infinity,
+        // The query of `useDefinition()` below, keyed by the values of the context (#563)
+        ...definitionQueryOptions(scoped, contextKey),
         initialData: isBuiltFor(inlined, url.values) ? inlined : undefined,
         enabled: status === 'active' && authPage === null,
     });
@@ -259,7 +257,7 @@ function Content({
     }, [switched, refusedPath]);
     // The backend chose values the path hasn't: the path gets them, in place.
     const putChosenValues = useEffectEvent(() => {
-        queryClient.setQueryData([...queryKeys.definition(), appliedKey], definition);
+        queryClient.setQueryData(queryKeys.definition(appliedKey), definition);
         const rest = window.location.pathname.slice(url.basePath.length);
         navigate(
             `${normalizeBase(config.basePath)}${contextPath(applied, names)}${rest}${window.location.search}${window.location.hash}`,
@@ -534,7 +532,7 @@ function Content({
                 <ShellSkeleton navigation={definition.theme?.navigation} logo={definition.logo} />
             ) : (
                 <PanneauProvider plugins={plugins} definition={definition} router={router}>
-                    <DataAdapterProvider adapter={scoped}>
+                    <DataAdapterProvider adapter={scoped} context={contextKey}>
                         <CurrentContextProvider value={currentContext}>
                             {/* What `embed`, `location` and `relation` fields need, on every page:
                                 forms, the filters of lists, details (#292) */}

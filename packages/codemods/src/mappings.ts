@@ -474,7 +474,7 @@ export const REPLACEMENTS: Readonly<Record<string, Readonly<Record<string, strin
         usePanneauResource:
             '`useResource(id)` of `@panneau/core` gives `{ resource, form, list }`: the fields of the resource are `resource.fields`, fields of the protocol',
         usePanneauResources:
-            '`useDefinition()` of `@panneau/data/query` gives the definition, with its `resources`',
+            'in the app, `usePanneau().definition` of `@panneau/core` gives the definition, with its `resources`; outside it, `useDefinition()` of `@panneau/data/query` loads it',
         useResource:
             'a field of Panneau 5 gets its values from its props: `useResource(id)` of `@panneau/core` resolves a resource of the definition',
         useUrlGenerator:
