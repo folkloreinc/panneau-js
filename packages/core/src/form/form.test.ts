@@ -70,15 +70,15 @@ describe('createForm', () => {
         expect(form.getState().errors).toEqual({});
 
         form.blur('title');
-        expect(form.getState().errors).toEqual({ 'title.fr': ['This field is required.'] });
+        expect(form.getState().errors).toEqual({ 'title.fr': ['required'] });
         expect(form.getErrors('title')).toEqual([]);
-        expect(form.getErrors('title', { nested: true })).toEqual(['This field is required.']);
+        expect(form.getErrors('title', { nested: true })).toEqual(['required']);
 
         expect(await form.submit()).toEqual({
             status: 'invalid',
             errors: {
-                'title.fr': ['This field is required.'],
-                'seo.description': ['This value must be at most 10.'],
+                'title.fr': ['required'],
+                'seo.description': ['max'],
             },
         });
         expect(onSubmit).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe('createForm', () => {
         form.setValue('status', 'published');
         expect(form.isVisible(publishedAt ?? {})).toBe(true);
         expect(form.validate()).toBe(false);
-        expect(form.getState().errors).toEqual({ published_at: ['This field is required.'] });
+        expect(form.getState().errors).toEqual({ published_at: ['required'] });
 
         expect(form.isVisible({ visibleWhen: { field: 'description', filled: true } }, 'seo')).toBe(
             true,
@@ -239,6 +239,66 @@ describe('createForm', () => {
         expect(form.getState().errors).toEqual({ slug: ['This slug is taken.'] });
         form.setServerErrors({});
         expect(form.getState().errors).toEqual({});
+    });
+
+    describe('moveErrors', () => {
+        const blockFields: FormOptions['fields'] = [
+            { name: 'blocks', type: 'repeater', fields: [{ name: 'title', type: 'text' }] },
+        ];
+
+        it('drops the errors of a removed item and moves those of the next ones', () => {
+            const form = createForm({
+                fields: blockFields,
+                values: { blocks: [{ title: '' }, { title: '' }] },
+                version: '1',
+            });
+            form.subscribe(() => undefined);
+            form.setServerErrors({
+                'blocks.0.title': ['First is wrong.'],
+                'blocks.1.title': ['Second is wrong.'],
+            });
+            form.blur('blocks.1.title');
+
+            form.moveErrors('blocks', [null, 0]);
+            form.setValue('blocks', [{ title: '' }]);
+
+            expect(form.getState().errors).toEqual({ 'blocks.0.title': ['Second is wrong.'] });
+            expect([...form.getState().touched]).toEqual(['blocks.0.title']);
+        });
+
+        it('moves the errors of an item with it', () => {
+            const form = createForm({
+                fields: blockFields,
+                values: { blocks: [{ title: 'Filled' }, { title: '' }] },
+                version: '1',
+            });
+            form.setServerErrors({ 'blocks.1.title': ['Not found.'] });
+
+            form.moveErrors('blocks', [1, 0]);
+            form.setValue('blocks', [{ title: '' }, { title: 'Filled' }]);
+
+            expect(form.getState().errors).toEqual({ 'blocks.0.title': ['Not found.'] });
+            // It still goes away when its value changes
+            form.setValue('blocks.0.title', 'Typed');
+            expect(form.getState().errors).toEqual({});
+        });
+
+        it('makes room for an added item, and keeps errors outside the list', () => {
+            const form = createForm({
+                fields: blockFields,
+                values: { slug: 'taken', blocks: [{ title: 'A' }, { title: 'B' }] },
+                version: '1',
+            });
+            form.setServerErrors({ slug: ['Taken.'], 'blocks.1.title': ['Wrong.'] });
+
+            form.moveErrors('blocks', [0, 2]);
+            form.setValue('blocks', [{ title: 'A' }, { title: '' }, { title: 'B' }]);
+
+            expect(form.getState().errors).toEqual({
+                slug: ['Taken.'],
+                'blocks.2.title': ['Wrong.'],
+            });
+        });
     });
 
     it('goes into the conflict status on a 412, then reloads the current item', async () => {

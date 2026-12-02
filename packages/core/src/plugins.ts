@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
 import type { DefinitionTheme, Theme } from '@panneau/protocol';
-import { mergeThemes } from '@panneau/protocol/runtime';
+import { getLanguage, mergeThemes } from '@panneau/protocol/runtime';
 
 import type { CommandSource } from './commands';
 import type { PageProps } from './page';
@@ -11,15 +11,6 @@ import type { WidgetProps } from './widget';
 
 /** A theme of `@panneau/ui`, as plain data: what plugins register (decision 0024). */
 export type { Theme };
-
-/**
- * A component provided by a plugin, untyped.
- *
- * @deprecated The entries of each kind are typed by `PluginKinds` (decision 0097): use
- * `PluginKinds[kind]`.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above
-export type PluginComponent = ComponentType<any>;
 
 /**
  * The kinds of entries a plugin can give, and the type of their entries (decision 0097). Each
@@ -114,13 +105,6 @@ const KNOWN_KINDS = [
     'panels',
     'previews',
 ];
-
-/**
- * The kinds of components a plugin can provide.
- *
- * @deprecated Use `PluginKind`.
- */
-export type PluginComponentKind = PluginKind;
 
 /**
  * Everything the plugins provide, merged. A later plugin overrides an earlier one. Read the
@@ -312,7 +296,7 @@ export function resolveEntry<Kind extends PluginKind>(
  * regional locale (`fr-CA`) falls back to its language (`fr`) for missing messages.
  */
 export async function loadMessages(registry: PluginRegistry, locale: string): Promise<Messages> {
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     const loaders = [
         ...(language !== locale ? (registry.locales.get(language) ?? []) : []),
         ...(registry.locales.get(locale) ?? []),

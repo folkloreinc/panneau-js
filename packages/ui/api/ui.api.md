@@ -967,12 +967,19 @@ export interface LineChartProps {
     isInteractive?: boolean | undefined;
     label: string;
     points?: LineChartPoint[] | undefined;
-    // Warning: (ae-forgotten-export) The symbol "LineChartSeries" needs to be exported by the entry point index.d.ts
     series?: LineChartSeries[] | undefined;
     showAxis?: boolean | undefined;
     showLast?: boolean | undefined;
     showMax?: boolean | undefined;
     stacked?: boolean | undefined;
+}
+
+// @public
+export interface LineChartSeries {
+    color?: number | undefined;
+    label: string;
+    points: LineChartPoint[];
+    tone?: Tone | undefined;
 }
 
 // @public

@@ -11,13 +11,9 @@ import { ReactNode } from 'react';
 // @public
 export function LocalizedField<V>(input: LocalizedFieldProps<V>): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function LocalizedFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface LocalizedFieldProps<V> extends FieldProps<LocalizedValue<V>> {
     children: (props: LocalizedInputProps<V>) => ReactNode;
@@ -28,6 +24,7 @@ export interface LocalizedFieldProps<V> extends FieldProps<LocalizedValue<V>> {
     locales: readonly string[];
     // (undocumented)
     onLocaleChange?: (locale: string) => void;
+    requiredLocales?: readonly string[];
 }
 
 // @public

@@ -26,8 +26,6 @@ export interface MultipleRelationFieldProps extends RelationFieldBaseProps {
 // @public
 export function RelationField(props: RelationFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' | 'onChange'> {
     compact?: boolean;
@@ -40,8 +38,6 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
     source?: RelationSource | null;
 }
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function RelationFieldEntry(props: FieldEntryProps): JSX.Element;
 
@@ -112,6 +108,17 @@ export interface RelationSearchPage {
 }
 
 // @public
+export interface RelationSearchResults {
+    hasMore: boolean;
+    isLoading: boolean;
+    isLoadingMore: boolean;
+    // (undocumented)
+    items: RelationReference[];
+    loadMore: () => void;
+    total: number | null;
+}
+
+// @public
 export interface RelationSource {
     canCreate?(resource: string): boolean;
     canEdit?(resource: string, id: string): boolean;
@@ -167,8 +174,6 @@ export interface SingleRelationFieldProps extends RelationFieldBaseProps {
 // @public
 export function useRelationReferences(source: RelationSource | null, resource: string, references: readonly RelationReference[], input?: RelationReferencesOptions): RelationReference[];
 
-// Warning: (ae-forgotten-export) The symbol "RelationSearchResults" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function useRelationSearch(source: RelationSource | null, resource: string, query: string, input?: {
     enabled?: boolean;

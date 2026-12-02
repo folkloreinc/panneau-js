@@ -150,6 +150,7 @@ export interface Form {
         visibleWhen?: Condition | undefined;
     }, parentPath?: string): boolean;
     readonly mode: FormMode;
+    moveErrors(base: string, mapping: readonly (number | null)[]): void;
     refresh(item: Item): void;
     reset(values?: Values, version?: string | null): void;
     resolveConflict(choice: 'reload' | 'overwrite'): Promise<SubmitResult | null>;
@@ -163,9 +164,6 @@ export interface Form {
     subscribe(listener: () => void): () => void;
     validate(): boolean;
 }
-
-// @public
-export function formatRuleFailure(failure: RuleFailure): string;
 
 // @public (undocumented)
 export interface FormConflict {
@@ -475,12 +473,6 @@ export function partitionByAction(action: Action, items: readonly Item[]): {
     skipped: Item[];
 };
 
-// @public @deprecated
-export type PluginComponent = ComponentType<any>;
-
-// @public @deprecated
-export type PluginComponentKind = PluginKind;
-
 // @public
 export type PluginEntries = {
     readonly [Kind in PluginKind]?: Readonly<Record<string, PluginKinds[Kind]>>;
@@ -629,19 +621,6 @@ export interface Router {
         replace?: boolean;
     }): void;
     subscribe(listener: () => void): () => void;
-}
-
-// @public
-export const ruleMessages: Readonly<Record<string, (values: RuleMessageValues) => string>>;
-
-// @public
-export interface RuleMessageValues {
-    // (undocumented)
-    providers?: readonly string[];
-    // (undocumented)
-    ratios?: readonly string[];
-    // (undocumented)
-    value?: number | string;
 }
 
 // @public

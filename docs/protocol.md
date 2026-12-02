@@ -216,7 +216,7 @@ The protocol is the only contract between a Panneau frontend and its backend. It
 
 - **`file` values** are files that belong to the item, outside the media library: an attachment, a PDF, a CSV ([0025](decisions/0025-presigned-uploads.md)).
     - In items, a value is a stored file, `{ "name": "terms.pdf", "url": "https://…", "mime": "application/pdf", "size": 52000 }`, or `null`. With `multiple`, it is a list of them.
-    - In requests, the client sends `{ "upload": "upl_…" }` for a file uploaded directly to storage, the stored file it received to keep it, or `null` to remove it. Without direct uploads, it sends the file itself, in `multipart/form-data`.
+    - In requests, the client sends `{ "upload": "upl_…" }` for a file uploaded directly to storage, the stored file it received to keep it, or `null` to remove it. Without direct uploads, it sends the file itself, in `multipart/form-data` ([encoding](#uploads)).
     - `accept` and `maxSize` are checked on the file the backend receives. The client can also send the `name`, `mime` and `size` of an upload next to its `upload`, so that it checks them first.
 - **`richtext` values** are HTML ([0007](decisions/0007-rich-text.md)), or `null` when empty. A client keeps the HTML it received until the content is edited: content written by another editor (CKEditor) saves unchanged. Its `settings` (`RichTextSettings`, which `validateDefinition()` checks) set what users can add, not what a value may hold: elements and attributes that the toolbar doesn't offer are kept ([0035](decisions/0035-rich-text-kept-html.md)).
 
@@ -364,6 +364,9 @@ The protocol is the only contract between a Panneau frontend and its backend. It
 | `providers`         | `embed` values: their `provider`        |
 
 - **`required`** fails on `null`, an empty or blank string, and an empty array or object. A file chosen in the browser (`File`), to send in `multipart/form-data`, is filled; `accept` and `maxSize` read its type and size.
+- **`required` with `locales`** requires a `localized` field in those locales only: `{ "rule": "required", "locales": ["fr"] }` requires French, and leaves the other locales optional (`requiredLocales()` of laravel-panneau). Without `locales`, every locale is required.
+    - Clients check, mark as required and mark as missing on the language switch the named locales only, among the form's locales. `getRequiredLocales(rule)` of `@panneau/protocol/runtime` gives them, and `isRequired(field, locale)` of `@panneau/fields` tells whether a field is required in a locale.
+    - A backend requires the value in each named locale, and accepts the others empty. On a field that isn't localized, `locales` has no effect.
 - **`postalCode`** refuses a postal code that doesn't normalize to the format of its country: Canada (`H2X 1Y4`) and the United States (`12345`, `12345-6789`) for now; others pass ([0054](decisions/0054-addresses.md)). Its `value` is the country, a code (`"CA"`) or another field of the form (`{ "field": "country" }`). The `address` type implies it on its postal code, with its own country.
 - **`mode`** limits a rule to one mode of the form: `create` (the item is created) or `update` (it is updated). Without it, a rule applies in both.
 
@@ -592,7 +595,7 @@ A page whose component is the built-in `dashboard` is a dashboard: its `widgets`
     - `settings.format`: options of `Intl.NumberFormat` (`style`: `decimal`, `percent`, `currency` with `currency`, `unit` with `unit`; `currencyDisplay`, `unitDisplay`, `minimumFractionDigits`, `maximumFractionDigits`, `notation`, `signDisplay`), over the `format` of the data, key by key. `{ "style": "unit", "unit": "megabyte" }` writes `1,530.3 MB`. Without a format, a sum of `money` on a resource is written in its currency;
     - `settings.goodWhen` (`up` or `down`), on a `metric` or a `table`: a change that way is `success`, the other way `danger`; neutral without it;
     - `settings.hideEmpty: true` hides a widget whose data has nothing to show, as a `403` does: a value of 0 (a `metric` at 0 that was 0, or without a value), points all at 0, no items, no rows (`isWidgetDataEmpty()`).
-- **How texts are drawn** ([decisions/0117](decisions/0117-text-and-no-data-in-widgets.md)): `settings.wrap: true`, on a `list`, shows the whole description of each item, wrapped, instead of one line cut with an ellipsis. An item whose `url` is on another origin opens in a new tab.
+- **How texts are drawn** ([decisions/0119](decisions/0119-text-and-no-data-in-widgets.md)): `settings.wrap: true`, on a `list`, shows the whole description of each item, wrapped, instead of one line cut with an ellipsis. An item whose `url` is on another origin opens in a new tab.
 - **Data.** The other widgets get theirs from `GET /dashboard/widgets/{widget}?page={page}`, in the shape of their type, as is. `page` is the id of their page in `pages`: without it, it means `home`, and the widgets of the home page are asked for without it. Texts are translated by the backend:
 
 | Type        | Data                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -881,7 +884,7 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 ```
 
 - **Query selection.** The backend applies the same scoping, filters and search as the list endpoint.
-- **Files.** Parameters that include files (import) use `multipart/form-data`, with `values[...]` keys.
+- **Files.** Parameters that include files (import) use `multipart/form-data`, with `values[...]` keys, encoded as in [uploads](#uploads): `values[file]`, `values[columns][0]`, `values[header]=1`.
 - **Validation.** Invalid values return `422`, with `errors` keyed by paths inside `values`.
 
 **Response.** `200` with an action result:
@@ -1023,6 +1026,8 @@ Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/probl
 - **Signing:** the first request of a file (`CreateMultipartUpload`, or `PutObject` for a small file) creates the upload and its key. Later requests (`UploadPart`, `ListParts`, `CompleteMultipartUpload`, `AbortMultipartUpload`) are signed only for a key of the same user's open uploads, and get `404` otherwise. `headers` lists the headers a URL was signed with.
 - **Completion** checks that the object exists, and gives the upload. Its optional `name` names the file, since the key the backend chose doesn't keep it.
 - **Without direct uploads**, requests with files are sent in `multipart/form-data`. A backend whose stack only parses a multipart body for `POST` (PHP below 8.4) can ask the client to send a multipart `PATCH`, `PUT` or `DELETE` as `POST` with the method in a form field: the `multipartMethodOverride` option of the REST adapter, on in its Laravel preset (`_method`).
+    - **Encoding.** The body has the same structure as its JSON, in bracket keys that PHP decodes back to it. Objects use their keys and arrays their indexes, also for lists of plain values: `blocks[0][type]=text&blocks[0][title][fr]=Été&authors[1][id]=12&values[columns][0]=title`. A file is a file part at its place: `gallery[0][image]`. An empty array or object, and `null`, are sent as an empty string, which Laravel turns into `null` (`ConvertEmptyStringsToNull`).
+    - **Values arrive as strings.** A number is sent as its string (`1500`, `0.5`), and a boolean as `1` or `0`. A backend accepts numeric and boolean strings in a multipart request wherever it takes a number or a boolean: the `amount` of a `money` value, the `allDay` of a `daterange` value…
 - **`uploads.endpoint`** moves the two routes elsewhere, for a backend whose upload routes are not under its API.
 
 ### Media

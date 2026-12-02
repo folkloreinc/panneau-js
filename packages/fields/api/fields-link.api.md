@@ -32,13 +32,9 @@ export function isLink(value: unknown): value is LinkValue;
 // @public
 export function LinkField(input: LinkFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function LinkFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface LinkFieldProps extends FieldProps<LinkValue> {
     labelMode?: LinkLabelMode;

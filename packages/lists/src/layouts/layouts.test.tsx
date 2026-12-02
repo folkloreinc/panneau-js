@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createList, createMemoryRouter } from '@panneau/core';
 import type { Field } from '@panneau/protocol';
+import { getImageUrl } from '@panneau/protocol/runtime';
 
 import { List } from '../List';
 import { ListView } from '../ListView';
 import { columns, pages, publish } from '../__fixtures__/pages';
 import { renderList } from '../__fixtures__/render';
-import { getImageUrl } from '../images';
 import type { ListItem } from '../types';
 import { INTENT_DELAY } from './ItemTitle';
 

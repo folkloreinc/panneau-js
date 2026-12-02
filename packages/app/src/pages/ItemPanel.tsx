@@ -4,9 +4,14 @@ import { type ResolvedResource, getItemActions, getVisibleFields } from '@pannea
 import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useResourceItem } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl';
-import { ItemDetails, type ItemDetailsColumn, getImageUrl } from '@panneau/lists';
+import { ItemDetails, type ItemDetailsColumn } from '@panneau/lists';
 import type { Field, Item, RouteReference } from '@panneau/protocol';
-import { ITEM_TYPE_KEY, getFieldLabel, getTypeFields } from '@panneau/protocol/runtime';
+import {
+    ITEM_TYPE_KEY,
+    getFieldLabel,
+    getImageUrl,
+    getTypeFields,
+} from '@panneau/protocol/runtime';
 import {
     Alert,
     Aside,

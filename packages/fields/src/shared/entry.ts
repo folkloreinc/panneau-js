@@ -1,5 +1,5 @@
 import type { Field, Rule } from '@panneau/protocol';
-import { getFieldLabel } from '@panneau/protocol/runtime';
+import { getFieldLabel, getRequiredLocales } from '@panneau/protocol/runtime';
 
 import type { FieldEntryProps, FieldProps } from './types';
 
@@ -22,9 +22,18 @@ export function getRuleNumber(field: Field, rule: 'min' | 'max'): number | undef
         : undefined;
 }
 
-/** Whether a field has the `required` rule. */
-export function isRequired(field: Field): boolean {
-    return findRule(field, 'required') !== undefined;
+/**
+ * Whether a field has the `required` rule. With a locale, whether the field is required in that
+ * locale: a rule that names its locales (`{ "rule": "required", "locales": ["fr"] }`) requires
+ * those only.
+ */
+export function isRequired(field: Field, locale?: string): boolean {
+    const rule = findRule(field, 'required');
+    if (rule === undefined) {
+        return false;
+    }
+    const locales = getRequiredLocales(rule);
+    return locale === undefined || locales === undefined || locales.includes(locale);
 }
 
 /** A setting of a field (`settings.<name>`), when it has the expected type. */
@@ -54,7 +63,8 @@ export function getFieldProps(
         ...(props.hideLabel === true ? { 'aria-label': label } : { label }),
         description: field.help,
         ...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {}),
-        required: isRequired(field),
+        // The input of a locale is required when the field requires that locale
+        required: isRequired(field, props.locale),
         // A field the user can't edit is read-only (`abilities.update: false`, decision 0046)
         readOnly:
             props.readOnly === true || field.readOnly === true || field.abilities?.update === false,

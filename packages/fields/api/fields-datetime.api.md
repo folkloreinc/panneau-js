@@ -11,13 +11,9 @@ import type { ReactNode } from 'react';
 // @public
 export function DateTimeField(input: DateTimeFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function DateTimeFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface DateTimeFieldProps extends FieldProps<string> {
     // (undocumented)

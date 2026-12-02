@@ -11,13 +11,9 @@ import type { ReactNode } from 'react';
 // @public
 export function TextAreaField(input: TextAreaFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function TextAreaFieldEntry(props: FieldEntryProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface TextAreaFieldProps extends FieldProps<string> {
     maxLength?: number;

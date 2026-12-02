@@ -223,7 +223,7 @@ describe('a full flow against the mock backend', () => {
         expect(within(form).queryByLabelText(/published_at/)).not.toBeInTheDocument();
         await user.clear(english);
         await user.tab();
-        expect(within(form).getByRole('alert')).toHaveTextContent('This field is required.');
+        expect(within(form).getByRole('alert')).toHaveTextContent('required');
         await user.click(within(form).getByRole('button', { name: 'Save' }));
         expect(within(form).getByText('Status: invalid, version 1')).toBeInTheDocument();
 

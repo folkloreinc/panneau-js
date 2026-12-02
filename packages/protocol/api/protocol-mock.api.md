@@ -6,8 +6,23 @@
 
 import { z } from 'zod';
 
-// Warning: (ae-forgotten-export) The symbol "DefinitionInput" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+export const Connection: z.ZodObject<{
+    id: z.ZodString;
+    type: z.ZodEnum<{
+        client: "client";
+        token: "token";
+    }>;
+    name: z.ZodString;
+    write: z.ZodBoolean;
+    createdAt: z.ZodString;
+    lastUsedAt: z.ZodNullable<z.ZodString>;
+    expiresAt: z.ZodNullable<z.ZodString>;
+}, z.core.$loose>;
+
+// @public (undocumented)
+export type Connection = z.infer<typeof Connection>;
+
 // @public
 export function createExampleDefinition(): DefinitionInput;
 
@@ -27,7 +42,6 @@ export interface MockAuthOptions {
 // @public (undocumented)
 export interface MockBackend {
     fetch: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
-    // Warning: (ae-forgotten-export) The symbol "Item" needs to be exported by the entry point index.d.ts
     items: (resource: string) => Item[];
 }
 
@@ -36,13 +50,11 @@ export interface MockBackendOptions {
     auth?: MockAuthOptions;
     context?: MockContextOptions;
     definition: DefinitionInput;
-    // Warning: (ae-forgotten-export) The symbol "EmbedValue" needs to be exported by the entry point index.d.ts
     embed?: (url: string) => EmbedValue | null;
     inUse?: (context: {
         resource: string;
         item: Item;
     }) => boolean;
-    // Warning: (ae-forgotten-export) The symbol "Values" needs to be exported by the entry point index.d.ts
     items?: Record<string, Values[]>;
     previewUrl?: (context: {
         resource: string;
@@ -53,8 +65,6 @@ export interface MockBackendOptions {
 
 // @public
 export interface MockContextOptions {
-    // Warning: (ae-forgotten-export) The symbol "ContextValues" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-forgotten-export) The symbol "ContextOption" needs to be exported by the entry point index.d.ts
     options?: (name: string, before: ContextValues) => ContextOption[];
     scope?: (resource: string, item: Item, values: ContextValues) => boolean;
 }
@@ -101,16 +111,13 @@ export interface MockWidgetContext {
     context: ContextValues;
     items: (resource: string) => Item[];
     page: string | null;
-    // Warning: (ae-forgotten-export) The symbol "WidgetPeriod" needs to be exported by the entry point index.d.ts
     period: WidgetPeriod | null;
-    // Warning: (ae-forgotten-export) The symbol "WidgetListQuery" needs to be exported by the entry point index.d.ts
     query: WidgetListQuery;
     resource: string | null;
 }
 
-// Warnings were encountered during analysis:
-//
-// src/mock/auth.ts:40:35 - (ae-forgotten-export) The symbol "Connection" needs to be exported by the entry point index.d.ts
+// @public
+export type Values = Record<string, unknown>;
 
 // (No @packageDocumentation comment for this package)
 

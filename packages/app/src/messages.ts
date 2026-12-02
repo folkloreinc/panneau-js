@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { type Messages, type PluginRegistry, loadMessages } from '@panneau/core';
 import { getLoadedPanneauMessages, loadPanneauMessages } from '@panneau/intl';
+import { getLanguage } from '@panneau/protocol/runtime';
 
 const NONE: Messages = {};
 
@@ -13,7 +14,7 @@ const NONE: Messages = {};
  * their default messages.
  */
 export function usePluginMessages(registry: PluginRegistry, locale: string): Messages | undefined {
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     // Panneau's messages: `undefined` while they have to load, none in English
     const panneau = getLoadedPanneauMessages(locale);
     const translated =

@@ -462,7 +462,7 @@ export const CombinedData: Story = {
 };
 
 /**
- * Text and no data (decision 0117): a list whose descriptions wrap, with a link to another site in
+ * Text and no data (decision 0119): a list whose descriptions wrap, with a link to another site in
  * a new tab, a table with columns of text, a metric without data, and one at a real 0.
  */
 export const TextAndNoData: Story = {

@@ -1,5 +1,5 @@
-import type { Field } from '@panneau/protocol';
-import { getNestedShape } from '@panneau/protocol/runtime';
+import { getNestedShape } from './compound';
+import type { Field } from './schemas/field';
 
 /** A step from a field to the value at a path: the field, and a locale or an item index. */
 export interface PathStep {
@@ -43,9 +43,4 @@ export function getPathSteps(fields: readonly Field[], path: string): PathStep[]
         candidates = nested(field);
     }
     return steps;
-}
-
-/** The field a path ends on, if the path is known. */
-export function getFieldAtPath(fields: readonly Field[], path: string): Field | undefined {
-    return getPathSteps(fields, path).at(-1)?.field;
 }

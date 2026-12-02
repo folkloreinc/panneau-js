@@ -46,6 +46,14 @@ describe('formatCredit', () => {
         expect(formatCredit({ roles: 'Music' }, 'en')).toBe('Music');
         expect(formatCredit({}, 'en')).toBeNull();
     });
+
+    it('shows a localized role in the language of a regional locale', () => {
+        // `en` comes first: without the fallback to `fr`, `fr-CA` showed it
+        expect(
+            formatCredit({ name: 'Jane Doe', roles: { en: 'Music', fr: 'Musique' } }, 'fr-CA'),
+        ).toBe('Jane Doe (Musique)');
+        expect(formatCredit({ name: { en: 'Jane', fr: '  ' }, roles: '  ' }, 'fr-CA')).toBe('Jane');
+    });
 });
 
 describe('CreditsFieldEntry', () => {

@@ -4,6 +4,7 @@ export {
     RelationField,
     RelationFieldEntry,
     type RelationFieldProps,
+    type RelationSearchResults,
     type SingleRelationFieldProps,
     useRelationSearch,
 } from './RelationField';

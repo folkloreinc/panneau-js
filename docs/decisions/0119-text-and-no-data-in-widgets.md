@@ -1,4 +1,4 @@
-# 0117: Text and no data in the built-in widgets
+# 0119: Text and no data in the built-in widgets
 
 - Status: proposed
 - Date: 2026-12-02

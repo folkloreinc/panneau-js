@@ -6,10 +6,11 @@
 
 import type { ComponentType } from 'react';
 
-// Warning: (ae-forgotten-export) The symbol "NamedIconLoader" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const lucideIconLoader: NamedIconLoader;
+
+// @public
+export type NamedIconLoader = (name: string) => Promise<IconComponent | null>;
 
 // (No @packageDocumentation comment for this package)
 

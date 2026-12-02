@@ -12,8 +12,6 @@ import type { StoredFile } from '@panneau/protocol';
 // @public
 export function FileField(props: FileFieldProps): JSX.Element;
 
-// Warning: (ae-forgotten-export) The symbol "FieldProps" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface FileFieldBaseProps extends Omit<FieldProps<never>, 'value' | 'onChange'> {
     accept?: readonly string[] | null;
@@ -21,8 +19,6 @@ export interface FileFieldBaseProps extends Omit<FieldProps<never>, 'value' | 'o
     uploadSource?: UploadSource | null;
 }
 
-// Warning: (ae-forgotten-export) The symbol "FieldEntryProps" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function FileFieldEntry(props: FieldEntryProps): JSX.Element;
 
