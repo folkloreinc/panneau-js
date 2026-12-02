@@ -15,11 +15,18 @@ const resource = (open: Resource['open']): Resource =>
 const definition: Pick<Definition, 'pages'> = {
     pages: {
         'content-stats': { component: 'dashboard', label: 'Content', params: ['content'] },
+        'secret-stats': {
+            component: 'dashboard',
+            label: 'Secret',
+            params: ['content'],
+            abilities: { view: false },
+        },
         stats: { component: 'dashboard', label: 'Stats' },
     },
 };
 
 const item = { id: '7', abilities: { update: true } };
+const readOnly = { id: '7', abilities: { update: false } };
 
 describe('getItemPath (decisions 0082 and 0118)', () => {
     it('opens the form, or the show route with the query string of the list', () => {
@@ -31,26 +38,32 @@ describe('getItemPath (decisions 0082 and 0118)', () => {
         );
     });
 
-    it('opens a page whose param is the id of the item, with the query string', () => {
+    it('opens a page whose param is the id of the item, with the period of the list only', () => {
         expect(
             getItemPath(
-                resource({ page: 'content-stats' }),
+                resource('page:content-stats'),
                 item,
                 '/panneau/client/4',
-                '?period=30d',
+                '?period=30d&filter%5Bstatus%5D=draft&sort=-title&page=3',
                 definition,
             ),
         ).toBe('/panneau/client/4/pages/content-stats/7?period=30d');
+        expect(
+            getItemPath(resource('page:content-stats'), item, '/panneau', '?q=a', definition),
+        ).toBe('/panneau/pages/content-stats/7');
     });
 
-    it('falls back on the show route without the page, its param, or the definition', () => {
-        expect(getItemPath(resource({ page: 'stats' }), item, '/panneau', '', definition)).toBe(
-            '/panneau/resources/contents/7',
-        );
-        expect(getItemPath(resource({ page: 'gone' }), item, '/panneau', '', definition)).toBe(
-            '/panneau/resources/contents/7',
-        );
-        expect(getItemPath(resource({ page: 'content-stats' }), item, '/panneau')).toBe(
+    it('opens as with `edit` without the page, its param, or the right to view it', () => {
+        for (const open of ['page:stats', 'page:gone', 'page:secret-stats']) {
+            expect(getItemPath(resource(open), item, '/panneau', '?q=a', definition)).toBe(
+                '/panneau/resources/contents/7/edit',
+            );
+            expect(getItemPath(resource(open), readOnly, '/panneau', '?q=a', definition)).toBe(
+                '/panneau/resources/contents/7?q=a',
+            );
+        }
+        // Without the definition
+        expect(getItemPath(resource('page:content-stats'), readOnly, '/panneau')).toBe(
             '/panneau/resources/contents/7',
         );
     });
@@ -58,7 +71,7 @@ describe('getItemPath (decisions 0082 and 0118)', () => {
     it('keeps the details of an item that opens a page in the show action', () => {
         expect(
             getBuiltInLinkPath(
-                resource({ page: 'content-stats' }),
+                resource('page:content-stats'),
                 { id: 'show', kind: 'link' } as never,
                 item,
                 '/panneau',

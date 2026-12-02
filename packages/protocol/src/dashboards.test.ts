@@ -322,6 +322,12 @@ describe('summaries (decision 0084)', () => {
             null,
         );
         expect(readPageParams(new URLSearchParams('params[content]='))).toBe(null);
+        expect(readPageParams(new URLSearchParams(`params[content]=${'1'.repeat(256)}`))).toBe(
+            null,
+        );
+        expect(readPageParams(new URLSearchParams(`params[content]=${'1'.repeat(255)}`))).toEqual({
+            content: '1'.repeat(255),
+        });
         expect(readPageParams(new URLSearchParams('params=4'))).toBe(null);
         expect(readPageParams(new URLSearchParams('page=a&params[a]=1&params[b]=2'))).toEqual({
             a: '1',

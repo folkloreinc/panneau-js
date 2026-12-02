@@ -2449,9 +2449,7 @@ export const Definition: z.ZodObject<{
         open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
             edit: "edit";
             panel: "panel";
-        }>, z.ZodString, z.ZodObject<{
-            page: z.ZodString;
-        }, z.core.$loose>]>>;
+        }>, z.ZodString]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -4471,6 +4469,9 @@ export function getMediaLibraries(definition: MediaLibrariesDefinition | null, f
 
 // @public
 export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'>): NestedShape | null;
+
+// @public
+export function getOpenPage(open: unknown): string | null;
 
 // @public
 export function getPeriodRange(option: OverviewPeriodOption, today?: string | Date): PeriodRange;
@@ -6653,9 +6654,7 @@ export const namedSchemas: {
         open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
             edit: "edit";
             panel: "panel";
-        }>, z.ZodString, z.ZodObject<{
-            page: z.ZodString;
-        }, z.core.$loose>]>>;
+        }>, z.ZodString]>>;
         itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
         fields: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
@@ -8782,9 +8781,7 @@ export const namedSchemas: {
             open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
                 edit: "edit";
                 panel: "panel";
-            }>, z.ZodString, z.ZodObject<{
-                page: z.ZodString;
-            }, z.core.$loose>]>>;
+            }>, z.ZodString]>>;
             itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
             fields: z.ZodArray<z.ZodObject<{
                 name: z.ZodString;
@@ -13109,6 +13106,9 @@ export function nextPeriod(start: string, period: WidgetSeriesPeriod): string;
 // @public
 export function normalizePostalCode(code: string, country?: string | null): string;
 
+// @public
+export const OPEN_PAGE_PREFIX = "page:";
+
 // @public (undocumented)
 const Option_2: z.ZodObject<{
     value: z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean]>;
@@ -13428,6 +13428,9 @@ export const Page: z.ZodObject<{
 // @public (undocumented)
 export type Page = z.infer<typeof Page>;
 
+// @public
+export const PAGE_PARAM_MAX_LENGTH = 255;
+
 // @public (undocumented)
 export const Pagination: z.ZodObject<{
     page: z.ZodNumber;
@@ -13647,9 +13650,7 @@ export const Resource: z.ZodObject<{
     open: z.ZodOptional<z.ZodUnion<readonly [z.ZodEnum<{
         edit: "edit";
         panel: "panel";
-    }>, z.ZodString, z.ZodObject<{
-        page: z.ZodString;
-    }, z.core.$loose>]>>;
+    }>, z.ZodString]>>;
     itemActions: z.ZodOptional<z.ZodArray<z.ZodString>>;
     fields: z.ZodArray<z.ZodObject<{
         name: z.ZodString;

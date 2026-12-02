@@ -1,5 +1,5 @@
 import { parseAggregateGroup, parseAggregateMeasure } from './aggregates';
-import { DASHBOARD_COMPONENT, HOME_PAGE, getSummaryPeriodFilter } from './dashboards';
+import { DASHBOARD_COMPONENT, HOME_PAGE, getOpenPage, getSummaryPeriodFilter } from './dashboards';
 import { ITEM_TYPE_KEY } from './resourceTypes';
 import type {
     DefinitionInput,
@@ -370,21 +370,21 @@ export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
 /** The pages that items open (decision 0118): a page of `pages` with one param, for its id. */
 function checkOpenPages(definition: DefinitionInput, issues: ValidationIssue[]) {
     definition.resources.forEach((resource, index) => {
-        const open = resource.open;
-        if (typeof open !== 'object') {
+        const id = getOpenPage(resource.open);
+        if (id === null) {
             return;
         }
-        const path = `resources.${index}.open.page`;
-        const page = definition.pages?.[open.page];
+        const path = `resources.${index}.open`;
+        const page = definition.pages?.[id];
         if (page === undefined) {
-            issues.push({ path, message: `No page \`${open.page}\`.` });
+            issues.push({ path, message: `No page \`${id}\`.` });
             return;
         }
         const count = (page.params ?? []).length;
         if (count !== 1) {
             issues.push({
                 path,
-                message: `The page \`${open.page}\` needs one param, for the id of the item: it has ${count}.`,
+                message: `The page \`${id}\` needs one param, for the id of the item: it has ${count}.`,
             });
         }
     });

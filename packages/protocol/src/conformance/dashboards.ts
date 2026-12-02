@@ -371,4 +371,64 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
             }
         },
     );
+
+    await run(
+        'dashboard.pages.params',
+        'A dashboard page with params, or its widgets, asked for without them, and a page without params asked for with some, are a 404 problem (decision 0118)',
+        async (check) => {
+            const current = definition as Definition | null;
+            const all = current !== null ? getDashboardPages(current) : [];
+            const withParams = all.filter(
+                (page) => (current?.pages?.[page]?.params ?? []).length > 0,
+            );
+            const without = all.filter(
+                (page) => page !== HOME_PAGE && (current?.pages?.[page]?.params ?? []).length === 0,
+            );
+            if (withParams.length === 0 && without.length === 0) {
+                check.skip('The definition has no dashboard page other than home.');
+                return;
+            }
+            const expectMissing = async (path: string, what: string) => {
+                const reply = await request(path);
+                if (
+                    check.expect(
+                        reply.status === 404,
+                        `${what}: expected status 404, got ${reply.status}.`,
+                    )
+                ) {
+                    check.expectProblem(reply, 404);
+                }
+            };
+            for (const page of withParams) {
+                await expectMissing(
+                    `/dashboard/pages/${encodeURIComponent(page)}`,
+                    `The page ${page} without its params`,
+                );
+                const widget = getDashboardWidgets(current as Definition, page).find(
+                    (candidate) => !readsResources(candidate),
+                );
+                if (widget !== undefined) {
+                    await expectMissing(
+                        `/dashboard/widgets/${encodeURIComponent(widget.id)}?page=${encodeURIComponent(page)}`,
+                        `Widget ${widget.id} of ${page} without its params`,
+                    );
+                }
+            }
+            for (const page of without) {
+                await expectMissing(
+                    `/dashboard/pages/${encodeURIComponent(page)}?params%5Bid%5D=1`,
+                    `The page ${page}, which has no params, with params`,
+                );
+                const widget = getDashboardWidgets(current as Definition, page).find(
+                    (candidate) => !readsResources(candidate),
+                );
+                if (widget !== undefined) {
+                    await expectMissing(
+                        `/dashboard/widgets/${encodeURIComponent(widget.id)}?page=${encodeURIComponent(page)}&params%5Bid%5D=1`,
+                        `Widget ${widget.id} of ${page}, which has no params, with params`,
+                    );
+                }
+            }
+        },
+    );
 }

@@ -5,8 +5,8 @@ import { queryKeys } from '@panneau/data/query';
 import { type RelationSource, createRelationSource } from '@panneau/fields';
 import type { Definition, Item } from '@panneau/protocol';
 
+import { getItemPath } from './pages/itemLinks';
 import type { RelatedItemRequests } from './relatedItems';
-import { routePath } from './routes';
 
 /**
  * The relation source of the app, for every page that shows fields: relation fields of forms, the
@@ -43,9 +43,13 @@ export function createAppRelationSource(
             set: (resource, item) =>
                 queryClient.setQueryData(queryKeys.item(resource, item.id), item),
         },
-        getItemHref: (resource, id) =>
-            definition.resources.some((candidate) => candidate.id === resource)
-                ? routePath({ name: 'resource.show', resource, id }, basePath)
-                : null,
+        // Where the item's title goes, a page of the item too (decision 0118); the show route
+        // goes on to the form
+        getItemHref: (resource, id) => {
+            const related = definition.resources.find((candidate) => candidate.id === resource);
+            return related !== undefined
+                ? getItemPath(related, { id }, basePath, '', definition)
+                : null;
+        },
     });
 }

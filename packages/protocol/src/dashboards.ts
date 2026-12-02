@@ -119,6 +119,24 @@ export interface WidgetDataRequest {
     params?: Readonly<Record<string, string>>;
 }
 
+/** The prefix of an `open` of a resource that names a page (decision 0118): `page:content-stats`. */
+export const OPEN_PAGE_PREFIX = 'page:';
+
+/**
+ * The page that the items of a resource open (decision 0118), from its `open`: `content-stats`
+ * for `page:content-stats`, `null` for `edit`, `panel` or anything else.
+ */
+export function getOpenPage(open: unknown): string | null {
+    return typeof open === 'string' &&
+        open.startsWith(OPEN_PAGE_PREFIX) &&
+        open.length > OPEN_PAGE_PREFIX.length
+        ? open.slice(OPEN_PAGE_PREFIX.length)
+        : null;
+}
+
+/** The longest value of a param of a page in a request: longer is a `422`. */
+export const PAGE_PARAM_MAX_LENGTH = 255;
+
 /** Writes the values of the params of a page: `params[content]=42`, in the order given. */
 export function appendPageParams(
     query: URLSearchParams,
@@ -130,7 +148,8 @@ export function appendPageParams(
 
 /**
  * Reads the values of the params of a page from a query string (`params[content]=42`), as a
- * backend does: each name once, with a value that isn't empty. `null` when one is wrong.
+ * backend does: each name once, with a value that isn't empty and has at most
+ * `PAGE_PARAM_MAX_LENGTH` characters. `null` when one is wrong: a `422`.
  */
 export function readPageParams(query: URLSearchParams): Record<string, string> | null {
     const params: Record<string, string> = {};
@@ -142,7 +161,7 @@ export function readPageParams(query: URLSearchParams): Record<string, string> |
             }
             continue;
         }
-        if (value === '' || name in params) {
+        if (value === '' || value.length > PAGE_PARAM_MAX_LENGTH || name in params) {
             return null;
         }
         params[name] = value;

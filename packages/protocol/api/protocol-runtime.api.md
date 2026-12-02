@@ -327,6 +327,9 @@ export function getMediaLibraries(definition: MediaLibrariesDefinition | null, f
 export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'>): NestedShape | null;
 
 // @public
+export function getOpenPage(open: unknown): string | null;
+
+// @public
 export function getPeriodRange(option: OverviewPeriodOption, today?: string | Date): PeriodRange;
 
 // @public
@@ -542,10 +545,16 @@ export function nextPeriod(start: string, period: WidgetSeriesPeriod): string;
 export function normalizePostalCode(code: string, country?: string | null): string;
 
 // @public
+export const OPEN_PAGE_PREFIX = "page:";
+
+// @public
 export const OVERVIEW_PERIODS: readonly ["7d", "30d", "90d", "month", "year"];
 
 // @public (undocumented)
 export type OverviewPeriodOption = (typeof OVERVIEW_PERIODS)[number];
+
+// @public
+export const PAGE_PARAM_MAX_LENGTH = 255;
 
 // @public
 export function parseAggregateGroup(value: string): AggregateGroup | null;

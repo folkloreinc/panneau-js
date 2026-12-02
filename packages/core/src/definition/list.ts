@@ -5,6 +5,7 @@ import {
     UNDO_LIMIT,
     getFieldLabel,
     getNestedShape,
+    getOpenPage,
     humanizeKey,
     isBuiltInItemAction,
 } from '@panneau/protocol/runtime';
@@ -173,7 +174,7 @@ export function getResourceActions(resource: Resource): Action[] {
  * of the app about the item (decision 0118). A string it doesn't know is `edit`.
  */
 export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page' {
-    if (typeof resource.open === 'object') {
+    if (getOpenPage(resource.open) !== null) {
         return 'page';
     }
     return resource.open === 'panel' ? 'panel' : 'edit';
