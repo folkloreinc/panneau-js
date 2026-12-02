@@ -29,6 +29,7 @@ export interface RepeaterFieldProps extends FieldProps<RepeaterItem[]> {
     itemTitle?: (item: RepeaterItem, index: number) => string | null;
     max?: number;
     min?: number;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
     path?: string;
     renderFields?: (parts: Readonly<Record<string, ReactNode>>, item: RepeaterItem) => ReactNode;
     types?: readonly BlockType[];

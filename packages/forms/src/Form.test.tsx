@@ -312,6 +312,60 @@ describe('Form without a definition', () => {
         expect(email).not.toHaveAttribute('aria-invalid');
     });
 
+    it('moves the errors of the server with the items of a repeater', async () => {
+        const onSubmit = vi.fn(async () => {
+            throw problemError({
+                status: 422,
+                errors: {
+                    'blocks.0.title': ['The first title is wrong.'],
+                    'blocks.1.title': ['The second title is wrong.'],
+                },
+            });
+        });
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'blocks',
+                        type: 'repeater',
+                        label: 'Blocks',
+                        fields: [{ name: 'title', type: 'text', label: 'Title' }],
+                    },
+                ]}
+                layout={[
+                    {
+                        type: 'section',
+                        label: 'Content',
+                        collapsible: true,
+                        children: [{ type: 'field', name: 'blocks' }],
+                    },
+                ]}
+                values={{ blocks: [{ title: '' }, { title: '' }] }}
+                onSubmit={onSubmit}
+            />,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const summary = await screen.findByRole('alert');
+        expect(summary).toHaveTextContent('2 errors prevent saving');
+        expect(screen.getByRole('button', { name: /^Content/ })).toHaveAccessibleName(
+            'Content 2 errors',
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove item 1' }));
+        await waitFor(() => expect(summary).toHaveTextContent('1 error prevents saving'));
+        expect(
+            within(summary)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent),
+        ).toEqual([expect.stringContaining('The second title is wrong.')]);
+        expect(screen.getByRole('button', { name: /^Content/ })).toHaveAccessibleName(
+            'Content 1 error',
+        );
+        expect(screen.getByRole('textbox', { name: /Title/ })).toHaveAccessibleDescription(
+            'The second title is wrong.',
+        );
+    }, 20_000);
+
     it('shows a network error with a retry', async () => {
         const onSubmit = vi
             .fn()
