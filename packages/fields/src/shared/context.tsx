@@ -20,6 +20,12 @@ export interface BoundFieldProps {
      * fields themselves: a localized field marks its locales in error.
      */
     invalidPaths?: readonly string[];
+    /**
+     * Tells the form that the items of the list at the field's path were added, removed or moved,
+     * just before `onChange` gives the new list: `mapping` gives the new index of each old index,
+     * or `null` for an item removed. The form moves the server errors of each item with it.
+     */
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
 }
 
 /** Props of a binding: it decides whether a field shows, and where its value comes from. */

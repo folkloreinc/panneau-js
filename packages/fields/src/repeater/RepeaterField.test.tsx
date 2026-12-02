@@ -31,11 +31,13 @@ function Links({
     max,
     invalidPaths,
     collapsible,
+    onMoveItems,
 }: {
     onChange: (value: RepeaterItem[] | null) => void;
     max?: number;
     invalidPaths?: string[];
     collapsible?: boolean;
+    onMoveItems?: (mapping: readonly (number | null)[]) => void;
 }) {
     return (
         <Controlled<RepeaterItem[] | null>
@@ -52,6 +54,7 @@ function Links({
                     {...(max !== undefined ? { max } : {})}
                     {...(invalidPaths !== undefined ? { invalidPaths } : {})}
                     {...(collapsible !== undefined ? { collapsible } : {})}
+                    {...(onMoveItems !== undefined ? { onMoveItems } : {})}
                 />
             )}
         </Controlled>
@@ -294,6 +297,29 @@ describe('RepeaterField', () => {
         expect(second).toHaveAttribute('aria-expanded', 'false');
         expect(screen.getByText('“Item 1” put back')).toBeInTheDocument();
         expect(screen.queryByText('“Item 1” removed')).not.toBeInTheDocument();
+    });
+
+    it('tells where the items went when they are added, moved, removed and put back', async () => {
+        const onMoveItems = vi.fn();
+        renderField(<Links onChange={() => undefined} onMoveItems={onMoveItems} />);
+        await userEvent.click(screen.getByRole('button', { name: 'Move item 2 up' }));
+        expect(onMoveItems).toHaveBeenLastCalledWith([1, 0]);
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Add an item between items 1 and 2' }),
+        );
+        expect(onMoveItems).toHaveBeenLastCalledWith([0, 2]);
+        await userEvent.click(screen.getByRole('button', { name: 'Remove item 1' }));
+        expect(onMoveItems).toHaveBeenLastCalledWith([null, 0, 1]);
+        await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(onMoveItems).toHaveBeenLastCalledWith([1, 2]);
+        onMoveItems.mockClear();
+        // Editing an item or adding one at the end moves no item
+        await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+        await userEvent.type(
+            screen.getAllByRole('textbox', { name: 'Label' }).at(-1) as HTMLElement,
+            'C',
+        );
+        expect(onMoveItems).not.toHaveBeenCalled();
     });
 
     it('puts an item back in the value it has when “Undo” is pressed', async () => {
