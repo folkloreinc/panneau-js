@@ -500,6 +500,8 @@ export function createForm(options: FormOptions): Form {
         },
         setServerErrors(errors) {
             serverErrors = errors;
+            // New errors are about the current values, not a move that no change followed
+            moved = null;
             update();
         },
         moveErrors(base, mapping) {
