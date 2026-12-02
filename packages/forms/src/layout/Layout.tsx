@@ -36,10 +36,11 @@ import {
 } from '@panneau/ui';
 
 import styles from '../Form.module.css';
-import { ErrorSectionsContext, RevealContext, useFormContext } from '../context';
+import { useFormContext } from '../context';
 import { cx } from '../cx';
 import { messages } from '../messages';
 import { BESIDE_ONLY_PANELS, PanelsContext } from '../panels/panels';
+import { ErrorSectionsContext, RevealContext } from '../reveal';
 
 export interface LayoutProps {
     nodes: readonly LayoutNode[];
