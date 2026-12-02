@@ -134,7 +134,7 @@ const uploadSource =
 
 ## Messages
 
-Strings go through react-intl, with English defaults. Add the messages of every Panneau package to the app's with `withPanneauMessages()` from [`@panneau/intl`](../intl), or use `fieldsPlugin`, which loads the French messages of every package on first use.
+Strings go through react-intl, with English defaults. Without an `IntlProvider`, `PanneauRoot` loads the messages of every Panneau package in its `locale`. An app with its own adds them to its messages with `loadPanneauMessages()` from [`@panneau/intl`](../intl).
 
 The package layout, scripts and API reports are explained in [`docs/packages.md`](../../docs/packages.md).
 

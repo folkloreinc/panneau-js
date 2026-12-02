@@ -1,6 +1,6 @@
 # 0003: Independent layers and about a dozen packages
 
-- Status: accepted
+- Status: accepted, amended by [0117](0117-layers-as-the-packages-depend-on-each-other.md): the layers as the packages depend on each other, with forms and lists above the engine, checked in CI
 - Date: 2026-10-14
 
 ## Context

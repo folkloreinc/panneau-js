@@ -229,7 +229,6 @@ export interface FieldsContextValue {
 export const fieldsPlugin: {
     id: string;
     fields: Readonly<Record<string, FieldEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 };
 
 // @public
@@ -388,7 +387,7 @@ export function getRuleNumber(field: Field, rule: 'min' | 'max'): number | undef
 export function isFileValue(value: unknown): value is FileValue;
 
 // @public
-export function isRequired(field: Field): boolean;
+export function isRequired(field: Field, locale?: string): boolean;
 
 // @public
 export function isWideField(field: Field): boolean;

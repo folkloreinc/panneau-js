@@ -1,5 +1,5 @@
 import type { LinkValue } from '@panneau/protocol';
-import { type LinkNewTab, resolveLinkNewTab } from '@panneau/protocol/runtime';
+import { type LinkNewTab, getLocalizedValue, resolveLinkNewTab } from '@panneau/protocol/runtime';
 
 export type { LinkValue };
 
@@ -35,7 +35,13 @@ export function getLinkPage(link: LinkValue | null | undefined): LinkPage | null
         : null;
 }
 
-/** The label of a link in a locale: that locale's, the first filled one, or a string label. */
+/** A text that isn't blank. */
+const isText = (text: unknown): boolean => typeof text === 'string' && text.trim() !== '';
+
+/**
+ * The label of a link in a locale: that locale's, its language's, the first filled one, or a
+ * string label.
+ */
 export function getLinkLabel(link: LinkValue | null | undefined, locale?: string): string | null {
     const label = link?.label;
     if (typeof label === 'string') {
@@ -44,16 +50,8 @@ export function getLinkLabel(link: LinkValue | null | undefined, locale?: string
     if (label === null || label === undefined) {
         return null;
     }
-    const language = locale?.split('-')[0];
-    const own =
-        (locale !== undefined ? label[locale] : undefined) ??
-        (language !== undefined ? label[language] : undefined);
-    if (typeof own === 'string' && own.trim() !== '') {
-        return own;
-    }
-    return (
-        Object.values(label).find((text) => typeof text === 'string' && text.trim() !== '') ?? null
-    );
+    const text = getLocalizedValue(label, locale ?? '', isText);
+    return typeof text === 'string' ? text : null;
 }
 
 /**
