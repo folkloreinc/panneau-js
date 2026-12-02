@@ -730,11 +730,17 @@ export const IconActions: Story = {
             await expect(button).toHaveTextContent('');
         }
         await expect(canvas.queryByRole('button', { name: 'Actions for 2023' })).toBeNull();
-        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
-        // hover only once a pointer event told it the pointer is in use, and entering the button
-        // tells it too late, so the tooltip would depend on the stories run before
-        await userEvent.hover(canvasElement);
-        await userEvent.hover(canvas.getByRole('button', { name: 'Edit 2023' }));
+        // The pointer moves over the story, then onto the button, as a mouse does: react-aria opens
+        // a tooltip on hover only once a pointer event told it the pointer is in use, and entering
+        // the button tells it too late. In one call without delay, so that nothing left by the
+        // stories run before (a focus restored late) changes the modality in between
+        await userEvent.pointer(
+            [
+                { target: canvasElement },
+                { target: canvas.getByRole('button', { name: 'Edit 2023' }) },
+            ],
+            { delay: null },
+        );
         await expect(
             await within(canvasElement.ownerDocument.body).findByRole('tooltip'),
         ).toHaveTextContent('Edit 2023');
