@@ -56,18 +56,12 @@ Every field takes `value`, `onChange`, `onBlur`, `errors`, `disabled`, `readOnly
 
 ## From a definition
 
-Each subpath also exports the **registry entry** of its type (`TextFieldEntry`…): a component that renders a protocol `Field`. `@panneau/fields` exports them all as `builtInFields`, and as `fieldsPlugin` for `@panneau/core`. `DefinitionField` uses them without a provider; `FieldsProvider` adds or overrides entries.
+Each subpath also exports the **registry entry** of its type (`TextFieldEntry`…): a component that renders a protocol `Field`. `@panneau/fields` exports them all as `builtInFields`, and as `fieldsPlugin` for `@panneau/core`. `DefinitionField` uses them without a provider; the `components` of `FieldsProvider` add or replace entries, over those of a parent provider. Don't pass `builtInFields` to it: they are the fallback, and an entry given there replaces the type of a plugin in forms too. Field entries resolve in one order, the first that gives the type wins: the `components` of a `Form`, of the closest `FieldsProvider` and of its parents, the plugins (in forms, which read `@panneau/core`), then `builtInFields`. A type given to a `FieldsProvider` renders the same inside and outside forms.
 
 ```tsx
-import {
-    DefinitionField,
-    FieldsProvider,
-    builtInFields,
-    createRelationSource,
-} from '@panneau/fields';
+import { DefinitionField, FieldsProvider, createRelationSource } from '@panneau/fields';
 
 <FieldsProvider
-    components={builtInFields}
     locales={['fr', 'en']}
     relationSource={createRelationSource(adapter, { definition })}
 >
@@ -131,9 +125,7 @@ const uploadSource =
           )
         : null;
 
-<FieldsProvider components={builtInFields} uploadSource={uploadSource}>
-    …
-</FieldsProvider>;
+<FieldsProvider uploadSource={uploadSource}>…</FieldsProvider>;
 ```
 
 `adapter.presignedUploads()` comes from `@panneau/data`; `createUppyUploadSource()` only needs an object with its `signRequest()` and `complete()` (`PresignedUploadsLike`), so fields don't depend on `@panneau/data`. A field's `uploadSource` prop overrides the provider's, and `null` turns uploads off.

@@ -49,6 +49,8 @@ A field entry gets `FieldEntryProps`: the field of the definition, its value, `o
 definePlugin({ id: 'folklore.pages', fields: { 'page-slug': PageSlugField } });
 ```
 
+Without the app, `FieldsProvider` of `@panneau/fields` also takes entries, in `components`. They count as the props of the component that renders the fields: over the plugins, under the `components` of a `Form` inside it, and a nested provider over its parent. So a field type resolves the same inside and outside forms ([#556](https://github.com/folkloreinc/panneau-js/issues/556)): the `components` of `Form`, then those of the closest `FieldsProvider` and of its parents, then the plugins, then `builtInFields`, the first that gives the type winning. Don't pass `builtInFields` to a provider: they are the fallback, and given there they would replace the plugins' entries in forms.
+
 ### Displays, filters and list layouts
 
 A display gets the value of a column, the item, the column and its field. A filter control gets the filter, its label, its options, its value and `onChange`. A layout gets the items, the columns and what draws them (`renderValue`, `renderActions`…), and gives the element of each item `data-item-id` ([0095](decisions/0095-focus-and-announcements-in-lists.md)).
