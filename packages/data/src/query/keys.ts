@@ -84,7 +84,7 @@ export const queryKeys = {
                 ...(period !== undefined && { period }),
             },
         ] as const,
-    /** A dashboard page with params, for their values (decision 0118), under the dashboard. */
+    /** A dashboard page with params, for their values (decision 0120), under the dashboard. */
     dashboardPage: (page: string, params: Readonly<Record<string, string>> = {}) =>
         ['panneau', 'dashboard', 'pages', page, { ...params }] as const,
     actionRuns: () => ['panneau', 'actions', 'runs'] as const,

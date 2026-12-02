@@ -13,6 +13,7 @@ import {
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import type { BlockType, Field } from '@panneau/protocol';
+import { getLocalizedValue } from '@panneau/protocol/runtime';
 import {
     Button,
     Fieldset,
@@ -136,23 +137,18 @@ function valueText(value: unknown, field?: Field, locale = ''): string | null {
     if (typeof value === 'number') {
         return String(value);
     }
-    const texts =
-        typeof value === 'string'
-            ? [field?.options?.find((option) => option.value === value)?.label ?? value]
-            : value !== null && typeof value === 'object' && !Array.isArray(value)
-              ? [
-                    (value as Record<string, unknown>)[locale],
-                    (value as Record<string, unknown>)[locale.split('-')[0] ?? locale],
-                    ...Object.values(value),
-                ]
-              : [];
-    for (const text of texts) {
-        const plain = typeof text === 'string' ? plainText(text) : '';
-        if (plain !== '') {
-            return plain;
-        }
+    if (typeof value === 'string') {
+        const text = plainText(
+            field?.options?.find((option) => option.value === value)?.label ?? value,
+        );
+        return text !== '' ? text : null;
     }
-    return null;
+    const text = getLocalizedValue(
+        value,
+        locale,
+        (candidate) => typeof candidate === 'string' && plainText(candidate) !== '',
+    );
+    return typeof text === 'string' ? plainText(text) : null;
 }
 
 /**

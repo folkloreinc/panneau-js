@@ -566,7 +566,7 @@ export const DashboardPageResponse = z
     })
     .meta({
         description:
-            'A dashboard page with `params` for their values (decision 0118): the backend found what they name and lets the user view it.',
+            'A dashboard page with `params` for their values (decision 0120): the backend found what they name and lets the user view it.',
     });
 
 export const LocationValue = z

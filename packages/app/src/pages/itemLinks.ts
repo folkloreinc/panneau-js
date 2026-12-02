@@ -11,7 +11,7 @@ export type ItemLinkDefinition = Pick<Definition, 'pages'>;
 /**
  * Whether an item opens in its form (`open` of its resource, `edit` by default, decision 0082). An
  * item that can't be updated (without `abilities.update: true`) still opens in the panel of its
- * details. The show route of an item that opens a page stays its details (decision 0118).
+ * details. The show route of an item that opens a page stays its details (decision 0120).
  */
 export function opensInForm(resource: Resource, abilities: Abilities | undefined): boolean {
     return getOpenMode(resource) === 'edit' && abilities?.update === true;
@@ -24,7 +24,7 @@ function periodOf(search: string): string {
 }
 
 /**
- * The page of the app about an item, when its resource opens one (`page:{page}`, decision 0118):
+ * The page of the app about an item, when its resource opens one (`page:{page}`, decision 0120):
  * the page whose one param is the item's id. `null` when the definition doesn't have that page
  * for the user, or the user can't view it: the item then opens as with `edit`.
  */
@@ -47,7 +47,7 @@ function getItemPagePath(
 /**
  * Where an item's title goes: its edit form, the show route, which opens its details in a panel
  * next to the list, with the list's query string (`search`), or a page of the app about the item
- * (decision 0118, with the `definition`), with the list's period only.
+ * (decision 0120, with the `definition`), with the list's period only.
  */
 export function getItemPath(
     resource: Resource,

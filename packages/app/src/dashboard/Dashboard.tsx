@@ -46,7 +46,7 @@ export interface DashboardProps {
     basePath: string;
     /** The id of the page in `pages` (decision 0084): `home`, the home page, by default. */
     page?: string;
-    /** The values of the page's `params`, from its path (decision 0118). */
+    /** The values of the page's `params`, from its path (decision 0120). */
     params?: Readonly<Record<string, string>> | undefined;
 }
 
@@ -247,7 +247,7 @@ export interface DashboardGridProps {
     widgets: Widget[];
     /** The page whose dashboard holds them, for the data of their own: the home page without it. */
     page?: string | undefined;
-    /** The values of the page's `params`, which the data of their own gets (decision 0118). */
+    /** The values of the page's `params`, which the data of their own gets (decision 0120). */
     params?: Readonly<Record<string, string>> | undefined;
     /**
      * The summary of a resource that holds them, instead of a page (decision 0084): the widgets on
@@ -368,7 +368,7 @@ function PageDashboard({
 }
 
 /**
- * A dashboard page with params (decision 0118): the backend resolves what they name first, then
+ * A dashboard page with params (decision 0120): the backend resolves what they name first, then
  * the page has its title, and its widgets get the params. While it loads, a skeleton of its
  * title; what the params name nothing of is the not-found page, and what the user can't view
  * the forbidden page.

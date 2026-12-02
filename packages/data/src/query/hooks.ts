@@ -152,7 +152,7 @@ export function useWidgetData(
 }
 
 /**
- * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision 0118):
+ * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision 0120):
  * its title. A `404` fails with a `NotFoundError`, a `403` with a `ForbiddenError`.
  */
 export function useDashboardPage(

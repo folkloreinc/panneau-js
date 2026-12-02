@@ -35,9 +35,9 @@ interface DashboardStoryProps {
     activity?: Widget[];
     /** The page of the dashboard: the home page without it. */
     page?: string;
-    /** The values of the page's params, from its path (decision 0118). */
+    /** The values of the page's params, from its path (decision 0120). */
     params?: Record<string, string>;
-    /** What the dashboard pages with params answer (decision 0118). */
+    /** What the dashboard pages with params answer (decision 0120). */
     pages?: Record<string, MockPage>;
     data?: Record<string, MockWidget>;
     /** Requests never answer: every widget loads. */
@@ -303,7 +303,7 @@ const entryPage = () => {
 };
 
 /**
- * A dashboard page with params (decision 0118): the backend resolves the entry of its path, gives
+ * A dashboard page with params (decision 0120): the backend resolves the entry of its path, gives
  * its title, and its widgets get the param.
  */
 export const PageWithParams: Story = {

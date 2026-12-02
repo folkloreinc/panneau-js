@@ -81,7 +81,7 @@ const queryParameter = (name: string, description: string, schema: JsonObject): 
     schema,
 });
 
-/** The values of the `params` of a dashboard page (decision 0118): `params[content]=42`. */
+/** The values of the `params` of a dashboard page (decision 0120): `params[content]=42`. */
 const pageParamsParameter = {
     name: 'params',
     in: 'query',
@@ -89,7 +89,7 @@ const pageParamsParameter = {
     style: 'deepObject',
     explode: true,
     description:
-        'The values of the `params` of the dashboard page, from its path (decision 0118): `params[content]=42`, each one once, none empty, and all of them. Wrong params are a `422` keyed by `params`; params that the page does not declare, or that name nothing, a `404`. Not with `resource`.',
+        'The values of the `params` of the dashboard page, from its path (decision 0120): `params[content]=42`, each one once, none empty, and all of them. Wrong params are a `422` keyed by `params`; params that the page does not declare, or that name nothing, a `404`. Not with `resource`.',
     schema: { type: 'object', additionalProperties: { type: 'string', minLength: 1 } },
 };
 
@@ -1018,7 +1018,7 @@ export function createOpenApiDocument(): JsonObject {
                 get: {
                     operationId: 'getDashboardPage',
                     description:
-                        'A dashboard page with `params`, for their values (decision 0118): the backend resolves what they name, checks that the user can view it, and gives the title of the page. The app asks for it before it draws the page: a `404` is the not-found page (an unknown page, a page without `params` or that is not a dashboard, params that are missing, unknown or name nothing), a `403` the forbidden page. The widgets of the page get the same params, and the same answers.',
+                        'A dashboard page with `params`, for their values (decision 0120): the backend resolves what they name, checks that the user can view it, and gives the title of the page. The app asks for it before it draws the page: a `404` is the not-found page (an unknown page, a page without `params` or that is not a dashboard, params that are missing, unknown or name nothing), a `403` the forbidden page. The widgets of the page get the same params, and the same answers.',
                     parameters: [pageParamsParameter],
                     responses: {
                         200: ok('The page for these params.', ref('DashboardPageResponse')),

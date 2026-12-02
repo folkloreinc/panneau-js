@@ -467,28 +467,53 @@ function checkParts(field: Field, value: unknown, path: string, context: Context
     }
 }
 
+/**
+ * The locales that a `required` rule names (`{ "rule": "required", "locales": ["fr"] }`): a
+ * localized field must be filled in those only. `undefined` when the rule names none, and requires
+ * every locale.
+ */
+export function getRequiredLocales(rule: Rule): readonly string[] | undefined {
+    return rule.rule === 'required' && Array.isArray(rule.locales) ? rule.locales : undefined;
+}
+
 function checkFieldValue(field: Field, value: unknown, path: string, context: Context) {
     const rules = rulesOf(field, context.mode);
     if (field.localized === true) {
         const localized = isRecord(value) ? value : {};
         const required = rules.filter((rule) => rule.rule === 'required');
         const others = rules.filter((rule) => rule.rule !== 'required');
-        if (required.length > 0) {
-            const locales = context.locales;
-            if (locales === undefined || locales.length === 0) {
-                if (!Object.values(localized).some(isFilled)) {
-                    addFailures(context, path, required.map(failure));
-                }
-            } else {
-                locales.forEach((locale) => {
+        // A rule with `locales` requires those locales only (`requiredLocales()` of
+        // laravel-panneau), among the form's locales when they are known.
+        const named = required.filter((rule) => getRequiredLocales(rule) !== undefined);
+        const anyLocale = required.filter((rule) => getRequiredLocales(rule) === undefined);
+        const locales = context.locales;
+        if (locales === undefined || locales.length === 0) {
+            if (anyLocale.length > 0 && !Object.values(localized).some(isFilled)) {
+                addFailures(context, path, anyLocale.map(failure));
+            }
+        } else {
+            locales.forEach((locale) => {
+                addFailures(
+                    context,
+                    `${path}.${locale}`,
+                    checkRules(anyLocale, localized[locale], context.root, context.mode),
+                );
+            });
+        }
+        named.forEach((rule) => {
+            (getRequiredLocales(rule) ?? [])
+                .filter(
+                    (locale) =>
+                        locales === undefined || locales.length === 0 || locales.includes(locale),
+                )
+                .forEach((locale) => {
                     addFailures(
                         context,
                         `${path}.${locale}`,
-                        checkRules(required, localized[locale], context.root, context.mode),
+                        checkRules([rule], localized[locale], context.root, context.mode),
                     );
                 });
-            }
-        }
+        });
         Object.entries(localized).forEach(([locale, localeValue]) => {
             addFailures(
                 context,

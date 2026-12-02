@@ -322,7 +322,7 @@ export interface DataAdapter {
     getWidgetData(widget: string, options?: WidgetDataOptions): Promise<unknown>;
     /**
      * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision
-     * 0118): its title. Optional: without it, the app draws such a page with its label.
+     * 0120): its title. Optional: without it, the app draws such a page with its label.
      */
     getDashboardPage?(
         page: string,

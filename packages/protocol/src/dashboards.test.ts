@@ -306,7 +306,7 @@ describe('summaries (decision 0084)', () => {
         );
     });
 
-    it('writes and reads the params of a dashboard page (decision 0118)', () => {
+    it('writes and reads the params of a dashboard page (decision 0120)', () => {
         const query = toWidgetDataParams({ page: 'content-stats', params: { content: '42' } });
         expect(decodeURIComponent(query.toString())).toBe('page=content-stats&params[content]=42');
         expect(readWidgetDataQuery(query)).toEqual({
@@ -385,7 +385,7 @@ describe('the widgets of summaries in the mock backend', () => {
     });
 });
 
-describe('the dashboard pages with params in the mock backend (decision 0118)', () => {
+describe('the dashboard pages with params in the mock backend (decision 0120)', () => {
     function createBackend() {
         const definition = createDefinition();
         definition.pages = {

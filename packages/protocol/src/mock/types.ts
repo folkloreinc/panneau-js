@@ -50,7 +50,7 @@ export interface MockBackendOptions {
      */
     widgets?: Record<string, MockWidget>;
     /**
-     * The dashboard pages with `params`, per page id (decision 0118): what
+     * The dashboard pages with `params`, per page id (decision 0120): what
      * `GET /dashboard/pages/{page}?params[…]` answers for the values of their params, a function
      * that returns it, `null` for params that name nothing (a `404`), or a `Response` (a `403`).
      * The widgets of the page get the same answer when it isn't a `200`. Without an entry, a page
@@ -97,7 +97,7 @@ export interface MockWidgetContext {
     query: WidgetListQuery;
     /** The period of the overview (`period[option]`, `period[from]`, `period[to]`), or `null`. */
     period: WidgetPeriod | null;
-    /** The values of the params of the dashboard page (decision 0118): `{}` without any. */
+    /** The values of the params of the dashboard page (decision 0120): `{}` without any. */
     params: Readonly<Record<string, string>>;
     /** The current items of a resource, in the context. */
     items: (resource: string) => Item[];

@@ -124,7 +124,7 @@ export const Resource = z
             .optional()
             .meta({
                 description:
-                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. `page:{page}` (decision 0118): a page of `pages` with one param, which gets the id of the item, with the period of the list; without that page for the user, or with `abilities.view: false`, it is `edit`. Clients treat a value they don't know as `edit`, so an older client opens the form.",
+                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. `page:{page}` (decision 0120): a page of `pages` with one param, which gets the id of the item, with the period of the list; without that page for the user, or with `abilities.view: false`, it is `edit`. Clients treat a value they don't know as `edit`, so an older client opens the form.",
             }),
         itemActions: z.array(z.string().min(1)).optional().meta({
             description:

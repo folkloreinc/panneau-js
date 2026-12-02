@@ -19,7 +19,7 @@ export function createMockWidgets(
 ) {
     const { options, store } = state;
     /**
-     * A dashboard page with params, for their values (decision 0118): its answer, or `null` when
+     * A dashboard page with params, for their values (decision 0120): its answer, or `null` when
      * it is not one, or the params aren't exactly its own.
      */
     const answerPageParams = (

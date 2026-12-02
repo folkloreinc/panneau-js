@@ -52,8 +52,8 @@ export interface PanneauRootProps extends HTMLAttributes<HTMLDivElement> {
      * Without an `IntlProvider` above it, the root provides one, with the messages of every Panneau
      * package in this locale (English without a locale, or for a locale Panneau doesn't translate).
      * They load on first use, in English until then: `loadPanneauMessages()` of `@panneau/intl`
-     * loads them ahead. An app with its own `IntlProvider` adds them with `withPanneauMessages()`
-     * from `@panneau/intl`.
+     * loads them ahead. An app with its own `IntlProvider` adds them to its own messages with
+     * `loadPanneauMessages()`, before rendering.
      */
     locale?: string;
     /**

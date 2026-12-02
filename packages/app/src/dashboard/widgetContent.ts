@@ -258,7 +258,7 @@ interface UseWidgetContentOptions {
     widget: Widget;
     /** The dashboard page of the widget: the home page without it, or a summary. */
     page?: string | undefined;
-    /** The values of the `params` of its dashboard page, from its path (decision 0118). */
+    /** The values of the `params` of its dashboard page, from its path (decision 0120). */
     params?: Readonly<Record<string, string>> | undefined;
     /** The summary of a resource that holds the widget, instead of a page (decision 0084). */
     summary?: WidgetSummary | undefined;

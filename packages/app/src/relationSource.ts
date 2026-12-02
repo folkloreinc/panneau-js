@@ -43,7 +43,7 @@ export function createAppRelationSource(
             set: (resource, item) =>
                 queryClient.setQueryData(queryKeys.item(resource, item.id), item),
         },
-        // Where the item's title goes, a page of the item too (decision 0118); the show route
+        // Where the item's title goes, a page of the item too (decision 0120); the show route
         // goes on to the form
         getItemHref: (resource, id) => {
             const related = definition.resources.find((candidate) => candidate.id === resource);

@@ -367,7 +367,7 @@ export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
     return issues;
 }
 
-/** The pages that items open (decision 0118): a page of `pages` with one param, for its id. */
+/** The pages that items open (decision 0120): a page of `pages` with one param, for its id. */
 function checkOpenPages(definition: DefinitionInput, issues: ValidationIssue[]) {
     definition.resources.forEach((resource, index) => {
         const id = getOpenPage(resource.open);

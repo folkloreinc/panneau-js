@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
 import type { DefinitionTheme, Theme } from '@panneau/protocol';
-import { mergeThemes } from '@panneau/protocol/runtime';
+import { getLanguage, mergeThemes } from '@panneau/protocol/runtime';
 
 import type { CommandSource } from './commands';
 import type { PageProps } from './page';
@@ -296,7 +296,7 @@ export function resolveEntry<Kind extends PluginKind>(
  * regional locale (`fr-CA`) falls back to its language (`fr`) for missing messages.
  */
 export async function loadMessages(registry: PluginRegistry, locale: string): Promise<Messages> {
-    const language = locale.split('-')[0] ?? locale;
+    const language = getLanguage(locale);
     const loaders = [
         ...(language !== locale ? (registry.locales.get(language) ?? []) : []),
         ...(registry.locales.get(locale) ?? []),

@@ -388,7 +388,7 @@ describe('runConformance', () => {
         );
     });
 
-    it('checks the params of dashboard pages without knowing their values (decision 0118)', async () => {
+    it('checks the params of dashboard pages without knowing their values (decision 0120)', async () => {
         const backend = createBackend();
         const passing = await runConformance({
             baseUrl: 'http://panneau.test/panneau/api',

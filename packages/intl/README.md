@@ -5,9 +5,12 @@ The UI messages of the Panneau packages, in English and French, with helpers to 
 ```tsx
 import { IntlProvider } from 'react-intl';
 
-import { withPanneauMessages } from '@panneau/intl';
+import { loadPanneauMessages } from '@panneau/intl';
 
-<IntlProvider locale="fr" messages={withPanneauMessages('fr', appMessages)}>
+// Only the language the app shows, loaded with an `import()` the first time
+const messages = { ...(await loadPanneauMessages(locale)), ...appMessages };
+
+<IntlProvider locale={locale} messages={messages}>
     <App />
 </IntlProvider>;
 ```
@@ -20,14 +23,14 @@ import { withPanneauMessages } from '@panneau/intl';
 
 The messages of `@panneau/ui`, `@panneau/fields`, `@panneau/forms`, `@panneau/lists` and `@panneau/actions` live here, so an app adds one import, whichever packages it uses:
 
-- **`withPanneauMessages(locale, messages)`** merges the messages of every package for a locale with the app's. The app's win, so it can reword a Panneau message by its id (`'panneau.forms.save'`).
+- **`loadPanneauMessages(locale)`** loads the messages of every package for a locale with an `import()`, the first time, so that an app only loads the languages it shows. **`getLoadedPanneauMessages(locale)`** returns them once loaded (none in English, which needs none), or `undefined` while they still have to load. `PanneauRoot` and `createPanneauApp()` load them this way, and the catalogs below stay out of their bundle. Spread the app's messages after them, so that it can reword a Panneau message by its id (`'panneau.forms.save'`).
+- **`withPanneauMessages(locale, messages)`** merges the messages of every package for a locale with the app's, without waiting. It imports the catalogs of every language up front: an app that uses it has the French messages in its bundle, even in English.
 - **`getPanneauMessages(locale)`** returns the messages of every package for a locale. A regional locale (`fr-CA`) gets those of its language. A locale Panneau doesn't translate gets none, and components fall back to their English defaults.
-- **`en`** and **`fr`** are the catalogs, by id, and **`panneauMessages`** has them by locale.
-- **`loadPanneauMessages(locale)`** loads the messages of every package for a locale with an `import()`, the first time, so that an app only loads the languages it shows. **`getLoadedPanneauMessages(locale)`** returns them once loaded (none in English, which needs none), or `undefined` while they still have to load. `PanneauRoot` and `createPanneauApp()` load them this way, and the catalogs above stay out of their bundle.
+- **`en`** and **`fr`** are the catalogs, by id, and **`panneauMessages`** has them by locale. Like `withPanneauMessages()`, they bring every language into the bundle.
 
 English is also the default text of every message (`defaultMessage`), so components render in English without any of these. Without an `IntlProvider`, `PanneauRoot` (from `@panneau/ui`) provides one with Panneau's messages in its `locale`: in English until they load, unless `loadPanneauMessages()` loaded them first.
 
-With `@panneau/core` plugins, `fieldsPlugin` (from `@panneau/fields`) loads `fr`, and `loadMessages(registry, locale)` returns it.
+Plugins don't carry Panneau's messages: `loadMessages(registry, locale)` of `@panneau/core` returns only those of the plugins, which an app adds after Panneau's.
 
 ## Descriptors
 

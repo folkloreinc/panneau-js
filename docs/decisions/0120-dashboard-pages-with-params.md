@@ -1,4 +1,4 @@
-# 0118: Dashboard pages with params, and items that open a page
+# 0120: Dashboard pages with params, and items that open a page
 
 - Status: proposed
 - Date: 2026-12-02

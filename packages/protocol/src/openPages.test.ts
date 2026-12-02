@@ -27,7 +27,7 @@ const messages = (definition: DefinitionInput) => {
     return result.success ? [] : result.issues.map((issue) => `${issue.path}: ${issue.message}`);
 };
 
-describe('items that open a page (decision 0118)', () => {
+describe('items that open a page (decision 0120)', () => {
     it('accept a page with one param', () => {
         expect(messages(withOpen('page:content'))).toEqual([]);
         expect(messages(withOpen('panel'))).toEqual([]);

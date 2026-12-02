@@ -159,7 +159,7 @@ export function widgetDataQueryOptions(
 }
 
 /**
- * Query options of a dashboard page with params, for their values (decision 0118): its title, or
+ * Query options of a dashboard page with params, for their values (decision 0120): its title, or
  * a `NotFoundError` or a `ForbiddenError` when the backend can't find what they name or the user
  * can't view it. Without `getDashboardPage()` in the adapter, no title.
  */

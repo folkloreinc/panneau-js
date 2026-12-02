@@ -33,7 +33,7 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
     // The dashboards and the summaries (decisions 0064 and 0084): the data of the widgets with data
     // of their own on each dashboard page and in the summary of each resource, the lists that feed
     // the widgets on a resource, and a widget that isn't on a page or in a summary.
-    // Not the pages with params (decision 0118): the kit doesn't know what their values name.
+    // Not the pages with params (decision 0120): the kit doesn't know what their values name.
     const dashboardPages = () => {
         const current = definition as Definition | null;
         return current !== null
@@ -374,7 +374,7 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
 
     await run(
         'dashboard.pages.params',
-        'A dashboard page with params, or its widgets, asked for without them, and a page without params asked for with some, are a 404 problem (decision 0118)',
+        'A dashboard page with params, or its widgets, asked for without them, and a page without params asked for with some, are a 404 problem (decision 0120)',
         async (check) => {
             const current = definition as Definition | null;
             const all = current !== null ? getDashboardPages(current) : [];

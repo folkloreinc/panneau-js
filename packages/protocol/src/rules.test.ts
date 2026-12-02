@@ -585,6 +585,28 @@ describe('checkValues', () => {
         );
     });
 
+    it('requires only the locales that a required rule names', () => {
+        const fields: Field[] = [
+            {
+                name: 'title',
+                type: 'text',
+                localized: true,
+                rules: [{ rule: 'required', locales: ['fr'] }],
+            },
+        ];
+        const options = { locales: ['fr', 'en'] };
+        expect(checkValues(fields, { title: { fr: 'Bonjour' } }, options)).toEqual({});
+        expect(checkValues(fields, { title: { en: 'Hello' } }, options)).toEqual({
+            'title.fr': [{ rule: 'required' }],
+        });
+        // Without the form's locales, the rule's
+        expect(checkValues(fields, { title: { en: 'Hello' } })).toEqual({
+            'title.fr': [{ rule: 'required' }],
+        });
+        // A locale the form doesn't have isn't required
+        expect(checkValues(fields, { title: { en: 'Hello' } }, { locales: ['en'] })).toEqual({});
+    });
+
     it('only checks the values present in a partial update', () => {
         expect(checkValues(pagesFields(), { status: 'archived' }, { partial: true })).toEqual({
             status: [{ rule: 'in', value: ['draft', 'published'] }],

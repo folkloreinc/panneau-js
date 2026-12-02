@@ -17,6 +17,7 @@ import { JSX } from 'react';
 import type { ListQuery } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import type { Rule } from '@panneau/protocol';
+import type { RuleFailure } from '@panneau/protocol';
 import type { StoredFile } from '@panneau/protocol';
 
 // @public
@@ -229,7 +230,6 @@ export interface FieldsContextValue {
 export const fieldsPlugin: {
     id: string;
     fields: Readonly<Record<string, FieldEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 };
 
 // @public
@@ -388,7 +388,7 @@ export function getRuleNumber(field: Field, rule: 'min' | 'max'): number | undef
 export function isFileValue(value: unknown): value is FileValue;
 
 // @public
-export function isRequired(field: Field): boolean;
+export function isRequired(field: Field, locale?: string): boolean;
 
 // @public
 export function isWideField(field: Field): boolean;
@@ -691,6 +691,9 @@ export function useFieldLocale(locales: readonly string[]): {
 
 // @public
 export function useFieldsContext(): FieldsContextValue;
+
+// @public
+export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string) => string;
 
 // @public
 export function useRejectionMessage(maxSize: number | null | undefined): (file: File, reason: UploadRejection) => string;

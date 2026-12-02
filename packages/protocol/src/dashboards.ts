@@ -113,17 +113,17 @@ export interface WidgetDataRequest {
     /** The period chosen in the overview, unless the widget has `settings.period: false`. */
     period?: WidgetPeriod;
     /**
-     * The values of the `params` of the dashboard page, from its path (decision 0118):
+     * The values of the `params` of the dashboard page, from its path (decision 0120):
      * `params[content]=42`. Not in a summary.
      */
     params?: Readonly<Record<string, string>>;
 }
 
-/** The prefix of an `open` of a resource that names a page (decision 0118): `page:content-stats`. */
+/** The prefix of an `open` of a resource that names a page (decision 0120): `page:content-stats`. */
 export const OPEN_PAGE_PREFIX = 'page:';
 
 /**
- * The page that the items of a resource open (decision 0118), from its `open`: `content-stats`
+ * The page that the items of a resource open (decision 0120), from its `open`: `content-stats`
  * for `page:content-stats`, `null` for `edit`, `panel` or anything else.
  */
 export function getOpenPage(open: unknown): string | null {
@@ -209,7 +209,7 @@ export type ReadWidgetDataQueryResult =
           resource?: undefined;
           query?: undefined;
           period: WidgetPeriod | null;
-          /** The values of the params of the page (decision 0118): `{}` without any. */
+          /** The values of the params of the page (decision 0120): `{}` without any. */
           params: Record<string, string>;
           errors?: undefined;
       }
@@ -245,7 +245,7 @@ function readPeriod(params: URLSearchParams): WidgetPeriod | null | string {
 /**
  * Reads the query parameters of `GET /dashboard/widgets/{widget}` (decision 0084), as a backend
  * does: a widget of the summary of `resource`, with the filters and the search of its list, or of
- * the dashboard page `page`, `home` without it, with the values of its params (decision 0118), and
+ * the dashboard page `page`, `home` without it, with the values of its params (decision 0120), and
  * the period of the overview, or `null`. `page` and `resource` together, an empty one, a wrong
  * period, or wrong params are errors keyed by `page`, `resource`, `period` or `params`: a `422`.
  */

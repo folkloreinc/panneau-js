@@ -97,4 +97,4 @@ export type {
     ListLayoutProps,
 } from './types';
 export { useListState } from './useListState';
-export { getLocalizedValue, toText } from './values';
+export { toText } from './values';

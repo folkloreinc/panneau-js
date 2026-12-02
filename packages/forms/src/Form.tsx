@@ -1,10 +1,10 @@
 import { useLayoutEffect, useState } from 'react';
 
 import { type FormOptions, createForm, resolveFields, usePanneau } from '@panneau/core';
+import { useFormatRuleFailure } from '@panneau/fields';
 import type { Field, Item, LayoutNode } from '@panneau/protocol';
 
 import { FormView, type FormViewProps } from './FormView';
-import { useFormatRuleFailure } from './formatError';
 
 // Not `[]` in the component: the React Compiler doesn't memoize what is computed from an array
 // made before a hook, and the whole form would render again with the component

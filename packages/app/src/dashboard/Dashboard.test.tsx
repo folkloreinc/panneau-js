@@ -38,9 +38,9 @@ function renderDashboard({
     widgets?: Record<string, MockWidget>;
     plugins?: PanneauPlugin[];
     page?: string;
-    /** The values of the page's params, from its path (decision 0118). */
+    /** The values of the page's params, from its path (decision 0120). */
     params?: Record<string, string>;
-    /** What the dashboard pages with params answer (decision 0118). */
+    /** What the dashboard pages with params answer (decision 0120). */
     pages?: Record<string, MockPage>;
     /** The URLs of the requests, as they are sent. */
     requests?: string[];
@@ -397,7 +397,7 @@ describe('Dashboard', () => {
         });
     });
 
-    describe('a dashboard page with params (decision 0118)', () => {
+    describe('a dashboard page with params (decision 0120)', () => {
         function withEntryPage() {
             const definition = createDashboardDefinition();
             definition.pages = {

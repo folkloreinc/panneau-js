@@ -313,10 +313,16 @@ export function getItemType<T extends {
 }, item: Readonly<Record<string, unknown>>): T | undefined;
 
 // @public
+export function getLanguage(locale: string): string;
+
+// @public
 export function getLinkNewTab(field: Pick<Field, 'settings'>): LinkNewTab;
 
 // @public
 export function getLinkTypes(field: Pick<Field, 'resource' | 'settings'>): LinkType[];
+
+// @public
+export function getLocalizedValue(value: unknown, locale: string, filled?: (candidate: unknown) => boolean): unknown;
 
 // @public
 export function getMediaLibraries(definition: MediaLibrariesDefinition | null, field: {
@@ -330,10 +336,16 @@ export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'
 export function getOpenPage(open: unknown): string | null;
 
 // @public
+export function getPathSteps(fields: readonly Field[], path: string): PathStep[];
+
+// @public
 export function getPeriodRange(option: OverviewPeriodOption, today?: string | Date): PeriodRange;
 
 // @public
 export function getPreviousRange(range: PeriodRange, option?: OverviewPeriodOption | null): PeriodRange;
+
+// @public
+export function getRequiredLocales(rule: Rule): readonly string[] | undefined;
 
 // @public
 export function getResourceType<T extends {
@@ -573,6 +585,16 @@ export type PartialTheme = Partial<Theme>;
 
 // @public
 export const PASSWORD_CONFIRMATION_PROBLEM_TYPE = "urn:panneau:problem:password-confirmation";
+
+// @public
+export interface PathStep {
+    // (undocumented)
+    field: Field;
+    // (undocumented)
+    index?: number;
+    // (undocumented)
+    locale?: string;
+}
 
 // @public
 export const PERIOD_PARAM = "period";

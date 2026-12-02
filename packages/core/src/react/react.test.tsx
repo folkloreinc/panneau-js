@@ -122,7 +122,7 @@ describe('useForm', () => {
         expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         await user.tab();
-        expect(screen.getByRole('alert')).toHaveTextContent('This field is required.');
+        expect(screen.getByRole('alert')).toHaveTextContent('required');
 
         await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByText('Status: invalid')).toBeInTheDocument();

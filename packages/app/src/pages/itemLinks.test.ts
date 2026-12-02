@@ -28,7 +28,7 @@ const definition: Pick<Definition, 'pages'> = {
 const item = { id: '7', abilities: { update: true } };
 const readOnly = { id: '7', abilities: { update: false } };
 
-describe('getItemPath (decisions 0082 and 0118)', () => {
+describe('getItemPath (decisions 0082 and 0120)', () => {
     it('opens the form, or the show route with the query string of the list', () => {
         expect(getItemPath(resource('edit'), item, '/panneau', '?q=a')).toBe(
             '/panneau/resources/contents/7/edit',
