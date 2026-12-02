@@ -4446,10 +4446,16 @@ export function getItemType<T extends {
 }, item: Readonly<Record<string, unknown>>): T | undefined;
 
 // @public
+export function getLanguage(locale: string): string;
+
+// @public
 export function getLinkNewTab(field: Pick<Field, 'settings'>): LinkNewTab;
 
 // @public
 export function getLinkTypes(field: Pick<Field, 'resource' | 'settings'>): LinkType[];
+
+// @public
+export function getLocalizedValue(value: unknown, locale: string, filled?: (candidate: unknown) => boolean): unknown;
 
 // @public
 export function getMediaLibraries(definition: MediaLibrariesDefinition | null, field: {

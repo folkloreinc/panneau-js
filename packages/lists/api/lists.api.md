@@ -210,9 +210,6 @@ export function getActionTone(action: Action): Tone;
 export function getListFields(input: ListFieldsOptions): string[] | undefined;
 
 // @public
-export function getLocalizedValue(value: unknown, locale: string): unknown;
-
-// @public
 export function getPageSelection(selection: ListSelection, items: readonly ListItem[]): 'all' | 'some' | 'none';
 
 // @public
@@ -403,7 +400,6 @@ export const listsPlugin: {
     id: string;
     displays: Readonly<Record<string, DisplayEntry>>;
     listLayouts: Readonly<Record<string, ListLayoutEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 };
 
 // @public

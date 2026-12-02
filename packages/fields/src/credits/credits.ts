@@ -1,4 +1,6 @@
 // The `credits` compound field (decision 0065): people, or free names, and their roles.
+import { getLocalizedValue } from '@panneau/protocol/runtime';
+
 import { toReferences } from '../shared/relation';
 
 /** A credit, as the sub-fields of a `credits` field give it. */
@@ -13,17 +15,13 @@ export interface Credit {
     featured?: unknown;
 }
 
+/** A text that isn't blank. */
+const isText = (text: unknown): boolean => typeof text === 'string' && text.trim() !== '';
+
+/** A text, or a localized text in the locale, its language or the first filled one, trimmed. */
 function localizedText(value: unknown, locale: string): string | null {
-    if (typeof value === 'string') {
-        return value.trim() !== '' ? value.trim() : null;
-    }
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-        const texts = value as Record<string, unknown>;
-        const text =
-            texts[locale] ?? Object.values(texts).find((entry) => typeof entry === 'string');
-        return typeof text === 'string' && text.trim() !== '' ? text.trim() : null;
-    }
-    return null;
+    const text = getLocalizedValue(value, locale, isText);
+    return isText(text) ? (text as string).trim() : null;
 }
 
 /** The name of the credited person: the label of the person, or the free name. */

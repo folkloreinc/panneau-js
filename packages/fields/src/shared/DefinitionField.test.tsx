@@ -66,7 +66,7 @@ describe('NestedField', () => {
 });
 
 describe('fieldsPlugin', () => {
-    it('provides the built-in types and the French messages of every package', async () => {
+    it('provides the built-in types, without messages', () => {
         expect(Object.keys(builtInFields).sort()).toEqual(
             [
                 'boolean',
@@ -101,10 +101,7 @@ describe('fieldsPlugin', () => {
             ].sort(),
         );
         expect(fieldsPlugin.fields).toBe(builtInFields);
-        // Loaded on first use
-        const fr = await fieldsPlugin.locales.fr?.();
-        expect(fr?.['panneau.fields.add']).toBe('Ajouter');
-        expect(fr?.['panneau.ui.close']).toBe('Fermer');
-        expect(fr?.['panneau.forms.save']).toBe('Enregistrer');
+        // Panneau's messages load with `PanneauRoot` or the app, not as messages of a plugin
+        expect(fieldsPlugin).not.toHaveProperty('locales');
     });
 });

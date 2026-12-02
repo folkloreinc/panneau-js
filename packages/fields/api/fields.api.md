@@ -229,7 +229,6 @@ export interface FieldsContextValue {
 export const fieldsPlugin: {
     id: string;
     fields: Readonly<Record<string, FieldEntry>>;
-    locales: Readonly<Record<string, () => Promise<Record<string, string>>>>;
 };
 
 // @public
