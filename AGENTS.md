@@ -34,6 +34,8 @@ Other branches (`master`, `v2.0`, `v0.x`, `feature/*`) are not maintained.
 6. **Skeletons while content loads.** Content that loads shows a skeleton of its shape (`Skeleton` from `@panneau/ui`), never a spinner in its place. Spinners are for operations in progress and lookups inside a control. See [decision 0034](docs/decisions/0034-skeletons-while-content-loads.md).
     - A component that loads content draws its own skeleton from its props (columns, fields, layout), so it works without the app: `items` or `item` left `undefined`, or an `isLoading` prop, as `ListView`, `ItemDetails` and `Form` do.
     - The skeleton goes in a `LoadingRegion` (`aria-busy`, and one status message). Content already shown stays during a refetch.
+7. **Codemods are capped.** A codemod of `@panneau/codemods`, or a fix to one, is only added for a pattern found in the code of a real project being migrated, which the issue names. A hypothetical v4 pattern justifies neither an issue nor a fix: don't spend time fixing cases no project has shown. A rare case gets a note in [`docs/migration.md`](docs/migration.md).
+8. **Reviews open issues for defects.** A code review opens an issue only for a defect that a user or a project would hit. A departure from an internal rule that breaks nothing is fixed in passing, or left.
 
 ## Stack
 
