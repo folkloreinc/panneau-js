@@ -17,7 +17,8 @@ import {
 } from '@panneau/data/query';
 import { useFormatRuleFailure } from '@panneau/fields';
 import { appMessages, listsMessages } from '@panneau/intl';
-import { ListView, getPagingProps, useListFields, useListState } from '@panneau/lists';
+import { ListView, useListFields } from '@panneau/lists';
+import { getPagingProps, useListState } from '@panneau/lists/internal';
 import type { RouteReference } from '@panneau/protocol';
 import {
     getCreatableTypes,

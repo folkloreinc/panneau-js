@@ -29,7 +29,7 @@ import {
 import { isApiError } from '@panneau/data';
 import { useSearch } from '@panneau/data/query';
 import { appMessages, getActionLabel, uiMessages } from '@panneau/intl';
-import { getActionIcon, toText } from '@panneau/lists';
+import { getActionIcon, toText } from '@panneau/lists/internal';
 import type { Definition, Item, Resource } from '@panneau/protocol';
 import {
     SEARCH_MAX_LIMIT,

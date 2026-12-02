@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { type ActionOutcome, type ActionTarget, useActionRunner } from '@panneau/actions';
 import { type ItemAction, asksConfirmation, usePanneau } from '@panneau/core';
 import { actionsMessages, getActionLabel, listsMessages } from '@panneau/intl';
-import { ActionButton, ConfirmDialog, type ListActionEvent } from '@panneau/lists';
+import type { ListActionEvent } from '@panneau/lists';
+import { ActionButton, ConfirmDialog } from '@panneau/lists/internal';
 import type { Action, Item } from '@panneau/protocol';
 import { usePanneauIntl, useToast } from '@panneau/ui';
 
