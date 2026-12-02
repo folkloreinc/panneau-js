@@ -11,8 +11,6 @@ export {
     type CountryChoice,
     type CountryChoicesOptions,
     getCountryChoices,
-    getCountryFlag,
     getCountryName,
     getLocaleCountry,
-    isCountryCode,
 } from './countries';

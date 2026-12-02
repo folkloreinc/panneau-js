@@ -27,9 +27,6 @@ export function getLinkPage(link: LinkValue | null | undefined): LinkPage | null
 export function getLinkText(link: LinkValue | null | undefined, locale?: string): string | null;
 
 // @public
-export function isLink(value: unknown): value is LinkValue;
-
-// @public
 export function LinkField(input: LinkFieldProps): JSX.Element;
 
 // @public

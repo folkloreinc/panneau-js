@@ -49,9 +49,6 @@ export interface LocalizedInputProps<V> {
 // @public
 export type LocalizedValue<V> = Partial<Record<string, V | null>>;
 
-// @public
-export function useLocaleName(): (locale: string) => string;
-
 // (No @packageDocumentation comment for this package)
 
 ```

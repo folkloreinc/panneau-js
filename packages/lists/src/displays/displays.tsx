@@ -1,15 +1,27 @@
 import { Check, File, FileText, Globe, Hash, Mail, Minus, Phone } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState } from 'react';
 
-import { toReferences, useFieldsContext, useRelationReferences } from '@panneau/fields';
-import { formatAddress, isAddress } from '@panneau/fields/address';
-import { getColorPalette, getSwatchColor } from '@panneau/fields/color';
-import { getCountryFlag, getCountryName, isCountryCode } from '@panneau/fields/country';
-import { formatDateRange, getDateRangeSettings } from '@panneau/fields/daterange';
-import { formatDuration, getDurationUnits } from '@panneau/fields/duration';
-import { getLinkText, isLink } from '@panneau/fields/link';
+import { useFieldsContext, useRelationReferences } from '@panneau/fields';
+import { formatAddress } from '@panneau/fields/address';
+import { getColorPalette } from '@panneau/fields/color';
+import { getCountryName } from '@panneau/fields/country';
+import { formatDateRange } from '@panneau/fields/daterange';
+import { formatDuration } from '@panneau/fields/duration';
+import {
+    RegionFlag,
+    getCountryFlag,
+    getDateRangeSettings,
+    getDurationUnits,
+    getRegionCountry,
+    getRegionName,
+    getSwatchColor,
+    isAddress,
+    isCountryCode,
+    isLink,
+    toReferences,
+} from '@panneau/fields/internal';
+import { getLinkText } from '@panneau/fields/link';
 import { formatMoney } from '@panneau/fields/money';
-import { RegionFlag, getRegionCountry, getRegionName } from '@panneau/fields/region';
 import { fieldsMessages } from '@panneau/intl';
 import { getImageUrl } from '@panneau/protocol/runtime';
 import { Badge, Icon, type Tone, usePanneauIntl } from '@panneau/ui';

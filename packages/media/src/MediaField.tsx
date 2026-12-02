@@ -16,10 +16,9 @@ import {
     getFieldProps,
     getMaxSize,
     useFieldsContext,
-    useHold,
-    useRejectionMessage,
     useUploads,
 } from '@panneau/fields';
+import { useHold, useRejectionMessage } from '@panneau/fields/internal';
 import { fieldsMessages, mediaMessages as messages } from '@panneau/intl';
 import type { Definition, Field, Item, MediaInfo, MediaReference } from '@panneau/protocol';
 import { getMediaLibraries } from '@panneau/protocol/runtime';

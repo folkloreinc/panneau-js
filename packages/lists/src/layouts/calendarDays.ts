@@ -1,4 +1,4 @@
-import { getBoundDay, getDateRangeSettings, isDateRangeValue } from '@panneau/fields/daterange';
+import { getBoundDay, getDateRangeSettings, isDateRangeValue } from '@panneau/fields/internal';
 import type { Field } from '@panneau/protocol';
 
 const DAY_MS = 86_400_000;

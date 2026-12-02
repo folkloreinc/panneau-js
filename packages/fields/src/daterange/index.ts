@@ -4,10 +4,7 @@ export {
     type DateRangeSettings,
     type FormattedDateRange,
     formatDateRange,
-    getBoundDay,
-    getDateRangeSettings,
     getRangeDays,
     getTimeZones,
-    isDateRangeValue,
     isTimeZone,
 } from './range';

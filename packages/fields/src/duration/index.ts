@@ -7,7 +7,6 @@ export {
     type DurationUnits,
     type FormatDurationOptions,
     formatDuration,
-    getDurationUnits,
     isDurationUnit,
     resolveDurationUnits,
     splitDuration,

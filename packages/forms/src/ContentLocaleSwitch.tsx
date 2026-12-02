@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import { type Form, useFormSelector } from '@panneau/core';
-import { useLocaleName } from '@panneau/fields/localized';
+import { useLocaleName } from '@panneau/fields/internal';
 import type { Field } from '@panneau/protocol';
 import { SegmentedControl, usePanneauIntl } from '@panneau/ui';
 
