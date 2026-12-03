@@ -213,3 +213,45 @@ export const InAScrolledPage: Story = {
         await userEvent.keyboard('{Escape}');
     },
 };
+
+const MANY_OPTIONS: SelectOption[] = Array.from({ length: 30 }, (_, index) => ({
+    value: `section-${index + 1}`,
+    label: `Section ${index + 1}`,
+    description: `The articles of section ${index + 1}`,
+}));
+
+/**
+ * More options than the popover has room for: the list scrolls, and each option keeps the height of
+ * its label and its description.
+ */
+export const ManyDescribedOptions: Story = {
+    args: { label: 'Section', options: MANY_OPTIONS },
+    render: function Render(args) {
+        const [value, setValue] = useState<OptionValue | null>(null);
+        return <Select {...args} multiple={false} value={value} onChange={setValue} />;
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(canvas.getByRole('button', { name: /Section/ }));
+        const listBox = await body.findByRole('listbox');
+        await waitFor(() => expect(listBox).toBeVisible());
+        await expect(listBox.scrollHeight).toBeGreaterThan(listBox.clientHeight);
+
+        const options = within(listBox).getAllByRole('option', { name: /Section/ });
+        await expect(options).toHaveLength(MANY_OPTIONS.length);
+        for (const [index, option] of options.entries()) {
+            // Nothing of an option overflows it, onto the next one
+            await expect(option.scrollHeight).toBeLessThanOrEqual(option.clientHeight);
+            const next = options[index + 1];
+            if (next !== undefined) {
+                await expect(
+                    within(option)
+                        .getByText(/The articles/)
+                        .getBoundingClientRect().bottom,
+                ).toBeLessThanOrEqual(next.getBoundingClientRect().top);
+            }
+        }
+        await userEvent.keyboard('{Escape}');
+    },
+};

@@ -9,6 +9,12 @@
     outline: none;
 }
 
+/* A list taller than its popover scrolls: its options, sections and separators keep their height.
+   Left to shrink, an option went down to its minimum height, its description over the next one. */
+.listBox > * {
+    flex-shrink: 0;
+}
+
 .item {
     display: flex;
     align-items: center;

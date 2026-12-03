@@ -57,6 +57,56 @@ export const Actions: Story = {
     },
 };
 
+const GROUPS = [1, 2, 3];
+const GROUP_ITEMS = Array.from({ length: 10 }, (_, index) => index + 1);
+
+/**
+ * More items than the popover has room for: the menu scrolls, each item keeps the height of its
+ * label and its description, and the separators stay.
+ */
+export const ManyDescribedItems: Story = {
+    render: (args) => (
+        <MenuTrigger>
+            <IconButton icon={Ellipsis} label="More actions" showTooltip={false} />
+            <Menu {...args}>
+                {GROUPS.flatMap((group) => [
+                    ...(group > 1 ? [<MenuSeparator key={`separator-${group}`} />] : []),
+                    ...GROUP_ITEMS.map((item) => (
+                        <MenuItem
+                            key={`${group}-${item}`}
+                            id={`${group}-${item}`}
+                            description={`Of group ${group}`}
+                        >
+                            {`Action ${group}.${item}`}
+                        </MenuItem>
+                    )),
+                ])}
+            </Menu>
+        </MenuTrigger>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
+        const menu = await body.findByRole('menu');
+        await waitFor(() => expect(menu).toBeVisible());
+        await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+
+        const items = within(menu).getAllByRole('menuitem');
+        await expect(items).toHaveLength(GROUPS.length * GROUP_ITEMS.length);
+        for (const item of items) {
+            // Nothing of an item overflows it, onto the next one
+            await expect(item.scrollHeight).toBeLessThanOrEqual(item.clientHeight);
+        }
+        const separators = within(menu).getAllByRole('separator');
+        await expect(separators).toHaveLength(GROUPS.length - 1);
+        for (const separator of separators) {
+            await expect(separator.offsetHeight).toBe(1);
+        }
+        await userEvent.keyboard('{Escape}');
+    },
+};
+
 function AccountPickerDemo({
     onSelectionChange,
 }: {
