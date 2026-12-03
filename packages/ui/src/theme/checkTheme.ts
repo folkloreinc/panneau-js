@@ -1,8 +1,17 @@
-import { type Rgb, WHITE, contrastRatio, mixColors, parseColor, parseColorOver } from './color';
+import {
+    type Rgb,
+    WHITE,
+    contrastRatio,
+    mixColors,
+    parseColor,
+    parseColorOver,
+    toHex,
+} from './color';
 import { type ColorDifferenceCheck, checkColorDifferences } from './colorVision';
 import {
     type Theme,
     deriveAccentStrong,
+    deriveAccentSubtle,
     paletteVariables,
     resolveReference,
     themeSurfaces,
@@ -152,6 +161,7 @@ export function checkTheme(theme: Theme): ThemeReport {
     const palette = paletteVariables(theme.palette);
     const surfaces = themeSurfaces(theme);
     const accentStrong = deriveAccentStrong(theme);
+    const accentSubtle = deriveAccentSubtle(theme);
     (['light', 'dark'] as const).forEach((scheme) => {
         const variables = {
             ...palette,
@@ -168,6 +178,20 @@ export function checkTheme(theme: Theme): ThemeReport {
         const derived = accentStrong[scheme];
         if (tokens['panneau-color-accent-strong'] === undefined && derived !== undefined) {
             tokens['panneau-color-accent-strong'] = resolveReference(derived, variables);
+        }
+        // The subtle background of the accent that getThemeCss() derives, as the color the mix
+        // gives on the surface of the theme, or on the default one.
+        const accentColor = parseColor(tokens['panneau-color-accent'] ?? '');
+        const underAccent =
+            tokens['panneau-color-surface'] !== undefined
+                ? parseColor(tokens['panneau-color-surface'])
+                : DEFAULT_SURFACES[scheme];
+        const derivedSubtle = accentSubtle[scheme];
+        if (derivedSubtle !== undefined) {
+            tokens['panneau-color-accent-subtle'] =
+                accentColor !== null && underAccent !== null
+                    ? toHex(mixColors(underAccent, accentColor, SUBTLE_AMOUNTS[scheme]))
+                    : derivedSubtle;
         }
         // Tokens that default to another one, as their fallback in the CSS does.
         Object.entries(FALLBACKS).forEach(([name, fallback]) => {
