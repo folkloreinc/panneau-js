@@ -109,6 +109,10 @@ export function createMockState(options: MockBackendOptions): MockState {
             mode,
             partial: mode === 'update',
             locales: definition.locales,
+            // The definition is served as written: its `typeSet` aren't resolved into `types`
+            ...(definition.blockTypeSets !== undefined
+                ? { blockTypeSets: definition.blockTypeSets }
+                : {}),
             ...(item !== undefined ? { item } : {}),
         });
         const paths = Object.keys(failures);

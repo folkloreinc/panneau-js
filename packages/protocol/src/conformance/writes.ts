@@ -1,9 +1,31 @@
 import { getLinkTypes } from '../links';
-import type { Definition, Resource } from '../schemas';
+import type { Definition, Field, Resource } from '../schemas';
 import { ActionResult, ItemResponse } from '../schemas/api';
+import { getFieldSets } from '../traversal';
 import { isEqual } from '../values';
 import { type Check, normalizeEtag } from './check';
 import { type ConformanceRun, getResourcePath, listItems as listItemsOf } from './run';
+
+/** Whether a field of a form is always shown and can be edited in an update. */
+function isEditable(field: Field): boolean {
+    return (
+        field.readOnly !== true &&
+        field.notInForm !== true &&
+        field.createOnly !== true &&
+        field.abilities?.update !== false &&
+        field.visibleWhen === undefined
+    );
+}
+
+/** The first field of a level that a level without values fails: required in every mode. */
+function findRequired(fields: readonly Field[]): Field | undefined {
+    return fields.find(
+        (field) =>
+            isEditable(field) &&
+            field.localized !== true &&
+            field.rules?.some((rule) => rule.rule === 'required' && rule.mode === undefined),
+    );
+}
 
 /**
  * The checks that write data, with `writes`: create, update, conflicts, duplicates, the undo of an
@@ -310,6 +332,74 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             const current = await request(itemPath());
             const item = check.expectStatus(current, 200)
                 ? check.expectSchema(ItemResponse, current.body, 'The item')
+                : null;
+            if (item === null) {
+                return;
+            }
+            const version = item.data.version;
+            const reply = await request(itemPath(), {
+                method: 'PATCH',
+                body: JSON.stringify(values),
+                headers: version !== null ? { 'If-Match': `"${version}"` } : {},
+            });
+            const failure = check.expectProblem(reply, 422);
+            if (failure !== null) {
+                const missing = paths.filter((path) => failure.errors?.[path] === undefined);
+                check.expect(
+                    missing.length === 0,
+                    `The 422 problem has no errors at ${missing.join(', ')}: ${Object.keys(failure.errors ?? {}).join(', ') || 'none'}.`,
+                );
+            }
+        },
+    );
+
+    await run(
+        'update.nested',
+        'Nested fields are refused at their path: in a group, in a block of each type, in each locale',
+        async (check) => {
+            const current = definition as Definition | null;
+            if (createdId === null || writes === undefined || resource === null) {
+                check.skip('No item was created.');
+                return;
+            }
+            // A group without a required field, and a list with one such item of each type
+            const values: Record<string, unknown> = {};
+            const paths: string[] = [];
+            const locale = current?.locales?.[0];
+            resource.fields.filter(isEditable).forEach((field) => {
+                const sets = getFieldSets(field, {
+                    locales: current?.locales ?? [],
+                    ...(current?.blockTypeSets !== undefined
+                        ? { blockTypeSets: current.blockTypeSets }
+                        : {}),
+                }).flatMap((set) => {
+                    const required = findRequired(set.fields);
+                    return required !== undefined ? [{ ...set, required }] : [];
+                });
+                if (sets[0] === undefined || (field.localized === true && locale === undefined)) {
+                    return;
+                }
+                const prefix = field.localized === true ? `${field.name}.${locale}` : field.name;
+                const value = sets[0].list
+                    ? sets.map((set) => (set.type !== undefined ? { type: set.type } : {}))
+                    : {};
+                values[field.name] = field.localized === true ? { [String(locale)]: value } : value;
+                paths.push(
+                    ...sets.map((set, index) =>
+                        set.list
+                            ? `${prefix}.${String(index)}.${set.required.name}`
+                            : `${prefix}.${set.required.name}`,
+                    ),
+                );
+            });
+            if (paths.length === 0) {
+                check.skip('The resource has no group nor repeater with a required field.');
+                return;
+            }
+            // The current version: earlier checks may have updated the item
+            const before = await request(itemPath());
+            const item = check.expectStatus(before, 200)
+                ? check.expectSchema(ItemResponse, before.body, 'The item')
                 : null;
             if (item === null) {
                 return;

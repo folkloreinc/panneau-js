@@ -2107,6 +2107,7 @@ export type BuiltInWidgetType = (typeof BUILT_IN_WIDGET_TYPES)[number];
 
 // @public (undocumented)
 export interface CheckOptions {
+    blockTypeSets?: Readonly<Record<string, readonly BlockType[]>>;
     item?: Record<string, unknown>;
     locales?: string[];
     mode?: 'create' | 'update';
