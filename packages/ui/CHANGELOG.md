@@ -1,5 +1,19 @@
 # @panneau/ui
 
+## 5.0.0-alpha.60
+
+### Minor Changes
+
+- dcf2486: A theme that sets the accent gets its subtle background (`panneau-color-accent-subtle`) from it, the accent mixed with the surface, unless it sets the token: the subtle buttons of the accent tone, as the Edit button of the rows of a list, and the selected items take the color of the theme instead of the grey of the default one.
+
+### Patch Changes
+
+- 02ea02f: On a narrow screen, the closed sidebar of a form has more weight (#543): its bar has the shadow of the aside's panels, as well as their surface, and a chevron. With a `publication` panel, the bar shows the state of the item with the panel's badges (Published, Draft, Scheduled, and Unsaved changes), then the titles of the other panels, muted, so the state reads without opening the sidebar. The publication badges are separated by a space for screen readers.
+- 780bada: The help of a field that is one control goes under it, as for a simple control, even when it is drawn in a `Fieldset` (#544): localized fields, relations, files, images and media, links, durations, countries, locations, rich text and a select shown as checkboxes. Groups, repeaters, blocks and addresses keep their help under their label. `Fieldset` takes `descriptionPlacement: 'above' | 'below'` (`above` by default).
+- b99fd8e: The options of a list taller than its popover keep their height, and the list scrolls. In a `Select`, a `ComboBox` (so a relation field) or a `Menu` with more options than the popover has room for, the options shrank to the height of a small control: the description of an option was drawn over the label of the next one. The separators of a long menu keep their line too.
+- Updated dependencies [c108442]
+  - @panneau/intl@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

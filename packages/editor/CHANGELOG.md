@@ -1,5 +1,25 @@
 # @panneau/editor
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- 780bada: The help of a field that is one control goes under it, as for a simple control, even when it is drawn in a `Fieldset` (#544): localized fields, relations, files, images and media, links, durations, countries, locations, rich text and a select shown as checkboxes. Groups, repeaters, blocks and addresses keep their help under their label. `Fieldset` takes `descriptionPlacement: 'above' | 'below'` (`above` by default).
+- Updated dependencies [d96ac37]
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+- Updated dependencies [1b6600d]
+- Updated dependencies [3b75f62]
+- Updated dependencies [69fa0b5]
+- Updated dependencies [8f6592d]
+  - @panneau/fields@5.0.0-alpha.60
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

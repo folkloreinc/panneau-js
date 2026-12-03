@@ -1,5 +1,13 @@
 # @panneau/core
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- a4a105f: A `publication` panel can leave its `published` (or `status`) field out of its list: the form no longer appends that field to the main column, where it would repeat what the Publish button does. Its value is still submitted, and the button still sets it. A layout without a `publication` panel appends the field as before.
+- 8f6592d: In development, the console says when two copies of `@panneau/core` or of `@panneau/fields` are loaded, with their versions: each copy has its own React context, so fields of one copy looked as if their plugin was missing (#629).
+- @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Minor Changes

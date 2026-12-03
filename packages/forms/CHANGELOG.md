@@ -1,5 +1,28 @@
 # @panneau/forms
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- 02ea02f: On a narrow screen, the closed sidebar of a form has more weight (#543): its bar has the shadow of the aside's panels, as well as their surface, and a chevron. With a `publication` panel, the bar shows the state of the item with the panel's badges (Published, Draft, Scheduled, and Unsaved changes), then the titles of the other panels, muted, so the state reads without opening the sidebar. The publication badges are separated by a space for screen readers.
+- a4a105f: A `publication` panel can leave its `published` (or `status`) field out of its list: the form no longer appends that field to the main column, where it would repeat what the Publish button does. Its value is still submitted, and the button still sets it. A layout without a `publication` panel appends the field as before.
+- Updated dependencies [d96ac37]
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+- Updated dependencies [a4a105f]
+- Updated dependencies [1b6600d]
+- Updated dependencies [3b75f62]
+- Updated dependencies [69fa0b5]
+- Updated dependencies [8f6592d]
+  - @panneau/fields@5.0.0-alpha.60
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/core@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

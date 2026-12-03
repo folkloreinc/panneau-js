@@ -1,5 +1,11 @@
 # @panneau/data
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes
