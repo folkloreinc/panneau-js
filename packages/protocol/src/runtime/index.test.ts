@@ -166,6 +166,9 @@ describe('@panneau/protocol/runtime', () => {
             'getDashboardWidgets',
             'getDefaultPeriod',
             'getFieldLabel',
+            'getFieldLevels',
+            'getFieldParts',
+            'getFieldSets',
             'getFilterRange',
             'getImageUrl',
             'getItemImageField',
@@ -173,6 +176,7 @@ describe('@panneau/protocol/runtime', () => {
             'getLanguage',
             'getLinkNewTab',
             'getLinkTypes',
+            'getLocaleValues',
             'getLocalizedValue',
             'getMediaLibraries',
             'getNestedShape',
@@ -241,6 +245,8 @@ describe('@panneau/protocol/runtime', () => {
             'toSearchParams',
             'toSearchQueryParams',
             'toWidgetDataParams',
+            'walkFields',
+            'walkValues',
         ]);
     });
 

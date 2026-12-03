@@ -4360,6 +4360,35 @@ export const FieldCheckResponse: z.ZodObject<{
 // @public (undocumented)
 export type FieldCheckResponse = z.infer<typeof FieldCheckResponse>;
 
+// @public
+export interface FieldLevel {
+    // (undocumented)
+    fields: readonly Field[];
+    index: number | null;
+    type?: string;
+    // (undocumented)
+    values: Record<string, unknown>;
+}
+
+// @public
+export interface FieldNode {
+    // (undocumented)
+    field: Field;
+    level: FieldLevel;
+    locale: string | null;
+    path: string;
+    // (undocumented)
+    value: unknown;
+}
+
+// @public
+export interface FieldSet {
+    // (undocumented)
+    fields: readonly Field[];
+    list: boolean;
+    type?: string;
+}
+
 // @public (undocumented)
 export const Filter: z.ZodObject<{
     id: z.ZodString;
@@ -4448,6 +4477,15 @@ export function getFieldLabel(field: {
 }): string;
 
 // @public
+export function getFieldLevels(field: Field, value: unknown, options: TraversalOptions): FieldLevel[];
+
+// @public
+export function getFieldParts(field: Pick<Field, 'type'>): readonly string[] | null;
+
+// @public
+export function getFieldSets(field: Field, options: TraversalOptions): FieldSet[];
+
+// @public
 export function getFilterRange(query: Pick<ListQuery, 'filter'>, field: string): FilterRange | undefined;
 
 // @public
@@ -4471,6 +4509,12 @@ export function getLinkNewTab(field: Pick<Field, 'settings'>): LinkNewTab;
 
 // @public
 export function getLinkTypes(field: Pick<Field, 'resource' | 'settings'>): LinkType[];
+
+// @public
+export function getLocaleValues(field: Pick<Field, 'localized'>, value: unknown, options: TraversalOptions, mode: 'read' | 'write'): {
+    locale: string | null;
+    value: unknown;
+}[];
 
 // @public
 export function getLocalizedValue(value: unknown, locale: string, filled?: (candidate: unknown) => boolean): unknown;
@@ -17066,6 +17110,12 @@ export function toSearchQueryParams(query: SearchQuery): URLSearchParams;
 // @public
 export function toWidgetDataParams(request?: WidgetDataRequest): URLSearchParams;
 
+// @public (undocumented)
+export interface TraversalOptions {
+    blockTypeSets?: Readonly<Record<string, readonly BlockType[]>>;
+    locales: readonly string[];
+}
+
 // @public
 export const TWO_FACTOR_REQUIRED_PROBLEM_TYPE = "urn:panneau:problem:two-factor-required";
 
@@ -17217,6 +17267,21 @@ export type ValidationResult<T> = {
     success: false;
     issues: ValidationIssue[];
 };
+
+// @public (undocumented)
+export interface ValuesVisitor {
+    absent?: boolean;
+    enter?(node: FieldNode): boolean | undefined;
+    fieldsOf?(level: FieldLevel, parent: FieldNode | null): readonly Field[];
+    localized?(node: FieldNode): boolean | undefined;
+    writes?: boolean;
+}
+
+// @public
+export function walkFields(fields: readonly Field[], visit: (field: Field, path: string) => void, options: TraversalOptions, prefix?: string): void;
+
+// @public
+export function walkValues(fields: readonly Field[], values: Record<string, unknown>, visitor: ValuesVisitor, options: TraversalOptions, prefix?: string): void;
 
 // @public (undocumented)
 export const WebAuthnOptions: z.ZodObject<{

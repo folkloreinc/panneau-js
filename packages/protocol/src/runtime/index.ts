@@ -81,6 +81,19 @@ export {
 export { getValue, isFilled } from '../values';
 export { getLanguage, getLocalizedValue } from '../localized';
 export { type PathStep, getPathSteps } from '../paths';
+export {
+    type FieldLevel,
+    type FieldNode,
+    type FieldSet,
+    type TraversalOptions,
+    type ValuesVisitor,
+    getFieldLevels,
+    getFieldParts,
+    getFieldSets,
+    getLocaleValues,
+    walkFields,
+    walkValues,
+} from '../traversal';
 export { getFieldLabel, humanizeKey, labelOrKey } from '../labels';
 export {
     type ContextValues,
