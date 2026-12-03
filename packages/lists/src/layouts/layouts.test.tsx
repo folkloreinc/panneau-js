@@ -33,7 +33,8 @@ describe('the cards', () => {
                     cover: [
                         'https://example.com/a.jpg',
                         { fr: null, en: { media: { thumbnailUrl: 'https://example.com/b.jpg' } } },
-                        null,
+                        // A reference without its media is not an image per locale.
+                        { id: 'med_01', resource: 'images', label: 'Portrait' },
                     ][index],
                 }))}
                 itemImage="cover"

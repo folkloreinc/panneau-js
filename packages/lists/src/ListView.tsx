@@ -158,12 +158,12 @@ function imageValue(value: unknown, locale: string): unknown {
     ) {
         return value;
     }
+    // An image is an object: a reference without its media (an id and a label) is not localized.
+    const isImage = (entry: unknown) => typeof entry === 'object' && entry !== null;
     const byLocale = value as Record<string, unknown>;
-    return (
-        byLocale[locale] ??
-        Object.values(byLocale).find((entry) => entry !== null && entry !== undefined) ??
-        null
-    );
+    return isImage(byLocale[locale])
+        ? byLocale[locale]
+        : (Object.values(byLocale).find(isImage) ?? null);
 }
 
 /**
