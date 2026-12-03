@@ -1,5 +1,40 @@
 # @panneau/fields
 
+## 5.0.0-alpha.58
+
+### Minor Changes
+
+- 4f86067: **Breaking:** the plumbing that forms and lists share with `@panneau/fields` leaves its public API ([decision 0121](https://github.com/folkloreinc/panneau-js/pull/593)).
+  
+  - It moves to `@panneau/fields/internal`, one entry point for `@panneau/fields` and every field subpath, for the other `@panneau/*` packages only:
+      - from `@panneau/fields`: `RevealContext`, `RevealRegistry`, `createRevealRegistry`, `ContentLocaleContext`, `isWideField`, `summarizeCompound`, `toReferences`, `getFileKind`, `useHold` and `useRejectionMessage`;
+      - from the field subpaths: `isAddress` (`/address`), `getSwatchColor` (`/color`), `getCountryFlag` and `isCountryCode` (`/country`), `getBoundDay`, `getDateRangeSettings` and `isDateRangeValue` (`/daterange`), `getDurationUnits` (`/duration`), `isLink` (`/link`), `useLocaleName` (`/localized`), `RegionFlag`, `RegionFlagProps`, `getRegionCountry` and `getRegionName` (`/region`).
+  
+      They are outside semver and can change in any release.
+  
+  - `findRule` is no longer exported at all.
+  
+  The fields, their registry entries, `FieldsProvider`, `getFieldProps()`, `useFormatRuleFailure()` and the documented helpers (`formatAddress()`, `getCountryName()`, `formatDuration()`…) stay public. A project that imported one of the names above can ask for it to be made public again; until then, `FileThumbnail` draws a file's kind, and `RegionField` and `getRegions()` cover the regions.
+- 5e480e7: **Breaking:** exports of `@panneau/fields` that no package imports and nothing documents leave its entry points (decision 0121, #613). The fields, their registry entries and the documented helpers stay public.
+  
+  - `@panneau/fields`: `FileKindIcon`, `MissingFieldEntry`, `extensionOfName`, `kindOfMime`, `isFileValue`, `toFiles`, `getParentPath`, `getRuleNumber`, `useContentLocale`, `useFieldLocale` and `useRevealer`;
+  - `/address`: `cleanAddress`, `endsWithRegion`; `/color`: `isHexColor`, `normalizeColor`, `toColorPalette`; `/country`: `COUNTRY_CODES`, `getCountryChoices`, `getLocaleCountry`; `/credits`: `formatCredit`, `getCreditName`, `getCreditRoles`; `/daterange`: `getRangeDays`, `getTimeZones`, `isTimeZone`; `/duration`: `isDurationUnit`, `resolveDurationUnits`, `splitDuration`; `/embed`: `isEmbed`; `/file`: `isFileValue`, `toFiles`; `/link`: `cleanLink`, `getLinkLabel`, `getLinkPage`; `/location`: `LocationMap`, `LocationMapProps`, `OPEN_STREET_MAP_TILES`, `isLocation`; `/money`: `getCurrencyName`, `getMoneyFormatOptions`, `isMoneyValue`, `toMoneyValue`; `/region`: `REGION_COUNTRIES`, `REGION_FLAG_COUNTRIES`, `getRegionFlag`, `loadRegionFlags`, `useRegionFlags`; `/relation`: `useRelationSearch`; `/tel`: `MAX_EXTENSION_LENGTH`, `formatPhoneInput`, `getCallingCode`, `getPhoneCountries`, `joinExtension`, `readExtension`, `readPhone`; `/uppy`: `createUppyUploader`; `/url`: `withScheme`.
+  
+  A UI primitive component, which stays public, shows one whole value by itself (`FileThumbnail`); `RegionFlag` and `FileKindIcon` are parts of another component's display. A project that needs one of these names can ask for it to be made public again.
+
+### Patch Changes
+
+- de3f3d5: The plumbing of `@panneau/intl` moves to a new `@panneau/intl/internal` entry point (decision 0121): the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages` and `mediaMessages`, their types `PanneauMessage` and `PanneauMessageValues`, and `getActionLabel()`. They are internal now, for the `@panneau/*` packages only, and outside semver. `getDefaultMessages()`, which no package imported, leaves the public API.
+  
+  Message ids stay public API: a project rewords a Panneau message by its id, by spreading its messages after `loadPanneauMessages()` or with `withPanneauMessages()`, not through a descriptor. `en`, `fr`, `panneauMessages`, `getPanneauMessages()`, `withPanneauMessages()`, `loadPanneauMessages()`, `getLoadedPanneauMessages()` and the `MessageCatalog` type don't change. A project that formatted a descriptor of Panneau declares its own message with the same id.
+  
+  The other packages import the descriptors from `@panneau/intl/internal`.
+- Updated dependencies [de3f3d5]
+- Updated dependencies [69006fc]
+  - @panneau/intl@5.0.0-alpha.58
+  - @panneau/ui@5.0.0-alpha.58
+  - @panneau/protocol@5.0.0-alpha.58
+
 ## 5.0.0-alpha.57
 
 ### Patch Changes
