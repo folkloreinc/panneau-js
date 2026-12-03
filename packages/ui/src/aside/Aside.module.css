@@ -71,18 +71,24 @@
     box-sizing: border-box;
     width: 100%;
     min-height: var(--panneau-control-height, 2.5rem);
-    padding: var(--panneau-space-2) var(--panneau-space-4);
+    padding: var(--panneau-space-3) var(--panneau-space-4);
     font: inherit;
     font-weight: var(--panneau-font-weight-bold);
     color: var(--panneau-color-text);
     text-align: start;
     cursor: pointer;
+    /* The box of the aside's panels, its shadow included: a bar that holds them, not a button */
     background: var(--panneau-aside-bg, var(--panneau-color-surface));
     border: var(
         --panneau-aside-border,
         var(--panneau-border-width) solid var(--panneau-color-border)
     );
     border-radius: var(--panneau-aside-radius, var(--panneau-radius-lg));
+    box-shadow: var(--panneau-aside-shadow, var(--panneau-shadow-sm));
+}
+
+.toggle[data-hovered] {
+    border-color: var(--panneau-color-text-muted);
 }
 
 .toggle[data-focus-visible] {

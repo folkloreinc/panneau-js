@@ -53,7 +53,14 @@ import { FormSkeleton } from './FormSkeleton';
 import { hasLocalizedFields } from './contentLocale';
 import { FormContext } from './context';
 import { cx } from './cx';
-import { ErrorBadge, FieldFlow, LayoutNodes, SidebarNode, sidebarSummary } from './layout/Layout';
+import {
+    ErrorBadge,
+    FieldFlow,
+    LayoutNodes,
+    PublicationSidebarSummary,
+    SidebarNode,
+    sidebarSummary,
+} from './layout/Layout';
 import { messages } from './messages';
 import { SaveContext, SaveControls, type SaveState, SummaryContext } from './panels/SaveControls';
 import { type FormPanelComponent, PanelsContext, builtInPanels } from './panels/panels';
@@ -561,6 +568,10 @@ export function FormView({
     // Beside the form, the `save` and `errors` panels take the place of the footer and of the
     // summary at the top (decision 0075)
     const hasPanel = (name: string) => sidebar.some((node) => node.panel === name);
+    // The bar of the closed sidebar shows the state of the item, when a panel shows it (#543)
+    const publicationNode = panelEntries.has('publication')
+        ? sidebar.find((node) => node.panel === 'publication')
+        : undefined;
     // The plugins' entries, under those of a parent `FieldsProvider` and of the form: one order
     // inside and outside forms (#556). `DefinitionField` falls back to the built-in ones.
     const entries: Record<string, FieldEntry> = Object.fromEntries(
@@ -762,10 +773,23 @@ export function FormView({
                                                                 messages.sidebar,
                                                             )}
                                                             className={sidebarClassName}
-                                                            summary={sidebarSummary(
-                                                                sidebar,
-                                                                resolved.fieldsByName,
-                                                            )}
+                                                            summary={
+                                                                publicationNode !== undefined ? (
+                                                                    <PublicationSidebarSummary
+                                                                        node={publicationNode}
+                                                                        nodes={sidebar}
+                                                                        form={form}
+                                                                        fields={
+                                                                            resolved.fieldsByName
+                                                                        }
+                                                                    />
+                                                                ) : (
+                                                                    sidebarSummary(
+                                                                        sidebar,
+                                                                        resolved.fieldsByName,
+                                                                    )
+                                                                )
+                                                            }
                                                             summaryEnd={
                                                                 <ErrorBadge
                                                                     form={form}

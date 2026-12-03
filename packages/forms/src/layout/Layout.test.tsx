@@ -2,12 +2,12 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { PanneauProvider, definePlugin } from '@panneau/core';
+import { PanneauProvider, createForm, definePlugin } from '@panneau/core';
 import type { Field, LayoutNode } from '@panneau/protocol';
 
 import { Form } from '../Form';
 import { renderForm } from '../__fixtures__/render';
-import { type LayoutComponentProps, sidebarSummary } from './Layout';
+import { type LayoutComponentProps, PublicationSidebarSummary, sidebarSummary } from './Layout';
 
 const FIELDS: Field[] = [
     { name: 'title', type: 'text', label: 'Title', rules: [{ rule: 'required' }] },
@@ -315,5 +315,43 @@ describe('sidebarSummary', () => {
 
     it('is nothing for a sidebar that only saves', () => {
         expect(sidebarSummary([{ type: 'sidebar', panel: 'save' }], fields)).toBeUndefined();
+    });
+});
+
+describe('PublicationSidebarSummary', () => {
+    const fields = new Map(FIELDS.map((field) => [field.name, field]));
+
+    it('shows the state of the item, then the titles of the other panels', () => {
+        const publication: LayoutNode = {
+            type: 'sidebar',
+            panel: 'publication',
+            label: 'Publication',
+            props: { publishedAt: 'published_at' },
+        };
+        const nodes: LayoutNode[] = [
+            { type: 'sidebar', panel: 'save' },
+            publication,
+            { type: 'sidebar', label: 'Settings', children: [{ type: 'field', name: 'notes' }] },
+            { type: 'sidebar', children: [{ type: 'field', name: 'meta_title' }] },
+        ];
+        const form = createForm({
+            fields: FIELDS,
+            values: { status: 'published', published_at: '2026-01-02' },
+            version: '1',
+        });
+        renderForm(
+            <PublicationSidebarSummary
+                node={publication}
+                nodes={nodes}
+                form={form}
+                fields={fields}
+            />,
+        );
+        // The status of the site names the state, as in the panel
+        expect(screen.getByText('Published')).toHaveClass('panneau-badge');
+        expect(screen.getByText('Settings · Meta title')).toBeInTheDocument();
+        expect(screen.getByText('Publication').parentElement?.textContent).toBe(
+            'Publication Published Settings · Meta title',
+        );
     });
 });

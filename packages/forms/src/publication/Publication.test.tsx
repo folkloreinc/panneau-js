@@ -47,7 +47,7 @@ describe('Publication', () => {
         expect(heading).not.toHaveTextContent('Unsaved changes');
         await userEvent.click(screen.getByRole('checkbox', { name: 'Published' }));
         // Nothing is saved yet: the item is still not published
-        expect(heading.textContent).toBe('PublicationNot publishedUnsaved changes');
+        expect(heading.textContent).toBe('PublicationNot published Unsaved changes');
         await userEvent.click(screen.getByRole('checkbox', { name: 'Published' }));
         expect(heading).not.toHaveTextContent('Unsaved changes');
     });
@@ -76,7 +76,7 @@ describe('Publication', () => {
         // Other edits are not changes of the publication
         expect(heading.textContent).toBe('PublicationPublished');
         await userEvent.click(screen.getByRole('checkbox', { name: 'Published' }));
-        expect(heading.textContent).toBe('PublicationPublishedUnsaved changes');
+        expect(heading.textContent).toBe('PublicationPublished Unsaved changes');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         await waitFor(() => expect(heading.textContent).toBe('PublicationNot published'));
     });
