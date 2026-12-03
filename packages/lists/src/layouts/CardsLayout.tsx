@@ -35,7 +35,7 @@ function hasValue(item: ListItem, column: ListColumn): boolean {
  * one (`itemImage`). The other columns follow by what they hold: what an item is (a select, a
  * relation, tags, a yes or no) as chips, whose label is only for assistive technologies, except
  * for a yes or no, which is its label; the rest (a date, a text) as labelled values. A column
- * without a value for an item is left out of its card. The actions stay on the card, at its foot.
+ * without a value for an item is left out of its card. The actions stay on the card, at its foot, as icons.
  */
 export function CardsLayout({
     items,
@@ -66,7 +66,8 @@ export function CardsLayout({
     const withImages = getItemImage !== undefined;
     const [fitLevel, measureList] = useRowActionsFit(fitContent(items, columns));
     return (
-        <RowActionsFit value={fitLevel}>
+        // On a card every action is an icon, the main one too: its label is the card itself.
+        <RowActionsFit value={Math.max(fitLevel, 1)}>
             <div ref={measureList}>
                 {selectable ? <div className={styles.pageSelection}>{pageSelection}</div> : null}
                 <ul className={styles.cards} aria-label={label}>

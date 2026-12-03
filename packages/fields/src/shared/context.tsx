@@ -10,11 +10,14 @@ import { registerPackageCopy } from './packageCopy';
 import type { RelationSource } from './relation';
 import type { FieldEntry } from './types';
 
-/** The version of this package, set by its build. */
-declare const __PANNEAU_VERSION__: string;
+/** The version of this package, set by its build. Not defined where its source is read as is. */
+declare const __PANNEAU_VERSION__: string | undefined;
 
 // Two copies of this package have two contexts: said once, in development.
-registerPackageCopy('@panneau/fields', __PANNEAU_VERSION__);
+registerPackageCopy(
+    '@panneau/fields',
+    typeof __PANNEAU_VERSION__ === 'string' ? __PANNEAU_VERSION__ : 'source',
+);
 
 /** What a binding gives a field: its value, handlers and errors at a path. */
 export interface BoundFieldProps {

@@ -75,7 +75,7 @@
     min-width: 0;
     margin: 0;
     font-size: var(--panneau-font-size-lg);
-    font-weight: var(--panneau-font-weight-semibold, 600);
+    font-weight: var(--panneau-font-weight-bold);
     line-height: var(--panneau-line-height-tight);
 }
 
@@ -154,7 +154,6 @@
     flex-wrap: wrap;
     gap: var(--panneau-space-1);
     padding: var(--panneau-space-2) var(--panneau-space-3);
-    background-color: var(--panneau-color-surface-sunken);
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
 }
 
