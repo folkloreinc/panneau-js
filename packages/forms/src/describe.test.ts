@@ -54,4 +54,36 @@ describe('describePath', () => {
         expect(describePath(blocks, 'blocks.2.body.fr')).toBe('Blocks › 3 › Body (fr)');
         expect(describePath(blocks, 'blocks.0.body')).toBe('Blocks › 1 › Quote');
     });
+
+    it('names a field that two block types share by the first type that has it', () => {
+        const blocks: Field[] = [
+            {
+                name: 'blocks',
+                type: 'repeater',
+                label: 'Blocks',
+                localized: true,
+                types: [
+                    { id: 'quote', label: 'Quote', fields: [{ name: 'body', type: 'text' }] },
+                    {
+                        id: 'text',
+                        label: 'Text',
+                        fields: [{ name: 'body', type: 'richtext', label: 'Text' }],
+                    },
+                ],
+            },
+        ];
+        expect(describePath(blocks, 'blocks.fr.1.body')).toBe('Blocks (fr) › 2 › Body');
+        expect(describePath(blocks, 'blocks.fr')).toBe('Blocks (fr)');
+        expect(describePath(blocks, 'blocks.fr.1')).toBe('Blocks (fr) › 2');
+    });
+
+    it('keeps the path of a part of an address or of a link', () => {
+        const fields: Field[] = [
+            { name: 'venue', type: 'address', label: 'Venue' },
+            { name: 'cta', type: 'link', label: 'Link', localized: true },
+        ];
+        expect(describePath(fields, 'venue.postalCode')).toBe('venue.postalCode');
+        expect(describePath(fields, 'cta.fr.url')).toBe('cta.fr.url');
+        expect(describePath(fields, 'cta.fr')).toBe('Link (fr)');
+    });
 });

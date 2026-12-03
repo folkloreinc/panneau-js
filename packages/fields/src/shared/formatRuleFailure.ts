@@ -22,8 +22,12 @@ export function useFormatRuleFailure(
         if (failure.message !== undefined) {
             return failure.message;
         }
-        const step = getPathSteps(fields, path).at(-1);
-        const field = step?.field;
+        // The field at the path: none for a path into a part of an address or of a link
+        const steps = getPathSteps(fields, path, { locales: [] }) ?? [];
+        const last = steps.at(-1);
+        const field = steps.some((step) => step.kind === 'part')
+            ? undefined
+            : steps.findLast((step) => step.kind === 'field')?.field;
         const value = typeof failure.value === 'number' ? failure.value : 0;
         if ((failure.rule === 'min' || failure.rule === 'max') && field?.type === 'money') {
             // An amount in minor units, in the currency of the field (decision 0053).
@@ -50,7 +54,7 @@ export function useFormatRuleFailure(
         if (failure.rule === 'min' || failure.rule === 'max') {
             const list =
                 field !== undefined &&
-                step?.index === undefined &&
+                last?.kind !== 'index' &&
                 (getNestedShape(field) === 'repeater' ||
                     (COUNTED.has(field.type) && field.multiple === true));
             const numeric = field?.type === 'number';
