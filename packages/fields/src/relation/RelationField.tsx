@@ -1,6 +1,5 @@
 import { Ellipsis, File, ImageOff, Pencil, Replace, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-aria-components';
 
 import {
     Badge,
@@ -234,9 +233,9 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
      */
     compact?: boolean;
     /**
-     * Whether the items of a multiple field have an order. Defaults to true: cards, each with a
-     * handle and a menu of moves (decision 0111). `false` shows them as chips, each with its link
-     * and its buttons to edit and remove it, for a few items whose order doesn't matter.
+     * Whether the items of a multiple field have an order. Defaults to true: each card has a
+     * handle and a menu of moves (decision 0111). `false` shows the same cards without them, for
+     * items whose order doesn't matter.
      */
     sortable?: boolean;
 }
@@ -256,71 +255,32 @@ export interface MultipleRelationFieldProps extends RelationFieldBaseProps {
 
 export type RelationFieldProps = SingleRelationFieldProps | MultipleRelationFieldProps;
 
-/**
- * The items as chips: those of a compact field, or of a multiple one without an order, which also
- * links each item and edits it where the source says (`getHref`, `onEdit`).
- */
+/** The items of a compact field, as chips. */
 function References({
     references,
     onRemove,
     removeLabel,
-    getHref,
-    external = false,
-    onEdit,
-    canEdit,
-    editLabel,
 }: {
     references: readonly RelationReference[];
-    onRemove?: ((reference: RelationReference) => void) | undefined;
+    onRemove?: (reference: RelationReference) => void;
     removeLabel: (reference: RelationReference) => string;
-    getHref?: ((reference: RelationReference) => string | null) | undefined;
-    external?: boolean | undefined;
-    onEdit?: ((reference: RelationReference, index: number) => void) | undefined;
-    canEdit?: ((reference: RelationReference) => boolean) | undefined;
-    editLabel?: ((reference: RelationReference) => string) | undefined;
 }) {
     return (
         <ul className={cx(styles.selected, onRemove === undefined && styles.readOnly)}>
-            {references.map((reference, index) => {
-                const href = getHref?.(reference) ?? null;
-                const editable = onEdit !== undefined && canEdit?.(reference) !== false;
-                return (
-                    <li key={reference.id} className={styles.reference} data-relation-chip>
-                        {href !== null ? (
-                            // Through React Aria: an app's `RouterProvider` opens it with its router
-                            <Link
-                                href={href}
-                                {...(external
-                                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                                    : {})}
-                                className={cx(styles.referenceLabel, styles.referenceLink)}
-                            >
-                                {reference.label}
-                            </Link>
-                        ) : (
-                            <span className={styles.referenceLabel}>{reference.label}</span>
-                        )}
-                        {editable && editLabel !== undefined ? (
-                            <IconButton
-                                icon={Pencil}
-                                size="sm"
-                                label={editLabel(reference)}
-                                data-relation-action="edit"
-                                onPress={() => onEdit(reference, index)}
-                            />
-                        ) : null}
-                        {onRemove !== undefined ? (
-                            <IconButton
-                                icon={X}
-                                size="sm"
-                                label={removeLabel(reference)}
-                                showTooltip={false}
-                                onPress={() => onRemove(reference)}
-                            />
-                        ) : null}
-                    </li>
-                );
-            })}
+            {references.map((reference) => (
+                <li key={reference.id} className={styles.reference}>
+                    <span className={styles.referenceLabel}>{reference.label}</span>
+                    {onRemove !== undefined ? (
+                        <IconButton
+                            icon={X}
+                            size="sm"
+                            label={removeLabel(reference)}
+                            showTooltip={false}
+                            onPress={() => onRemove(reference)}
+                        />
+                    ) : null}
+                </li>
+            ))}
         </ul>
     );
 }
@@ -637,8 +597,6 @@ export function RelationField(props: RelationFieldProps) {
         compact = false,
         sortable = true,
     } = props;
-    // The items of a multiple field without an order are chips, with their links and buttons
-    const chips = props.multiple === true && !sortable && !compact;
     const placeholder =
         // As a default value did: only when the prop is left out, not when it is `null`.
         props.placeholder === undefined ? intl.formatMessage(messages.search) : props.placeholder;
@@ -675,8 +633,7 @@ export function RelationField(props: RelationFieldProps) {
             return;
         }
         focusNext.current = null;
-        const cards =
-            container.current?.querySelectorAll('.panneau-tile, [data-relation-chip]') ?? [];
+        const cards = container.current?.querySelectorAll('.panneau-tile') ?? [];
         const index = typeof target === 'object' ? target.edit : target;
         const card = index !== 'picker' ? cards[Math.min(index, cards.length - 1)] : undefined;
         // The buttons of a card that show: its tools, or their menu in a narrow field
@@ -933,12 +890,8 @@ export function RelationField(props: RelationFieldProps) {
                     )
                 }
             >
-                {selected.length > 0 && (compact || chips) ? (
-                    <References
-                        references={selected}
-                        removeLabel={removeLabel}
-                        {...(chips ? { getHref, external: cards.external } : {})}
-                    />
+                {selected.length > 0 && compact ? (
+                    <References references={selected} removeLabel={removeLabel} />
                 ) : selected.length > 0 ? (
                     <RelationCards {...cards} references={selected} />
                 ) : (
@@ -965,27 +918,17 @@ export function RelationField(props: RelationFieldProps) {
                             removeLabel={removeLabel}
                             onRemove={remove}
                         />
-                    ) : selected.length > 0 && chips ? (
-                        <References
-                            references={selected}
-                            removeLabel={removeLabel}
-                            getHref={getHref}
-                            external={cards.external}
-                            onEdit={cards.onEdit}
-                            canEdit={cards.canEdit}
-                            editLabel={cards.editLabel}
-                            onRemove={(reference) => {
-                                remove(reference);
-                                // The next chip, or the last one, so that several go in a row
-                                focusNext.current = selected.indexOf(reference);
-                            }}
-                        />
                     ) : selected.length > 0 ? (
                         <RelationCards
                             {...cards}
                             references={selected}
                             // The value's order follows the cards
-                            onMove={(from, to) => set(moveItem(selected, from, to))}
+                            {...(sortable
+                                ? {
+                                      onMove: (from: number, to: number) =>
+                                          set(moveItem(selected, from, to)),
+                                  }
+                                : {})}
                             onRemove={(reference) => {
                                 remove(reference);
                                 // The next card, or the last one, so that several go in a row
@@ -1146,7 +1089,7 @@ export function RelationFieldEntry(props: FieldEntryProps) {
     const resource = typeof field.resource === 'string' ? field.resource : '';
     const shared = { ...getFieldProps(props), resource };
     if (field.multiple === true) {
-        // `sortable: false`: a few items whose order doesn't matter, as chips
+        // `sortable: false`: items whose order doesn't matter, without the handle and the moves
         const sortable = getSetting(field, 'sortable', isBoolean);
         return (
             <RelationField

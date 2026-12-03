@@ -25,6 +25,11 @@
     color: var(--panneau-color-text-muted);
 }
 
+/* Under the content of a fieldset: as close to it as the help of a simple control is to its control. */
+.descriptionBelow {
+    margin-top: calc(var(--panneau-field-gap, var(--panneau-space-1)) - var(--panneau-space-2));
+}
+
 .errors {
     display: flex;
     flex-direction: column;

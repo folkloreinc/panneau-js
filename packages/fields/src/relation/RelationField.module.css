@@ -87,22 +87,6 @@
     white-space: nowrap;
 }
 
-/* The link to the item of a chip, as the title of a card links it: underlined under the pointer. */
-.referenceLink {
-    color: inherit;
-    text-decoration: none;
-    border-radius: var(--panneau-radius-sm);
-}
-
-.referenceLink[data-hovered] {
-    text-decoration: underline;
-}
-
-.referenceLink[data-focus-visible] {
-    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
-    outline-offset: var(--panneau-focus-offset);
-}
-
 .none {
     font-size: var(--panneau-font-size-md);
     color: var(--panneau-color-text-muted);

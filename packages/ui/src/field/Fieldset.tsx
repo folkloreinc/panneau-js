@@ -68,7 +68,14 @@ export function Fieldset({
     );
     const descriptionElement =
         descriptionId !== null ? (
-            <div id={descriptionId} className={cx(styles.description, descriptionClassName)}>
+            <div
+                id={descriptionId}
+                className={cx(
+                    styles.description,
+                    descriptionPlacement === 'below' && styles.descriptionBelow,
+                    descriptionClassName,
+                )}
+            >
                 {description}
             </div>
         ) : null;
