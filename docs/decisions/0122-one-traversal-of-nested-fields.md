@@ -96,14 +96,17 @@ Left alone:
 - **`InlineCell`, `conformance/writes.ts`**: one comparison of two paths.
 - **`getDefaultValues()`**: the defaults of the fields of a group are a visible change, with its own pull request.
 
-### No visible change with the walk
+### What a user sees
 
-Moving a walk onto the traversal changes nothing a user sees. Where the copies disagree, the pull request that moves a walk keeps what that walk does today, and the fix is its own change, decided on its own:
+Moving a walk onto the traversal changes nothing by itself. Five fixes come with it, where the copies disagreed. Each is named in the changelog and in the pull request that makes it:
 
-- `checkValues()` still checks the locales that are keys of the value;
-- the error summary still shows the raw path of a part, and the label of a field found in the first block type that has it;
-- `orderErrors()` still ranks the locale of a top-level field only;
-- the title of a block of an unknown type still falls back to `fields`, in `RepeaterFieldEntry`, where its body has no fields.
+- **`checkValues()` checks the configured locales**, as the server does, when it is given `locales`. A locale that a value still has and the panel no longer does (`title.de`) was checked by the client and dropped by the server: its failure could not be fixed in the form.
+- **A field that two block types share is the one of its block.** The error summary and the messages of the rules read the steps of a path with the values of the form: `formatError` gets them as a third argument. Without values, the first type that has the field is kept.
+- **A part has a label.** An error at `venue.postalCode` is named `Venue › Postal code` in the summary, from the labels of the inputs of the address and of the link.
+- **`orderErrors()` reads the locale where it is**, at any depth: `blocks.0.caption.fr` comes before `blocks.0.caption.en` when French is the first locale.
+- **The title of a block of an unknown type** is no longer read with the `fields` of the repeater, in `RepeaterFieldEntry`: such a block has no fields, in its title as in its body.
+
+Two places where the old walks and the traversal only disagree on a malformed definition or value keep the traversal's answer: a repeater with both `fields` and `types` (the marks of the language switch read `fields` first), and an item of a list that isn't an object.
 
 ## Consequences
 
