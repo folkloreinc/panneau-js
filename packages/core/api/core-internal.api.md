@@ -109,6 +109,9 @@ export interface ItemActionsOptions {
 export type ItemSurface = 'row' | 'menu' | 'panel' | 'form';
 
 // @public
+export function registerPackageCopy(name: string, version: string): void;
+
+// @public
 export function resolveResource(resource: Resource, formOptions?: ResolveFormOptions): ResolvedResource;
 
 // @public

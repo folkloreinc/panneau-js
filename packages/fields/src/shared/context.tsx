@@ -6,8 +6,15 @@ import type { MapsConfig } from '../location/types';
 import type { UploadSource } from '../upload/types';
 import type { FieldCheckSource } from './check';
 import type { EmbedSource } from './embed';
+import { registerPackageCopy } from './packageCopy';
 import type { RelationSource } from './relation';
 import type { FieldEntry } from './types';
+
+/** The version of this package, set by its build. */
+declare const __PANNEAU_VERSION__: string;
+
+// Two copies of this package have two contexts: said once, in development.
+registerPackageCopy('@panneau/fields', __PANNEAU_VERSION__);
 
 /** What a binding gives a field: its value, handlers and errors at a path. */
 export interface BoundFieldProps {
