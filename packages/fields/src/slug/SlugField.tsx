@@ -36,8 +36,9 @@ export type SlugCheck = (
 
 export interface SlugFieldProps extends Omit<TextFieldProps, 'type' | 'suffix'> {
     /**
-     * The text the slug is made from (a title). While the slug is empty or still matches it, the
-     * slug follows it.
+     * The text the slug is made from (a title). A slug that was empty when the field showed (a
+     * new item) follows it while it is empty or still matches it. A slug that was already there
+     * (a saved item, whose URL it is) stays as it is: the button generates it on demand.
      */
     source?: string | null;
     /** Name of the source, for the button that generates the slug from it. */
@@ -139,8 +140,9 @@ function SlugPrefix({ prefix, disabled }: { prefix: string; disabled: boolean })
 
 /**
  * A slug for URLs, as a permalink: the start of the URL in front of the slug, and a button that
- * opens the page. Typed text is cleaned up on blur. With a `source`, the slug follows it until it
- * is edited, and a button generates it again. With `onCheck`, the backend says whether the slug
+ * opens the page. Typed text is cleaned up on blur. With a `source`, a slug that starts empty
+ * follows it until it is edited, and a button generates it again; the slug of a saved item
+ * doesn't follow, since a new slug breaks its URL. With `onCheck`, the backend says whether the slug
  * is taken, and gives the start of the URL and the URL itself.
  */
 export function SlugField({
@@ -161,6 +163,8 @@ export function SlugField({
 }: SlugFieldProps) {
     const intl = usePanneauIntl();
     const previousSource = useRef(source);
+    // The slug of a saved item is its URL: only a slug that starts empty follows its source.
+    const follows = useRef((value ?? '') === '');
     const { check, latest } = useSlugCheck(value ?? '', onCheck, checkDelay, checkKey);
     const checked = onCheck !== null && onCheck !== undefined;
     const disabledByBackend = check?.disabled === true;
@@ -169,7 +173,7 @@ export function SlugField({
     useEffect(() => {
         const previous = previousSource.current;
         previousSource.current = source;
-        if (!editable || source === previous || source === undefined) {
+        if (!follows.current || !editable || source === previous || source === undefined) {
             return;
         }
         const current = value ?? '';

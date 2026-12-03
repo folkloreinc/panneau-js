@@ -61,6 +61,42 @@ describe('SlugField', () => {
         expect(screen.getByRole('textbox', { name: 'Slug' })).toHaveValue('ete');
     });
 
+    it('keeps the slug of a saved item when its source changes, until it is generated', async () => {
+        function Form() {
+            return (
+                <Controlled<{ title: string; slug: string | null }>
+                    initial={{ title: 'Nous joindre', slug: 'nous-joindre' }}
+                >
+                    {(values, setValues) => (
+                        <>
+                            <input
+                                aria-label="Title"
+                                value={values.title}
+                                onChange={(event) =>
+                                    setValues({ ...values, title: event.target.value })
+                                }
+                            />
+                            <SlugField
+                                label="Slug"
+                                source={values.title}
+                                sourceLabel="Title"
+                                value={values.slug}
+                                onChange={(slug) => setValues({ ...values, slug })}
+                            />
+                        </>
+                    )}
+                </Controlled>
+            );
+        }
+        renderField(<Form />);
+        const title = screen.getByRole('textbox', { name: 'Title' });
+        await userEvent.clear(title);
+        await userEvent.type(title, 'Contact');
+        expect(screen.getByRole('textbox', { name: 'Slug' })).toHaveValue('nous-joindre');
+        await userEvent.click(screen.getByRole('button', { name: 'Generate from Title' }));
+        expect(screen.getByRole('textbox', { name: 'Slug' })).toHaveValue('contact');
+    });
+
     it('reads its source from the parent value', () => {
         renderField(
             <DefinitionField
