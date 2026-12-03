@@ -146,6 +146,59 @@ describe('Form without a definition', () => {
         await waitFor(() => expect(screen.getByRole('textbox', { name: 'French' })).toHaveFocus());
     });
 
+    it('lists the errors of nested fields by locale, by block type and by part', async () => {
+        renderForm(
+            <Form
+                fields={[
+                    {
+                        name: 'blocks',
+                        type: 'repeater',
+                        label: 'Blocks',
+                        types: [
+                            {
+                                id: 'quote',
+                                label: 'Quote',
+                                fields: [{ name: 'body', type: 'text', label: 'Quote' }],
+                            },
+                            {
+                                id: 'text',
+                                label: 'Text',
+                                fields: [
+                                    {
+                                        name: 'body',
+                                        type: 'text',
+                                        label: 'Text',
+                                        localized: true,
+                                        rules: [{ rule: 'required' }],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        name: 'venue',
+                        type: 'address',
+                        label: 'Venue',
+                        settings: { countries: ['CA'] },
+                    },
+                ]}
+                values={{
+                    blocks: [{ type: 'text' }],
+                    venue: { street: '1 Main', city: 'Montreal', country: 'CA', postalCode: '1' },
+                }}
+                locales={['fr', 'en']}
+                onSubmit={vi.fn()}
+            />,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const summary = await screen.findByRole('alert');
+        expect(
+            within(summary)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent.split(':')[0]),
+        ).toEqual(['Blocks › 1 › Text (fr)', 'Blocks › 1 › Text (en)', 'Venue › Postal code']);
+    });
+
     it('shows the inputs of a localized field whose condition holds', async () => {
         renderForm(
             <Form

@@ -124,7 +124,7 @@ export type FormMode = 'create' | 'update';
 // @public (undocumented)
 export interface FormOptions {
     fields: Field[];
-    formatError?: (failure: RuleFailure, path: string) => string;
+    formatError?: (failure: RuleFailure, path: string, values: Values) => string;
     locales?: string[];
     mode?: FormMode;
     onSubmit?: (values: Values, context: SubmitContext) => unknown;

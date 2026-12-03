@@ -5,11 +5,13 @@ import { describe, expect, it } from 'vitest';
 import type { Field } from './schemas/field';
 import {
     type FieldNode,
+    type PathStep,
     type TraversalOptions,
     getFieldLevels,
     getFieldParts,
     getFieldSets,
     getLocaleValues,
+    getPathSteps,
     walkFields,
     walkValues,
 } from './traversal';
@@ -28,6 +30,25 @@ interface Case {
     read: Visit[];
     write: Visit[];
     fields_paths: string[];
+    steps: { path: string; values?: false; steps: unknown[] | null }[];
+}
+
+/** A step as the fixture writes it: its kind and its key. */
+function toKey(step: PathStep): unknown {
+    switch (step.kind) {
+        case 'field':
+            return { kind: step.kind, key: step.name };
+        case 'locale':
+            return { kind: step.kind, key: step.locale };
+        case 'index':
+            return {
+                kind: step.kind,
+                key: step.index,
+                ...(step.type !== undefined ? { type: step.type } : {}),
+            };
+        case 'part':
+            return { kind: step.kind, key: step.key };
+    }
 }
 
 // The fixture shared with laravel-panneau, which runs it against its own traversal
@@ -70,6 +91,16 @@ describe.each(fixture.cases)('traversal.json: $name', ({ fields, values, ...expe
         const paths: string[] = [];
         walkFields(fields, (_field, path) => paths.push(path), options);
         expect(paths).toEqual(expected.fields_paths);
+    });
+
+    it.each(expected.steps)('finds the steps to $path', (lookup) => {
+        const steps = getPathSteps(
+            fields,
+            lookup.path,
+            options,
+            lookup.values === false ? undefined : values,
+        );
+        expect(steps?.map(toKey) ?? null).toEqual(lookup.steps);
     });
 });
 
@@ -254,5 +285,100 @@ describe('getFieldParts', () => {
         expect(getFieldParts({ type: 'address' })).toContain('postalCode');
         expect(getFieldParts({ type: 'link' })).toContain('url');
         expect(getFieldParts({ type: 'group' })).toBeNull();
+    });
+});
+
+describe('getPathSteps', () => {
+    const keys = (fields: Field[], path: string, values?: Record<string, unknown>) =>
+        getPathSteps(fields, path, options, values)?.map((step) =>
+            step.kind === 'field' ? step.field.type : toKey(step),
+        ) ?? null;
+    const blocks: Field[] = [
+        {
+            name: 'blocks',
+            type: 'repeater',
+            types: [
+                { id: 'quote', label: 'Quote', fields: [{ name: 'body', type: 'text' }] },
+                {
+                    id: 'text',
+                    label: 'Text',
+                    fields: [{ name: 'body', type: 'richtext', localized: true }],
+                },
+            ],
+        },
+    ];
+
+    it('follows localized values, groups and the items of compound fields', () => {
+        const fields: Field[] = [
+            { name: 'title', type: 'text', localized: true },
+            { name: 'seo', type: 'group', fields: [{ name: 'title', type: 'text' }] },
+            {
+                name: 'credits',
+                type: 'credits',
+                multiple: true,
+                fields: [{ name: 'name', type: 'text' }],
+            },
+        ];
+        expect(keys(fields, 'title.fr')).toEqual(['text', { kind: 'locale', key: 'fr' }]);
+        expect(keys(fields, 'seo.title')).toEqual(['group', 'text']);
+        expect(keys(fields, 'credits.1.name')).toEqual([
+            'credits',
+            { kind: 'index', key: 1 },
+            'text',
+        ]);
+        expect(keys(fields, 'credits.1')).toEqual(['credits', { kind: 'index', key: 1 }]);
+        expect(keys(fields, 'credits.name')).toBeNull();
+        expect(keys(fields, 'title.fr.more')).toBeNull();
+        expect(keys(fields, 'nope')).toBeNull();
+    });
+
+    it('without values, follows the field of the block type that the rest of the path fits', () => {
+        expect(keys(blocks, 'blocks.2.body.fr')).toEqual([
+            'repeater',
+            { kind: 'index', key: 2 },
+            'richtext',
+            { kind: 'locale', key: 'fr' },
+        ]);
+        expect(keys(blocks, 'blocks.0.body')).toEqual([
+            'repeater',
+            { kind: 'index', key: 0 },
+            'text',
+        ]);
+    });
+
+    it('with values, follows the field of the type of the block, when two types share a name', () => {
+        const values = { blocks: [{ type: 'text' }, { type: 'quote' }, { type: 'gone' }] };
+        expect(keys(blocks, 'blocks.0.body', values)).toEqual([
+            'repeater',
+            { kind: 'index', key: 0, type: 'text' },
+            'richtext',
+        ]);
+        expect(keys(blocks, 'blocks.1.body', values)).toEqual([
+            'repeater',
+            { kind: 'index', key: 1, type: 'quote' },
+            'text',
+        ]);
+        expect(keys(blocks, 'blocks.1.body.fr', values)).toBeNull();
+        // A block of a type that isn't one of the types has no fields
+        expect(keys(blocks, 'blocks.2.body', values)).toBeNull();
+        expect(keys(blocks, 'blocks.2', values)).toEqual(['repeater', { kind: 'index', key: 2 }]);
+    });
+
+    it('gives the parts of an address and of a link, below their locale', () => {
+        const fields: Field[] = [
+            { name: 'venue', type: 'address' },
+            { name: 'cta', type: 'link', localized: true },
+        ];
+        expect(keys(fields, 'venue.postalCode')).toEqual([
+            'address',
+            { kind: 'part', key: 'postalCode' },
+        ]);
+        expect(keys(fields, 'cta.fr.label.en')).toEqual([
+            'link',
+            { kind: 'locale', key: 'fr' },
+            { kind: 'part', key: 'label' },
+            { kind: 'part', key: 'en' },
+        ]);
+        expect(keys(fields, 'venue.nope')).toBeNull();
     });
 });

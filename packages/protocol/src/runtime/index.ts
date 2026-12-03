@@ -80,13 +80,14 @@ export {
 } from '../search';
 export { getValue, isFilled } from '../values';
 export { getLanguage, getLocalizedValue } from '../localized';
-export { type PathStep, getPathSteps } from '../paths';
 export {
     type FieldLevel,
     type FieldNode,
+    type PathStep,
     type TraversalOptions,
     type ValuesVisitor,
     getFieldParts,
+    getPathSteps,
     walkFields,
     walkValues,
 } from '../traversal';

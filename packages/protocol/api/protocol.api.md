@@ -4511,7 +4511,7 @@ export function getNestedShape(field: Pick<Field, 'type' | 'fields' | 'multiple'
 export function getOpenPage(open: unknown): string | null;
 
 // @public
-export function getPathSteps(fields: readonly Field[], path: string): PathStep[];
+export function getPathSteps(fields: readonly Field[], path: string, options: TraversalOptions, values?: Record<string, unknown>): PathStep[] | null;
 
 // @public
 export function getPeriodRange(option: OverviewPeriodOption, today?: string | Date): PeriodRange;
@@ -13540,14 +13540,21 @@ export type Passkey = z.infer<typeof Passkey>;
 export const PASSWORD_CONFIRMATION_PROBLEM_TYPE = "urn:panneau:problem:password-confirmation";
 
 // @public
-export interface PathStep {
-    // (undocumented)
+export type PathStep = {
+    kind: 'field';
+    name: string;
     field: Field;
-    // (undocumented)
-    index?: number;
-    // (undocumented)
-    locale?: string;
-}
+} | {
+    kind: 'locale';
+    locale: string;
+} | {
+    kind: 'index';
+    index: number | '*';
+    type?: string;
+} | {
+    kind: 'part';
+    key: string;
+};
 
 // @public
 export const PERIOD_PARAM = "period";

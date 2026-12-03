@@ -258,3 +258,93 @@ export function walkFields(
 ): void {
     walkSet(fields, visit, options, prefix, []);
 }
+
+/** A step of a path: one per segment. */
+export type PathStep =
+    | { kind: 'field'; name: string; field: Field }
+    | { kind: 'locale'; locale: string }
+    | { kind: 'index'; index: number | '*'; type?: string }
+    | { kind: 'part'; key: string };
+
+/** The steps below a field, through the first of its sets that the rest of the path fits. */
+function stepsBelow(
+    field: Field,
+    segments: readonly string[],
+    options: TraversalOptions,
+    value: unknown,
+): PathStep[] | null {
+    const [next, ...rest] = segments;
+    if (next === undefined) {
+        return [];
+    }
+    if (field.localized === true) {
+        const below = stepsBelow(
+            { ...field, localized: false },
+            rest,
+            options,
+            isRecord(value) ? value[next] : undefined,
+        );
+        return below !== null ? [{ kind: 'locale', locale: next }, ...below] : null;
+    }
+    if (getFieldParts(field)?.includes(next) === true) {
+        return segments.map((key) => ({ kind: 'part', key }));
+    }
+    const sets = getFieldSets(field, options);
+    if (sets[0]?.list !== true) {
+        const values = isRecord(value) ? value : undefined;
+        return sets[0] !== undefined ? stepsOf(sets[0].fields, segments, options, values) : null;
+    }
+    if (!/^(\d+|\*)$/.test(next)) {
+        return null;
+    }
+    const index = next === '*' ? next : Number(next);
+    const item: unknown = Array.isArray(value) && index !== '*' ? value[index] : undefined;
+    // With its value, a block gives the fields of its type; without, a field found in any type
+    const [level] = isRecord(item) ? getFieldLevels(field, [item], options) : [];
+    const candidates =
+        level !== undefined
+            ? [{ fields: level.fields, type: level.type }]
+            : sets.map((set) => ({ fields: set.fields, type: undefined }));
+    for (const { fields, type } of candidates) {
+        const below = stepsOf(fields, rest, options, level?.values);
+        if (below !== null) {
+            return [{ kind: 'index', index, ...(type !== undefined ? { type } : {}) }, ...below];
+        }
+    }
+    return rest.length === 0 ? [{ kind: 'index', index }] : null;
+}
+
+function stepsOf(
+    fields: readonly Field[],
+    segments: readonly string[],
+    options: TraversalOptions,
+    values: Record<string, unknown> | undefined,
+): PathStep[] | null {
+    const [name, ...rest] = segments;
+    if (name === undefined) {
+        return [];
+    }
+    for (const field of fields.filter((candidate) => candidate.name === name)) {
+        const below = stepsBelow(field, rest, options, values?.[name]);
+        if (below !== null) {
+            return [{ kind: 'field', name, field }, ...below];
+        }
+    }
+    return null;
+}
+
+/**
+ * The steps from the fields to a path, one per segment (`blocks.fr.2.image`: the field `blocks`,
+ * the locale `fr`, the index 2, the field `image`), or `null` when the path names no field. With
+ * the values, a block gives the fields of its type; without them, or with `*` for its index, the
+ * field is searched in every type, and the first that the rest of the path fits is kept. The
+ * segments below an `address` or a `link` are its parts (see `getFieldParts()`).
+ */
+export function getPathSteps(
+    fields: readonly Field[],
+    path: string,
+    options: TraversalOptions,
+    values?: Record<string, unknown>,
+): PathStep[] | null {
+    return stepsOf(fields, path.split('.'), options, values);
+}
