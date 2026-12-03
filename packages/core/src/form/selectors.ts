@@ -59,6 +59,29 @@ export function selectErrors(
     return selected;
 }
 
+/** The paths in error inside each path, for each `errors` object of a state. */
+const errorPaths = new WeakMap<FormState['errors'], Map<string, readonly string[]>>();
+
+/**
+ * The paths inside a path that have errors (`title.fr` for `title`), without the path itself.
+ * The same array is returned for the same `state.errors`, and an empty one is always the same.
+ */
+export function selectErrorPaths(state: FormState, path: string): readonly string[] {
+    const { errors } = state;
+    let cache = errorPaths.get(errors);
+    if (cache === undefined) {
+        cache = new Map();
+        errorPaths.set(errors, cache);
+    }
+    let selected = cache.get(path);
+    if (selected === undefined) {
+        const keys = Object.keys(errors).filter((key) => key !== path && isPathWithin(key, path));
+        selected = keys.length > 0 ? keys : EMPTY;
+        cache.set(path, selected);
+    }
+    return selected;
+}
+
 /** The number of paths with errors within the given paths, for counts on tabs and sections. */
 export function selectErrorCount(state: FormState, paths: readonly string[]): number {
     return Object.keys(state.errors).filter((key) => paths.some((path) => isPathWithin(key, path)))

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { type FormState, createForm } from './form';
-import { selectErrorCount, selectErrors, selectValue, selectVisible } from './selectors';
+import {
+    selectErrorCount,
+    selectErrorPaths,
+    selectErrors,
+    selectValue,
+    selectVisible,
+} from './selectors';
 
 function createState(overrides: Partial<FormState> = {}): FormState {
     return {
@@ -52,6 +58,14 @@ describe('form selectors', () => {
         expect(selectErrors(copy, 'title', { nested: true })).not.toBe(
             selectErrors(state, 'title', { nested: true }),
         );
+    });
+
+    it('reads the paths in error inside a path, as the same array for the same errors', () => {
+        const state = createState();
+        expect(selectErrorPaths(state, 'title')).toEqual(['title.fr']);
+        expect(selectErrorPaths(state, 'titl')).toEqual([]);
+        expect(selectErrorPaths(state, 'title')).toBe(selectErrorPaths(state, 'title'));
+        expect(selectErrorPaths(state, 'status')).toBe(selectErrorPaths(state, 'seo.description'));
     });
 
     it("reads no errors at a path named like an object's property", () => {
