@@ -4381,14 +4381,6 @@ export interface FieldNode {
     value: unknown;
 }
 
-// @public
-export interface FieldSet {
-    // (undocumented)
-    fields: readonly Field[];
-    list: boolean;
-    type?: string;
-}
-
 // @public (undocumented)
 export const Filter: z.ZodObject<{
     id: z.ZodString;
@@ -4477,13 +4469,7 @@ export function getFieldLabel(field: {
 }): string;
 
 // @public
-export function getFieldLevels(field: Field, value: unknown, options: TraversalOptions): FieldLevel[];
-
-// @public
 export function getFieldParts(field: Pick<Field, 'type'>): readonly string[] | null;
-
-// @public
-export function getFieldSets(field: Field, options: TraversalOptions): FieldSet[];
 
 // @public
 export function getFilterRange(query: Pick<ListQuery, 'filter'>, field: string): FilterRange | undefined;
@@ -4509,12 +4495,6 @@ export function getLinkNewTab(field: Pick<Field, 'settings'>): LinkNewTab;
 
 // @public
 export function getLinkTypes(field: Pick<Field, 'resource' | 'settings'>): LinkType[];
-
-// @public
-export function getLocaleValues(field: Pick<Field, 'localized'>, value: unknown, options: TraversalOptions, mode: 'read' | 'write'): {
-    locale: string | null;
-    value: unknown;
-}[];
 
 // @public
 export function getLocalizedValue(value: unknown, locale: string, filled?: (candidate: unknown) => boolean): unknown;
