@@ -210,6 +210,37 @@ describe('resolveForm', () => {
         }
     });
 
+    it('doesn’t append the field that a publication panel sets, unless the panel lists it', () => {
+        const fields: Field[] = [
+            { name: 'title', type: 'text' },
+            { name: 'published', type: 'boolean' },
+            { name: 'state', type: 'select' },
+        ];
+        const panel = (node: Partial<LayoutNode> = {}): LayoutNode[] => [
+            { type: 'sidebar', panel: 'publication', children: [], ...node },
+        ];
+        // Still a field of the form: its value is submitted, and the button sets it
+        const form = resolveFields(fields, panel());
+        expect(form.fields.map((field) => field.name)).toContain('published');
+        expect(getLayoutFieldNames(form.layout)).toEqual(['title', 'state']);
+        // The names of the panel's props
+        expect(
+            getLayoutFieldNames(
+                resolveFields(fields, panel({ props: { status: 'state' } })).layout,
+            ),
+        ).toEqual(['title']);
+        // A panel that lists it shows it, and a sidebar without the panel appends it
+        expect(
+            getLayoutFieldNames(
+                resolveFields(fields, panel({ children: [{ type: 'field', name: 'published' }] }))
+                    .layout,
+            ),
+        ).toEqual(['published', 'title', 'state']);
+        expect(
+            getLayoutFieldNames(resolveFields(fields, [{ type: 'sidebar', children: [] }]).layout),
+        ).toEqual(['title', 'published', 'state']);
+    });
+
     it('works without a layout', () => {
         const form = resolveFields([{ name: 'a', type: 'text' }]);
         expect(form.layout).toEqual([{ type: 'field', name: 'a' }]);

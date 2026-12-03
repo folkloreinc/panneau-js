@@ -293,24 +293,6 @@ function showField(root: RefObject<HTMLElement | null>, path: string, frames: nu
  * `FormView`, the handlers that read it (submit, conflict) made the compiler compute it again on
  * every render of the form, which then rendered all of its fields again.
  */
-/**
- * The fields that a `publication` panel of the layout sets with its button, which it doesn't need
- * to show: `published`, or the status (its `published` and `status` props). They count as placed,
- * and aren't appended to the form, so that a panel without them has no checkbox next to its
- * button. Their values are still submitted. A panel that lists them shows them.
- */
-function publicationNames(layout: readonly LayoutNode[]): Set<string> {
-    const names = new Set<string>();
-    for (const node of layout) {
-        if (node.type === 'sidebar' && node.panel === 'publication') {
-            const { published, status } = node.props ?? {};
-            names.add(typeof published === 'string' ? published : 'published');
-            names.add(typeof status === 'string' ? status : 'status');
-        }
-    }
-    return names;
-}
-
 function useFormLayout(form: Form, fields: readonly Field[], layout: readonly LayoutNode[]) {
     // Which sidebars are visible, in order, as a string (`10`): it only changes when one shows or
     // hides
@@ -321,15 +303,9 @@ function useFormLayout(form: Form, fields: readonly Field[], layout: readonly La
             .join(''),
     );
     const resolved = resolveFields(fields, layout, { mode: form.mode });
-    // The fields that the layout doesn't place come last: they flow in columns. Those that a
-    // publication panel sets need no place.
+    const main = resolved.layout.filter((node) => node.type !== 'sidebar');
+    // The fields that the layout doesn't place come last: they flow in columns
     const placed = new Set(getLayoutFieldNames(layout));
-    const published = publicationNames(layout);
-    const main = resolved.layout.filter(
-        (node) =>
-            node.type !== 'sidebar' &&
-            !(isUnplacedField(node, placed) && published.has(node.name ?? '')),
-    );
     let split = main.length;
     while (split > 0 && isUnplacedField(main[split - 1], placed)) {
         split -= 1;

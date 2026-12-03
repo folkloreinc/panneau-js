@@ -1,4 +1,5 @@
 ---
+'@panneau/core': patch
 '@panneau/forms': patch
 ---
 
