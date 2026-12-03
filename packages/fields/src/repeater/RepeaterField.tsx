@@ -888,9 +888,9 @@ export function RepeaterFieldEntry(props: FieldEntryProps) {
     const itemTitle = (item: RepeaterItem) => {
         const type = field.types?.find((candidate) => candidate.id === item.type);
         const template = type?.itemTitle ?? titleSetting;
-        return template
-            ? getItemTitle(item, template, type?.fields ?? field.fields, intl.locale)
-            : null;
+        // A block whose type isn't one of the types has no fields, in its title as in its body
+        const fields = field.types !== undefined ? (type?.fields ?? []) : field.fields;
+        return template ? getItemTitle(item, template, fields, intl.locale) : null;
     };
     return (
         <RepeaterField

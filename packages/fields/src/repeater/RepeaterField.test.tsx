@@ -770,6 +770,35 @@ describe('RepeaterField: titles from the definition', () => {
         // Without a value for the title: "Item 3", and its first text
         expect(unnamed).toHaveAccessibleName('3 Item 3 Unnamed');
     });
+
+    it('titles a block of an unknown type without the fields of the list', async () => {
+        const role: Field = {
+            name: 'role',
+            type: 'select',
+            options: [{ value: 'dir', label: 'Director' }],
+        };
+        renderField(
+            <DefinitionField
+                field={{
+                    name: 'people',
+                    type: 'repeater',
+                    settings: { itemTitle: '{role}' },
+                    fields: [role],
+                    types: [{ id: 'person', label: 'Person', fields: [role] }],
+                }}
+                path="people"
+                value={[
+                    { type: 'person', role: 'dir' },
+                    { type: 'gone', role: 'dir' },
+                ]}
+                onChange={() => undefined}
+            />,
+        );
+        const [person, gone] = await screen.findAllByRole('listitem');
+        expect(person).toHaveAccessibleName('1 Director');
+        // `types` win over `fields`: the value isn't read as the option of a field it doesn't have
+        expect(gone).toHaveAccessibleName('2 dir');
+    });
 });
 
 describe('getItemTitle', () => {
