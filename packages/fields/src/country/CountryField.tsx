@@ -97,6 +97,7 @@ export function CountryField(props: CountryFieldProps) {
     const comboLabel = typeof label === 'string' ? label : props['aria-label'];
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={errors ?? []}

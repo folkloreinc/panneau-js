@@ -315,6 +315,7 @@ export function FileField(props: FileFieldProps) {
 
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={[...errors, ...rejections]}

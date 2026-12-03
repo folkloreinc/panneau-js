@@ -208,6 +208,7 @@ export function RichTextField({
 
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={errors}

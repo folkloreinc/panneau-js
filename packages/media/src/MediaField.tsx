@@ -683,6 +683,7 @@ export function MediaField(props: MediaFieldProps) {
 
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={
                 description !== undefined || unavailable || constraints.length > 0 ? (

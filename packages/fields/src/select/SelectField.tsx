@@ -97,6 +97,7 @@ export function SelectField(props: SelectFieldProps) {
         if (props.widget === 'checkboxes') {
             return (
                 <Fieldset
+                    descriptionPlacement="below"
                     legend={label}
                     description={description}
                     errors={errors}

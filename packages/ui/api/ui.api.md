@@ -782,6 +782,7 @@ export interface FieldsetProps {
     description?: ReactNode;
     // (undocumented)
     descriptionClassName?: string;
+    descriptionPlacement?: 'above' | 'below';
     errors?: readonly string[];
     // (undocumented)
     errorsClassName?: string;

@@ -794,6 +794,8 @@ export function RelationField(props: RelationFieldProps) {
         className,
         legendClassName: labelClassName,
         descriptionClassName,
+        // One control: its help goes under it, as for a simple control
+        descriptionPlacement: 'below' as const,
         errorsClassName,
     };
     const comboLabel = typeof label === 'string' ? label : props['aria-label'];
