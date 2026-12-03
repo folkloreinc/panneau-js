@@ -1,6 +1,6 @@
 # 0122: One traversal of nested fields
 
-- Status: proposed
+- Status: accepted (implemented by #617 to #623, released in 5.0.0-alpha.59)
 - Date: 2026-12-02
 - Issue: [#557](https://github.com/folkloreinc/panneau-js/issues/557), [folkloreinc/laravel-panneau#341](https://github.com/folkloreinc/laravel-panneau/issues/341)
 

@@ -6,7 +6,7 @@ Each item becomes a sub-issue of #6 (or of laravel-panneau#35) when work on it s
 
 ## Where we are
 
-Updated on 2026-11-19. The latest pre-releases are `@panneau/*` 5.0.0-alpha.44 and `laravel-panneau` v5.0.0-alpha.26.
+Updated on 2026-12-03. The latest pre-releases are `@panneau/*` 5.0.0-alpha.59 and `laravel-panneau` v5.0.0-alpha.36.
 
 - **Phases 0 and 1:** done.
 - **Phase 2:** in progress, still in alphas. Done: loading states, the app shell, auth, actions, permissions, lists, rich text, the new field types, media, the Folklore plugin and resource types. Started: the conventions of the interface and migration. Left before the beta: the issues of a review of Panneau 5 (performance, accessibility, shared helpers and the APIs to remove, [#346](https://github.com/folkloreinc/panneau-js/issues/346) to [#357](https://github.com/folkloreinc/panneau-js/issues/357), [folkloreinc/laravel-panneau#241](https://github.com/folkloreinc/laravel-panneau/issues/241) to [#247](https://github.com/folkloreinc/laravel-panneau/issues/247)), the migration of the contests platform's admin, and freezing the protocol and the public API.
