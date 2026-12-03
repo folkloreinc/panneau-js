@@ -166,6 +166,7 @@ describe('@panneau/protocol/runtime', () => {
             'getDashboardWidgets',
             'getDefaultPeriod',
             'getFieldLabel',
+            'getFieldParts',
             'getFilterRange',
             'getImageUrl',
             'getItemImageField',
@@ -241,6 +242,8 @@ describe('@panneau/protocol/runtime', () => {
             'toSearchParams',
             'toSearchQueryParams',
             'toWidgetDataParams',
+            'walkFields',
+            'walkValues',
         ]);
     });
 

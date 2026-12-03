@@ -231,6 +231,27 @@ export const EMAIL_UNVERIFIED_PROBLEM_TYPE = "urn:panneau:problem:email-unverifi
 export function evaluateCondition(condition: Condition, values: unknown): boolean;
 
 // @public
+export interface FieldLevel {
+    // (undocumented)
+    fields: readonly Field[];
+    index: number | null;
+    type?: string;
+    // (undocumented)
+    values: Record<string, unknown>;
+}
+
+// @public
+export interface FieldNode {
+    // (undocumented)
+    field: Field;
+    level: FieldLevel;
+    locale: string | null;
+    path: string;
+    // (undocumented)
+    value: unknown;
+}
+
+// @public
 export interface FilterRange {
     // (undocumented)
     from?: string | number;
@@ -295,6 +316,9 @@ export function getFieldLabel(field: {
     name: string;
     label?: string | undefined;
 }): string;
+
+// @public
+export function getFieldParts(field: Pick<Field, 'type'>): readonly string[] | null;
 
 // @public
 export function getFilterRange(query: Pick<ListQuery, 'filter'>, field: string): FilterRange | undefined;
@@ -779,6 +803,12 @@ export function toSearchQueryParams(query: SearchQuery): URLSearchParams;
 // @public
 export function toWidgetDataParams(request?: WidgetDataRequest): URLSearchParams;
 
+// @public (undocumented)
+export interface TraversalOptions {
+    blockTypeSets?: Readonly<Record<string, readonly BlockType[]>>;
+    locales: readonly string[];
+}
+
 // @public
 export const TWO_FACTOR_REQUIRED_PROBLEM_TYPE = "urn:panneau:problem:two-factor-required";
 
@@ -791,6 +821,21 @@ export interface ValidationIssue {
     message: string;
     path: string;
 }
+
+// @public (undocumented)
+export interface ValuesVisitor {
+    absent?: boolean;
+    enter?(node: FieldNode): boolean | undefined;
+    fieldsOf?(level: FieldLevel, parent: FieldNode | null): readonly Field[];
+    localized?(node: FieldNode): boolean | undefined;
+    writes?: boolean;
+}
+
+// @public
+export function walkFields(fields: readonly Field[], visit: (field: Field, path: string) => void, options: TraversalOptions, prefix?: string): void;
+
+// @public
+export function walkValues(fields: readonly Field[], values: Record<string, unknown>, visitor: ValuesVisitor, options: TraversalOptions, prefix?: string): void;
 
 // @public
 export const WIDGET_BREAKDOWN_MAX_ITEMS = 10;
