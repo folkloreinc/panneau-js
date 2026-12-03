@@ -3,7 +3,7 @@ import { evaluateCondition } from './conditions';
 import { PORTABLE_RULES } from './constants';
 import { isCurrencyCode } from './currencies';
 import { getLinkTypes } from './links';
-import type { Field, Rule } from './schemas/field';
+import type { BlockType, Field, Rule } from './schemas/field';
 import { matchesRatio, renderedCropSize } from './transforms';
 import { walkValues } from './traversal';
 import { getValue, isFilled, isRecord } from './values';
@@ -36,6 +36,11 @@ export interface CheckOptions {
      * when `status` is `published`, sent alone, is checked on a published item (decision 0043).
      */
     item?: Record<string, unknown>;
+    /**
+     * The shared block types of the definition (decision 0094), for fields whose `typeSet` isn't
+     * resolved into `types`: a definition that `validateDefinition()` didn't read.
+     */
+    blockTypeSets?: Readonly<Record<string, readonly BlockType[]>>;
 }
 
 interface Context extends CheckOptions {
@@ -584,7 +589,12 @@ export function checkValues(
             },
         },
         // Without configured locales, the walk checks the locales that the value has
-        { locales: [] },
+        {
+            locales: [],
+            ...(options.blockTypeSets !== undefined
+                ? { blockTypeSets: options.blockTypeSets }
+                : {}),
+        },
     );
     return context.failures;
 }

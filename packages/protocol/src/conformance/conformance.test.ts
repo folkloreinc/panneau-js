@@ -18,6 +18,30 @@ function createBackend() {
         { name: 'venue', type: 'address' },
         { name: 'cta', type: 'link', resource: 'pages' },
     );
+    // Nested fields, whose error paths are checked (decision 0122): a group, and a localized
+    // list of blocks whose types are shared (decision 0094). `blocks` has types of its own.
+    definition.blockTypeSets = {
+        asides: [
+            {
+                id: 'note',
+                label: 'Note',
+                fields: [{ name: 'text', type: 'text', rules: [{ rule: 'required' }] }],
+            },
+            {
+                id: 'quote',
+                label: 'Quote',
+                fields: [{ name: 'author', type: 'text', rules: [{ rule: 'required' }] }],
+            },
+        ],
+    };
+    definition.resources[0]?.fields.push(
+        {
+            name: 'seo',
+            type: 'group',
+            fields: [{ name: 'description', type: 'text', rules: [{ rule: 'required' }] }],
+        },
+        { name: 'asides', type: 'repeater', localized: true, typeSet: 'asides' },
+    );
     // A trash: the delete of pages is undone by restore (decision 0063).
     definition.resources[0]?.actions?.push({
         id: 'delete',
@@ -708,6 +732,38 @@ describe('runConformance', () => {
         );
     });
 
+    it('fails a backend that reports the errors of nested fields at another path', async () => {
+        const backend = createBackend();
+        // A backend that forgets the locale of a localized list, and the index of a block
+        const broken: typeof fetch = async (input, init) => {
+            const response = await backend.fetch(input, init);
+            if (response.status !== 422) {
+                return response;
+            }
+            const problem = (await response.json()) as { errors?: Record<string, string[]> };
+            const errors = Object.fromEntries(
+                Object.entries(problem.errors ?? {}).map(([path, messages]) => [
+                    path.replace('asides.fr.', 'asides.').replace('blocks.0.', 'blocks.'),
+                    messages,
+                ]),
+            );
+            return new Response(JSON.stringify({ ...problem, errors }), {
+                status: 422,
+                headers: { 'Content-Type': 'application/problem+json' },
+            });
+        };
+        const report = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: broken,
+            writes,
+        });
+        const check = report.checks.find((candidate) => candidate.id === 'update.nested');
+        expect(check?.status).toBe('failed');
+        expect(check?.issues.join(' ')).toContain(
+            'The 422 problem has no errors at blocks.0.body, asides.fr.0.text, asides.fr.1.author: blocks.body, seo.description, asides.0.text, asides.1.author.',
+        );
+    });
+
     it('skips the write checks unless asked', async () => {
         const backend = createBackend();
         const report = await runConformance({
@@ -726,6 +782,7 @@ describe('runConformance', () => {
             'update',
             'update.create-rules',
             'update.parts',
+            'update.nested',
             'update.single-field',
             'update.not-in-form',
             'update.conflict',
@@ -780,6 +837,7 @@ describe('runConformance', () => {
             'create.invalid',
             'create.implied-rules',
             'update.parts',
+            'update.nested',
             'update.conflict',
             'duplicate',
             'delete',
