@@ -6,8 +6,6 @@ export {
     type FileValue,
     type MultipleFileFieldProps,
     type SingleFileFieldProps,
-    isFileValue,
-    toFiles,
 } from './FileField';
 export type {
     UploadItem,

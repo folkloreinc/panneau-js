@@ -32,15 +32,6 @@ export interface ColorPaletteEntry {
 // @public
 export function getColorPalette(field: Field | null | undefined): ColorPaletteEntry[] | null;
 
-// @public
-export function isHexColor(value: unknown): value is string;
-
-// @public
-export function normalizeColor(value: string): string;
-
-// @public
-export function toColorPalette(value: unknown): ColorPaletteEntry[] | null;
-
 // (No @packageDocumentation comment for this package)
 
 ```

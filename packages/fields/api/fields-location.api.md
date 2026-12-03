@@ -40,9 +40,6 @@ export interface GeocodingSource {
 }
 
 // @public
-export function isLocation(value: unknown): value is LocationValue;
-
-// @public
 export function LocationField(input: LocationFieldProps): JSX.Element;
 
 // @public
@@ -54,25 +51,6 @@ export interface LocationFieldProps extends FieldProps<LocationValue> {
     geocoding?: GeocodingSource | null;
     tiles?: MapTiles;
     zoom?: number;
-}
-
-// @public
-export function LocationMap(input: LocationMapProps): JSX.Element;
-
-// @public (undocumented)
-export interface LocationMapProps {
-    center: Point;
-    // (undocumented)
-    className?: string;
-    label: string;
-    onChange?: (point: Point) => void;
-    // (undocumented)
-    point: Point | null;
-    // (undocumented)
-    readOnly?: boolean;
-    // (undocumented)
-    tiles: MapTiles;
-    zoom: number;
 }
 
 export { LocationValue }
@@ -99,9 +77,6 @@ export interface NominatimSourceOptions {
     endpoint?: string;
     limit?: number;
 }
-
-// @public
-export const OPEN_STREET_MAP_TILES: MapTiles;
 
 // @public (undocumented)
 export interface Point {

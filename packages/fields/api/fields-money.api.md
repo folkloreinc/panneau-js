@@ -12,15 +12,6 @@ import type { ReactNode } from 'react';
 export function formatMoney(value: unknown, locale: string): string | null;
 
 // @public
-export function getCurrencyName(code: string, locale: string): string;
-
-// @public
-export function getMoneyFormatOptions(currency: string | null, currencyDisplay?: Intl.NumberFormatOptions['currencyDisplay']): Intl.NumberFormatOptions;
-
-// @public
-export function isMoneyValue(value: unknown): value is MoneyFieldValue;
-
-// @public
 export function MoneyField(input: MoneyFieldProps): JSX.Element;
 
 // @public
@@ -47,9 +38,6 @@ export interface MoneyFieldValue {
     // (undocumented)
     currency: string | null;
 }
-
-// @public
-export function toMoneyValue(major: number, currency: string | null): MoneyFieldValue;
 
 // (No @packageDocumentation comment for this package)
 

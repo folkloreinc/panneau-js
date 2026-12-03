@@ -62,18 +62,6 @@ export type FormattedDateRange = {
     text: string;
 };
 
-// @public
-export function getRangeDays(value: unknown, fieldTimeZone?: string | null): {
-    first: string | null;
-    last: string | null;
-};
-
-// @public
-export function getTimeZones(): string[];
-
-// @public
-export function isTimeZone(zone: string): boolean;
-
 // (No @packageDocumentation comment for this package)
 
 ```

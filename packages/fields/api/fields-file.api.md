@@ -28,9 +28,6 @@ export type FileFieldProps = SingleFileFieldProps | MultipleFileFieldProps;
 // @public
 export type FileValue = StoredFile | UploadedFile | File;
 
-// @public
-export function isFileValue(value: unknown): value is FileValue;
-
 // @public (undocumented)
 export interface MultipleFileFieldProps extends FileFieldBaseProps {
     // (undocumented)
@@ -49,9 +46,6 @@ export interface SingleFileFieldProps extends FileFieldBaseProps {
     // (undocumented)
     value?: FileValue | null;
 }
-
-// @public
-export function toFiles(value: unknown): FileValue[];
 
 // @public
 export interface UploadedFile {

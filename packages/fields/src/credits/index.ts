@@ -1,5 +1,5 @@
 export { CreditsFieldEntry, creditsPlugin } from './CreditsField';
-export { type Credit, formatCredit, getCreditName, getCreditRoles } from './credits';
+export { type Credit } from './credits';
 export type {
     CompoundFieldEntry,
     CompoundSummary,

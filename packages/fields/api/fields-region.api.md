@@ -9,13 +9,7 @@ import { JSX } from 'react';
 import type { ReactNode } from 'react';
 
 // @public
-export function getRegionFlag(flags: RegionFlags | null, code: string): string | undefined;
-
-// @public
 export function getRegions(country: string | null | undefined, locale: string): Region[] | null;
-
-// @public
-export function loadRegionFlags(country: string): Promise<RegionFlags | null>;
 
 // @public
 export interface Region {
@@ -24,12 +18,6 @@ export interface Region {
     // (undocumented)
     name: string;
 }
-
-// @public
-export const REGION_COUNTRIES: readonly string[];
-
-// @public
-export const REGION_FLAG_COUNTRIES: readonly string[];
 
 // @public
 export function RegionField(input: RegionFieldProps): JSX.Element;
@@ -48,9 +36,6 @@ export interface RegionFieldProps extends FieldProps<string> {
 
 // @public
 export type RegionFlags = Readonly<Record<string, string>>;
-
-// @public
-export function useRegionFlags(country: string | null | undefined): RegionFlags | null;
 
 // (No @packageDocumentation comment for this package)
 

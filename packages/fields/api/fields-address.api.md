@@ -32,12 +32,6 @@ export interface AddressFieldProps extends FieldProps<AddressValue> {
 export { AddressValue }
 
 // @public
-export function cleanAddress(address: Partial<Record<keyof AddressValue, unknown>>, country?: string | null): AddressValue | null;
-
-// @public
-export function endsWithRegion(country: string | null | undefined): boolean;
-
-// @public
 export function formatAddress(address: AddressValue, locale: string): string;
 
 // (No @packageDocumentation comment for this package)

@@ -1,2 +1,2 @@
-export { ColorField, ColorFieldEntry, type ColorFieldProps, normalizeColor } from './ColorField';
-export { type ColorPaletteEntry, getColorPalette, isHexColor, toColorPalette } from './palette';
+export { ColorField, ColorFieldEntry, type ColorFieldProps } from './ColorField';
+export { type ColorPaletteEntry, getColorPalette } from './palette';

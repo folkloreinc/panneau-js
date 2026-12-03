@@ -67,15 +67,6 @@ export interface FieldEntryProps {
     value: unknown;
 }
 
-// @public
-export function formatCredit(credit: Credit, locale: string): string | null;
-
-// @public
-export function getCreditName(credit: Credit, locale: string): string | null;
-
-// @public
-export function getCreditRoles(credit: Credit, locale: string): string[];
-
 // (No @packageDocumentation comment for this package)
 
 ```

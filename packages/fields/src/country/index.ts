@@ -6,11 +6,4 @@ export {
     type MultipleCountryFieldProps,
     type SingleCountryFieldProps,
 } from './CountryField';
-export {
-    COUNTRY_CODES,
-    type CountryChoice,
-    type CountryChoicesOptions,
-    getCountryChoices,
-    getCountryName,
-    getLocaleCountry,
-} from './countries';
+export { type CountryChoice, type CountryChoicesOptions, getCountryName } from './countries';

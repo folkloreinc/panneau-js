@@ -7,7 +7,4 @@ export {
     type DurationUnits,
     type FormatDurationOptions,
     formatDuration,
-    isDurationUnit,
-    resolveDurationUnits,
-    splitDuration,
 } from './DurationField';

@@ -12,4 +12,4 @@
 
 - `findRule` is no longer exported at all.
 
-The fields, their registry entries, `FieldsProvider`, `getFieldProps()`, `useFormatRuleFailure()` and the documented helpers (`formatAddress()`, `getCountryName()`, `formatDuration()`…) stay public. A project that imported one of the names above can ask for it to be made public again; until then, `useContentLocale()` and `useFieldLocale()` read the content language that `ContentLocaleContext` carries, `FileThumbnail` draws a file's kind, and `RegionField` and `getRegions()` cover the regions.
+The fields, their registry entries, `FieldsProvider`, `getFieldProps()`, `useFormatRuleFailure()` and the documented helpers (`formatAddress()`, `getCountryName()`, `formatDuration()`…) stay public. A project that imported one of the names above can ask for it to be made public again; until then, `FileThumbnail` draws a file's kind, and `RegionField` and `getRegions()` cover the regions.

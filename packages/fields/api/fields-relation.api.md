@@ -174,12 +174,6 @@ export interface SingleRelationFieldProps extends RelationFieldBaseProps {
 // @public
 export function useRelationReferences(source: RelationSource | null, resource: string, references: readonly RelationReference[], input?: RelationReferencesOptions): RelationReference[];
 
-// @public
-export function useRelationSearch(source: RelationSource | null, resource: string, query: string, input?: {
-    enabled?: boolean;
-    delay?: number;
-}): RelationSearchResults;
-
 // (No @packageDocumentation comment for this package)
 
 ```
