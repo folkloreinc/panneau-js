@@ -138,7 +138,7 @@ export function PageHeader({
                 ) : icon !== undefined ? (
                     <span className={styles.headerTitleWithIcon}>
                         <span className={styles.headerIcon}>
-                            <Icon icon={icon} size="xl" />
+                            <Icon icon={icon} size="lg" />
                         </span>
                         {title}
                     </span>

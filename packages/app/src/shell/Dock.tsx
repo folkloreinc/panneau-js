@@ -70,6 +70,7 @@ function LinkItem({ link, route }: { link: NavLink; route: AppRoute }) {
         <Link
             {...linkProps(link)}
             aria-current={isCurrent(link.target, route) ? 'page' : undefined}
+            data-nav-link=""
             className={cx(styles.item, link.emphasis === true && styles.emphasis)}
         >
             <Icon icon={getLinkIcon(link)} size="md" />

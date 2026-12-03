@@ -39,11 +39,17 @@
     align-items: baseline;
 }
 
+/* In a frame with rounded corners, as the logo of the shell. */
 .headerIcon {
-    display: inline-flex;
+    display: inline-grid;
     flex: none;
+    place-items: center;
     align-self: center;
+    width: var(--panneau-space-8);
+    height: var(--panneau-space-8);
     color: var(--panneau-color-text-muted);
+    background-color: var(--panneau-color-surface-sunken);
+    border-radius: var(--panneau-radius-md);
 }
 
 .headerActions {

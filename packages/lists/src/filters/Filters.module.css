@@ -289,6 +289,11 @@
     border-radius: var(--panneau-radius-full);
 }
 
+/* The button that removes a filter follows the round end of its chip, under the pointer too. */
+.chip > button {
+    border-radius: var(--panneau-radius-full);
+}
+
 .chipText {
     overflow: hidden;
     text-overflow: ellipsis;

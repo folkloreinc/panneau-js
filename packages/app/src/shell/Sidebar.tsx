@@ -192,6 +192,7 @@ export function Sidebar({
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
                 aria-current={current ? 'page' : undefined}
+                data-nav-link=""
                 aria-label={collapsed ? link.label : undefined}
                 className={cx(styles.link, link.emphasis === true && styles.emphasis)}
                 onPress={onNavigate}
