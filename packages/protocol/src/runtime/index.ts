@@ -84,13 +84,9 @@ export { type PathStep, getPathSteps } from '../paths';
 export {
     type FieldLevel,
     type FieldNode,
-    type FieldSet,
     type TraversalOptions,
     type ValuesVisitor,
-    getFieldLevels,
     getFieldParts,
-    getFieldSets,
-    getLocaleValues,
     walkFields,
     walkValues,
 } from '../traversal';

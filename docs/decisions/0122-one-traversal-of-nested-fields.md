@@ -18,7 +18,7 @@ A value that holds fields is walked in three steps: a localized field has one va
 | `forms/src/contentLocale.ts`                                                                        | Whether a form has a localized field                     |                                                                                                                             |
 | `forms/src/FormView.tsx`: `orderErrors()`                                                           | The order of the error summary                           | Reads the locale as the second segment of a path, which only holds at the top                                               |
 | `forms/src/FormBinding.tsx`: `NESTED_TYPES`, `selectInvalidPaths()`                                 | The paths in error inside a field that shows them itself | Its own list of the types with parts, and its own `startsWith`                                                              |
-| `fields`: `RepeaterField`, `compound.tsx`                                                           | The fields of a block                                    | The title of a block of an unknown type falls back to `fields`; its body has none                                           |
+| `fields`: `RepeaterField`, `compound.tsx`                                                           | The block type of an item                                | The title of a block of an unknown type falls back to `fields`; its body has none                                           |
 | `core/src/definition/form.ts`: `resolveFieldRules()`; `protocol`: `blockTypeSets.ts`, `validate.ts` | Rebuild or check a definition                            | They walk the definition (`fields`, `types`, `typeSet`), not values, and report paths into it (`fields.2.types.0.fields.1`) |
 
 The mock backend never resolves `typeSet`, so it doesn't check the blocks of a repeater that names a set, and the conformance suite checks no error path below the top level.
@@ -40,20 +40,6 @@ interface TraversalOptions {
     /** The shared block types, for a definition whose `typeSet` isn't resolved into `types`. */
     blockTypeSets?: Readonly<Record<string, readonly BlockType[]>>;
 }
-
-/** Every set of fields a field can hold, whatever its value. */
-function getFieldSets(field: Field, options: TraversalOptions): FieldSet[];
-
-/** The levels of one value: a group is one, each block of a list is one, with the fields of its type. */
-function getFieldLevels(field: Field, value: unknown, options: TraversalOptions): FieldLevel[];
-
-/** The locale rule: the values of a localized field, or the value alone with a null locale. */
-function getLocaleValues(
-    field: Field,
-    value: unknown,
-    options: TraversalOptions,
-    mode: 'read' | 'write',
-);
 
 /** Visits each value of each field, depth first. */
 function walkValues(
@@ -85,9 +71,10 @@ function getFieldParts(field: Field): readonly string[] | null;
 ```
 
 - **A module without zod**, as the runtime entry point requires.
+- **Its steps stay inside the module**: `getFieldSets()` (every set of fields a field can hold: the `fields` of a group, of a list, or of each block type), `getFieldLevels()` (the levels of one value, with the fields of the type of each block) and `getLocaleValues()` (the locale rule). They are the server's `fieldSets()`, `levels()` and `localeValues()`, which a container field of a plugin implements there. On the client a container is described by its definition (`fields`, `multiple`, `types`), so nothing outside the walk calls them, and they aren't exported.
 - **`types` win over `fields`**, and **a block whose `type` isn't one of the types has no fields**, as `Repeater` answers on the server.
 - **The locale rule** is the server's. Writing: the configured locales, each visited whether the value has it or not; without configured locales, the keys of the value. Reading: every key of an object that is empty or has a configured locale among its keys; any other value once, without a locale.
-- **A visitor** has `enter(node)`, which returns `false` not to go in, `fieldsOf(level, parent)` to choose the fields of a level (visible, editable), and `localized(node)`, called once before the locales of a localized field, as `Visitor::localized()` on the server. `writes` picks the locale rule. It has no `leave()` and a node has no `depth`: nothing on the client rebuilds a value.
+- **A visitor** has `enter(node)`, which returns `false` not to go in, `fieldsOf(level, parent)` to choose the fields of a level (visible, editable), and `localized(node)`, called once before the locales of a localized field, as `Visitor::localized()` on the server. `writes` picks the locale rule, and `absent` visits a group that has no value, as a level without values. It has no `leave()` and a node has no `depth`: nothing on the client rebuilds a value.
 - **A shared fixture**, `traversal.json`, written with the server's traversal: fields, values, the visits expected in both modes, the paths of `walkFields()` and path lookups. The tests of `@panneau/protocol` and the PHP tests of laravel-panneau run the same file.
 
 ### What each walk becomes
@@ -99,12 +86,12 @@ function getFieldParts(field: Field): readonly string[] | null;
 | `localeMarks.ts`                       | A visitor of `walkValues()` that stops at localized fields                                                          |
 | `contentLocale.ts`                     | `walkFields()`                                                                                                      |
 | `NESTED_TYPES`, `selectInvalidPaths()` | `getFieldParts(field) !== null`, and `selectErrorPaths(state, path)` in `@panneau/core`, on `isPathWithin()`        |
-| `RepeaterField`, `compound.tsx`        | `getFieldLevels()` and `getFieldSets()` for the fields of a block                                                   |
 | Conformance                            | Checks the error paths of a group, of a block of each type and of a localized repeater; the mock resolves `typeSet` |
 
 Left alone:
 
 - **The definition walks** (`resolveFieldRules()`, `resolveBlockTypeSets()`, `checkFieldSettings()`): they rebuild a definition or report paths into it, which a walk of values doesn't have. They are the client's walk 8 of decision 0034.
+- **`RepeaterField` and `compound.tsx`**: they look up the block type of an item for its label, its icon and its `itemTitle`, which a level doesn't carry, and `RepeaterField` takes `fields` and `types` as props, without a definition (rule 2 of `AGENTS.md`). `compound.tsx` passes `field.fields` on: it doesn't walk.
 - **`useRenderValue`, `ItemPanel`, `ItemDetails`**: they summarize a value or lay out the fields of a group, by design (decision 0065).
 - **`InlineCell`, `conformance/writes.ts`**: one comparison of two paths.
 - **`getDefaultValues()`**: the defaults of the fields of a group are a visible change, with its own pull request.
@@ -116,8 +103,7 @@ Moving a walk onto the traversal changes nothing a user sees. Where the copies d
 - `checkValues()` still checks the locales that are keys of the value;
 - the error summary still shows the raw path of a part, and the label of a field found in the first block type that has it;
 - `orderErrors()` still ranks the locale of a top-level field only;
-- the language switch still marks a required locale inside a group that has no value;
-- the title of a block of an unknown type still falls back to `fields`.
+- the title of a block of an unknown type still falls back to `fields`, in `RepeaterFieldEntry`, where its body has no fields.
 
 ## Consequences
 
