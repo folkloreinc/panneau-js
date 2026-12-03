@@ -969,6 +969,23 @@ When the definition has `context`, the client sends the values of its params in 
 - `GET /context/{name}/options?q=…` gives the first choices of a param without inline `options` that match `q`, for the values of the params before it: `{ "data": [{ "value": "12", "label": "Summer 2026", "description": "Northwind" }] }`.
 - Responses vary with the header (`Vary: Panneau-Context`). A backend on another origin allows it in CORS.
 
+### Paths
+
+A value inside an item is named by a dot path. Validation errors are keyed by it, and both sides walk nested fields in its order ([0122](decisions/0122-one-traversal-of-nested-fields.md)):
+
+```
+path    = field *( "." step )
+step    = locale        ; after a localized field:  title.fr
+        | index         ; after a list of blocks:   blocks.2
+        | field         ; after a level:            blocks.2.caption, address.city
+        | part          ; inside a value a field owns: link.label.fr, tags.0
+```
+
+- **The order is fixed:** the field, then its locale when it is localized, then the index when its value is a list, then the child field. `blocks.fr.2.image` is the image of the third block of the French list; `blocks.2.caption.fr` is the French caption of the third block of a list that isn't localized.
+- **A level** is what holds fields: the value of a `group`, or one item of a `repeater`, with the `fields` of the repeater or of the block type that the item names in `type`. `types` win over `fields`, and an item whose `type` isn't one of the types has no fields.
+- **A part** is a key of a value that isn't a field: the `city` of an address, the `label` of a link. Parts belong to the field that owns the value, and nothing is walked below it.
+- **A path without a value** writes `*` for a locale or an index: `blocks.*.*.image`.
+
 ### Errors
 
 Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`:
@@ -985,7 +1002,7 @@ Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/probl
 }
 ```
 
-- **`errors` keys** are dot paths into the submitted value. Localized values use the locale as a segment, and arrays use the index.
+- **`errors` keys** are [paths](#paths) into the submitted value. Localized values use the locale as a segment, and arrays use the index.
 - **`type`:**
     - `urn:panneau:problem:validation` for `422`;
     - `urn:panneau:problem:version-conflict` for `412`;
