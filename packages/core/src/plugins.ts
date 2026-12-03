@@ -257,6 +257,32 @@ function isDevelopment(): boolean {
     }
 }
 
+/**
+ * Says, once in development, that a package of Panneau is loaded twice. A package with a React
+ * context calls it as it loads: each copy has its own context, so what one copy provides (the
+ * plugins, the field types) isn't seen by the components of the other, which then look as if a
+ * plugin was missing. It happens when npm nests a copy under another package, such as next to a
+ * dependency that still asks for another major version.
+ */
+export function registerPackageCopy(name: string, version: string): void {
+    if (!isDevelopment()) {
+        return;
+    }
+    const key = Symbol.for(name);
+    const copies = globalThis as unknown as Record<symbol, string[] | undefined>;
+    const versions = copies[key];
+    if (versions === undefined) {
+        copies[key] = [version];
+        return;
+    }
+    versions.push(version);
+    if (versions.length === 2) {
+        console.warn(
+            `[panneau] Two copies of ${name} are loaded (${versions.join(' and ')}): what one copy provides (plugins, field types) isn't seen by the components of the other. Run \`npm ls ${name}\` and dedupe, for instance by adding ${name} to the dependencies of the project.`,
+        );
+    }
+}
+
 const warned = new Set<string>();
 
 /**

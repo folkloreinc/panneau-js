@@ -188,7 +188,7 @@ The protocol is the only contract between a Panneau frontend and its backend. It
     { "resource": "authors", "multiple": true }
     ```
 
-- **`slug` values** are strings, or an object per locale when the field is `localized`. `from` names the field the slug follows: in the slug's own locale, or in the default locale for a slug that isn't localized. With `"check": true`, the client checks the slug as it is typed ([Checking a field](#checking-a-field), [0032](decisions/0032-field-checks-and-slugs.md)).
+- **`slug` values** are strings, or an object per locale when the field is `localized`. `from` names the field the slug follows: in the slug's own locale, or in the default locale for a slug that isn't localized. A slug follows only when it was empty as the form opened (a new item): the slug of a saved item is its URL, and stays as it is when the source changes; the field's button generates it on demand. With `"check": true`, the client checks the slug as it is typed ([Checking a field](#checking-a-field), [0032](decisions/0032-field-checks-and-slugs.md)).
 - **`relation` values:**
     - In items, a value is a reference to the related item, `{ "id": "12", "label": "Ada" }`, where `label` is the value of the related resource's `itemTitle`. With `multiple`, it is a list of references. Lists can show related items without fetching them.
     - In requests, the client sends ids: `"12"`, or `["12", "13"]`. A backend also accepts the references it sent, and reads their `id`. It refuses ids that don't exist within the related resource's scope.

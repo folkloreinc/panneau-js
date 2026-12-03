@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { bootstrapTheme } from './bootstrap';
 import { WHITE, contrastRatio, parseColor } from './color';
-import { deriveAccentStrong, getThemeCss, hashString, resolveReference } from './theme';
+import {
+    deriveAccentStrong,
+    deriveAccentSubtle,
+    getThemeCss,
+    hashString,
+    resolveReference,
+} from './theme';
 
 const ratio = (a: string, b: string) =>
     contrastRatio(parseColor(a) ?? WHITE, parseColor(b) ?? WHITE);
@@ -18,9 +24,9 @@ describe('getThemeCss', () => {
         );
         expect(css).toBe(
             // The accent as text is the accent itself when it is readable.
-            '[data-panneau-theme="abc"]{--panneau-color-accent:#05f;--panneau-color-accent-strong:#0055ff;}' +
-                '[data-panneau-theme="abc"][data-color-scheme="dark"]{--panneau-color-accent:#9cf;--panneau-color-accent-strong:#99ccff;}' +
-                '@media (prefers-color-scheme: dark){[data-panneau-theme="abc"][data-color-scheme="auto"]{--panneau-color-accent:#9cf;--panneau-color-accent-strong:#99ccff;}}',
+            '[data-panneau-theme="abc"]{--panneau-color-accent:#05f;--panneau-color-accent-subtle:color-mix(in srgb, var(--panneau-color-accent) 12%, var(--panneau-color-surface));--panneau-color-accent-strong:#0055ff;}' +
+                '[data-panneau-theme="abc"][data-color-scheme="dark"]{--panneau-color-accent:#9cf;--panneau-color-accent-subtle:color-mix(in srgb, var(--panneau-color-accent) 22%, var(--panneau-color-surface));--panneau-color-accent-strong:#99ccff;}' +
+                '@media (prefers-color-scheme: dark){[data-panneau-theme="abc"][data-color-scheme="auto"]{--panneau-color-accent:#9cf;--panneau-color-accent-subtle:color-mix(in srgb, var(--panneau-color-accent) 22%, var(--panneau-color-surface));--panneau-color-accent-strong:#99ccff;}}',
         );
     });
 
@@ -83,7 +89,7 @@ describe('getThemeCss', () => {
             'abc',
         );
         expect(css).toContain(
-            '[data-panneau-theme="abc"]{--panneau-palette-orange:#f25c05;--panneau-color-accent:var(--panneau-palette-orange);--panneau-color-accent-strong:#b84604;}',
+            '[data-panneau-theme="abc"]{--panneau-palette-orange:#f25c05;--panneau-color-accent:var(--panneau-palette-orange);--panneau-color-accent-subtle:color-mix(in srgb, var(--panneau-color-accent) 12%, var(--panneau-color-surface));--panneau-color-accent-strong:#b84604;}',
         );
         expect(css).toContain('--panneau-tone-solid:#f25c05;');
     });
@@ -140,6 +146,28 @@ describe('bootstrapTheme', () => {
     it('maps tokens to Bootstrap variables', () => {
         expect(bootstrapTheme.tokens['panneau-color-accent']).toBe('var(--bs-primary)');
         expect(bootstrapTheme.dark).toBeUndefined();
+    });
+});
+
+describe('deriveAccentSubtle', () => {
+    it('mixes the accent with the surface, in the schemes that set no subtle background', () => {
+        expect(deriveAccentSubtle({ tokens: { 'panneau-color-accent': '#c8ff94' } })).toEqual({
+            light: 'color-mix(in srgb, var(--panneau-color-accent) 12%, var(--panneau-color-surface))',
+            dark: 'color-mix(in srgb, var(--panneau-color-accent) 22%, var(--panneau-color-surface))',
+        });
+        expect(
+            deriveAccentSubtle({
+                tokens: { 'panneau-color-accent': '#c8ff94' },
+                dark: { 'panneau-color-accent-subtle': '#26331a' },
+            }).dark,
+        ).toBeUndefined();
+        expect(deriveAccentSubtle({ tokens: { 'panneau-color-text': '#000' } })).toEqual({});
+    });
+
+    it('keeps the accent readable as text on it', () => {
+        const { light } = deriveAccentStrong({ tokens: { 'panneau-color-accent': '#3b82f6' } });
+        // #3b82f6 at 12% on white.
+        expect(ratio(light ?? '', '#e7f0fe')).toBeGreaterThanOrEqual(4.5);
     });
 });
 

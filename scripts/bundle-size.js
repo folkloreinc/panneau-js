@@ -42,7 +42,9 @@ const work = resolve(root, '.tmp/bundle-size');
 // 1500 / 490 KB: the keyboard of lists (#534) measures 1466 / 477 KB: its shortcuts and their
 // labels in the help are registered by the list, on the first page. With room for the shortcuts of
 // the palette in context (#533) and the density picker (#532), which land next to it.
-const BUDGET = { minified: 1500 * 1024, gzip: 490 * 1024 };
+// 1530 / 495 KB: the cards of lists with their image and chips (#631) measure 1500 / 485 KB, just
+// over: the layout and the favicon of the page (#628) are on the first page.
+const BUDGET = { minified: 1530 * 1024, gzip: 495 * 1024 };
 
 const report = process.argv.includes('--report');
 

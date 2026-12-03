@@ -13,8 +13,18 @@ import {
     type ResolveEntryOptions,
     createPluginRegistry,
     getEntries,
+    registerPackageCopy,
     resolveEntry,
 } from '../plugins';
+
+/** The version of this package, set by its build. Not defined where its source is read as is. */
+declare const __PANNEAU_VERSION__: string | undefined;
+
+// Two copies of this package have two contexts: said once, in development.
+registerPackageCopy(
+    '@panneau/core',
+    typeof __PANNEAU_VERSION__ === 'string' ? __PANNEAU_VERSION__ : 'source',
+);
 
 /** What `PanneauProvider` gives to the hooks below it. */
 export interface PanneauContextValue {

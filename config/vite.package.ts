@@ -31,6 +31,7 @@ interface PackageConfigOptions {
 export const SOURCE_CONDITION = '@panneau/source';
 
 interface PackageJson {
+    version?: string;
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
 }
@@ -91,6 +92,8 @@ export function definePackageConfig({
     return defineConfig({
         root,
         plugins: [...(withReact ? [react(), ...reactCompiler(root)] : []), importCss()],
+        // The version of the package, for the warning about two loaded copies (#629)
+        define: { __PANNEAU_VERSION__: JSON.stringify(pkg.version ?? '') },
         // Dependencies stay external in builds, so this only applies to tests.
         resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
         ssr: { resolve: { conditions: [SOURCE_CONDITION, ...defaultServerConditions] } },

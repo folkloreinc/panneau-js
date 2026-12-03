@@ -10,11 +10,48 @@
 .card {
     display: flex;
     flex-direction: column;
-    gap: var(--panneau-space-2);
-    padding: var(--panneau-space-3);
+    overflow: hidden;
     background-color: var(--panneau-color-surface);
     border: var(--panneau-border-width) solid var(--panneau-color-border);
     border-radius: var(--panneau-radius-lg);
+    transition:
+        border-color 120ms,
+        box-shadow 120ms;
+}
+
+.card[data-opens]:hover {
+    border-color: var(--panneau-color-border-control);
+    box-shadow: var(--panneau-shadow-sm, 0 1px 3px rgb(0 0 0 / 8%));
+}
+
+/* The image of the item, edge to edge over its card. */
+.media {
+    aspect-ratio: 16 / 9;
+    background-color: var(--panneau-color-surface-sunken);
+    border-bottom: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+.media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--panneau-color-text-muted);
+}
+
+.body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--panneau-space-2);
+    padding: var(--panneau-space-3);
 }
 
 .card[data-current] {
@@ -38,15 +75,60 @@
     min-width: 0;
     margin: 0;
     font-size: var(--panneau-font-size-lg);
-    font-weight: var(--panneau-font-weight-medium);
+    font-weight: var(--panneau-font-weight-bold);
     line-height: var(--panneau-line-height-tight);
+}
+
+/* What the item is: short values side by side, without their label. */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--panneau-space-1) var(--panneau-space-2);
+    margin: 0;
+    font-size: var(--panneau-font-size-sm);
+}
+
+.chips dt,
+.chips dd {
+    margin: 0;
+    font-weight: inherit;
+}
+
+.chip,
+.flag {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* A yes or no is its label, after its icon. */
+.flag {
+    gap: var(--panneau-space-1);
+    color: var(--panneau-color-text-muted);
+}
+
+.flag dd {
+    display: inline-flex;
+    order: -1;
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .values {
     display: grid;
     gap: var(--panneau-space-1);
     margin: 0;
-    font-size: var(--panneau-font-size-md);
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-text-muted);
 }
 
 .values dt,
@@ -61,21 +143,25 @@
     gap: var(--panneau-space-2);
 }
 
-.value dt {
-    color: var(--panneau-color-text-muted);
-}
-
 .value dd {
-    margin: 0;
     min-width: 0;
+    color: var(--panneau-color-text);
 }
 
+/* The actions, at the foot of the card: cards of a row line them up. */
 .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--panneau-space-1);
-    margin-top: auto;
-    padding-top: var(--panneau-space-1);
+    padding: var(--panneau-space-2) var(--panneau-space-3);
+    background-color: var(--panneau-color-surface-sunken);
+    border-top: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+/* On the sunken foot, the buttons keep the color of their tone, with an edge: a neutral one, as
+ * sunken as the foot, still stands out. */
+.actions button {
+    box-shadow: inset 0 0 0 var(--panneau-border-width) var(--panneau-color-border);
 }
 
 .pageSelection {

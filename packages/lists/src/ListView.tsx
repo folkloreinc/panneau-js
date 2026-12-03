@@ -145,6 +145,28 @@ function isLinkAction(
 }
 
 /**
+ * The image of an item, from the value of its `itemImage` field: the image itself, or for a
+ * localized field (an image per locale) the one of the interface's locale, else the first one.
+ */
+function imageValue(value: unknown, locale: string): unknown {
+    if (
+        typeof value !== 'object' ||
+        value === null ||
+        Array.isArray(value) ||
+        getImageUrl(value) !== null ||
+        getFileKind(value) !== null
+    ) {
+        return value;
+    }
+    // An image is an object: a reference without its media (an id and a label) is not localized.
+    const isImage = (entry: unknown) => typeof entry === 'object' && entry !== null;
+    const byLocale = value as Record<string, unknown>;
+    return isImage(byLocale[locale])
+        ? byLocale[locale]
+        : (Object.values(byLocale).find(isImage) ?? null);
+}
+
+/**
  * The height of the selection bar, which sticks to the top of the window: what sticks in the
  * layout (the header of the table) sticks under it. `0` without ResizeObserver (jsdom); the list
  * only uses it while the bar is shown.
@@ -781,10 +803,14 @@ export function ListView({
                 getItemHref={getItemHref}
                 onItemIntent={onItemIntent}
                 getItemImage={
-                    itemImage !== undefined ? (item) => getImageUrl(item[itemImage]) : undefined
+                    itemImage !== undefined
+                        ? (item) => getImageUrl(imageValue(item[itemImage], intl.locale))
+                        : undefined
                 }
                 getItemFileKind={
-                    itemImage !== undefined ? (item) => getFileKind(item[itemImage]) : undefined
+                    itemImage !== undefined
+                        ? (item) => getFileKind(imageValue(item[itemImage], intl.locale))
+                        : undefined
                 }
                 getItemStatus={
                     itemStatus !== undefined

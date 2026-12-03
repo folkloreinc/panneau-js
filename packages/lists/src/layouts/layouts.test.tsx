@@ -22,6 +22,57 @@ const events: ListItem[] = [
 const eventColumns = [{ id: 'title', label: 'Title' }];
 const calendar = { field: 'published_on', filter: 'published_on' };
 
+describe('the cards', () => {
+    it('show the image of each item over its card, also of a localized image', () => {
+        const { container } = renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages.map((page, index) => ({
+                    ...page,
+                    cover: [
+                        'https://example.com/a.jpg',
+                        { fr: null, en: { media: { thumbnailUrl: 'https://example.com/b.jpg' } } },
+                        // A reference without its media is not an image per locale.
+                        { id: 'med_01', resource: 'images', label: 'Portrait' },
+                    ][index],
+                }))}
+                itemImage="cover"
+                layouts={{ available: ['cards', 'table'] }}
+            />,
+        );
+        expect(
+            [...container.querySelectorAll('img')].map((image) => image.getAttribute('src')),
+        ).toEqual(['https://example.com/a.jpg', 'https://example.com/b.jpg']);
+    });
+
+    it('show a yes or no and a select as chips, and leave out a column without a value', () => {
+        renderList(
+            <ListView
+                list={createList()}
+                columns={[
+                    { id: 'title', label: 'Title' },
+                    { id: 'featured', label: 'Featured', display: 'boolean' },
+                    { id: 'summary', label: 'Summary' },
+                ]}
+                items={[
+                    { id: '1', title: 'About us', featured: true, summary: 'Who we are' },
+                    { id: '2', title: 'Contact', featured: false, summary: null },
+                ]}
+                layouts={{ available: ['cards', 'table'] }}
+            />,
+        );
+        const [about, contact] = within(screen.getByRole('list', { name: 'Items' })).getAllByRole(
+            'listitem',
+        );
+        expect(within(about as HTMLElement).getByText('Featured')).toBeInTheDocument();
+        expect(within(about as HTMLElement).getByRole('img', { name: 'Yes' })).toBeInTheDocument();
+        expect(about).toHaveTextContent('SummaryWho we are');
+        expect(within(contact as HTMLElement).getByRole('img', { name: 'No' })).toBeInTheDocument();
+        expect(contact).not.toHaveTextContent('Summary');
+    });
+});
+
 describe('the gallery', () => {
     it('shows the image of each item, or a placeholder', () => {
         const { container } = renderList(

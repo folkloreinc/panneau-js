@@ -1,7 +1,8 @@
-import { type Rgb, ensureContrast, parseColor, parseColorOver, toHex } from './color';
+import { type Rgb, ensureContrast, mixColors, parseColor, parseColorOver, toHex } from './color';
 import type { ThemeFont } from './fonts';
 import {
     MIN_CONTRAST_RATIO,
+    SUBTLE_AMOUNTS,
     TONE_VARIABLES,
     type ToneInput,
     type ToneSurfaces,
@@ -149,6 +150,9 @@ export function themeSurfaces(theme: Theme): ToneSurfaces {
 /** The token of the accent as text, which `getThemeCss()` derives when a theme sets the accent. */
 const ACCENT_STRONG = 'panneau-color-accent-strong';
 
+/** The token of the subtle background of the accent, derived the same way. */
+const ACCENT_SUBTLE = 'panneau-color-accent-subtle';
+
 /**
  * What the accent as text sits on, with the values of the default theme: the page, panels, and the
  * subtle background of the accent tone (its subtle buttons, the tinted icons of rows).
@@ -193,6 +197,10 @@ export function deriveAccentStrong(theme: Theme): Partial<Record<'light' | 'dark
         const read = (name: string, under: Rgb | null): Rgb | null => {
             const fallback = ACCENT_STRONG_BACKGROUNDS[scheme][name] ?? '#ffffff';
             const value = tokens[name];
+            // The subtle background that deriveAccentSubtle() gives this theme.
+            if (name === ACCENT_SUBTLE && value === undefined && under !== null) {
+                return mixColors(under, color, SUBTLE_AMOUNTS[scheme]);
+            }
             return (
                 (value !== undefined
                     ? parseColorOver(resolveReference(value, variables), under)
@@ -210,6 +218,32 @@ export function deriveAccentStrong(theme: Theme): Partial<Record<'light' | 'dark
             color,
         );
         return toHex(strong);
+    };
+    const light = derive('light');
+    const dark = derive('dark');
+    return {
+        ...(light !== undefined && { light }),
+        ...(dark !== undefined && { dark }),
+    };
+}
+
+/**
+ * The subtle background of the accent (`panneau-color-accent-subtle`) of a theme that sets the
+ * accent but not this token, in each scheme: the accent mixed with the surface, like the subtle
+ * background of a tone derived from one color. The buttons of the rows of a list and the selected
+ * items take the color of the theme instead of the grey of the default one. The mix is made in
+ * CSS, so it follows the accent and the surface wherever they change.
+ *
+ * A scheme whose tokens set the subtle background, or no accent, is left out.
+ */
+export function deriveAccentSubtle(theme: Theme): Partial<Record<'light' | 'dark', string>> {
+    const derive = (scheme: 'light' | 'dark'): string | undefined => {
+        const tokens = scheme === 'light' ? theme.tokens : { ...theme.tokens, ...theme.dark };
+        const accent = tokens['panneau-color-accent'];
+        if (tokens[ACCENT_SUBTLE] !== undefined || accent === undefined || /[{};<]/.test(accent)) {
+            return undefined;
+        }
+        return `color-mix(in srgb, var(--panneau-color-accent) ${String(Math.round(SUBTLE_AMOUNTS[scheme] * 100))}%, var(--panneau-color-surface))`;
     };
     const light = derive('light');
     const dark = derive('dark');
@@ -255,12 +289,14 @@ export function getThemeCss(theme: Theme, scope: string): string {
     const palette = paletteVariables(theme.palette);
     const surfaces = themeSurfaces(theme);
     const accentStrong = deriveAccentStrong(theme);
+    const accentSubtle = deriveAccentSubtle(theme);
     light.push(
         rule(
             root,
             declarations({
                 ...palette,
                 ...theme.tokens,
+                ...(accentSubtle.light !== undefined && { [ACCENT_SUBTLE]: accentSubtle.light }),
                 ...(accentStrong.light !== undefined && { [ACCENT_STRONG]: accentStrong.light }),
             }),
         ),
@@ -269,6 +305,7 @@ export function getThemeCss(theme: Theme, scope: string): string {
     const darkTokens = {
         ...theme.dark,
         // The light rule applies to the dark scheme too: only a different value is written again.
+        ...(accentSubtle.dark !== undefined && { [ACCENT_SUBTLE]: accentSubtle.dark }),
         ...(accentStrong.dark !== undefined &&
             accentStrong.dark !== accentStrong.light && { [ACCENT_STRONG]: accentStrong.dark }),
     };

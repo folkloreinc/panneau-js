@@ -13,7 +13,7 @@ export { DEFAULT_CALENDAR_PER_PAGE, getOpenMode, groupActions } from './definiti
 export { findResource, resolveResource } from './definition/resource';
 export { getProblem } from './form/problem';
 export { currentMonth, isMonth, shiftMonth } from './list/calendar';
-export { createPluginRegistry, warnMissingEntry } from './plugins';
+export { createPluginRegistry, registerPackageCopy, warnMissingEntry } from './plugins';
 export { appliesTo, getCommands, getSearchableResources, hasSelection } from './commands';
 export { getShortcuts } from './shortcuts';
 export { createLeaveGuards, useLeaveGuard, useLeaveGuards } from './react/leaveGuards';
