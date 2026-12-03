@@ -112,9 +112,6 @@ export interface EmbedSource {
 }
 
 // @public
-export function extensionOfName(name: string | null | undefined): string | null;
-
-// @public
 export type FieldBinding = ComponentType<FieldBindingProps>;
 
 // @public
@@ -284,13 +281,6 @@ export type FileFieldProps = SingleFileFieldProps | MultipleFileFieldProps;
 export type FileKind = 'image' | 'video' | 'audio' | 'document' | 'spreadsheet' | 'presentation' | 'archive' | 'other';
 
 // @public
-export function FileKindIcon(input: {
-    kind: FileKind | null;
-    size?: number;
-    className?: string;
-}): JSX.Element;
-
-// @public
 export function FilePicker(input: FilePickerProps): JSX.Element;
 
 // @public (undocumented)
@@ -368,19 +358,7 @@ export function getFieldProps(props: FieldEntryProps): Omit<FieldProps<never>, '
 export function getMaxSize(field: Field): number | null;
 
 // @public
-export function getParentPath(path: string): string;
-
-// @public
-export function getRuleNumber(field: Field, rule: 'min' | 'max'): number | undefined;
-
-// @public
-export function isFileValue(value: unknown): value is FileValue;
-
-// @public
 export function isRequired(field: Field, locale?: string): boolean;
-
-// @public
-export function kindOfMime(mime: string | null | undefined): FileKind;
 
 // @public
 export function lazyFieldEntry(load: () => Promise<FieldEntry>): FieldEntry;
@@ -402,9 +380,6 @@ export interface MapTiles {
 
 // @public
 export function matchesMime(mime: string, patterns: readonly string[]): boolean;
-
-// @public
-export function MissingFieldEntry(input: FieldEntryProps): JSX.Element;
 
 // @public (undocumented)
 export interface MultipleFileFieldProps extends FileFieldBaseProps {
@@ -571,9 +546,6 @@ export interface SingleFileFieldProps extends FileFieldBaseProps {
 }
 
 // @public
-export function toFiles(value: unknown): FileValue[];
-
-// @public
 export interface UploadedFile {
     // (undocumented)
     mime: string | null;
@@ -649,16 +621,6 @@ export interface UploadSource {
 }
 
 // @public
-export function useContentLocale(): ContentLocale | null;
-
-// @public
-export function useFieldLocale(locales: readonly string[]): {
-    locale: string | undefined;
-    select: (locale: string) => void;
-    reveal: (locale: string) => void;
-};
-
-// @public
 export function useFieldsContext(): FieldsContextValue;
 
 // @public
@@ -666,9 +628,6 @@ export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFa
 
 // @public
 export function useRelationReferences(source: RelationSource | null, resource: string, references: readonly RelationReference[], input?: RelationReferencesOptions): RelationReference[];
-
-// @public
-export function useRevealer(revealer: Revealer): void;
 
 // @public
 export function useUploads(options: UseUploadsOptions): UseUploadsResult;

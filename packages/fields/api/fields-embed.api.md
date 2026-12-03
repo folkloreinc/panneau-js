@@ -44,9 +44,6 @@ export interface EmbedSource {
 
 export { EmbedValue }
 
-// @public
-export function isEmbed(value: unknown): value is EmbedValue;
-
 // (No @packageDocumentation comment for this package)
 
 ```

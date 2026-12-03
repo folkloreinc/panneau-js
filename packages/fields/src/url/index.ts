@@ -1,1 +1,1 @@
-export { UrlField, UrlFieldEntry, type UrlFieldProps, withScheme } from './UrlField';
+export { UrlField, UrlFieldEntry, type UrlFieldProps } from './UrlField';

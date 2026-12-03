@@ -6,7 +6,6 @@ export {
     type RelationFieldProps,
     type RelationSearchResults,
     type SingleRelationFieldProps,
-    useRelationSearch,
 } from './RelationField';
 export {
     type RelationItemCache,

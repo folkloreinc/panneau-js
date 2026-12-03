@@ -39,22 +39,6 @@ export interface FormatDurationOptions extends DurationUnits {
     labels?: Partial<Record<DurationUnit, string>>;
 }
 
-// @public
-export function isDurationUnit(value: unknown): value is DurationUnit;
-
-// @public
-export function resolveDurationUnits(input?: DurationUnits): Required<DurationUnits>;
-
-// @public
-export function splitDuration(seconds: number): {
-    hours: number;
-    minutes: number;
-    seconds: number;
-};
-
-// @public
-export function splitDuration(value: number, units: DurationUnits): DurationParts;
-
 // (No @packageDocumentation comment for this package)
 
 ```

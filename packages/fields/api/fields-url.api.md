@@ -19,9 +19,6 @@ export interface UrlFieldProps extends Omit<TextFieldProps, 'type' | 'inputMode'
     defaultScheme?: string;
 }
 
-// @public
-export function withScheme(url: string, scheme?: string): string;
-
 // (No @packageDocumentation comment for this package)
 
 ```

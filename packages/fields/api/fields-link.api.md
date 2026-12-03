@@ -12,18 +12,6 @@ import type { LinkValue } from '@panneau/protocol';
 import type { ReactNode } from 'react';
 
 // @public
-export function cleanLink(link: LinkValue, input: {
-    newTab: LinkNewTab;
-    defaultType: string | undefined;
-}): LinkValue | null;
-
-// @public
-export function getLinkLabel(link: LinkValue | null | undefined, locale?: string): string | null;
-
-// @public
-export function getLinkPage(link: LinkValue | null | undefined): LinkPage | null;
-
-// @public
 export function getLinkText(link: LinkValue | null | undefined, locale?: string): string | null;
 
 // @public

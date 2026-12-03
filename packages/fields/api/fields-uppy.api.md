@@ -11,11 +11,6 @@ import type { UploadSignRequest } from '@panneau/protocol';
 import Uppy from '@uppy/core';
 
 // @public
-export function createUppyUploader(uploads: PresignedUploadsLike, input: UppyUploadSourceOptions & {
-    onUploaded: (file: UploadedFile, upload: Upload) => void;
-}): Uploader;
-
-// @public
 export function createUppyUploadSource(uploads: PresignedUploadsLike, options?: UppyUploadSourceOptions): UploadSource;
 
 // @public

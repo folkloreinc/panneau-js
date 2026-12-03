@@ -9,9 +9,6 @@ import { JSX } from 'react';
 import type { ReactNode } from 'react';
 
 // @public
-export const COUNTRY_CODES: readonly string[];
-
-// @public
 export interface CountryChoice {
     code: string;
     // (undocumented)
@@ -46,16 +43,7 @@ export function CountryFieldEntry(props: FieldEntryProps): JSX.Element;
 export type CountryFieldProps = SingleCountryFieldProps | MultipleCountryFieldProps;
 
 // @public
-export function getCountryChoices(locale: string, input?: CountryChoicesOptions): {
-    preferred: CountryChoice[];
-    others: CountryChoice[];
-};
-
-// @public
 export function getCountryName(code: string, locale: string): string;
-
-// @public
-export function getLocaleCountry(locale: string): string | null;
 
 // @public (undocumented)
 export interface MultipleCountryFieldProps extends CountryFieldBaseProps {

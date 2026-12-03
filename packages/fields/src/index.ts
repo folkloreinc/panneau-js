@@ -9,10 +9,9 @@ export {
     FieldsProvider,
     type FieldsContextValue,
     type FieldsProviderProps,
-    getParentPath,
     useFieldsContext,
 } from './shared/context';
-export { getAccept, getFieldProps, getMaxSize, getRuleNumber, isRequired } from './shared/entry';
+export { getAccept, getFieldProps, getMaxSize, isRequired } from './shared/entry';
 export {
     type RelationItemCache,
     type RelationListAdapter,
@@ -45,9 +44,8 @@ export {
     type CompoundSummaryContext,
     restParts,
 } from './compound/summary';
-export { MissingFieldEntry } from './missing/MissingField';
-export { type ContentLocale, useContentLocale, useFieldLocale } from './shared/contentLocale';
-export { type Revealer, useRevealer } from './shared/reveal';
+export { type ContentLocale } from './shared/contentLocale';
+export { type Revealer } from './shared/reveal';
 export {
     type FileFieldBaseProps,
     FileField,
@@ -56,19 +54,10 @@ export {
     type FileValue,
     type MultipleFileFieldProps,
     type SingleFileFieldProps,
-    isFileValue,
-    toFiles,
 } from './file/FileField';
 export { FileDropZone, type FileDropZoneProps } from './upload/FileDropZone';
 export { FilePicker, type FilePickerProps } from './upload/FilePicker';
-export {
-    type FileKind,
-    FileKindIcon,
-    FileThumbnail,
-    type FileThumbnailProps,
-    extensionOfName,
-    kindOfMime,
-} from './upload/FileThumbnail';
+export { type FileKind, FileThumbnail, type FileThumbnailProps } from './upload/FileThumbnail';
 export { UploadList, type UploadListProps } from './upload/UploadList';
 export { formatSize, matchesMime } from './upload/files';
 export {

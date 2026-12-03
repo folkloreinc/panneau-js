@@ -6,11 +6,4 @@ export {
     PagePicker,
     type PagePickerProps,
 } from './LinkField';
-export {
-    type LinkPage,
-    type LinkValue,
-    cleanLink,
-    getLinkLabel,
-    getLinkPage,
-    getLinkText,
-} from './link';
+export { type LinkPage, type LinkValue, getLinkText } from './link';
