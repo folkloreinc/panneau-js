@@ -3,7 +3,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--panneau-space-2);
-    padding: var(--panneau-space-3);
+    min-height: var(--panneau-control-height);
+    padding: var(--panneau-space-1) var(--panneau-space-2);
     border: var(--panneau-border-width) dashed var(--panneau-color-border-control);
     border-radius: var(--panneau-radius-md);
 }

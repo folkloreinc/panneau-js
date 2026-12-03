@@ -1,5 +1,6 @@
-import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Upload, X } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { FileTrigger } from 'react-aria-components';
 
 import type { StoredFile } from '@panneau/protocol';
 import { getImageUrl } from '@panneau/protocol/runtime';
@@ -19,6 +20,7 @@ import { getAccept, getFieldProps, getMaxSize } from '../shared/entry';
 import { messages } from '../shared/messages';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
 import { useHold } from '../shared/useHold';
+import { FileDropZone } from '../upload/FileDropZone';
 import { FilePicker } from '../upload/FilePicker';
 import { FileThumbnail, extensionOfName, getFileKind, kindOfMime } from '../upload/FileThumbnail';
 import { UploadList } from '../upload/UploadList';
@@ -136,15 +138,17 @@ interface FileCardProps {
     file: FileValue;
     /** Its place in a list that reorders its files, with a key that stays when it moves. */
     reorder: { index: number; id: string } | null;
+    /** The button that replaces the file of a single value. */
+    replace?: ReactNode;
     onRemove: (() => void) | null;
 }
 
 /**
  * A file of the value: its thumbnail (or the icon of its type), its name, type and size. In a
  * list that reorders its files (decision 0111), a handle before it, and a menu of moves before
- * its button to remove it.
+ * its button to remove it. The file of a single value has its button to replace it there too.
  */
-function FileCard({ file, reorder, onRemove }: FileCardProps) {
+function FileCard({ file, reorder, replace = null, onRemove }: FileCardProps) {
     const intl = usePanneauIntl();
     const { name } = file;
     const url = fileUrl(file);
@@ -197,6 +201,7 @@ function FileCard({ file, reorder, onRemove }: FileCardProps) {
                 ) : null}
             </span>
             {reorder !== null ? <ReorderMenu /> : null}
+            {replace}
             {onRemove !== null ? (
                 <IconButton
                     icon={X}
@@ -298,6 +303,30 @@ export function FileField(props: FileFieldProps) {
 
     // Several files reorder, by a handle or a menu of moves, unless the field is read only.
     const reorderable = multiple && editable;
+    const add = (selected: readonly File[]) => {
+        setRejections([]);
+        upload.add(multiple ? selected : selected.slice(0, 1));
+    };
+    // A single file is replaced from its card: the field is one box (#542).
+    const replace =
+        editable && !multiple ? (
+            <FileTrigger
+                {...(accept !== null && accept.length > 0 ? { acceptedFileTypes: accept } : {})}
+                onSelect={(list) => {
+                    const selected = list === null ? [] : [...list];
+                    if (selected.length > 0) {
+                        add(selected);
+                    }
+                }}
+            >
+                <IconButton
+                    icon={Upload}
+                    size="sm"
+                    label={intl.formatMessage(messages.replaceFile)}
+                    className={styles.remove}
+                />
+            </FileTrigger>
+        ) : null;
     const keys = fileKeys(files);
     const cards = files.map((file, index) => {
         const key = keys[index] ?? String(index);
@@ -306,12 +335,49 @@ export function FileField(props: FileFieldProps) {
                 key={key}
                 file={file}
                 reorder={reorderable ? { index, id: key } : null}
+                replace={replace}
                 onRemove={
                     editable ? () => set(latest.current.filter((_, at) => at !== index)) : null
                 }
             />
         );
     });
+
+    const content = (
+        <div className={styles.field}>
+            {files.length > 0 && reorderable ? (
+                <ReorderList
+                    elementType="ul"
+                    className={styles.files}
+                    itemCount={files.length}
+                    itemLabel={(index) => files[index]?.name ?? ''}
+                    onMove={(from, to) => set(moveItem(latest.current, from, to))}
+                >
+                    {cards}
+                </ReorderList>
+            ) : files.length > 0 ? (
+                <ul className={styles.files}>{cards}</ul>
+            ) : !editable ? (
+                <span className={styles.none}>{intl.formatMessage(messages.noFile)}</span>
+            ) : null}
+            <UploadList
+                items={upload.items}
+                onPause={upload.pause}
+                onResume={upload.resume}
+                onCancel={upload.cancel}
+                onRetry={upload.retry}
+            />
+            {/* Without a file, or to add one to several: the field's drop zone takes the drops */}
+            {editable && (multiple || files.length === 0) ? (
+                <FilePicker
+                    accept={accept}
+                    multiple={multiple}
+                    isDroppable={false}
+                    onSelect={add}
+                />
+            ) : null}
+        </div>
+    );
 
     return (
         <Fieldset
@@ -326,43 +392,7 @@ export function FileField(props: FileFieldProps) {
             descriptionClassName={descriptionClassName}
             errorsClassName={errorsClassName}
         >
-            <div className={styles.field}>
-                {files.length > 0 && reorderable ? (
-                    <ReorderList
-                        elementType="ul"
-                        className={styles.files}
-                        itemCount={files.length}
-                        itemLabel={(index) => files[index]?.name ?? ''}
-                        onMove={(from, to) => set(moveItem(latest.current, from, to))}
-                    >
-                        {cards}
-                    </ReorderList>
-                ) : files.length > 0 ? (
-                    <ul className={styles.files}>{cards}</ul>
-                ) : upload.items.length === 0 ? (
-                    <span className={styles.none}>{intl.formatMessage(messages.noFile)}</span>
-                ) : null}
-                <UploadList
-                    items={upload.items}
-                    onPause={upload.pause}
-                    onResume={upload.resume}
-                    onCancel={upload.cancel}
-                    onRetry={upload.retry}
-                />
-                {editable ? (
-                    <FilePicker
-                        accept={accept}
-                        multiple={multiple}
-                        {...(!multiple && files.length > 0
-                            ? { label: intl.formatMessage(messages.replaceFile) }
-                            : {})}
-                        onSelect={(selected) => {
-                            setRejections([]);
-                            upload.add(selected);
-                        }}
-                    />
-                ) : null}
-            </div>
+            {editable ? <FileDropZone onSelect={add}>{content}</FileDropZone> : content}
         </Fieldset>
     );
 }

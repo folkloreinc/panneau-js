@@ -1,5 +1,6 @@
-import { FileImage, Images, X } from 'lucide-react';
+import { FileImage, Images, Upload, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { FileTrigger } from 'react-aria-components';
 
 import { usePanneau } from '@panneau/core';
 import type { DataAdapter } from '@panneau/data';
@@ -526,6 +527,53 @@ export function MediaField(props: MediaFieldProps) {
         return transform === null || transform === undefined ? rest : { ...rest, transform };
     };
 
+    const uploadLabel =
+        imageOptions !== null
+            ? multiple
+                ? messages.uploadImages
+                : messages.uploadImage
+            : multiple
+              ? messages.uploadFiles
+              : messages.uploadFile;
+    // The media of a single value is replaced from its card: the field is one box (#542).
+    const replace =
+        !multiple && (canPick || canUpload) ? (
+            <>
+                {canPick ? (
+                    <IconButton
+                        icon={Images}
+                        size="sm"
+                        label={intl.formatMessage(chooseLabel)}
+                        onPress={() => setPicking(true)}
+                    />
+                ) : null}
+                {canUpload ? (
+                    <FileTrigger
+                        {...(accept !== null && accept.length > 0
+                            ? { acceptedFileTypes: accept }
+                            : {})}
+                        onSelect={(list) => {
+                            const files = list === null ? [] : [...list];
+                            if (files.length > 0) {
+                                addFiles(files);
+                            }
+                        }}
+                    >
+                        <IconButton
+                            icon={Upload}
+                            size="sm"
+                            label={intl.formatMessage(uploadLabel)}
+                        />
+                    </FileTrigger>
+                ) : null}
+            </>
+        ) : null;
+    const chooseButton = canPick ? (
+        <Button size="sm" appearance="outline" icon={Images} onPress={() => setPicking(true)}>
+            {intl.formatMessage(chooseLabel)}
+        </Button>
+    ) : null;
+
     // Several media reorder, by a handle or a menu of moves, unless the field is read only.
     const reorderable = multiple && enabled;
     const move = (from: number, to: number) => set(moveItem(latest.current, from, to));
@@ -543,6 +591,7 @@ export function MediaField(props: MediaFieldProps) {
                       reorder={reorderable ? { index, id: keyOf(item, resource) } : null}
                       cropRequired={editable && imageOptions.cropRequired === true}
                       status={statusBadge(item)}
+                      replace={replace}
                       onEdit={
                           enabled && editable
                               ? () => setEditing({ key: keyOf(item, resource) })
@@ -602,6 +651,7 @@ export function MediaField(props: MediaFieldProps) {
                                     reorderable || canUpload || canPick ? (
                                         <>
                                             {reorderable ? <ReorderMenu /> : null}
+                                            {replace}
                                             {canUpload || canPick ? (
                                                 <IconButton
                                                     icon={X}
@@ -622,7 +672,7 @@ export function MediaField(props: MediaFieldProps) {
                         );
                     })}
                 </TileGroup>
-            ) : creating.length === 0 && upload.items.length === 0 ? (
+            ) : !canPick && !canUpload ? (
                 <span className={styles.none}>
                     {intl.formatMessage(
                         imageOptions !== null ? messages.noImage : messages.noMedia,
@@ -642,41 +692,21 @@ export function MediaField(props: MediaFieldProps) {
                     {intl.formatMessage(fieldsMessages.uploadCompleting)} {creating.join(', ')}
                 </span>
             ) : null}
-            {canPick || canUpload ? (
-                <div className={styles.actions}>
-                    {canPick ? (
-                        <Button
-                            size="sm"
-                            appearance="outline"
-                            icon={Images}
-                            onPress={() => setPicking(true)}
-                        >
-                            {intl.formatMessage(chooseLabel)}
-                        </Button>
-                    ) : null}
-                    {canUpload ? (
-                        <FilePicker
-                            accept={accept}
-                            multiple={multiple}
-                            className={styles.upload}
-                            {...(canPick
-                                ? {
-                                      label: intl.formatMessage(
-                                          imageOptions !== null
-                                              ? multiple
-                                                  ? messages.uploadImages
-                                                  : messages.uploadImage
-                                              : multiple
-                                                ? messages.uploadFiles
-                                                : messages.uploadFile,
-                                      ),
-                                  }
-                                : {})}
-                            isDroppable={false}
-                            onSelect={addFiles}
-                        />
-                    ) : null}
-                </div>
+            {/* Without a media, or to add one to several: the field's drop zone takes the drops */}
+            {media.length === 0 || multiple ? (
+                canUpload ? (
+                    <FilePicker
+                        accept={accept}
+                        multiple={multiple}
+                        {...(canPick ? { label: intl.formatMessage(uploadLabel) } : {})}
+                        isDroppable={false}
+                        onSelect={addFiles}
+                    >
+                        {chooseButton}
+                    </FilePicker>
+                ) : canPick ? (
+                    <div className={styles.actions}>{chooseButton}</div>
+                ) : null
             ) : null}
         </div>
     );

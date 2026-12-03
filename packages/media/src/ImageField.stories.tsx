@@ -369,11 +369,13 @@ export const WithoutTransforms: Story = {
     },
 };
 
-/** Without an image yet. */
+/** Without an image yet, and without uploads: the button that opens the library. */
 export const Empty: Story = {
     render: () => <Cover initial={null} cropRequired={false} />,
     play: async ({ canvasElement }) => {
-        await expect(within(canvasElement).getByText('No image')).toBeVisible();
+        await expect(
+            within(canvasElement).getByRole('button', { name: 'Choose image' }),
+        ).toBeVisible();
     },
 };
 
