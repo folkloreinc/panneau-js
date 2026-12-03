@@ -1,5 +1,31 @@
 # @panneau/lists
 
+## 5.0.0-alpha.60
+
+### Minor Changes
+
+- d01c36a: The cards of a list show more of an item and less of a table: the image of the item over its card when the resource has an `itemImage`, selects, relations and tags as chips without their label, a yes or no as its label with its icon, and the other values labelled under them. A column without a value for an item is left out of its card, and the actions sit in a foot at the bottom of the card, each as an icon. The image of an item is also read from a localized `itemImage` field (an image per locale), in the cards and in the gallery.
+
+### Patch Changes
+
+- a981c1a: The button that removes a filter from its chip is round, as the end of the chip: its background under the pointer no longer goes past the edge.
+- Updated dependencies [d96ac37]
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+- Updated dependencies [a4a105f]
+- Updated dependencies [1b6600d]
+- Updated dependencies [3b75f62]
+- Updated dependencies [69fa0b5]
+- Updated dependencies [8f6592d]
+  - @panneau/fields@5.0.0-alpha.60
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/core@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

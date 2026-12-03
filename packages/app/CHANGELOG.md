@@ -1,5 +1,39 @@
 # @panneau/app
 
+## 5.0.0-alpha.60
+
+### Minor Changes
+
+- a981c1a: The icon of the browser's tab follows the page: the shell draws the icon of the current link of the menu on the colors of the logo, so that a tab of the articles and a tab of the media are told apart. A page that no link of the menu shows as current keeps the icon of the site.
+
+### Patch Changes
+
+- 5e1bddd: The icon before the title of a page is in a frame with rounded corners, as the logo of the shell.
+- c108442: The page of a media of a library shows it over its form: a large preview (the image, a player for a video or a sound, the thumbnail of a document) and what the backend knows about its file (name, type, size, dimensions, duration), with a link to the original.
+- f8999cb: The list of a resource with an icon shows it before its title, as its menu has it. `PageHeader` takes an `icon`.
+- Updated dependencies [d96ac37]
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [d01c36a]
+- Updated dependencies [a981c1a]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+- Updated dependencies [a4a105f]
+- Updated dependencies [1b6600d]
+- Updated dependencies [3b75f62]
+- Updated dependencies [69fa0b5]
+- Updated dependencies [8f6592d]
+  - @panneau/fields@5.0.0-alpha.60
+  - @panneau/forms@5.0.0-alpha.60
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/lists@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/core@5.0.0-alpha.60
+  - @panneau/actions@5.0.0-alpha.60
+  - @panneau/data@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

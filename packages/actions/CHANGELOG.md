@@ -1,5 +1,23 @@
 # @panneau/actions
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+- Updated dependencies [a4a105f]
+- Updated dependencies [8f6592d]
+  - @panneau/forms@5.0.0-alpha.60
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/core@5.0.0-alpha.60
+  - @panneau/data@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

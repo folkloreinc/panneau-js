@@ -1,5 +1,12 @@
 # @panneau/intl
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- c108442: The page of a media of a library shows it over its form: a large preview (the image, a player for a video or a sound, the thumbnail of a document) and what the backend knows about its file (name, type, size, dimensions, duration), with a link to the original.
+- @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes

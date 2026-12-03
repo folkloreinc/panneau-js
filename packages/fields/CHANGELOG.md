@@ -1,5 +1,24 @@
 # @panneau/fields
 
+## 5.0.0-alpha.60
+
+### Patch Changes
+
+- d96ac37: A file, image or media field is one box (#542). Without a value, its control is one dashed zone, about as tall as the other controls, with its buttons ("Choose media", "Upload a file") and the hint. With a single value, it is the value's card only, which holds the buttons that replace it (choose or upload), edit it and remove it; files dropped anywhere on the field still replace it. With several values, the cards are followed by one compact row to add more. A field that can't upload or pick says that it has no value, as before. `FilePicker` takes `children`, other actions shown before its button, and is about as tall as a control. The class `panneau-media-field-upload` is gone with the row it named.
+- 780bada: The help of a field that is one control goes under it, as for a simple control, even when it is drawn in a `Fieldset` (#544): localized fields, relations, files, images and media, links, durations, countries, locations, rich text and a select shown as checkboxes. Groups, repeaters, blocks and addresses keep their help under their label. `Fieldset` takes `descriptionPlacement: 'above' | 'below'` (`above` by default).
+- 1b6600d: A multiple relation whose order doesn't matter can say so: with the `sortable: false` setting (`RelationField`'s `sortable={false}`), its cards have no handle and no menu of moves. They keep their link, their "Edit" and their "Remove", and look like those of an ordered relation. Without the setting, a multiple relation reorders, as before.
+- 3b75f62: The `itemTitle` of a repeater can name a relation field: the item takes the label of the related item (`->settings(['itemTitle' => 'section'])`). The drop zone of a file or media field has the same space on every side.
+- 69fa0b5: The slug of a saved item no longer follows its source: changing the title of a page kept regenerating its slug, and so its URL. A slug follows its source only when it was empty as the field showed (a new item); the button of the field still generates it on demand (#630).
+- 8f6592d: In development, the console says when two copies of `@panneau/core` or of `@panneau/fields` are loaded, with their versions: each copy has its own React context, so fields of one copy looked as if their plugin was missing (#629).
+- Updated dependencies [02ea02f]
+- Updated dependencies [780bada]
+- Updated dependencies [dcf2486]
+- Updated dependencies [b99fd8e]
+- Updated dependencies [c108442]
+  - @panneau/ui@5.0.0-alpha.60
+  - @panneau/intl@5.0.0-alpha.60
+  - @panneau/protocol@5.0.0-alpha.60
+
 ## 5.0.0-alpha.59
 
 ### Patch Changes
