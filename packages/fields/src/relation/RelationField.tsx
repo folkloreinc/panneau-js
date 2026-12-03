@@ -25,7 +25,7 @@ import { useActionsFit, useReorderMoves, useUndoToast } from '@panneau/ui/intern
 
 import { useFieldsContext } from '../shared/context';
 import { cx } from '../shared/cx';
-import { getFieldProps } from '../shared/entry';
+import { getFieldProps, getSetting, isBoolean } from '../shared/entry';
 import { messages } from '../shared/messages';
 import {
     type RelationReference,
@@ -232,6 +232,12 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
      * (decision 0067): for small places, such as the filters of a list.
      */
     compact?: boolean;
+    /**
+     * Whether the items of a multiple field have an order. Defaults to true: each card has a
+     * handle and a menu of moves (decision 0111). `false` shows the same cards without them, for
+     * items whose order doesn't matter.
+     */
+    sortable?: boolean;
 }
 
 export interface SingleRelationFieldProps extends RelationFieldBaseProps {
@@ -589,6 +595,7 @@ export function RelationField(props: RelationFieldProps) {
         errorsClassName,
         controlClassName,
         compact = false,
+        sortable = true,
     } = props;
     const placeholder =
         // As a default value did: only when the prop is left out, not when it is `null`.
@@ -794,6 +801,8 @@ export function RelationField(props: RelationFieldProps) {
         className,
         legendClassName: labelClassName,
         descriptionClassName,
+        // One control: its help goes under it, as for a simple control
+        descriptionPlacement: 'below' as const,
         errorsClassName,
     };
     const comboLabel = typeof label === 'string' ? label : props['aria-label'];
@@ -914,7 +923,12 @@ export function RelationField(props: RelationFieldProps) {
                             {...cards}
                             references={selected}
                             // The value's order follows the cards
-                            onMove={(from, to) => set(moveItem(selected, from, to))}
+                            {...(sortable
+                                ? {
+                                      onMove: (from: number, to: number) =>
+                                          set(moveItem(selected, from, to)),
+                                  }
+                                : {})}
                             onRemove={(reference) => {
                                 remove(reference);
                                 // The next card, or the last one, so that several go in a row
@@ -1064,7 +1078,10 @@ export function RelationField(props: RelationFieldProps) {
     );
 }
 
-/** The `relation` type: `resource` and `multiple`. Items search the fields context's source. */
+/**
+ * The `relation` type: `resource` and `multiple`, and the `sortable` setting of a multiple one.
+ * Items search the fields context's source.
+ */
 export function RelationFieldEntry(props: FieldEntryProps) {
     const { field } = props;
     const references = toReferences(props.value);
@@ -1072,7 +1089,17 @@ export function RelationFieldEntry(props: FieldEntryProps) {
     const resource = typeof field.resource === 'string' ? field.resource : '';
     const shared = { ...getFieldProps(props), resource };
     if (field.multiple === true) {
-        return <RelationField {...shared} multiple value={references} onChange={props.onChange} />;
+        // `sortable: false`: items whose order doesn't matter, without the handle and the moves
+        const sortable = getSetting(field, 'sortable', isBoolean);
+        return (
+            <RelationField
+                {...shared}
+                multiple
+                {...(sortable !== undefined ? { sortable } : {})}
+                value={references}
+                onChange={props.onChange}
+            />
+        );
     }
     return <RelationField {...shared} value={references[0] ?? null} onChange={props.onChange} />;
 }

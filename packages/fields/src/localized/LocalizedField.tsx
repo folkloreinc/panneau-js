@@ -153,6 +153,7 @@ export function LocalizedField<V>({
 
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             legendEnd={
                 locales.length > 1 ? (

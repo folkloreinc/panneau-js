@@ -65,6 +65,8 @@ export interface ImageItemProps {
      * it moves: a handle at the start of its name, and a menu of moves at its end.
      */
     reorder?: { index: number; id: string } | null;
+    /** The buttons that replace the image of a single value, before the others. */
+    replace?: ReactNode;
     onEdit: (() => void) | null;
     onRemove: (() => void) | null;
 }
@@ -76,6 +78,7 @@ export function ImageItem({
     cropRequired,
     status,
     reorder = null,
+    replace = null,
     onEdit,
     onRemove,
 }: ImageItemProps) {
@@ -211,9 +214,10 @@ export function ImageItem({
                     </Text>
                 ) : null}
                 {badges}
-                {edit !== null || remove !== null ? (
+                {replace !== null || edit !== null || remove !== null ? (
                     <span className={styles.imageActions}>
                         {edit}
+                        {replace}
                         {remove}
                     </span>
                 ) : null}

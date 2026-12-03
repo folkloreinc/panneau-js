@@ -42,11 +42,14 @@ export const WithoutUploads: Story = {
         await expect(canvas.getByRole('link', { name: 'terms.pdf' })).toBeVisible();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Remove terms.pdf' }));
-        await expect(canvas.getByText('No file')).toBeVisible();
+        // Without a file, the picker is the field's control
+        await expect(canvas.getByRole('button', { name: 'Choose a file' })).toBeVisible();
 
         await userEvent.upload(fileInput(canvasElement), exampleFile('notes.txt', 'text/plain'));
         await expect(await canvas.findByText('notes.txt')).toBeVisible();
+        // With one, its card holds every action, and the picker is gone
         await expect(canvas.getByRole('button', { name: 'Replace the file' })).toBeVisible();
+        await expect(canvas.queryByRole('button', { name: 'Choose a file' })).toBeNull();
     },
 };
 
@@ -252,9 +255,7 @@ export const Reorder: Story = {
                 'Move minutes.txt',
             ]),
         );
-        await expect(canvas.getByRole('status')).toHaveTextContent(
-            'budget.csv moved to position 1 of 3',
-        );
+        await expect(canvas.getByText('budget.csv moved to position 1 of 3')).toBeInTheDocument();
         await afterSlides();
 
         // The keyboard: the places of the list, not the drop zone of the field

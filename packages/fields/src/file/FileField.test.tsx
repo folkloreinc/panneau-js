@@ -1,7 +1,8 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { dragFiles } from '../__fixtures__/dataTransfer';
 import { Controlled, renderField as renderInRoot } from '../__fixtures__/render';
 import { createExampleUploadSource, exampleFile as file, fileInput } from '../__fixtures__/uploads';
 import { FileField, FileFieldEntry, type FileValue } from './FileField';
@@ -23,7 +24,10 @@ describe('FileField', () => {
             'https://files.test/terms.pdf',
         );
         expect(screen.getByText('PDF · 51 KB')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Replace the file' })).toBeInTheDocument();
+        // One box: the file's card, with its actions, and no picker under it (#542)
+        const card = screen.getByRole('listitem');
+        expect(within(card).getByRole('button', { name: 'Replace the file' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Choose a file' })).toBeNull();
 
         await userEvent.click(screen.getByRole('button', { name: 'Remove terms.pdf' }));
         expect(onChange).toHaveBeenCalledWith(null);
@@ -85,7 +89,9 @@ describe('FileField', () => {
                 )}
             </Controlled>,
         );
-        expect(screen.getByText('No file')).toBeInTheDocument();
+        // Without a file, the picker is the field's control
+        expect(screen.getByRole('button', { name: 'Choose a file' })).toBeInTheDocument();
+        expect(screen.queryByText('No file')).toBeNull();
 
         const chosen = file('notes.txt', 'text/plain');
         await userEvent.upload(fileInput(container), chosen);
@@ -129,6 +135,30 @@ describe('FileField', () => {
         expect(
             screen.getByText('photo.jpg: this type of file is not accepted.'),
         ).toBeInTheDocument();
+    });
+
+    it('replaces its file from the card, or with a drop on the field', async () => {
+        const onChange = vi.fn();
+        const { container } = renderInRoot(
+            <FileField label="Attachment" value={TERMS} onChange={onChange} />,
+        );
+        const chosen = file('notes.txt', 'text/plain');
+        await userEvent.upload(fileInput(container), chosen);
+        expect(onChange).toHaveBeenLastCalledWith(chosen);
+
+        const dropped = [file('a.txt', 'text/plain'), file('b.txt', 'text/plain')];
+        await act(async () => {
+            dragFiles(screen.getByRole('link', { name: 'terms.pdf' }), dropped);
+            await Promise.resolve();
+        });
+        // One file only, without `multiple`
+        await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(dropped[0]));
+    });
+
+    it('shows that it has no file when it is read-only', () => {
+        renderInRoot(<FileField label="Attachment" value={null} readOnly />);
+        expect(screen.getByText('No file')).toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('only shows its files when it is read-only', () => {
@@ -271,7 +301,7 @@ describe('FileField: reorder', () => {
         await waitFor(() =>
             expect(screen.getByRole('button', { name: 'Move photo.jpg' })).toHaveFocus(),
         );
-        expect(screen.getByRole('status')).toHaveTextContent('photo.jpg moved to position 1 of 3');
+        expect(screen.getByText('photo.jpg moved to position 1 of 3')).toBeInTheDocument();
     });
 
     it('moves a file from its menu, then removes the file at its new place', async () => {

@@ -1,4 +1,5 @@
 import { Upload } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { DropZone, FileTrigger } from 'react-aria-components';
 
 import { Button, usePanneauIntl } from '@panneau/ui';
@@ -23,10 +24,15 @@ export interface FilePickerProps {
      * which takes them on the whole field.
      */
     isDroppable?: boolean;
+    /** Other actions, before the button: one that opens a library of files, for instance. */
+    children?: ReactNode;
     className?: string;
 }
 
-/** A button that opens the file dialog, in a zone where files can be dropped. */
+/**
+ * A button that opens the file dialog, in a dashed zone where files can be dropped, about as tall
+ * as a control: the control of a file field without a value.
+ */
 export function FilePicker({
     onSelect,
     accept,
@@ -34,11 +40,13 @@ export function FilePicker({
     isDisabled = false,
     label,
     isDroppable = true,
+    children,
     className,
 }: FilePickerProps) {
     const intl = usePanneauIntl();
     const content = (
         <>
+            {children}
             <FileTrigger
                 {...(accept !== null && accept !== undefined && accept.length > 0
                     ? { acceptedFileTypes: accept }

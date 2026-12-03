@@ -121,6 +121,31 @@ describe('LocalizedField', () => {
         expect(onChange).toHaveBeenLastCalledWith({ fr: 'Été', en: 'Summer!' });
     });
 
+    it('shows the help once, under the input, and describes the field with it', () => {
+        renderField(
+            <DefinitionField
+                field={{
+                    name: 'title',
+                    type: 'text',
+                    label: 'Title',
+                    localized: true,
+                    help: 'Shown in lists',
+                }}
+                path="title"
+                value={{ fr: 'Été' }}
+                onChange={() => undefined}
+            />,
+            { locales: ['fr', 'en'] },
+        );
+        expect(screen.getAllByText('Shown in lists')).toHaveLength(1);
+        const help = screen.getByText('Shown in lists');
+        const input = screen.getByRole('textbox', { name: 'French' });
+        expect(help.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+        expect(screen.getByRole('group', { name: 'Title' })).toHaveAccessibleDescription(
+            'Shown in lists',
+        );
+    });
+
     it('marks as required only the locales that the required rule names', async () => {
         renderField(
             <DefinitionField

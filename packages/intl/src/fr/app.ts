@@ -191,6 +191,7 @@ export const appFr: Record<string, string> = {
     'panneau.app.previewError': 'L’aperçu n’a pas pu être chargé.',
     'panneau.app.previewMissing': 'Aucun plugin ne fournit l’aperçu « {component} ».',
     'panneau.app.openPreview': 'Ouvrir dans un nouvel onglet',
+    'panneau.app.openOriginal': 'Ouvrir le fichier original',
     'panneau.app.goTo': 'Aller à…',
     'panneau.app.actionRuns': 'Actions',
     'panneau.app.actionRunsLabel':

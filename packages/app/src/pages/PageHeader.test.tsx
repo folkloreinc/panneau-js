@@ -36,6 +36,12 @@ function renderHeader(props: PageHeaderProps, route?: AppRoute) {
 const crumbs = () => screen.queryByRole('navigation', { name: 'Breadcrumbs' });
 
 describe('PageHeader (decision 0093)', () => {
+    it('shows its icon before the title, in the heading', () => {
+        renderHeader({ title: 'Projects', icon: () => <svg data-testid="icon" /> });
+        const heading = screen.getByRole('heading', { level: 1, name: 'Projects' });
+        expect(within(heading).getByTestId('icon')).toBeInTheDocument();
+    });
+
     it('shows no parent outside a route, without `parents`', () => {
         renderHeader({ title: 'Usage' });
         expect(screen.queryByRole('link')).toBeNull();

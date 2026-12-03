@@ -46,10 +46,6 @@
     gap: var(--panneau-space-2);
 }
 
-.upload {
-    flex: 1 1 16rem;
-}
-
 /* The `image` field (decision 0031): images as they are rendered for this use. */
 
 .constraints {

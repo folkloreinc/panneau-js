@@ -35,6 +35,7 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
     // (undocumented)
     placeholder?: string;
     resource: string;
+    sortable?: boolean;
     source?: RelationSource | null;
 }
 

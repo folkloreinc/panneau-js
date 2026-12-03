@@ -332,6 +332,7 @@ export const appMessages: {
     component: string;
     }>;
     openPreview: PanneauMessage<Record<never, never>>;
+    openOriginal: PanneauMessage<Record<never, never>>;
     goTo: PanneauMessage<Record<never, never>>;
     actionRuns: PanneauMessage<Record<never, never>>;
     actionRunsLabel: PanneauMessage<    {

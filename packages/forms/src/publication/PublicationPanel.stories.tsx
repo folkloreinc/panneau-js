@@ -124,6 +124,31 @@ export const UnpublishWithFlag: Story = {
 };
 
 /**
+ * A panel that doesn't list its `published` field (`Sidebar::panel('publication', …, [the date])`):
+ * the button sets it, without a switch next to it, and the field isn't appended to the form.
+ */
+export const WithoutPublishedField: Story = {
+    args: {
+        fields: FLAG_FIELDS,
+        layout: panelLayout(['published_at']),
+        values: { title: 'Summer', published: false, published_at: null },
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const panel = sidebarOf(canvasElement);
+        await expect(canvas.queryByRole('switch', { name: 'Published' })).not.toBeInTheDocument();
+        await expect(panel.getByText('Not published')).toBeVisible();
+        await userEvent.click(panel.getByRole('button', { name: 'Publish' }));
+        await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+        await expect(args.onSubmit).toHaveBeenCalledWith(
+            expect.objectContaining({ published: true }),
+            expect.anything(),
+        );
+        await expect(await panel.findByRole('button', { name: 'Unpublish' })).toBeVisible();
+    },
+};
+
+/**
  * A saved draft without other changes: Publish makes the change it saves. The badge says
  * "Published" once the item is saved so, not before.
  */

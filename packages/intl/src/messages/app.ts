@@ -588,6 +588,10 @@ export const appMessages = {
         id: 'panneau.app.openPreview',
         defaultMessage: 'Open in a new tab',
     }),
+    openOriginal: defineMessage({
+        id: 'panneau.app.openOriginal',
+        defaultMessage: 'Open the original file',
+    }),
     goTo: defineMessage({ id: 'panneau.app.goTo', defaultMessage: 'Go to…' }),
     actionRuns: defineMessage({ id: 'panneau.app.actionRuns', defaultMessage: 'Actions' }),
     actionRunsLabel: defineMessage<{ count: number }>({

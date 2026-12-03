@@ -3,7 +3,14 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-aria-components';
 
 import { appMessages } from '@panneau/intl/internal';
-import { Breadcrumbs, Heading, Icon, Skeleton, usePanneauIntl } from '@panneau/ui';
+import {
+    Breadcrumbs,
+    Heading,
+    Icon,
+    type IconComponent,
+    Skeleton,
+    usePanneauIntl,
+} from '@panneau/ui';
 
 import { cx } from '../cx';
 import { usePageParents } from '../pageRoute';
@@ -37,6 +44,8 @@ export function PageLayout({ width = 'default', className, children }: PageLayou
 export interface PageHeaderProps {
     /** The title, in the page's only `h1`. */
     title: ReactNode;
+    /** An icon before the title, such as the icon of a resource over its list, as its menu has it. */
+    icon?: IconComponent;
     /**
      * The parents of the page, from the top (decision 0093): a link to the nearest one above the
      * title, or with two or more, the breadcrumbs of all of them and of the page, from 48rem of the
@@ -64,6 +73,7 @@ const MAX_CRUMBS = 4;
  */
 export function PageHeader({
     title,
+    icon,
     parents,
     crumbLabel,
     isLoading = false,
@@ -125,6 +135,13 @@ export function PageHeader({
                             {intl.formatMessage(appMessages.loading)}
                         </span>
                     </>
+                ) : icon !== undefined ? (
+                    <span className={styles.headerTitleWithIcon}>
+                        <span className={styles.headerIcon}>
+                            <Icon icon={icon} size="xl" />
+                        </span>
+                        {title}
+                    </span>
                 ) : (
                     title
                 )}

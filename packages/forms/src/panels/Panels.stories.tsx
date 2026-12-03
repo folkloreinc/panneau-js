@@ -106,8 +106,9 @@ export const Beside: Story = {
 };
 
 /**
- * In a narrow form, the sidebar comes first, collapsed to a line that names its panels (#501). It
- * has no Save button: the footer keeps it.
+ * In a narrow form, the sidebar comes first, collapsed to a bar that names its panels (#501), with
+ * the state of the item as the publication panel shows it, the titles of the other panels muted
+ * (#543). It has no Save button: the footer keeps it.
  */
 export const Narrow: Story = {
     args: { width: '36rem' },
@@ -115,6 +116,9 @@ export const Narrow: Story = {
         const canvas = within(canvasElement);
         const sidebar = canvas.getByRole('region', { name: 'Sidebar' });
         const toggle = await within(sidebar).findByRole('button', { expanded: false });
+        // The state reads on the bar, without opening it
+        await expect(within(toggle).getByText('Draft')).toBeVisible();
+        await expect(within(toggle).getByText('Notes')).toBeVisible();
         await expect(
             toggle.compareDocumentPosition(canvas.getByRole('textbox', { name: /Title/ })) &
                 Node.DOCUMENT_POSITION_FOLLOWING,

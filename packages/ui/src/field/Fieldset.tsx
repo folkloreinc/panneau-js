@@ -13,6 +13,12 @@ export interface FieldsetProps {
      */
     legendEnd?: ReactNode;
     description?: ReactNode;
+    /**
+     * Where the description goes: `above` the content, under the legend (the default, for groups
+     * whose content can be long), or `below` it, as simple controls do, for a fieldset that holds
+     * one control (a value per locale, a relation, a media).
+     */
+    descriptionPlacement?: 'above' | 'below';
     /** Errors of the group as a whole. */
     errors?: readonly string[];
     isRequired?: boolean;
@@ -27,12 +33,14 @@ export interface FieldsetProps {
 /**
  * Groups related controls under a legend, with a description and errors: for composite values
  * (a group of fields, a list of blocks, a value per locale). The description and the errors
- * describe the group for assistive technologies.
+ * describe the group for assistive technologies. The errors go last; the description goes above
+ * the content, or below it for a fieldset that is one control (`descriptionPlacement`).
  */
 export function Fieldset({
     legend,
     legendEnd,
     description,
+    descriptionPlacement = 'above',
     errors = [],
     isRequired = false,
     isDisabled = false,
@@ -58,6 +66,19 @@ export function Fieldset({
             ) : null}
         </>
     );
+    const descriptionElement =
+        descriptionId !== null ? (
+            <div
+                id={descriptionId}
+                className={cx(
+                    styles.description,
+                    descriptionPlacement === 'below' && styles.descriptionBelow,
+                    descriptionClassName,
+                )}
+            >
+                {description}
+            </div>
+        ) : null;
     return (
         <fieldset
             className={cx('panneau-fieldset', styles.fieldset, className)}
@@ -80,12 +101,9 @@ export function Fieldset({
                     {legendContent}
                 </legend>
             ) : null}
-            {descriptionId !== null ? (
-                <div id={descriptionId} className={cx(styles.description, descriptionClassName)}>
-                    {description}
-                </div>
-            ) : null}
+            {descriptionPlacement === 'above' ? descriptionElement : null}
             {children}
+            {descriptionPlacement === 'below' ? descriptionElement : null}
             {errorsId !== null ? (
                 <div id={errorsId} className={cx(styles.errors, errorsClassName)}>
                     {errors.map((error, index) => (

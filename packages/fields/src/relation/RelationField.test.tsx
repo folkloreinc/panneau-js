@@ -1066,6 +1066,33 @@ describe('RelationField: reorder', () => {
             card.querySelector('[data-reorder-handle]')?.getAttribute('aria-label'),
         );
 
+    it('shows the same cards without a handle or moves when the items have no order', async () => {
+        const { source } = createSource();
+        const onChange = vi.fn();
+        renderField(
+            <Controlled<RelationReference[] | null> initial={AUTHORS} onChange={onChange}>
+                {(value, setValue) => (
+                    <RelationField
+                        multiple
+                        sortable={false}
+                        label="Authors"
+                        resource="authors"
+                        value={value}
+                        onChange={setValue}
+                    />
+                )}
+            </Controlled>,
+            { relationSource: source },
+        );
+        expect(document.querySelectorAll('.panneau-tile')).toHaveLength(AUTHORS.length);
+        expect(document.querySelector('[data-reorder-handle]')).toBeNull();
+        expect(screen.queryByRole('button', { name: /^Move / })).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Remove Margaret Hamilton' }));
+        expect(onChange).toHaveBeenLastCalledWith(
+            AUTHORS.filter((author) => author.label !== 'Margaret Hamilton'),
+        );
+    });
+
     it('moves a card by its handle with the keyboard, and the value follows', async () => {
         const { source } = createSource();
         const onChange = vi.fn();

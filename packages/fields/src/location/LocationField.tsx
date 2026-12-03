@@ -138,6 +138,7 @@ export function LocationField({
     const point = isLocation(value) ? { lat: value.lat, lng: value.lng } : null;
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={errors}

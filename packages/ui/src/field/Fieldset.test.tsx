@@ -40,4 +40,28 @@ describe('Fieldset', () => {
         expect(group.querySelector('legend')).toBeNull();
         expect(screen.getByRole('button', { name: 'FR' })).toBeInTheDocument();
     });
+
+    it('puts the description above the content, or below it', () => {
+        const { rerender } = render(
+            <Fieldset legend="Title" description="Shown in lists">
+                <input aria-label="Title" />
+            </Fieldset>,
+        );
+        const group = screen.getByRole('group', { name: 'Title' });
+        const help = screen.getByText('Shown in lists');
+        const input = screen.getByRole('textbox');
+        expect(help.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        rerender(
+            <Fieldset legend="Title" description="Shown in lists" descriptionPlacement="below">
+                <input aria-label="Title" />
+            </Fieldset>,
+        );
+        expect(
+            screen
+                .getByText('Shown in lists')
+                .compareDocumentPosition(screen.getByRole('textbox')) &
+                Node.DOCUMENT_POSITION_PRECEDING,
+        ).toBeTruthy();
+        expect(group).toHaveAccessibleDescription('Shown in lists');
+    });
 });

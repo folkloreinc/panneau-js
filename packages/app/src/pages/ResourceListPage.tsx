@@ -300,7 +300,11 @@ export function ResourceListPage({
         );
     return (
         <div className={styles.page}>
-            <PageHeader title={title} actions={renderCreate(true)} />
+            <PageHeader
+                title={title}
+                {...(resource.icon !== undefined ? { icon: getNamedIcon(resource.icon) } : {})}
+                actions={renderCreate(true)}
+            />
             {resource.description !== undefined ? (
                 <p className={styles.intro}>{resource.description}</p>
             ) : null}

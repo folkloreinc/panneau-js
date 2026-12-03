@@ -286,6 +286,7 @@ export function FilePicker(input: FilePickerProps): JSX.Element;
 // @public (undocumented)
 export interface FilePickerProps {
     accept?: readonly string[] | null;
+    children?: ReactNode;
     // (undocumented)
     className?: string;
     // (undocumented)

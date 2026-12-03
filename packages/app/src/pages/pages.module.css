@@ -32,6 +32,20 @@
     min-width: 0;
 }
 
+/* The icon of the page before its title, on its first line. */
+.headerTitleWithIcon {
+    display: flex;
+    gap: var(--panneau-space-3);
+    align-items: baseline;
+}
+
+.headerIcon {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    color: var(--panneau-color-text-muted);
+}
+
 .headerActions {
     display: flex;
     flex-wrap: wrap;

@@ -19,6 +19,7 @@ import { useRecordRecentItem } from '../recentItems';
 import { routePath } from '../routes';
 import { ErrorPage, getErrorPageKind } from './ErrorPage';
 import { ItemActions } from './ItemActions';
+import { MediaSummary } from './MediaSummary';
 import { PageHeader, PageLayout } from './PageHeader';
 import styles from './ResourceFormPage.module.css';
 import { setCreatedItem } from './createdItem';
@@ -249,6 +250,11 @@ export function ResourceFormPage({
                     isLoading={mode === 'update' && item === undefined}
                     actions={hasActionsPanel ? undefined : itemActions}
                 />
+                {/* A media of a library shows over its form: its preview, and what is known about
+                    its file */}
+                {mode === 'update' && resource.kind === 'media' && item !== undefined ? (
+                    <MediaSummary item={item} />
+                ) : null}
                 {content}
             </PageLayout>
         </FormPageContext>

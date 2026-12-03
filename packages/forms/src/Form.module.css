@@ -144,6 +144,29 @@
     gap: var(--panneau-space-2);
 }
 
+/* The bar of a closed sidebar with a publication panel (#543): its title, the state of the item,
+   then the titles of the other panels, muted, cut on one line. */
+.sidebarSummary {
+    display: flex;
+    align-items: center;
+    gap: var(--panneau-space-2);
+    min-width: 0;
+}
+
+.sidebarSummary > * {
+    flex: none;
+}
+
+.sidebarSummary > .sidebarSummaryOthers {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--panneau-font-weight-normal);
+    color: var(--panneau-color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* The state of the form and its Save button, at the top of its sidebar. */
 .savePanel {
     display: flex;

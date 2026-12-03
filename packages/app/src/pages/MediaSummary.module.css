@@ -1,0 +1,77 @@
+/* A media of a library over its form: its preview, and what is known about its file. Side by side
+   when the page is wide enough. */
+.summary {
+    display: grid;
+    gap: var(--panneau-space-4);
+    margin-bottom: var(--panneau-space-6);
+    container: panneau-media-summary / inline-size;
+}
+
+.preview {
+    display: grid;
+    place-items: center;
+    min-height: 10rem;
+    overflow: hidden;
+    background-color: var(--panneau-color-surface-sunken);
+    border-radius: var(--panneau-radius-md);
+}
+
+.media {
+    display: block;
+    max-width: 100%;
+    max-height: 22rem;
+    object-fit: contain;
+}
+
+.audio {
+    width: 100%;
+    padding: var(--panneau-space-4);
+}
+
+.info {
+    display: grid;
+    align-content: start;
+    gap: var(--panneau-space-3);
+    min-width: 0;
+}
+
+.properties {
+    display: grid;
+    gap: var(--panneau-space-2);
+    margin: 0;
+    font-size: var(--panneau-font-size-sm);
+}
+
+.properties dt {
+    color: var(--panneau-color-text-muted);
+}
+
+.properties dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    margin: 0;
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-text-muted);
+}
+
+.status[data-failed] {
+    color: var(--panneau-color-danger);
+}
+
+.link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--panneau-space-1);
+    justify-self: start;
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-link);
+}
+
+@container panneau-root (min-width: 48rem) {
+    .summary[data-has-preview] {
+        grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr);
+    }
+}

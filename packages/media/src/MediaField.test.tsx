@@ -540,6 +540,72 @@ describe('MediaField', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
+    it('is one box: a zone with both buttons when empty, the card with its actions after', () => {
+        const media = createMemorySource({ id: 'media', label: 'Media', items: libraryMedia });
+        const props = {
+            label: 'Cover',
+            resource: 'media',
+            adapter: { create: vi.fn(), get: vi.fn() },
+            sources: [media],
+        };
+        const { rerender } = renderInRoot(<MediaField {...props} value={null} />);
+        // Empty: one zone with both buttons and the hint
+        const choose = screen.getByRole('button', { name: 'Choose media' });
+        const upload = screen.getByRole('button', { name: 'Upload a file' });
+        expect(choose.parentElement).toBe(upload.parentElement);
+        expect(choose.parentElement).toHaveTextContent('or drop them here');
+
+        // With a media: its card only, which holds every action, and no zone under it
+        rerender(
+            <MediaField
+                {...props}
+                value={reference({}, { id: 'med_03', resource: 'media', label: 'autumn forest' })}
+            />,
+        );
+        const card = screen.getByRole('listitem');
+        expect(within(card).getByRole('button', { name: 'Choose media' })).toBeInTheDocument();
+        expect(within(card).getByRole('button', { name: 'Upload a file' })).toBeInTheDocument();
+        expect(
+            within(card).getByRole('button', { name: 'Remove autumn forest' }),
+        ).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Choose media' })).toHaveLength(1);
+        expect(screen.queryByText('or drop them here')).toBeNull();
+    });
+
+    it('replaces its media with a file uploaded from its card', async () => {
+        const create = vi.fn<MediaAdapter['create']>().mockResolvedValue(item({}, { id: 'med_9' }));
+        const onChange = vi.fn();
+        const { container } = renderInRoot(
+            <MediaField
+                label="Cover"
+                resource="media"
+                adapter={{ create, get: vi.fn() }}
+                uploadSource={null}
+                value={reference()}
+                onChange={onChange}
+            />,
+        );
+        await userEvent.upload(fileInput(container), file('cover.png', 'image/png'));
+        await waitFor(() =>
+            expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'med_9' })),
+        );
+    });
+
+    it('adds to a multiple value from one compact row after its cards', () => {
+        renderInRoot(
+            <MediaField
+                label="Gallery"
+                resource="media"
+                multiple
+                adapter={{ create: vi.fn(), get: vi.fn() }}
+                value={[reference()]}
+            />,
+        );
+        const add = screen.getByRole('button', { name: 'Choose files' });
+        expect(screen.getByRole('listitem')).not.toContainElement(add);
+        expect(add.parentElement).toHaveTextContent('or drop them here');
+    });
+
     it('adds the media picked to a multiple value, each once', async () => {
         const onChange = vi.fn();
         const media = createMemorySource({ id: 'media', label: 'Media', items: libraryMedia });

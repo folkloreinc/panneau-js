@@ -138,12 +138,31 @@ function resolveFieldRules(field: Field, mode: FormMode): Field {
 }
 
 /**
+ * The fields that a `publication` panel of the layout sets with its button, which it doesn't need
+ * to show (decision 0075): `published`, or the status (its `published` and `status` props). A
+ * panel that doesn't list them has no checkbox next to its button: they aren't appended to the
+ * layout. They stay fields of the form, and their values are submitted.
+ */
+function publicationNames(layout: readonly LayoutNode[]): Set<string> {
+    const names = new Set<string>();
+    for (const node of layout) {
+        if (node.type === 'sidebar' && node.panel === 'publication') {
+            const { published, status } = node.props ?? {};
+            names.add(typeof published === 'string' ? published : 'published');
+            names.add(typeof status === 'string' ? status : 'status');
+        }
+    }
+    return names;
+}
+
+/**
  * Resolves fields and a layout into a form. Fields the current user can't see
  * (`abilities.view: false`) are left out, and those they can't edit (`abilities.update: false`)
  * are read-only (decision 0046). Fields that only items give (`notInForm`) are left out too, even
  * when the layout names them (decision 0071). A field inside layout nodes with `visibleWhen` gets
  * their conditions in its own (decision 0098): forms hide it and don't validate it when one of
- * them is false. The definition itself doesn't change.
+ * them is false. Fields that no node references are appended, except those that a `publication`
+ * panel sets. The definition itself doesn't change.
  */
 export function resolveFields(
     fields: readonly Field[],
@@ -172,8 +191,9 @@ export function resolveFields(
     const placed = resolved.map((field) => withNodeConditions(field, places));
     const fieldsByName = new Map(placed.map((field) => [field.name, field]));
     const referenced = referencedNames(pruned);
+    const published = publicationNames(pruned);
     const appended: LayoutNode[] = placed
-        .filter((field) => !referenced.has(field.name))
+        .filter((field) => !referenced.has(field.name) && !published.has(field.name))
         .map((field) => ({ type: 'field', name: field.name }));
     return { fields: placed, fieldsByName, layout: [...pruned, ...appended] };
 }

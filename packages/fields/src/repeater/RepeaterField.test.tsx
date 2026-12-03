@@ -832,6 +832,12 @@ describe('getItemTitle', () => {
         expect(getItemTitle({ title: 'Summer' }, '{title} ({year})', fields)).toBe('Summer');
         expect(getItemTitle({ year: [2026] }, 'year', fields)).toBeNull();
     });
+
+    it('uses the label of a related item', () => {
+        const item = { section: { id: '61', label: 'Media', description: '/en/media' } };
+        expect(getItemTitle(item, 'section')).toBe('Media');
+        expect(getItemTitle({ section: null }, 'section')).toBeNull();
+    });
 });
 
 describe('getItemExcerpt', () => {

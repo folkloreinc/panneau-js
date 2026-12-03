@@ -287,6 +287,7 @@ export function LinkField({
 
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={errors}

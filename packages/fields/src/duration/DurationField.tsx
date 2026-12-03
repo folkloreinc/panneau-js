@@ -193,6 +193,7 @@ export function DurationField({
     };
     return (
         <Fieldset
+            descriptionPlacement="below"
             legend={label}
             description={description}
             errors={errors}

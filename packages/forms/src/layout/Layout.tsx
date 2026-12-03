@@ -39,6 +39,7 @@ import { useFormContext } from '../context';
 import { cx } from '../cx';
 import { messages } from '../messages';
 import { BESIDE_ONLY_PANELS, PanelsContext } from '../panels/panels';
+import { PublicationBadges, usePublicationSummary } from '../publication/summary';
 import { ErrorSectionsContext, RevealContext } from '../reveal';
 
 export interface LayoutProps {
@@ -295,6 +296,55 @@ export function sidebarSummary(
 ): string | undefined {
     const titles = getSidebarTitles(nodes, fields);
     return titles.length > 0 ? titles.join(' · ') : undefined;
+}
+
+/** A string prop of a layout node, or its default. */
+const stringProp = (node: LayoutNode, name: string, fallback: string) => {
+    const value = node.props?.[name];
+    return typeof value === 'string' ? value : fallback;
+};
+
+/**
+ * The bar of a sidebar with a `publication` panel, closed before a narrow form (#543): the
+ * panel's title, the state of the item with the badges of the panel, so that it reads without
+ * opening anything, then the titles of the other panels, muted.
+ */
+export function PublicationSidebarSummary({
+    node,
+    nodes,
+    form,
+    fields,
+}: {
+    /** The `publication` panel. */
+    node: LayoutNode;
+    /** Every node of the sidebar. */
+    nodes: readonly LayoutNode[];
+    form: Form;
+    fields: ReadonlyMap<string, Field>;
+}) {
+    const intl = usePanneauIntl();
+    const { summary, unsaved } = usePublicationSummary(form, fields, {
+        published: stringProp(node, 'published', 'published'),
+        publishedAt: stringProp(node, 'publishedAt', 'published_at'),
+        status: stringProp(node, 'status', 'status'),
+    });
+    const others = getSidebarTitles(
+        nodes.filter((other) => other !== node),
+        fields,
+    );
+    return (
+        <span className={styles.sidebarSummary}>
+            {/* Spaces between the parts, for the name of the button */}
+            <span>{node.label ?? intl.formatMessage(messages.publication.title)}</span>{' '}
+            <PublicationBadges summary={summary} unsaved={unsaved} />
+            {others.length > 0 ? (
+                <>
+                    {' '}
+                    <span className={styles.sidebarSummaryOthers}>{others.join(' · ')}</span>
+                </>
+            ) : null}
+        </span>
+    );
 }
 
 declare module '@panneau/core' {

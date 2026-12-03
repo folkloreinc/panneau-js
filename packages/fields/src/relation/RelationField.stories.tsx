@@ -183,6 +183,27 @@ export const Multiple: Story = {
     },
 };
 
+/** Items whose order doesn't matter (`sortable={false}`): the same cards, without a handle or moves. */
+export const WithoutOrder: Story = {
+    render: function Render(args) {
+        const [value, setValue] = useState<RelationReference[] | null>([
+            { id: '1', label: 'Ada Lovelace' },
+            { id: '2', label: 'Grace Hopper' },
+        ]);
+        return (
+            <RelationField
+                resource="authors"
+                source={args.source ?? null}
+                label="Guests"
+                multiple
+                sortable={false}
+                value={value}
+                onChange={setValue}
+            />
+        );
+    },
+};
+
 export const WithoutSource: Story = {
     args: { source: null },
     render: (args) => (

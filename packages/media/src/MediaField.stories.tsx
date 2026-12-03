@@ -96,7 +96,7 @@ export const Ingest: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('No media')).toBeVisible();
+        await expect(canvas.getByText('or drop them here')).toBeVisible();
 
         await userEvent.upload(
             fileInput(canvasElement),
@@ -347,6 +347,49 @@ export const ChooseMedia: Story = {
 
         await expect(await canvas.findByText('autumn forest')).toBeVisible();
         await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        // One box: the card holds the actions that replace the media, and no zone stays under it
+        await expect(canvas.getByRole('button', { name: 'Choose media' })).toBeVisible();
+        await expect(canvas.getByRole('button', { name: 'Upload a file' })).toBeVisible();
+        await expect(canvas.queryByText('or drop them here')).not.toBeInTheDocument();
+    },
+};
+
+/**
+ * A field is one box (#542): empty, a dashed zone with both buttons; with a media, its card, which
+ * holds the actions that replace or remove it; with several, the cards, then one row to add more.
+ */
+export const OneBox: Story = {
+    render: function Render() {
+        const [adapter] = useState(createExampleAdapter);
+        const [sources] = useState(() => [
+            createMemorySource({ id: 'media', label: 'Media', items: libraryMedia }),
+        ]);
+        const [empty, setEmpty] = useState<MediaReference | null>(null);
+        const [single, setSingle] = useState<MediaReference | null>(reference());
+        const [several, setSeveral] = useState<MediaReference[] | null>([
+            reference(),
+            reference({ type: 'image', size: 320_000 }, { id: 'med_2', label: 'poster.jpg' }),
+        ]);
+        const common = { resource: 'media', adapter, sources, uploadSource: null };
+        return (
+            <div style={{ display: 'grid', gap: 'var(--panneau-space-5)' }}>
+                <MediaField {...common} label="Empty" value={empty} onChange={setEmpty} />
+                <MediaField {...common} label="With a media" value={single} onChange={setSingle} />
+                <MediaField
+                    {...common}
+                    label="Several"
+                    multiple
+                    value={several}
+                    onChange={setSeveral}
+                />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getAllByText('or drop them here')).toHaveLength(2);
+        await expect(canvas.getAllByRole('button', { name: 'Choose media' })).toHaveLength(2);
+        await expect(canvas.getByRole('button', { name: 'Add media' })).toBeVisible();
     },
 };
 

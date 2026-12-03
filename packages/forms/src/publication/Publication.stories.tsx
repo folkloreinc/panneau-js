@@ -71,7 +71,7 @@ export const Unpublished: Story = {
         await expect(heading).toHaveTextContent('Not published');
         await expect(heading).not.toHaveTextContent('Unsaved changes');
         await userEvent.click(canvas.getByRole('switch', { name: 'Published' }));
-        await expect(heading.textContent).toBe('PublicationNot publishedUnsaved changes');
+        await expect(heading.textContent).toBe('PublicationNot published Unsaved changes');
         await userEvent.click(canvas.getByRole('switch', { name: 'Published' }));
         await expect(heading).not.toHaveTextContent('Unsaved changes');
     },
