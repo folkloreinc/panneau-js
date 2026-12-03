@@ -1,5 +1,29 @@
 # @panneau/forms
 
+## 5.0.0-alpha.58
+
+### Minor Changes
+
+- e8878da: `ConflictDialog`, `ErrorSummary`, `describePath`, `FormBinding`, and `useBeforeUnloadGuard` leave the public API (decision 0121). No other package imports them and no doc describes them: `Form` and `FormView` render the conflict dialog, the error summary and the bound fields, and `Form` guards the page with `guardUnsavedChanges`. A project that imported one of them should use `Form` or `FormView`; `useLeaveConfirmation()` stays for other routers, and `FormPanelProps` and `FormPanelComponent` type a panel, since `FormViewProps.panels` uses them. `ConflictDialogProps` and `ErrorSummaryProps` leave with their components.
+
+### Patch Changes
+
+- de3f3d5: The plumbing of `@panneau/intl` moves to a new `@panneau/intl/internal` entry point (decision 0121): the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages` and `mediaMessages`, their types `PanneauMessage` and `PanneauMessageValues`, and `getActionLabel()`. They are internal now, for the `@panneau/*` packages only, and outside semver. `getDefaultMessages()`, which no package imported, leaves the public API.
+  
+  Message ids stay public API: a project rewords a Panneau message by its id, by spreading its messages after `loadPanneauMessages()` or with `withPanneauMessages()`, not through a descriptor. `en`, `fr`, `panneauMessages`, `getPanneauMessages()`, `withPanneauMessages()`, `loadPanneauMessages()`, `getLoadedPanneauMessages()` and the `MessageCatalog` type don't change. A project that formatted a descriptor of Panneau declares its own message with the same id.
+  
+  The other packages import the descriptors from `@panneau/intl/internal`.
+- Updated dependencies [3a78444]
+- Updated dependencies [4f86067]
+- Updated dependencies [5e480e7]
+- Updated dependencies [de3f3d5]
+- Updated dependencies [69006fc]
+  - @panneau/core@5.0.0-alpha.58
+  - @panneau/fields@5.0.0-alpha.58
+  - @panneau/intl@5.0.0-alpha.58
+  - @panneau/ui@5.0.0-alpha.58
+  - @panneau/protocol@5.0.0-alpha.58
+
 ## 5.0.0-alpha.57
 
 ### Patch Changes

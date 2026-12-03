@@ -1,5 +1,26 @@
 # @panneau/media
 
+## 5.0.0-alpha.58
+
+### Patch Changes
+
+- de3f3d5: The plumbing of `@panneau/intl` moves to a new `@panneau/intl/internal` entry point (decision 0121): the message descriptors `uiMessages`, `fieldsMessages`, `formsMessages`, `listsMessages`, `actionsMessages`, `appMessages`, `editorMessages` and `mediaMessages`, their types `PanneauMessage` and `PanneauMessageValues`, and `getActionLabel()`. They are internal now, for the `@panneau/*` packages only, and outside semver. `getDefaultMessages()`, which no package imported, leaves the public API.
+  
+  Message ids stay public API: a project rewords a Panneau message by its id, by spreading its messages after `loadPanneauMessages()` or with `withPanneauMessages()`, not through a descriptor. `en`, `fr`, `panneauMessages`, `getPanneauMessages()`, `withPanneauMessages()`, `loadPanneauMessages()`, `getLoadedPanneauMessages()` and the `MessageCatalog` type don't change. A project that formatted a descriptor of Panneau declares its own message with the same id.
+  
+  The other packages import the descriptors from `@panneau/intl/internal`.
+- Updated dependencies [3a78444]
+- Updated dependencies [4f86067]
+- Updated dependencies [5e480e7]
+- Updated dependencies [de3f3d5]
+- Updated dependencies [69006fc]
+  - @panneau/core@5.0.0-alpha.58
+  - @panneau/fields@5.0.0-alpha.58
+  - @panneau/intl@5.0.0-alpha.58
+  - @panneau/ui@5.0.0-alpha.58
+  - @panneau/data@5.0.0-alpha.58
+  - @panneau/protocol@5.0.0-alpha.58
+
 ## 5.0.0-alpha.57
 
 ### Patch Changes
