@@ -1,11 +1,11 @@
 import { getAddressRequiredParts, isPostalCode } from './addresses';
-import { getNestedShape } from './compound';
 import { evaluateCondition } from './conditions';
 import { PORTABLE_RULES } from './constants';
 import { isCurrencyCode } from './currencies';
 import { getLinkTypes } from './links';
 import type { Field, Rule } from './schemas/field';
 import { matchesRatio, renderedCropSize } from './transforms';
+import { walkValues } from './traversal';
 import { getValue, isFilled, isRecord } from './values';
 
 /** A rule that a value doesn't satisfy. */
@@ -476,114 +476,64 @@ export function getRequiredLocales(rule: Rule): readonly string[] | undefined {
     return rule.rule === 'required' && Array.isArray(rule.locales) ? rule.locales : undefined;
 }
 
-function checkFieldValue(field: Field, value: unknown, path: string, context: Context) {
-    const rules = rulesOf(field, context.mode);
-    if (field.localized === true) {
-        const localized = isRecord(value) ? value : {};
-        const required = rules.filter((rule) => rule.rule === 'required');
-        const others = rules.filter((rule) => rule.rule !== 'required');
-        // A rule with `locales` requires those locales only (`requiredLocales()` of
-        // laravel-panneau), among the form's locales when they are known.
-        const named = required.filter((rule) => getRequiredLocales(rule) !== undefined);
-        const anyLocale = required.filter((rule) => getRequiredLocales(rule) === undefined);
-        const locales = context.locales;
-        if (locales === undefined || locales.length === 0) {
-            if (anyLocale.length > 0 && !Object.values(localized).some(isFilled)) {
-                addFailures(context, path, anyLocale.map(failure));
-            }
-        } else {
-            locales.forEach((locale) => {
-                addFailures(
-                    context,
-                    `${path}.${locale}`,
-                    checkRules(anyLocale, localized[locale], context.root, context.mode),
-                );
-            });
+/**
+ * The `required` rules of a localized field, on its whole value: every configured locale, or one
+ * filled locale without them, and the locales that a rule names (`requiredLocales()` of
+ * laravel-panneau), among the form's locales when they are known.
+ */
+function checkRequiredLocales(field: Field, value: unknown, path: string, context: Context) {
+    const localized = isRecord(value) ? value : {};
+    const required = rulesOf(field, context.mode).filter((rule) => rule.rule === 'required');
+    const named = required.filter((rule) => getRequiredLocales(rule) !== undefined);
+    const anyLocale = required.filter((rule) => getRequiredLocales(rule) === undefined);
+    const locales = context.locales;
+    if (locales === undefined || locales.length === 0) {
+        if (anyLocale.length > 0 && !Object.values(localized).some(isFilled)) {
+            addFailures(context, path, anyLocale.map(failure));
         }
-        named.forEach((rule) => {
-            (getRequiredLocales(rule) ?? [])
-                .filter(
-                    (locale) =>
-                        locales === undefined || locales.length === 0 || locales.includes(locale),
-                )
-                .forEach((locale) => {
-                    addFailures(
-                        context,
-                        `${path}.${locale}`,
-                        checkRules([rule], localized[locale], context.root, context.mode),
-                    );
-                });
-        });
-        Object.entries(localized).forEach(([locale, localeValue]) => {
+    } else {
+        locales.forEach((locale) => {
             addFailures(
                 context,
                 `${path}.${locale}`,
-                checkRules(others, localeValue, context.root, context.mode),
+                checkRules(anyLocale, localized[locale], context.root, context.mode),
             );
-            checkParts(field, localeValue, `${path}.${locale}`, context);
-            checkNested(field, localeValue, `${path}.${locale}`, context);
-        });
-        return;
-    }
-
-    addFailures(context, path, checkRules(rules, value, context.root, context.mode));
-    checkParts(field, value, path, context);
-    checkNested(field, value, path, context);
-}
-
-/**
- * The checks of the sub-fields of a group or a repeater, at the path of its value (with the
- * locale, for each locale of a localized field: `gallery.fr.0.caption`).
- */
-function checkNested(field: Field, value: unknown, path: string, context: Context) {
-    // Compound fields of plugins check their `fields` as groups and repeaters do (decision 0065).
-    const shape = getNestedShape(field);
-    if (shape === 'group' && field.fields !== undefined && isRecord(value)) {
-        checkFields(field.fields, value, `${path}.`, context);
-    }
-    if (shape === 'repeater' && Array.isArray(value)) {
-        value.forEach((item, index) => {
-            if (!isRecord(item)) {
-                return;
-            }
-            const blockFields =
-                field.types !== undefined
-                    ? field.types.find((type) => type.id === item.type)?.fields
-                    : field.fields;
-            if (blockFields !== undefined) {
-                checkFields(blockFields, item, `${path}.${index}.`, context);
-            }
         });
     }
-}
-
-function checkFields(
-    fields: Field[],
-    values: Record<string, unknown>,
-    prefix: string,
-    context: Context,
-) {
-    fields.forEach((field) => {
-        if (field.readOnly === true || field.notInForm === true) {
-            return;
-        }
-        if (context.mode === 'create' && field.updateOnly === true) {
-            return;
-        }
-        if (context.mode === 'update' && field.createOnly === true) {
-            return;
-        }
-        if (
-            field.visibleWhen !== undefined &&
-            !evaluateCondition(field.visibleWhen, prefix === '' ? context.root : values)
-        ) {
-            return;
-        }
-        if (context.partial === true && prefix === '' && !(field.name in values)) {
-            return;
-        }
-        checkFieldValue(field, values[field.name], `${prefix}${field.name}`, context);
+    named.forEach((rule) => {
+        (getRequiredLocales(rule) ?? [])
+            .filter(
+                (locale) =>
+                    locales === undefined || locales.length === 0 || locales.includes(locale),
+            )
+            .forEach((locale) => {
+                addFailures(
+                    context,
+                    `${path}.${locale}`,
+                    checkRules([rule], localized[locale], context.root, context.mode),
+                );
+            });
     });
+}
+
+/** Whether a field of a level is checked: editable in the mode, visible, and sent. */
+function isChecked(field: Field, values: Record<string, unknown>, top: boolean, context: Context) {
+    if (field.readOnly === true || field.notInForm === true) {
+        return false;
+    }
+    if (context.mode === 'create' && field.updateOnly === true) {
+        return false;
+    }
+    if (context.mode === 'update' && field.createOnly === true) {
+        return false;
+    }
+    if (
+        field.visibleWhen !== undefined &&
+        !evaluateCondition(field.visibleWhen, top ? context.root : values)
+    ) {
+        return false;
+    }
+    return !(context.partial === true && top && !(field.name in values));
 }
 
 /**
@@ -602,6 +552,39 @@ export function checkValues(
             ? { ...options.item, ...values }
             : values;
     const context: Context = { ...options, root, failures: {} };
-    checkFields(fields, values, '', context);
+    walkValues(
+        fields,
+        values,
+        {
+            writes: true,
+            fieldsOf: (level, parent) =>
+                level.fields.filter((field) =>
+                    isChecked(field, level.values, parent === null, context),
+                ),
+            localized: ({ field, value, path }) => {
+                checkRequiredLocales(field, value, path, context);
+            },
+            // The other rules of a localized field are checked in each locale (`gallery.fr`), and
+            // the fields of a group or of a block at its path (`gallery.fr.0.caption`).
+            enter: ({ field, value, path }) => {
+                const rules = rulesOf(field, context.mode);
+                addFailures(
+                    context,
+                    path,
+                    checkRules(
+                        field.localized === true
+                            ? rules.filter((rule) => rule.rule !== 'required')
+                            : rules,
+                        value,
+                        context.root,
+                        context.mode,
+                    ),
+                );
+                checkParts(field, value, path, context);
+            },
+        },
+        // The configured locales, as the server: without them, those that the value has
+        { locales: options.locales ?? [] },
+    );
     return context.failures;
 }
