@@ -8,6 +8,7 @@ import { BootConfig } from '@panneau/protocol';
 import type { BootConfigInput } from '@panneau/protocol';
 import { ComponentTokens } from '@panneau/ui';
 import { DataAdapter } from '@panneau/data';
+import { IconComponent } from '@panneau/ui';
 import type { Item } from '@panneau/protocol';
 import { JSX } from 'react';
 import { MapsConfig } from '@panneau/fields';
@@ -62,6 +63,7 @@ export function PageHeader(input: PageHeaderProps): JSX.Element;
 export interface PageHeaderProps {
     actions?: ReactNode;
     crumbLabel?: string;
+    icon?: IconComponent;
     isLoading?: boolean;
     parents?: readonly PageParent[];
     title: ReactNode;
