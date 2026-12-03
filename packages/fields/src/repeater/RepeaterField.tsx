@@ -128,9 +128,9 @@ function plainText(text: string): string {
 const cut = (text: string) => (text.length > 140 ? `${text.slice(0, 140)}…` : text);
 
 /**
- * A value of an item as text, without tags: a number, the label of a choice, a text, or a
- * localized text in the locale of the interface, its language, or the first one that has a text.
- * `null` when it has none.
+ * A value of an item as text, without tags: a number, the label of a choice, a text, the label of
+ * a related item, or a localized text in the locale of the interface, its language, or the first
+ * one that has a text. `null` when it has none.
  */
 function valueText(value: unknown, field?: Field, locale = ''): string | null {
     if (typeof value === 'number') {
@@ -141,6 +141,9 @@ function valueText(value: unknown, field?: Field, locale = ''): string | null {
             field?.options?.find((option) => option.value === value)?.label ?? value,
         );
         return text !== '' ? text : null;
+    }
+    if (typeof value === 'object' && value !== null && 'id' in value && 'label' in value) {
+        return typeof value.label === 'string' ? valueText(value.label) : null;
     }
     const text = getLocalizedValue(
         value,
