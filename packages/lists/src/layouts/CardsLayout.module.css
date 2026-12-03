@@ -154,7 +154,14 @@
     flex-wrap: wrap;
     gap: var(--panneau-space-1);
     padding: var(--panneau-space-2) var(--panneau-space-3);
+    background-color: var(--panneau-color-surface-sunken);
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+/* On the sunken foot, the buttons are the surface of the card with an edge: they stand out. */
+.actions button {
+    background-color: var(--panneau-color-surface);
+    box-shadow: inset 0 0 0 var(--panneau-border-width) var(--panneau-color-border);
 }
 
 .pageSelection {
