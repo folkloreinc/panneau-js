@@ -25,9 +25,14 @@ function isEmpty(value: unknown): boolean {
     );
 }
 
-/** Whether a column has nothing to show for an item. A column that renders itself always shows. */
+/**
+ * Whether a column has something to show for an item. A column that renders itself always shows,
+ * and so does one the item says nothing about: a skeleton, whose items only have an id.
+ */
 function hasValue(item: ListItem, column: ListColumn): boolean {
-    return column.render !== undefined || !isEmpty(item[column.id]);
+    return (
+        column.render !== undefined || !Object.hasOwn(item, column.id) || !isEmpty(item[column.id])
+    );
 }
 
 /**
