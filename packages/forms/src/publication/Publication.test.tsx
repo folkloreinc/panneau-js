@@ -260,6 +260,45 @@ describe('PublicationPanel', () => {
         expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ published: true });
     });
 
+    it('sets a published field that it doesn’t list, without showing it anywhere', async () => {
+        const layout: LayoutNode[] = [
+            { type: 'field', name: 'title' },
+            {
+                type: 'sidebar',
+                panel: 'publication',
+                label: 'Publication',
+                children: [{ type: 'field', name: 'published_at' }],
+            },
+        ];
+        const { onSubmit, panel } = renderPanel(
+            { title: 'Hello', published: false, published_at: '2026-01-02T10:00:00Z' },
+            FIELDS,
+            layout,
+        );
+        // Neither in the panel nor appended to the form: the button sets it
+        expect(screen.queryByRole('checkbox', { name: 'Published' })).not.toBeInTheDocument();
+        expect(panel.querySelector('.panneau-badge')).toHaveTextContent('Not published');
+        // A save keeps its value
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ published: false });
+        await userEvent.click(within(panel).getByRole('button', { name: 'Publish' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+        expect(onSubmit.mock.calls[1]?.[0]).toMatchObject({ published: true });
+    });
+
+    it('appends a published field that a layout without a publication panel leaves out', () => {
+        renderPanel({ title: 'Hello', published: false }, FIELDS, [
+            { type: 'field', name: 'title' },
+            {
+                type: 'sidebar',
+                label: 'Settings',
+                children: [{ type: 'field', name: 'published_at' }],
+            },
+        ]);
+        expect(screen.getByRole('checkbox', { name: 'Published' })).toBeInTheDocument();
+    });
+
     it('publishes an item saved without other changes', async () => {
         const onSubmit = vi.fn((submitted: Record<string, unknown>) =>
             Promise.resolve({ id: '1', version: '2', ...submitted }),
