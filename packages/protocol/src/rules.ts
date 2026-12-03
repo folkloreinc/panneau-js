@@ -588,9 +588,9 @@ export function checkValues(
                 checkParts(field, value, path, context);
             },
         },
-        // Without configured locales, the walk checks the locales that the value has
+        // The configured locales, as the server: without them, those that the value has
         {
-            locales: [],
+            locales: options.locales ?? [],
             ...(options.blockTypeSets !== undefined
                 ? { blockTypeSets: options.blockTypeSets }
                 : {}),

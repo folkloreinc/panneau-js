@@ -527,15 +527,16 @@ describe('checkValues', () => {
         expect(failures['blocks.1.image']?.map((failure) => failure.rule)).toEqual(['maxSize']);
     });
 
-    it('checks the locales that a value has, configured or not', () => {
+    it('checks the configured locales of a value, and those it has without them', () => {
         const fields: Field[] = [
             { name: 'title', type: 'text', localized: true, rules: [{ rule: 'max', value: 3 }] },
         ];
+        // A locale the panel no longer has is dropped by the server: it isn't checked
         const values = { title: { fr: 'Trop long', de: 'Zu lang' } };
         expect(Object.keys(checkValues(fields, values, { locales: ['fr', 'en'] }))).toEqual([
             'title.fr',
-            'title.de',
         ]);
+        expect(Object.keys(checkValues(fields, values))).toEqual(['title.fr', 'title.de']);
     });
 
     it('accepts one filled locale when no locales are required', () => {
