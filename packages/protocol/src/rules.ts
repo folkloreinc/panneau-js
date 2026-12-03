@@ -583,8 +583,8 @@ export function checkValues(
                 checkParts(field, value, path, context);
             },
         },
-        // Without configured locales, the walk checks the locales that the value has
-        { locales: [] },
+        // The configured locales, as the server: without them, those that the value has
+        { locales: options.locales ?? [] },
     );
     return context.failures;
 }
