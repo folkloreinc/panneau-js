@@ -1125,3 +1125,83 @@ describe('RelationField: reorder', () => {
         expect(document.querySelector('[data-reorder-handle]')).toBeNull();
     });
 });
+
+describe('RelationField: without an order', () => {
+    it('shows its items as chips, with their links, "Edit" and "Remove", and no handle', async () => {
+        const { source } = createFullSource();
+        const edit = vi.fn(async (_resource: string, id: string) => ({ id, label: 'Ada King' }));
+        const onChange = vi.fn();
+        renderField(
+            <DefinitionField
+                field={{
+                    name: 'authors',
+                    type: 'relation',
+                    resource: 'authors',
+                    multiple: true,
+                    settings: { sortable: false },
+                }}
+                path="authors"
+                value={[AUTHORS[0], AUTHORS[1]]}
+                onChange={onChange}
+            />,
+            {
+                relationSource: {
+                    ...source,
+                    edit,
+                    getItemHref: (_resource, id) => `/authors/${id}`,
+                },
+            },
+        );
+        expect(document.querySelector('.panneau-tile')).toBeNull();
+        expect(document.querySelector('[data-reorder-handle]')).toBeNull();
+        expect(screen.queryByRole('button', { name: /^Reorder/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ada Lovelace' })).toHaveAttribute(
+            'href',
+            '/authors/1',
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Edit Ada Lovelace' }));
+        expect(edit).toHaveBeenCalledWith('authors', '1');
+        expect(await screen.findByRole('link', { name: 'Ada King' })).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove Grace Hopper' }));
+        expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ id: '1' })]);
+    });
+
+    it('adds items from its picker, and offers to create one', async () => {
+        const { source, create } = createFullSource();
+        const onChange = vi.fn();
+        renderField(
+            <Controlled<RelationReference[] | null>
+                initial={AUTHORS.slice(0, 1)}
+                onChange={onChange}
+            >
+                {(value, setValue) => (
+                    <RelationField
+                        multiple
+                        sortable={false}
+                        label="Authors"
+                        resource="authors"
+                        value={value}
+                        onChange={setValue}
+                    />
+                )}
+            </Controlled>,
+            { relationSource: source },
+        );
+        await userEvent.type(screen.getByRole('combobox'), 'Grace');
+        await userEvent.click(await screen.findByRole('option', { name: 'Grace Hopper' }));
+        expect(onChange).toHaveBeenLastCalledWith([AUTHORS[0], AUTHORS[1]]);
+
+        await userEvent.type(screen.getByRole('combobox'), 'Hedy');
+        await userEvent.click(await screen.findByRole('option', { name: 'Create “Hedy”' }));
+        expect(create).toHaveBeenCalledWith('authors', 'Hedy');
+        await waitFor(() =>
+            expect(onChange).toHaveBeenLastCalledWith([
+                AUTHORS[0],
+                AUTHORS[1],
+                { id: '9', label: 'Hedy' },
+            ]),
+        );
+    });
+});

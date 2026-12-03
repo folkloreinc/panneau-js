@@ -740,3 +740,55 @@ export const IconActions: Story = {
         ).toHaveTextContent('Edit 2023');
     },
 };
+
+/**
+ * `sortable: false` (a field setting): a few items whose order doesn't matter, as chips, each with
+ * its link and its buttons to edit and remove it, and no handle or menu of moves. Next to the
+ * default cards, in a sidebar.
+ */
+export const WithoutOrder: Story = {
+    render: function Render() {
+        const [sections, setSections] = useState<RelationReference[] | null>(PEOPLE.slice(0, 3));
+        const [people, setPeople] = useState<RelationReference[] | null>(PEOPLE.slice(0, 3));
+        const source: RelationSource = {
+            ...editableSource,
+            getItemHref: (_resource, id) => `#people/${id}`,
+        };
+        return (
+            <div style={{ display: 'grid', gap: 'var(--panneau-space-5)', maxWidth: '18rem' }}>
+                <RelationField
+                    resource="people"
+                    source={source}
+                    label="Without an order"
+                    description="Pick the people to notify."
+                    multiple
+                    sortable={false}
+                    value={sections}
+                    onChange={setSections}
+                />
+                <RelationField
+                    resource="people"
+                    source={source}
+                    label="With an order (default)"
+                    description="Pick the people to notify."
+                    multiple
+                    value={people}
+                    onChange={setPeople}
+                />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const chips = within(canvas.getByRole('group', { name: 'Without an order' }));
+        await expect(chips.queryByRole('button', { name: /^Move / })).not.toBeInTheDocument();
+        const [first] = PEOPLE;
+        if (first !== undefined) {
+            await expect(chips.getByRole('link', { name: first.label })).toBeVisible();
+            await expect(chips.getByRole('button', { name: `Edit ${first.label}` })).toBeVisible();
+            await userEvent.click(chips.getByRole('button', { name: `Remove ${first.label}` }));
+            await expect(chips.queryByText(first.label)).not.toBeInTheDocument();
+        }
+        await expect(chips.getByRole('combobox')).toBeVisible();
+    },
+};
