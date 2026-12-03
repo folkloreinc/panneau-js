@@ -506,6 +506,9 @@ export interface Router {
 export function selectErrorCount(state: FormState, paths: readonly string[]): number;
 
 // @public
+export function selectErrorPaths(state: FormState, path: string): readonly string[];
+
+// @public
 export function selectErrors(state: FormState, path: string, options?: GetErrorsOptions): readonly string[];
 
 // @public

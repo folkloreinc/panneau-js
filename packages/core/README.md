@@ -63,6 +63,7 @@ Components read the state with pure selectors. `useFormSelector(form, select)` s
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `selectValue(state, path)`                 | The value at a dot path                                                                             |
 | `selectErrors(state, path, { nested })`    | The errors at a path, and with `nested` those of the paths inside it (`title.fr` for `title`)       |
+| `selectErrorPaths(state, path)`            | The paths inside a path that have errors (`title.fr` for `title`), for a field that shows them      |
 | `selectErrorCount(state, paths)`           | The number of paths with errors within some paths, for counts on tabs and sections                  |
 | `selectVisible(state, target, parentPath)` | Whether a field or layout node is visible; conditions of nested fields are relative to `parentPath` |
 

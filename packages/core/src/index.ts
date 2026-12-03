@@ -27,7 +27,13 @@ export {
     createForm,
 } from './form/form';
 export { getItemValues } from './form/problem';
-export { selectErrorCount, selectErrors, selectValue, selectVisible } from './form/selectors';
+export {
+    selectErrorCount,
+    selectErrorPaths,
+    selectErrors,
+    selectValue,
+    selectVisible,
+} from './form/selectors';
 export { type FormStore } from './form/store';
 export {
     type List,
