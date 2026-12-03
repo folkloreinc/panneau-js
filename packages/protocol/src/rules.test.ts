@@ -527,6 +527,17 @@ describe('checkValues', () => {
         expect(failures['blocks.1.image']?.map((failure) => failure.rule)).toEqual(['maxSize']);
     });
 
+    it('checks the locales that a value has, configured or not', () => {
+        const fields: Field[] = [
+            { name: 'title', type: 'text', localized: true, rules: [{ rule: 'max', value: 3 }] },
+        ];
+        const values = { title: { fr: 'Trop long', de: 'Zu lang' } };
+        expect(Object.keys(checkValues(fields, values, { locales: ['fr', 'en'] }))).toEqual([
+            'title.fr',
+            'title.de',
+        ]);
+    });
+
     it('accepts one filled locale when no locales are required', () => {
         expect(checkValues(pagesFields(), { title: { en: 'Hello' }, status: 'draft' })).toEqual({});
         expect(Object.keys(checkValues(pagesFields(), { title: {}, status: 'draft' }))).toEqual([
