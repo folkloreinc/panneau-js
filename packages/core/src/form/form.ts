@@ -89,8 +89,9 @@ export interface FormOptions {
      * Message of a failed rule. Defaults to the rule's own `message`, or else its name
      * (`required`): `@panneau/core` has no UI text. `useFormatRuleFailure()` of `@panneau/fields`
      * translates them, and `Form` of `@panneau/forms` uses it.
+     * It gets the values of the form: a block has the fields of its own type.
      */
-    formatError?: (failure: RuleFailure, path: string) => string;
+    formatError?: (failure: RuleFailure, path: string, values: Values) => string;
     /**
      * Saves the values. When it returns an item, the form continues from that item. When it
      * throws an error that carries problem details (`getProblem()`), `422` errors are shown by
@@ -334,7 +335,7 @@ export function createForm(options: FormOptions): Form {
                 )
                 .map(([path, list]) => [
                     path,
-                    list.map((failure) => current.formatError(failure, path)),
+                    list.map((failure) => current.formatError(failure, path, values)),
                 ]),
         );
     };

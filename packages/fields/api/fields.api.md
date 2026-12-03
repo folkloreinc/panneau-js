@@ -624,7 +624,7 @@ export interface UploadSource {
 export function useFieldsContext(): FieldsContextValue;
 
 // @public
-export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string) => string;
+export function useFormatRuleFailure(fields: readonly Field[]): (failure: RuleFailure, path: string, values?: Record<string, unknown>) => string;
 
 // @public
 export function useRelationReferences(source: RelationSource | null, resource: string, references: readonly RelationReference[], input?: RelationReferencesOptions): RelationReference[];

@@ -16,14 +16,14 @@ const COUNTED = new Set(['relation', 'media', 'select', 'country']);
  */
 export function useFormatRuleFailure(
     fields: readonly Field[],
-): (failure: RuleFailure, path: string) => string {
+): (failure: RuleFailure, path: string, values?: Record<string, unknown>) => string {
     const intl = usePanneauIntl();
-    return (failure, path) => {
+    return (failure, path, values) => {
         if (failure.message !== undefined) {
             return failure.message;
         }
         // The field at the path: none for a path into a part of an address or of a link
-        const steps = getPathSteps(fields, path, { locales: [] }) ?? [];
+        const steps = getPathSteps(fields, path, { locales: [] }, values) ?? [];
         const last = steps.at(-1);
         const field = steps.some((step) => step.kind === 'part')
             ? undefined

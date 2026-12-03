@@ -32,6 +32,7 @@ import {
 } from '@panneau/fields';
 import { ContentLocaleContext, type RevealRegistry } from '@panneau/fields/internal';
 import type { Field, LayoutNode } from '@panneau/protocol';
+import { getPathSteps } from '@panneau/protocol/runtime';
 import {
     Alert,
     Aside,
@@ -45,7 +46,7 @@ import {
 import { prefersReducedMotion, usePreference } from '@panneau/ui/internal';
 
 import { ConflictDialog, type ConflictDialogProps } from './ConflictDialog';
-import { ErrorSummary } from './ErrorSummary';
+import { FormErrorSummary } from './ErrorSummary';
 import styles from './Form.module.css';
 import { FormBinding } from './FormBinding';
 import { FormSkeleton } from './FormSkeleton';
@@ -205,27 +206,47 @@ function findFieldElement(root: HTMLElement, path: string): HTMLElement | null {
 
 /**
  * Error paths in the order of their fields: the order of the layout for top-level fields, then
- * the order of the paths inside them: locales in their order (`title.fr` before `title.en`), and
- * items by number (`blocks.2.body` before `blocks.10.body`).
+ * the order of the paths inside them: locales in their order, at any depth (`title.fr` before
+ * `title.en`, `blocks.0.caption.fr` before `blocks.0.caption.en`), and items by number
+ * (`blocks.2.body` before `blocks.10.body`).
  */
 function orderErrors(
     names: readonly string[],
     errors: Record<string, string[]>,
     locales: readonly string[] = [],
+    fields: readonly Field[] = [],
 ): Record<string, string[]> {
     const rank = (path: string) => {
         const index = names.indexOf(path.split('.')[0] ?? '');
         return index === -1 ? names.length : index;
     };
-    const localeRank = (path: string) => {
-        const index = locales.indexOf(path.split('.')[1] ?? '');
+    const localeRank = (locale: string) => {
+        const index = locales.indexOf(locale);
         return index === -1 ? locales.length : index;
     };
-    const compare = (a: string, b: string) =>
-        rank(a) - rank(b) ||
-        localeRank(a) - localeRank(b) ||
-        a.localeCompare(b, undefined, { numeric: true });
-    return Object.fromEntries(Object.entries(errors).sort(([a], [b]) => compare(a, b)));
+    // One step per segment. A path that names no field keeps the locale as its second segment
+    const steps = new Map(
+        Object.keys(errors).map((path) => [path, getPathSteps(fields, path, { locales })]),
+    );
+    const isLocale = (path: string, index: number) => {
+        const found = steps.get(path);
+        return found === null ? index === 1 : found?.[index]?.kind === 'locale';
+    };
+    const compare = (a: string, b: string) => {
+        const [left, right] = [a.split('.'), b.split('.')];
+        const index = left.findIndex((segment, at) => segment !== right[at]);
+        const [one, other] = [left[index], right[index]];
+        if (one === undefined || other === undefined) {
+            return left.length - right.length;
+        }
+        return (
+            (isLocale(a, index) && isLocale(b, index) ? localeRank(one) - localeRank(other) : 0) ||
+            one.localeCompare(other, undefined, { numeric: true })
+        );
+    };
+    return Object.fromEntries(
+        Object.entries(errors).sort(([a], [b]) => rank(a) - rank(b) || compare(a, b)),
+    );
 }
 
 /** Whether a node is a field that the layout as given doesn't place. */
@@ -556,7 +577,9 @@ export function FormView({
             // Every collapsed section with an error opens: what is left to fix shows while
             // scrolling down
             Object.keys(result.errors).forEach((path) => errorSections.reveal(path));
-            const first = Object.keys(orderErrors(order, result.errors, formLocales))[0];
+            const first = Object.keys(
+                orderErrors(order, result.errors, formLocales, resolved.fields),
+            )[0];
             if (first !== undefined) {
                 goTo(first);
             }
@@ -591,7 +614,9 @@ export function FormView({
         (problem === null && submitError instanceof Error ? submitError.message : undefined);
     const showSummary = summaryErrors !== null;
     const orderedErrors =
-        summaryErrors !== null ? orderErrors(order, summaryErrors, formLocales) : {};
+        summaryErrors !== null
+            ? orderErrors(order, summaryErrors, formLocales, resolved.fields)
+            : {};
     const save: SaveState = {
         status:
             status === 'error'
@@ -670,7 +695,7 @@ export function FormView({
                                             }}
                                         >
                                             {showSummary ? (
-                                                <ErrorSummary
+                                                <FormErrorSummary
                                                     errors={orderedErrors}
                                                     fields={resolved.fields}
                                                     onSelect={goTo}

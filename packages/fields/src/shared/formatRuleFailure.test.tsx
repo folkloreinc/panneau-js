@@ -31,6 +31,27 @@ describe('useFormatRuleFailure', () => {
         expect(format({ rule: 'required', message: 'Custom.' }, 'title')).toBe('Custom.');
     });
 
+    it('reads the field of the type of a block, with the values', () => {
+        const blocks: Field[] = [
+            {
+                name: 'blocks',
+                type: 'repeater',
+                types: [
+                    { id: 'text', label: 'Text', fields: [{ name: 'size', type: 'text' }] },
+                    { id: 'image', label: 'Image', fields: [{ name: 'size', type: 'number' }] },
+                ],
+            },
+        ];
+        const { result } = renderHook(() => useFormatRuleFailure(blocks));
+        const failure = { rule: 'max', value: 2 };
+        const values = { blocks: [{ type: 'image' }] };
+        expect(result.current(failure, 'blocks.0.size', values)).toBe(
+            'This value must be at most 2.',
+        );
+        // Without the values, the first type that has the field
+        expect(result.current(failure, 'blocks.0.size')).toBe('At most 2 characters.');
+    });
+
     it('names the ratios of a crop', () => {
         const { result } = renderHook(() => useFormatRuleFailure(FIELDS));
         const format = result.current;

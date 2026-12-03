@@ -182,6 +182,18 @@ describe('createForm', () => {
         expect(form.getState().errors).toEqual({ 'title.en': ['title.en: required'] });
     });
 
+    it('gives formatError the values of the form', () => {
+        const formatError = vi.fn(() => 'Invalid.');
+        const form = setup({ formatError });
+        form.setValue('title.en', '');
+        form.validate();
+        expect(formatError).toHaveBeenCalledWith(
+            { rule: 'required' },
+            'title.en',
+            form.getState().values,
+        );
+    });
+
     it('skips hidden fields and evaluates visibility', () => {
         const form = setup();
         const publishedAt = fields.find((field) => field.name === 'published_at');
