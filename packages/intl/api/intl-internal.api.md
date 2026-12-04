@@ -183,6 +183,10 @@ export const appMessages: {
     removePasskeyNamed: PanneauMessage<    {
     name: string;
     }>;
+    passkeySuggestionTitle: PanneauMessage<Record<never, never>>;
+    passkeySuggestionLater: PanneauMessage<Record<never, never>>;
+    passkeySuggestionAdded: PanneauMessage<Record<never, never>>;
+    notNow: PanneauMessage<Record<never, never>>;
     connections: PanneauMessage<Record<never, never>>;
     connectionsHelp: PanneauMessage<Record<never, never>>;
     mcpServerUrl: PanneauMessage<Record<never, never>>;
