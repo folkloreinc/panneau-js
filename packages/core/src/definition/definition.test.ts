@@ -226,9 +226,9 @@ describe('resolveForm', () => {
         // The names of the panel's props
         expect(
             getLayoutFieldNames(
-                resolveFields(fields, panel({ props: { status: 'state' } })).layout,
+                resolveFields(fields, panel({ props: { published: 'state' } })).layout,
             ),
-        ).toEqual(['title']);
+        ).toEqual(['title', 'published']);
         // A panel that lists it shows it, and a sidebar without the panel appends it
         expect(
             getLayoutFieldNames(
@@ -239,6 +239,37 @@ describe('resolveForm', () => {
         expect(
             getLayoutFieldNames(resolveFields(fields, [{ type: 'sidebar', children: [] }]).layout),
         ).toEqual(['title', 'published', 'state']);
+    });
+
+    it('leaves out only the field that the button of a publication panel sets', () => {
+        const status = (values: string[]): Field => ({
+            name: 'status',
+            type: 'select',
+            options: values.map((value) => ({ value, label: value })),
+        });
+        const panel = (props?: Record<string, string>): LayoutNode[] => [
+            {
+                type: 'sidebar',
+                panel: 'publication',
+                children: [],
+                ...(props !== undefined ? { props } : {}),
+            },
+        ];
+        const names = (fields: Field[], layout: LayoutNode[]) =>
+            getLayoutFieldNames(resolveFields(fields, layout).layout);
+        // The button sets `published`: the status stays
+        expect(
+            names(
+                [{ name: 'published', type: 'boolean' }, status(['draft', 'published'])],
+                panel(),
+            ),
+        ).toEqual(['status']);
+        // Without `published`, the button sets the status that has the published option
+        expect(names([status(['draft', 'published'])], panel())).toEqual([]);
+        expect(names([status(['draft', 'live'])], panel({ publishedStatus: 'live' }))).toEqual([]);
+        // Without either, there is no button: the field stays
+        expect(names([status(['draft', 'archived'])], panel())).toEqual(['status']);
+        expect(names([{ name: 'status', type: 'text' }], panel())).toEqual(['status']);
     });
 
     it('works without a layout', () => {
