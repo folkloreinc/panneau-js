@@ -291,6 +291,47 @@ export const ShowChanged: Story = {
     },
 };
 
+/** Where each of `starts` begins in the text of `element`: its distance to the start of a line. */
+function lineOffsets(element: HTMLElement, starts: readonly string[]) {
+    const text = element.firstChild as Text;
+    const left = (offset: number) => {
+        const range = document.createRange();
+        range.setStart(text, offset);
+        range.setEnd(text, offset + 1);
+        return range.getBoundingClientRect().left;
+    };
+    return starts.map((start) => Math.round(left(text.data.indexOf(start)) - left(0)));
+}
+
+/** A message of several lines, one per group the action changed, keeps its lines (#634). */
+export const MultilineMessage: Story = {
+    args: {
+        adapter: {
+            ...createStoryAdapter(),
+            runAction: () =>
+                Promise.resolve({
+                    result: {
+                        message: 'Drafts: 2 exported.\nPublished: 1 exported.\nArchived: none.',
+                        summary: { succeeded: 3, failed: 0, skipped: 1 },
+                        results: [{ id: '3', status: 'skipped', reason: 'forbidden' }],
+                    },
+                }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(canvas.getByRole('button', { name: 'Export' }));
+        const title = await body.findByText(/^Drafts: 2 exported\./);
+        await waitFor(() => expect(title).toBeVisible());
+        await expect(lineOffsets(title, ['Published', 'Archived'])).toEqual([0, 0]);
+        await userEvent.click(body.getByRole('button', { name: 'Details' }));
+        const details = await body.findByRole('dialog', { name: '“Export”: items not done' });
+        const summary = within(details).getByText(/^Drafts: 2 exported\./);
+        await expect(lineOffsets(summary, ['Published', 'Archived'])).toEqual([0, 0]);
+    },
+};
+
 const remove: Action = {
     id: 'delete',
     kind: 'server',

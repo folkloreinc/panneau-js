@@ -910,6 +910,7 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 }
 ```
 
+- **`message`** keeps its line breaks (`\n`): one line per group the action changed, for instance.
 - **`results`** only lists the items that didn't succeed.
 - **`reason`** for skipped items is `forbidden`, `not_found`, `unchanged` or `in_use`. `in_use`: something else uses the item, so the action can't apply to it: a media that a model uses can't be deleted. The client names the item and says to remove it from where it is used first. When it is the only item, the result has no `undo`; when others were deleted, `undo` lists only those. A `DELETE` of an item in use answers a `409` problem.
 - **`refresh`:**

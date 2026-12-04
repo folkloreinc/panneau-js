@@ -5,6 +5,7 @@
 .summary {
     margin: 0 0 var(--panneau-space-3);
     color: var(--panneau-color-text-muted);
+    white-space: pre-line;
 }
 
 .results {
