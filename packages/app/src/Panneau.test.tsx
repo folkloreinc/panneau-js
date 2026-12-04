@@ -860,7 +860,7 @@ describe('Panneau', () => {
             await user.type(screen.getByLabelText(/^Confirm the password/), 'new password');
             await user.click(screen.getByRole('button', { name: 'Set the password and continue' }));
             expect(await screen.findByRole('alert')).toHaveTextContent(
-                /This invitation link has expired or was already used/,
+                'This invitation link has expired or was already used.',
             );
             await user.click(screen.getByRole('button', { name: 'Go to login' }));
             expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
