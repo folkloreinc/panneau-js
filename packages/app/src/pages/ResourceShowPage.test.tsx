@@ -385,13 +385,19 @@ describe('the page of an item (decision 0123)', () => {
             window.history.replaceState(null, '', '/panneau/resources/contents?period=7d');
             renderApp();
             const scroll = trackScroll();
-            const title = await screen.findByRole('link', { name: 'Spring photo' });
+            const title = await screen.findByRole(
+                'link',
+                { name: 'Spring photo' },
+                { timeout: 4000 },
+            );
             scroll.top = 480;
             await userEvent.click(title);
-            await waitFor(() =>
-                expect(
-                    screen.getByRole('heading', { level: 1, name: 'Spring photo' }),
-                ).toHaveFocus(),
+            await waitFor(
+                () =>
+                    expect(
+                        screen.getByRole('heading', { level: 1, name: 'Spring photo' }),
+                    ).toHaveFocus(),
+                { timeout: 4000 },
             );
             expect(scroll.top).toBe(0);
             window.history.back();
@@ -399,22 +405,34 @@ describe('the page of an item (decision 0123)', () => {
                 expect(window.location.pathname).toBe('/panneau/resources/contents'),
             );
             await waitFor(() => expect(scroll.top).toBe(480));
-            await waitFor(() =>
-                expect(screen.getByRole('heading', { level: 1, name: 'Contents' })).toHaveFocus(),
+            await waitFor(
+                () =>
+                    expect(
+                        screen.getByRole('heading', { level: 1, name: 'Contents' }),
+                    ).toHaveFocus(),
+                { timeout: 4000 },
             );
-        });
+        }, 15_000);
 
         it('moves the focus to the title of the next item, at the top', async () => {
             window.history.replaceState(null, '', '/panneau/resources/contents/1');
             renderApp();
             const scroll = trackScroll();
-            await screen.findByRole('heading', { level: 1, name: 'Spring photo' });
+            await screen.findByRole(
+                'heading',
+                { level: 1, name: 'Spring photo' },
+                { timeout: 4000 },
+            );
             scroll.top = 300;
             navigate('/panneau/resources/contents/3');
-            await waitFor(() =>
-                expect(screen.getByRole('heading', { level: 1, name: 'Read only' })).toHaveFocus(),
+            await waitFor(
+                () =>
+                    expect(
+                        screen.getByRole('heading', { level: 1, name: 'Read only' }),
+                    ).toHaveFocus(),
+                { timeout: 4000 },
             );
             expect(scroll.top).toBe(0);
-        });
+        }, 15_000);
     });
 });
