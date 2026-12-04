@@ -1,10 +1,22 @@
 /* A media of a library over its form: its preview, and what is known about its file. Side by side
-   when the page is wide enough. */
+   when the page is wide enough. A card, as the sections of the form under it, with the preview in
+   its sunken frame inside. */
 .summary {
     display: grid;
     gap: var(--panneau-space-4);
     margin-bottom: var(--panneau-space-6);
+    padding: var(--panneau-space-4) var(--panneau-space-5);
+    background-color: var(--panneau-color-surface);
+    border: var(--panneau-border-width) solid var(--panneau-color-border);
+    border-radius: var(--panneau-radius-lg);
     container: panneau-media-summary / inline-size;
+}
+
+/* As the sections of a narrow form. */
+@container panneau-root (max-width: 36rem) {
+    .summary {
+        padding: var(--panneau-space-3);
+    }
 }
 
 .preview {
