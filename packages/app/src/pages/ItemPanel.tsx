@@ -5,14 +5,9 @@ import { getItemActions, getVisibleFields } from '@panneau/core/internal';
 import { ForbiddenError, NotFoundError } from '@panneau/data';
 import { useResourceItem } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl/internal';
-import { ItemDetails, type ItemDetailsColumn } from '@panneau/lists';
-import type { Field, Item, RouteReference } from '@panneau/protocol';
-import {
-    ITEM_TYPE_KEY,
-    getFieldLabel,
-    getImageUrl,
-    getTypeFields,
-} from '@panneau/protocol/runtime';
+import { ItemDetails } from '@panneau/lists';
+import type { Item, RouteReference } from '@panneau/protocol';
+import { ITEM_TYPE_KEY, getImageUrl, getTypeFields } from '@panneau/protocol/runtime';
 import {
     Alert,
     Aside,
@@ -32,25 +27,9 @@ import { ItemActions } from './ItemActions';
 import styles from './ItemPanel.module.css';
 import { ItemPreview, PreviewSkeleton } from './ItemPreview';
 import { useItemActionRunner } from './itemActionRunner';
+import { toDetailsColumns } from './itemDetails';
 import { createLinkResolver } from './itemLinks';
 import { getItemTitle } from './itemTitle';
-
-/**
- * The value of a field in the details: a group with the values of its fields, under its label.
- * Repeaters hold lists of fields, which only the form shows. A compound field (decision 0065) is
- * one value, shown by its display.
- */
-function toDetailsColumns(fields: readonly Field[]): ItemDetailsColumn[] {
-    return fields
-        .filter((field) => field.type !== 'repeater')
-        .map((field) => ({
-            id: field.name,
-            field,
-            label: getFieldLabel(field),
-            display: field.display ?? field.type,
-            ...(field.type === 'group' ? { columns: toDetailsColumns(field.fields ?? []) } : {}),
-        }));
-}
 
 /**
  * The image of a media of a library, over its details: its thumbnail, or the URL of an image. A

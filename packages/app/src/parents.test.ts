@@ -74,6 +74,16 @@ describe('getRouteParents (decision 0093)', () => {
         expect(
             getRouteParents(definition, { name: 'resource.edit', resource: 'authors', id: '1' }),
         ).toEqual([activity, authors]);
+        // The page of an item is under its list, as its form is (decision 0123)
+        const shown = {
+            ...definition,
+            resources: definition.resources.map((resource) =>
+                resource.id === 'authors' ? { ...resource, open: 'show' } : resource,
+            ),
+        };
+        expect(
+            getRouteParents(shown, { name: 'resource.show', resource: 'authors', id: '1' }),
+        ).toEqual([activity, authors]);
         expect(getRouteParents(definition, { name: 'page', page: 'usage' })).toEqual([activity]);
         expect(getRouteParents(definition, { name: 'page', page: 'report' })).toEqual([
             activity,

@@ -411,7 +411,11 @@ export function createOpenApiDocument(): JsonObject {
                 },
             },
             '/resources/{resource}/{id}/widgets/{widget}': {
-                parameters: [resource, id, pathParameter('widget', 'Widget id, in `show.widgets` of the resource.')],
+                parameters: [
+                    resource,
+                    id,
+                    pathParameter('widget', 'Widget id, in `show.widgets` of the resource.'),
+                ],
                 get: {
                     operationId: 'getItemWidgetData',
                     description:

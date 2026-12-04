@@ -723,6 +723,10 @@ export const appMessages = {
         id: 'panneau.app.widgetError',
         defaultMessage: 'This widget couldn’t load.',
     }),
+    widgetsUnavailable: defineMessage({
+        id: 'panneau.app.widgetsUnavailable',
+        defaultMessage: 'The numbers are unavailable for now.',
+    }),
     widgetEmpty: defineMessage({
         id: 'panneau.app.widgetEmpty',
         defaultMessage: 'Nothing here yet.',

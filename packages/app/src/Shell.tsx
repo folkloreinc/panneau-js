@@ -13,6 +13,7 @@ import {
     canViewPage,
     createLeaveGuards,
     findResource,
+    getOpenMode,
     resolveResource,
 } from '@panneau/core/internal';
 import { invalidateActionResult, useDataAdapter } from '@panneau/data/query';
@@ -40,6 +41,7 @@ import { PageErrorBoundary } from './pages/PageErrorBoundary';
 import { RelatedItemPanelHost } from './pages/RelatedItemPanelHost';
 import { ResourceFormPage } from './pages/ResourceFormPage';
 import { ResourceListPage } from './pages/ResourceListPage';
+import { ResourceShowPage } from './pages/ResourceShowPage';
 import { ResourceTypesPage } from './pages/ResourceTypesPage';
 import type { RelatedItemRequests } from './relatedItems';
 import { resolveRoute } from './routeReference';
@@ -182,6 +184,20 @@ function Page({ definition, basePath, route }: PageProps & { route: AppRoute }) 
                 return notFound;
             }
             const resolved = resolveResource(resource);
+            // The page of an item, full width, in place of its list (decision 0123): the item's
+            // own `view` decides, through its request, not the right to list the resource
+            if (route.name === 'resource.show' && getOpenMode(resource) === 'show') {
+                return (
+                    <ResourceShowPage
+                        key={`${resource.id}/${route.id}`}
+                        definition={definition}
+                        resolved={resolved}
+                        basePath={basePath}
+                        id={route.id}
+                        resolveRoute={(reference) => resolveRoute(definition, basePath, reference)}
+                    />
+                );
+            }
             if (route.name === 'resource.index' || route.name === 'resource.show') {
                 // The show route is the list with the item's details in a panel: the same page,
                 // so the list keeps its state while the panel opens, closes or changes item.

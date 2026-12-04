@@ -1,4 +1,4 @@
-import { canViewPage, findResource, resolveResource } from '@panneau/core/internal';
+import { canViewPage, findResource, getOpenMode, resolveResource } from '@panneau/core/internal';
 import type { Definition } from '@panneau/protocol';
 import { labelOrKey } from '@panneau/protocol/runtime';
 
@@ -73,13 +73,21 @@ function parentOfPage(parent: string | { resource: string } | undefined): Parent
  * The parents of a route, from the top (decision 0093): those of the list of a resource for its
  * items, its new items and the page that chooses their type, then the list; the `parent` of a
  * resource's list or of a page, and its own parents. The show route is the list with the item's
- * panel: its parents are the list's. The home page, the account page and others have none.
+ * panel: its parents are the list's, but for the page of an item (decision 0123), under its list. The home page, the account page and others have none.
  */
 export function getRouteParents(definition: Definition, route: AppRoute): ParentRoute[] {
     switch (route.name) {
         case 'resource.index':
         case 'resource.show': {
             const resource = findResource(definition, route.resource);
+            // The page of an item (decision 0123) is under its list, as its form is
+            if (
+                route.name === 'resource.show' &&
+                resource !== undefined &&
+                getOpenMode(resource) === 'show'
+            ) {
+                return chain(definition, { name: 'resource.index', resource: route.resource });
+            }
             return resource?.parent !== undefined
                 ? chain(definition, { name: 'page', page: resource.parent })
                 : [];

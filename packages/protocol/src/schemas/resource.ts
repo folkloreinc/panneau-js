@@ -103,7 +103,7 @@ export const ResourceShowSchema = z
     })
     .meta({
         description:
-            "What the page of an item draws, at the show route, for a resource with `\"open\": \"show\"` (decision 0123): its widgets, its period and its fields. Every property is optional: without widgets, it is the read-only page of the item's fields. Clients read it only with `\"open\": \"show\"`.",
+            'What the page of an item draws, at the show route, for a resource with `"open": "show"` (decision 0123): its widgets, its period and its fields. Every property is optional: without widgets, it is the read-only page of the item\'s fields. Clients read it only with `"open": "show"`.',
     });
 
 export const ResourceSchema = z

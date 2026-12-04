@@ -8,8 +8,8 @@ import {
     readWidgetDataQuery,
 } from '../dashboards';
 import type { DefinitionInput } from '../schemas';
-import type { Item } from '../schemas/api';
 import type { Widget } from '../schemas';
+import type { Item } from '../schemas/api';
 import { checkWidgetData, readsResources } from '../widgets';
 import { json, problem } from './http';
 import type { MockRoute } from './route';

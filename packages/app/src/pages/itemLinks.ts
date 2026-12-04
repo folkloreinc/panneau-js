@@ -46,8 +46,9 @@ function getItemPagePath(
 
 /**
  * Where an item's title goes: its edit form, the show route, which opens its details in a panel
- * next to the list, with the list's query string (`search`), or a page of the app about the item
- * (decision 0120, with the `definition`), with the list's period only.
+ * next to the list, with the list's query string (`search`), or its own page there (`"open":
+ * "show"`, decision 0123), or a page of the app about the item (decision 0120, with the
+ * `definition`), both with the list's period only.
  */
 export function getItemPath(
     resource: Resource,
@@ -56,13 +57,18 @@ export function getItemPath(
     search = '',
     definition?: ItemLinkDefinition,
 ): string {
+    const mode = getOpenMode(resource);
+    // The page of the item, unless the user can't view it
+    if (mode === 'show' && item.abilities?.view !== false) {
+        return `${routePath({ name: 'resource.show', resource: resource.id, id: item.id }, basePath)}${periodOf(search)}`;
+    }
     const page = getItemPagePath(resource, item.id, basePath, definition);
     if (page !== null) {
         return `${page}${periodOf(search)}`;
     }
     // An item whose page the user can't open opens as with `edit`
     const toForm =
-        getOpenMode(resource) === 'page'
+        mode === 'page' || mode === 'show'
             ? item.abilities?.update === true
             : opensInForm(resource, item.abilities);
     return toForm
@@ -72,8 +78,8 @@ export function getItemPath(
 
 /**
  * The link of a built-in `show` or `edit` action without a `url` or a `route`: the routes of the
- * app. `show` goes where the item's title goes, but for an item that opens a page, whose details
- * stay in their panel.
+ * app. `show` goes where the item's title goes, its page with `"open": "show"` (decision 0123),
+ * but for an item that opens a page, whose details stay in their panel.
  */
 export function getBuiltInLinkPath(
     resource: Resource,

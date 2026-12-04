@@ -360,8 +360,14 @@ export function ResourceListPage({
                         calendar={definitionList.calendar}
                         actions={{
                             available: filterActions(definitionList.actions, isSupported),
-                            // The main action of rows keeps its label: what the title opens
-                            primary: getOpenMode(resource) === 'edit' ? 'edit' : 'show',
+                            // The main action of rows keeps its label: what the title opens,
+                            // but the page of an item, which rows don't link to besides it
+                            primary:
+                                getOpenMode(resource) === 'edit'
+                                    ? 'edit'
+                                    : getOpenMode(resource) === 'show'
+                                      ? null
+                                      : 'show',
                             onRun: runAction,
                             preview: previewAction,
                         }}

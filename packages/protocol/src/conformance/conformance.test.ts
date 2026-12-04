@@ -452,7 +452,9 @@ describe('runConformance', () => {
             expect.stringMatching(
                 /\/resources\/messages\/__panneau_conformance_unknown__\/widgets\/replies\?period%5Boption%5D=30d&period%5Bfrom%5D=/,
             ),
-            expect.stringMatching(/\/resources\/messages\/\d+\/widgets\/replies\?period%5Boption%5D=30d/),
+            expect.stringMatching(
+                /\/resources\/messages\/\d+\/widgets\/replies\?period%5Boption%5D=30d/,
+            ),
         ]);
         // A backend that answers the widgets of any id, as if the item existed
         const report = await runConformance({
