@@ -208,7 +208,7 @@ export function createExampleDefinition(): DefinitionInput {
                 // replies over a period, then its fields (decision 0123)
                 open: 'show',
                 show: {
-                    widgets: [{ id: 'replies', type: 'stat', label: 'Réponses' }],
+                    widgets: [{ id: 'replies', type: 'stat', label: 'Replies' }],
                     period: { options: ['7d', '30d', '90d'], default: '30d' },
                 },
                 fields: [

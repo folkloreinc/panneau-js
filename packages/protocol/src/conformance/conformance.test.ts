@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createDefinition } from '../__fixtures__/definition';
 import { createMockBackend } from '../mock';
 import { getPeriodRange } from '../periods';
+import type { ResourceInput } from '../schemas';
 import { formatReport, runConformance } from './index';
 
 function createBackend() {
@@ -264,7 +265,10 @@ describe('runConformance', () => {
         });
         expect(formatReport(report)).not.toContain('✗');
         expect(report.passed).toBe(true);
-        expect(report.checks.filter((check) => check.status === 'skipped')).toEqual([]);
+        // The example has no page of an item without its fields: its own test checks its header
+        expect(
+            report.checks.filter((check) => check.status === 'skipped').map(({ id }) => id),
+        ).toEqual(['item.header']);
     });
 
     it('fails a backend whose undoable action gives no undo, or whose undo leaves the item out', async () => {
@@ -473,6 +477,90 @@ describe('runConformance', () => {
         expect(check?.issues).toContain(
             'A widget of a missing item of "messages": expected status 404, got 200.',
         );
+    });
+
+    it('warns when no widget of the page of an item ever answers, and checks its header (decision 0123)', async () => {
+        const base = createDefinition();
+        const definition = {
+            ...base,
+            resources: [
+                ...base.resources,
+                {
+                    id: 'contents',
+                    label: { singular: 'content', plural: 'contents' },
+                    itemTitle: 'title',
+                    open: 'show',
+                    show: { widgets: [{ id: 'views', type: 'stat' }], fields: false },
+                    fields: [
+                        { name: 'title', type: 'text' },
+                        { name: 'slug', type: 'text' },
+                        { name: 'body', type: 'text' },
+                    ],
+                    actions: [
+                        {
+                            id: 'site',
+                            kind: 'link',
+                            label: 'On the site',
+                            url: '/{slug}',
+                            scope: ['item'],
+                        },
+                    ],
+                    abilities: { viewAny: true },
+                } satisfies ResourceInput,
+            ],
+        };
+        const backend = createMockBackend({
+            definition,
+            items: { contents: [{ title: 'One', slug: 'one', body: 'Long' }] },
+            widgets: { views: { value: 4 } },
+        });
+        const run = (fetch: (input: string, init?: RequestInit) => Promise<Response>) =>
+            runConformance({ baseUrl: 'http://panneau.test/panneau/api', fetch });
+        const find = (report: Awaited<ReturnType<typeof run>>, id: string) =>
+            report.checks.find((check) => check.id === id);
+
+        const passing = await run(backend.fetch);
+        expect(find(passing, 'item.widgets')).toMatchObject({ status: 'passed', warnings: [] });
+        expect(find(passing, 'item.header')).toMatchObject({ status: 'passed', issues: [] });
+
+        // A backend without the route of the widgets: a 404 for every one of them
+        const withoutRoute = await run((input, init) =>
+            input.includes('/widgets/')
+                ? Promise.resolve(
+                      new Response(
+                          JSON.stringify({ type: 'about:blank', title: 'Not found', status: 404 }),
+                          {
+                              status: 404,
+                              headers: { 'Content-Type': 'application/problem+json' },
+                          },
+                      ),
+                  )
+                : backend.fetch(input, init),
+        );
+        const check = find(withoutRoute, 'item.widgets');
+        expect(check?.issues).toEqual([]);
+        expect(check?.status).toBe('passed');
+        expect(check?.warnings).toEqual([
+            expect.stringContaining(
+                'is GET /resources/{resource}/{id}/widgets/{widget} implemented?',
+            ),
+        ]);
+        expect(formatReport(withoutRoute)).toContain('⚠ No widget of the page of an item');
+
+        // A header without what the actions of the page read
+        const partial = await run(async (input, init) => {
+            const response = await backend.fetch(input, init);
+            if (!/\/contents\/\d+\/header$/.test(input)) {
+                return response;
+            }
+            const { data } = (await response.json()) as { data: Record<string, unknown> };
+            return new Response(JSON.stringify({ data: { ...data, slug: undefined } }), {
+                headers: { 'Content-Type': 'application/json' },
+            });
+        });
+        expect(find(partial, 'item.header')?.issues).toEqual([
+            expect.stringContaining('has no "slug", which its page needs.'),
+        ]);
     });
 
     it('asks for the widgets of a summary with its resource, and only there', async () => {
@@ -816,6 +904,7 @@ describe('runConformance', () => {
         expect(
             report.checks.filter((check) => check.status === 'skipped').map((check) => check.id),
         ).toEqual([
+            'item.header',
             'abilities.create',
             'abilities.update',
             'create.invalid',

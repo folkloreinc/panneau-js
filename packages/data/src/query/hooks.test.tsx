@@ -16,6 +16,7 @@ import {
     useDefinition,
     useDeleteItem,
     useDuplicateItem,
+    useItemHeader,
     useItemWidgetData,
     usePrefetchItem,
     useResourceAggregate,
@@ -259,6 +260,44 @@ describe('query hooks', () => {
             { wrapper },
         );
         await waitFor(() => expect(result.current.isError).toBe(true));
+    });
+
+    it('get the header of an item under the item, or the whole item without `getItemHeader()` (decision 0123)', async () => {
+        const urls: string[] = [];
+        const reply = (input: string | URL | Request) => {
+            urls.push(String(input));
+            return Promise.resolve(
+                new Response(
+                    JSON.stringify({
+                        data: { id: '42', version: null, abilities: {}, title: 'A' },
+                    }),
+                    { headers: { 'Content-Type': 'application/json' } },
+                ),
+            );
+        };
+        const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch: reply });
+        const { wrapper, client } = setup(adapter);
+        const { result } = renderHook(() => useItemHeader('contents', '42'), { wrapper });
+        await waitFor(() => expect(result.current.data?.title).toBe('A'));
+        expect(urls).toEqual([`${BASE_URL}/resources/contents/42/header`]);
+        expect(client.getQueryData(queryKeys.itemHeader('contents', '42'))).toMatchObject({
+            id: '42',
+        });
+        // Invalidating the item refreshes its header
+        await act(() => client.invalidateQueries({ queryKey: queryKeys.item('contents', '42') }));
+        await waitFor(() => expect(urls).toHaveLength(2));
+
+        const { getItemHeader: _unused, ...withoutHeader } = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: reply,
+        });
+        const other = setup(withoutHeader as DataAdapter);
+        const whole = renderHook(() => useItemHeader('contents', '7'), {
+            wrapper: other.wrapper,
+        });
+        await waitFor(() => expect(whole.result.current.isSuccess).toBe(true));
+        expect(urls.at(-1)).toBe(`${BASE_URL}/resources/contents/7`);
+        expect(other.client.getQueryData(queryKeys.item('contents', '7'))).toBeDefined();
     });
 
     it('get the data of a widget of a summary with its list query, refetched when its items change', async () => {

@@ -86,6 +86,30 @@ export function resourceItemQueryOptions(
 }
 
 /**
+ * Query options of the header of an item (decision 0123): what the header of its page needs, for
+ * the page of an item without its fields. Without `getItemHeader()` in the adapter, the whole item,
+ * under its own key. Fresh for 30 seconds.
+ */
+export function itemHeaderQueryOptions(
+    adapter: DataAdapter,
+    resource: string,
+    id: string,
+): DataQueryOptions<Item, readonly unknown[]> {
+    const getItemHeader = adapter.getItemHeader?.bind(adapter);
+    return queryOptions<Item, Error, Item, readonly unknown[]>({
+        queryKey:
+            getItemHeader !== undefined
+                ? queryKeys.itemHeader(resource, id)
+                : queryKeys.item(resource, id),
+        queryFn: ({ signal }) =>
+            getItemHeader !== undefined
+                ? getItemHeader(resource, id, { signal })
+                : adapter.get(resource, id, { signal }),
+        staleTime: ITEMS_STALE_TIME,
+    });
+}
+
+/**
  * Query options of the iframe preview of an item: a short-lived URL of its page on the site,
  * rendered with `values` (`{}` for the saved item). The previous URL stays while the next one
  * loads, so the iframe doesn't blink. Fails when the adapter has no `previewItem()`.
@@ -162,7 +186,8 @@ export function widgetDataQueryOptions(
 /**
  * Query options of the data of a widget of the page of an item, with data of its own (decision
  * 0123): the shape of its type, unchecked, keyed under the item. `period` is the period of the
- * page. Without `getItemWidgetData()` in the adapter, it fails.
+ * page. Without `getItemWidgetData()` in the adapter, it fails: the page of an item leaves out
+ * such widgets.
  */
 export function itemWidgetDataQueryOptions(
     adapter: DataAdapter,

@@ -1,5 +1,6 @@
 // The routes of the lists and the items of a mock backend.
 import { MAX_PER_PAGE } from '../constants';
+import { getItemHeaderKeys } from '../dashboards';
 import { fromSearchParams } from '../query';
 import { ITEM_TYPE_KEY, getResourceType, hasResourceTypes } from '../resourceTypes';
 import type { FieldCheckResponse, Item, PreviewResponse } from '../schemas/api';
@@ -230,7 +231,9 @@ export async function answerItem(
     const { present, validationProblem } = state;
     const { segments, method, readBody, resource, list, scoped, request } = route;
     const { resolveValues } = files;
-    if (segments.length !== 3 || segments[2] === undefined) {
+    // The header of an item (decision 0123): the light read of the page of an item
+    const header = segments.length === 4 && segments[3] === 'header' && method === 'GET';
+    if ((segments.length !== 3 && !header) || segments[2] === undefined) {
         return problem(404, 'Not found.');
     }
     const id = segments[2];
@@ -245,6 +248,15 @@ export async function answerItem(
     if (method === 'GET') {
         if (current.abilities.view !== true) {
             return problem(403, 'This item can’t be viewed.');
+        }
+        if (header) {
+            const keys = new Set(getItemHeaderKeys(resource));
+            const presented = present(resource, current);
+            return json(200, {
+                data: Object.fromEntries(
+                    Object.entries(presented).filter(([key]) => keys.has(key)),
+                ),
+            });
         }
         return json(200, { data: present(resource, current) }, etag(current));
     }

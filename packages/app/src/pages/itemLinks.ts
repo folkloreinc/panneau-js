@@ -48,7 +48,9 @@ function getItemPagePath(
  * Where an item's title goes: its edit form, the show route, which opens its details in a panel
  * next to the list, with the list's query string (`search`), or its own page there (`"open":
  * "show"`, decision 0123), or a page of the app about the item (decision 0120, with the
- * `definition`), both with the list's period only.
+ * `definition`), both with the list's period only. With `"open": "show"`, an item the user can't
+ * view opens in its form when they can update it, and otherwise still goes to its page, with the
+ * period only, which is forbidden for them: there is no panel to open.
  */
 export function getItemPath(
     resource: Resource,
@@ -71,9 +73,11 @@ export function getItemPath(
         mode === 'page' || mode === 'show'
             ? item.abilities?.update === true
             : opensInForm(resource, item.abilities);
-    return toForm
-        ? routePath({ name: 'resource.edit', resource: resource.id, id: item.id }, basePath)
-        : `${routePath({ name: 'resource.show', resource: resource.id, id: item.id }, basePath)}${search}`;
+    if (toForm) {
+        return routePath({ name: 'resource.edit', resource: resource.id, id: item.id }, basePath);
+    }
+    const show = routePath({ name: 'resource.show', resource: resource.id, id: item.id }, basePath);
+    return `${show}${mode === 'show' ? periodOf(search) : search}`;
 }
 
 /**

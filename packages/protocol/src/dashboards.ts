@@ -1,5 +1,6 @@
 import { type WidgetPeriod, isDay, isOverviewPeriod } from './periods';
 import { type ListQuery, fromSearchParams, toSearchParams } from './query';
+import { ITEM_TYPE_KEY } from './resourceTypes';
 import type { DefinitionInput, OverviewPeriod, ResourceInput, Widget } from './schemas';
 
 /** The page whose dashboard is the home page, and the `page` of a widget request without one. */
@@ -257,6 +258,29 @@ export function readItemWidgetDataQuery(
 ): { period: WidgetPeriod | null; errors?: undefined } | { errors: Record<string, string[]> } {
     const period = readPeriod(params);
     return typeof period === 'string' ? { errors: { period: [period] } } : { period };
+}
+
+/**
+ * The keys of an item that `GET /resources/{resource}/{id}/header` answers (decision 0123), the
+ * light read of the page of an item without its fields: `id`, `abilities`, the type of the item,
+ * the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name
+ * (`{slug}`), so that its header draws its title and its actions as from the whole item.
+ */
+export function getItemHeaderKeys(
+    resource: Pick<ResourceInput, 'itemTitle' | 'actions'>,
+): string[] {
+    const keys = new Set(['id', 'version', 'abilities', ITEM_TYPE_KEY]);
+    if (resource.itemTitle !== undefined) {
+        keys.add(resource.itemTitle);
+    }
+    for (const action of resource.actions ?? []) {
+        for (const match of (action.url ?? '').matchAll(/\{([^}]+)\}/g)) {
+            if (match[1] !== undefined) {
+                keys.add(match[1]);
+            }
+        }
+    }
+    return [...keys];
 }
 
 /**

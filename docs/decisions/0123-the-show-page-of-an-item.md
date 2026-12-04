@@ -42,7 +42,7 @@ With 0120, one item has two places: the page (its title, the search, the recent 
     - `fields`: `false` leaves out the item's fields. Without it, they are shown, under the widgets.
     - Every property is optional, and so is `show`: `"open": "show"` alone is the read-only page of an item that 0082 left undecided, its fields.
 
-- **`show` is read only with `"open": "show"`.** A backend can send it to a user whose items open otherwise (see below): clients ignore it then, and `lintDefinition()` doesn't flag it.
+- **`show` is read only with `"open": "show"`.** A backend can send it to a user whose items open otherwise (see below): clients ignore it then. `lintDefinition()` doesn't report it as unused, and checks its widgets and its period wherever it is, as those of a dashboard page.
 
 ### The page
 
@@ -55,16 +55,27 @@ With 0120, one item has two places: the page (its title, the search, the recent 
     - While the item loads, the header draws the skeleton of its title, and the body the skeletons of the widgets and of the fields ([0034](0034-skeletons-while-content-loads.md)): no blank page.
     - An item that doesn't exist is the not-found page, one the user can't view the forbidden page, and a failure of the backend the error page with "Try again", as for the edit form.
     - A widget refused for this item (a `403` or a `404` of its data) is hidden.
-    - A source that fails (a `503` of a widget's data) doesn't draw its widget: the page says, once, above the grid, that the numbers are unavailable for now, with "Try again".
-- **The page doesn't need the list.** The show route of such a resource renders the page without `abilities.viewAny`: the item's own `view` decides, through its request.
+    - A source that fails (a `503` of a widget's data) doesn't draw its widget: the page says, once, above the grid, that the numbers are unavailable for now, with "Try again", which asks again for the widgets of the period shown. The client doesn't retry a `503` by itself: a source that is down would be asked four times per widget, and the page would show skeletons for seconds before saying so.
+    - A client whose data adapter can't ask for the data of the widgets of an item (`getItemWidgetData()`, optional) leaves out the widgets with data of their own. Widgets on a resource are still drawn.
+- **The page doesn't need the list.** The show route of such a resource renders the page without `abilities.viewAny`: the item's own `view` decides, through its request. The form of an item the user can't update sends them to its page the same way.
+- **It is a page of its own for focus and scroll** ([0102](0102-going-back-to-a-list-shows-it-as-it-was-left.md)): from the list to an item, and from an item to another, focus goes to its title and the page starts at the top; going back to the list gets its scroll back. The show route of a resource whose items open in the panel stays the list.
+
+### The header of an item, without its fields
+
+- **With `"fields": false`, the page reads the header of the item, not the item**: `GET /resources/{resource}/{id}/header`. An item whose page is its statistics can be costly to read whole (relations, long text, values computed from other stores), and the page draws none of it.
+- **The header is the item with only what the header of its page needs**: `id`, `version`, `abilities`, its type (`type`, with `types`), the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name (`{slug}`), so that its title, its actions and their links are those of the whole item. `getItemHeaderKeys()` of `@panneau/protocol/runtime` lists them. It is a valid `Item`, so the client reads it as one: its title, the recent items, the palette and the actions take it as they are.
+- **Found and authorized as the item**: the same `404` and `403` as `GET /resources/{resource}/{id}`, and a `404` for any id to a user who can't view the resource.
+- **Under the item's key** in the client: invalidating the item refreshes it, as it refreshes the widgets.
+- **Optional for clients**: a data adapter without `getItemHeader()` reads the whole item. A backend that declares `"fields": false` answers the route; the conformance kit checks it (`item.header`).
+- **Why not the resolution of 0120** (`{ "title" }`): the header needs more than the title, its abilities and the values of its actions' links, and a second shape would need its own code in every place that reads an item. **Why not a sparse read of the item route** (`?fields=…`): the client caches the item by its key and uses it in its form; a partial item under that key would be read as the whole one.
 
 ### Every link to the item goes there
 
 - `getItemPath()` of the app: the rows of its list, the global search, the recent items, the `list` widgets, the item just created and the links of `relation` fields go to the show route.
+- **An item the user can't view** (`abilities.view: false`) opens in its form when they can update it, and otherwise still goes to its page, with the period of the list only, which is the forbidden page for them: such a resource has no panel to open.
 - **The period of the list follows.** A link from the list keeps its `period` (not its filters, sort or paging), as with 0120, and the page opens on it when it offers it, else on its default. The way back to the list keeps the period of the page when the summary of the list offers it ([0084](0084-overviews.md)), so the list and its item stay on the same days.
 - **The built-in `show` action goes there too**, from the form of the item. Rows don't show it: their title already goes there. So the row has no "View", and the main action of rows is none ([0060](0060-row-actions-colored-icons.md)).
 - **The panel is not used** by such a resource: no link opens it. The edit route still opens the form.
-- An item with `abilities.view: false` opens as with `edit` (its form, when it can be updated), as with 0120: its page would be forbidden.
 
 ### The widget data of an item
 
@@ -105,9 +116,9 @@ With 0120, one item has two places: the page (its title, the search, the recent 
 
 ## Consequences
 
-- **Protocol:** `"show"` is a value of `open`, and `Resource` has an optional `show` (`ResourceShow`: `widgets`, `period`, `fields`). The API has `GET /resources/{resource}/{id}/widgets/{widget}`. `lintDefinition()` checks the widgets and the period of `show` as those of a dashboard page. The mock backend answers the widget route for the items of its example resource with a show page, and the conformance kit checks that the route is a `404` for an item that doesn't exist and a widget that isn't declared. The JSON Schema and the OpenAPI document follow.
+- **Protocol:** `"show"` is a value of `open`, and `Resource` has an optional `show` (`ResourceShow`: `widgets`, `period`, `fields`). The API has `GET /resources/{resource}/{id}/widgets/{widget}` and `GET /resources/{resource}/{id}/header` (`getItemHeaderKeys()`). `lintDefinition()` checks the widgets and the period of `show` as those of a dashboard page. The mock backend answers the widget route for the items of its example resource with a show page, and its header. The conformance kit checks that the widget route is a `404` for an item that doesn't exist and a widget that isn't declared, and warns when no widget of up to five items answers anything but a `404` (a backend without the route); it checks that the header has the keys the page needs (`item.header`). Its checks have `warnings`, which don't fail them. The JSON Schema and the OpenAPI document follow.
 - **`@panneau/core`:** `getOpenMode()` returns `show`; `resolveList()` leaves `show` out of the actions of rows for such a resource.
-- **`@panneau/data`:** `getItemWidgetData()` on the adapter (optional; the REST adapter has it) and `useItemWidgetData()`, keyed under the item.
-- **`@panneau/app`:** the show page, `getItemPath()` and the parents of the show route know `show`.
-- **`laravel-panneau`** ([folkloreinc/laravel-panneau#406](https://github.com/folkloreinc/laravel-panneau/issues/406)): `Resource::show()`, `'show'` in the values of `open()`, the widget route under an item with its answers, and a way to find the item for it that is lighter than the full record.
+- **`@panneau/data`:** `getItemWidgetData()` and `getItemHeader()` on the adapter (optional; the REST adapter has them), `useItemWidgetData()` and `useItemHeader()`, keyed under the item.
+- **`@panneau/app`:** the show page, `getItemPath()`, the parents of the show route, the redirect of the form and the focus of a new route know `show`.
+- **`laravel-panneau`** ([folkloreinc/laravel-panneau#406](https://github.com/folkloreinc/laravel-panneau/issues/406)): `Resource::show()`, `'show'` in the values of `open()`, the widget route under an item with its answers, the header route, and a way to find the item for them that is lighter than the full record.
 - **Projects that use 0120 for an item's page** move its widgets and period to the `show` of the resource, set `"open": "show"`, and drop the page, its param and its resolver. Links to `{basePath}/pages/{page}/{id}` stop working with the page: redirect them, or keep the page until no link to it is left.

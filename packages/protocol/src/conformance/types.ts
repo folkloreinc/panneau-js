@@ -36,6 +36,11 @@ export interface ConformanceCheck {
     status: ConformanceStatus;
     /** What went wrong, or why the check was skipped. */
     issues: string[];
+    /**
+     * What looks wrong without failing the check, such as a route that answers `404` to every
+     * request. Empty without any.
+     */
+    warnings: string[];
 }
 
 export interface ConformanceReport {

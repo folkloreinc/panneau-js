@@ -152,6 +152,13 @@ export interface DataAdapter {
     list(resource: string, query?: ListQuery, options?: RequestOptions): Promise<ListResponse>;
     /** One item. */
     get(resource: string, id: string, options?: RequestOptions): Promise<Item>;
+    /**
+     * The header of an item (`GET /resources/{resource}/{id}/header`, decision 0123): the item with
+     * only what the header of its page needs (`getItemHeaderKeys()` of `@panneau/protocol/runtime`),
+     * for the page of an item without its fields. A `404` or a `403` fails as `get()` does.
+     * Optional: without it, the page reads the whole item.
+     */
+    getItemHeader?(resource: string, id: string, options?: RequestOptions): Promise<Item>;
     /** Creates an item. Rejects with a `ValidationError` when values are invalid. */
     create(resource: string, values: Values, options?: RequestOptions): Promise<Item>;
     /**
@@ -334,8 +341,8 @@ export interface DataAdapter {
      * Data of a widget of the page of an item (`GET /resources/{resource}/{id}/widgets/{widget}`,
      * decision 0123), in the shape its type defines. A `404` or a `403` fails with a
      * `NotFoundError` or a `ForbiddenError` (the widget is refused for that item), a source that
-     * fails with an `ApiError` of status `503`. Optional: without it, the page of an item draws
-     * no widgets with data of their own.
+     * fails with an `ApiError` of status `503`. Optional: without it, the page of an item leaves
+     * out its widgets with data of their own.
      */
     getItemWidgetData?(
         resource: string,

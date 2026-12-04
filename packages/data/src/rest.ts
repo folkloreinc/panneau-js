@@ -249,6 +249,12 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
         get(resource, id, { signal } = {}) {
             return data<Item>({ path: `/resources/${encode(resource)}/${encode(id)}`, signal });
         },
+        getItemHeader(resource, id, { signal } = {}) {
+            return data<Item>({
+                path: `/resources/${encode(resource)}/${encode(id)}/header`,
+                signal,
+            });
+        },
         create(resource, values, { signal } = {}) {
             return data<Item>({
                 method: 'POST',

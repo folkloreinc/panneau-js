@@ -169,6 +169,7 @@ describe('@panneau/protocol/runtime', () => {
             'getFieldParts',
             'getFilterRange',
             'getImageUrl',
+            'getItemHeaderKeys',
             'getItemImageField',
             'getItemType',
             'getLanguage',

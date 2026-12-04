@@ -78,6 +78,7 @@ export function formatReport(report: ConformanceReport): string {
             [
                 `${symbols[check.status]} ${check.title}`,
                 ...check.issues.map((issue) => `    ${issue}`),
+                ...check.warnings.map((warning) => `    ⚠ ${warning}`),
             ].join('\n'),
         )
         .join('\n');

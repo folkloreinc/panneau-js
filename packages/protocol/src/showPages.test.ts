@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createDefinition } from './__fixtures__/definition';
-import { readItemWidgetDataQuery, toWidgetDataParams } from './dashboards';
+import { getItemHeaderKeys, readItemWidgetDataQuery, toWidgetDataParams } from './dashboards';
 import { createMockBackend } from './mock';
 import type { DefinitionInput, ResourceInput } from './schemas';
 import { ResourceSchema } from './schemas';
@@ -127,5 +127,30 @@ describe('the page of an item (decision 0123)', () => {
             expect((await get('1/widgets/replies', definition)).status).toBe(404);
             expect((await get('2/widgets/replies', definition)).status).toBe(404);
         });
+
+        it('answers the header of an item: what its page needs without its fields, as the item is found', async () => {
+            const definition = {
+                ...withShow({ fields: false }),
+            };
+            const reply = await get('1/header', definition);
+            expect(reply.status).toBe(200);
+            const { data } = (await reply.json()) as { data: Record<string, unknown> };
+            expect(Object.keys(data).sort()).toEqual(['abilities', 'id', 'subject', 'version']);
+            expect(data).toMatchObject({ id: '1', subject: 'Hello' });
+            expect((await get('9/header', definition)).status).toBe(404);
+            expect((await get('2/header', definition)).status).toBe(403);
+        });
+    });
+
+    it('names the keys of the header of an item: its title, and what its link actions read', () => {
+        expect(
+            getItemHeaderKeys({
+                itemTitle: 'title',
+                actions: [
+                    { id: 'site', scope: ['item'], kind: 'link', url: '/{section}/{slug}' },
+                    { id: 'edit', scope: ['item'] },
+                ],
+            }),
+        ).toEqual(['id', 'version', 'abilities', 'type', 'title', 'section', 'slug']);
     });
 });

@@ -1,6 +1,7 @@
 import { can } from '@panneau/core';
 import { ApiError, ForbiddenError, NotFoundError } from '@panneau/data';
 import {
+    useDataAdapter,
     useItemWidgetData,
     useResourceAggregate,
     useResourceList,
@@ -382,10 +383,19 @@ function useContent({
             (key) => (key[4] as { period?: unknown } | undefined)?.period,
         ),
     });
-    // A widget of the page of an item asks for its data under the item (decision 0123)
+    // A widget of the page of an item asks for its data under the item (decision 0123), unless
+    // the adapter can't: then it is left out
+    const adapter = useDataAdapter();
+    const ownItemData = item !== undefined && !readsResources(widget);
+    const withoutItemData = ownItemData && adapter.getItemWidgetData === undefined;
     const itemData = useItemWidgetData(item?.resource ?? '', item?.id ?? '', widget.id, {
         period: ownPeriod,
-        enabled: enabled && item !== undefined && !readsResources(widget),
+        enabled: enabled && ownItemData && !withoutItemData,
+        // A source that fails (a `503`) is unavailable for now: the page says so at once, rather
+        // than after retries that would ask it again. Client errors don't change on retry.
+        retry: (failures, error) =>
+            !(error instanceof ApiError && (error.status < 500 || error.status === 503)) &&
+            failures < 3,
         placeholderData: keepWithinPeriod(
             ownPeriod,
             (key) => (key[7] as { period?: unknown } | undefined)?.period,
@@ -394,6 +404,9 @@ function useContent({
     const data = item !== undefined ? itemData : dashboardData;
     if (combinedContent !== null) {
         return combinedContent;
+    }
+    if (withoutItemData) {
+        return { status: 'hidden' };
     }
     const query = read === null ? data : aggregate !== null ? totals : list;
     if (read !== null && !canList) {

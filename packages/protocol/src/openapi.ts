@@ -410,6 +410,18 @@ export function createOpenApiDocument(): JsonObject {
                     responses: { 204: ok('Deleted.'), ...problems(401, 403, 404, 409) },
                 },
             },
+            '/resources/{resource}/{id}/header': {
+                parameters: [resource, id],
+                get: {
+                    operationId: 'getItemHeader',
+                    description:
+                        'The header of an item (decision 0123): the light read of the page of an item for a resource with `"open": "show"` and `"show": { "fields": false }`, for an item that is costly to read whole. The item with only `id`, `version`, `abilities`, its type, the field of `itemTitle`, and the fields that the `url` of the resource\'s `link` actions name (`getItemHeaderKeys()`). Found and authorized as for `GET /resources/{resource}/{id}`, with the same `404` and `403`.',
+                    responses: {
+                        200: ok('The header of the item.', ref('ItemResponse')),
+                        ...problems(401, 403, 404),
+                    },
+                },
+            },
             '/resources/{resource}/{id}/widgets/{widget}': {
                 parameters: [
                     resource,

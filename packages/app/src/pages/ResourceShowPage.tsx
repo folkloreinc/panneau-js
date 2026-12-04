@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { type ResolvedResource, usePanneau } from '@panneau/core';
 import { getItemActions, getVisibleFields } from '@panneau/core/internal';
 import { NotFoundError } from '@panneau/data';
-import { queryKeys, useResourceItem } from '@panneau/data/query';
+import { queryKeys, useItemHeader, useResourceItem } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl/internal';
 import { ItemDetails } from '@panneau/lists';
 import type { Definition, RouteReference } from '@panneau/protocol';
@@ -80,7 +80,12 @@ export function ResourceShowPage({
     const locale = definition.locale;
     const show = resource.show ?? {};
     const widgets = show.widgets ?? [];
-    const itemQuery = useResourceItem(resource.id, id);
+    // Without its fields, the page reads the header of the item alone: what its title and its
+    // actions need, for an item that is costly to read whole
+    const light = show.fields === false;
+    const headerQuery = useItemHeader(resource.id, id, { enabled: light });
+    const wholeQuery = useResourceItem(resource.id, light ? null : id);
+    const itemQuery = light ? headerQuery : wholeQuery;
     const item = itemQuery.data;
     const title = getItemTitle(item, resource.itemTitle, locale) ?? item?.id ?? id;
     const plural = capitalize(resource.label.plural, locale);
@@ -208,6 +213,8 @@ export function ResourceShowPage({
                         onPress={() =>
                             void client.refetchQueries({
                                 queryKey: [...queryKeys.item(resource.id, id), 'widgets'],
+                                // Those of the period shown, not those of others in the cache
+                                type: 'active',
                             })
                         }
                     >

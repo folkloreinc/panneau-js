@@ -113,6 +113,7 @@ export {
     getDashboardPages,
     getDashboardPeriod,
     getDashboardWidgets,
+    getItemHeaderKeys,
     getOpenPage,
     getSummaryPeriodFilter,
     getSummaryResources,

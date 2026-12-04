@@ -75,6 +75,9 @@ export function invalidateActionResult(client: QueryClient, resource: string, re
 export function isRunFinished(run: ActionRun): boolean;
 
 // @public
+export function itemHeaderQueryOptions(adapter: DataAdapter, resource: string, id: string): DataQueryOptions<Item, readonly unknown[]>;
+
+// @public
 export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, id: string, values?: Values): DataQueryOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>;
 
 // @public
@@ -96,6 +99,7 @@ export const queryKeys: {
     aggregate: (resource: string, request?: AggregateRequest) => readonly ["panneau", "resources", string, "aggregate", AggregateRequest];
     items: (resource: string) => readonly ["panneau", "resources", string, "item"];
     item: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string];
+    itemHeader: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string, "header"];
     itemWidget: (resource: string, id: string, widget: string, input?: {
         period?: WidgetPeriod | undefined;
     }) => readonly ["panneau", "resources", string, "item", string, "widgets", string, {
@@ -198,6 +202,9 @@ export function useDeleteItem(resource: string): UseMutationResult<void, Error, 
 
 // @public
 export function useDuplicateItem(resource: string): UseMutationResult<Item, Error, string>;
+
+// @public
+export function useItemHeader(resource: string, id: string, options?: Omit<QueryHookOptions<Item, readonly unknown[]>, 'queryKey'>): UseQueryResult<Item>;
 
 // @public
 export function useItemPreview(resource: string, id: string, values?: Values, options?: QueryHookOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>): UseQueryResult<PreviewResponse>;

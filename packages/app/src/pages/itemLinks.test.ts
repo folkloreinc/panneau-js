@@ -107,5 +107,14 @@ describe('getItemPath (decisions 0082 and 0120)', () => {
                 '/panneau',
             ),
         ).toBe('/panneau/resources/contents/7/edit');
+        // Nor update: its page, which is forbidden for them, with the period of the list only
+        expect(
+            getItemPath(
+                resource('show'),
+                { id: '7', abilities: { view: false, update: false } },
+                '/panneau',
+                search,
+            ),
+        ).toBe('/panneau/resources/contents/7?period=30d');
     });
 });

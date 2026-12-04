@@ -13,6 +13,7 @@ export interface ConformanceCheck {
     status: ConformanceStatus;
     // (undocumented)
     title: string;
+    warnings: string[];
 }
 
 // @public (undocumented)

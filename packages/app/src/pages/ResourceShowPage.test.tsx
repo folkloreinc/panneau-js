@@ -3,12 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createRestAdapter } from '@panneau/data';
+import { type DataAdapter, createRestAdapter } from '@panneau/data';
 import { type DefinitionInput, type ResourceInput, validateBootConfig } from '@panneau/protocol';
 import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 
 import { Panneau } from '../Panneau';
 import { createBootConfig, createDefinition } from '../__fixtures__/definition';
+import { navigate } from '../location';
 
 /** A resource whose items are read rather than edited, which opens them in their page. */
 /** `null`: without `show`, which is the page of the item's fields. */
@@ -84,7 +85,15 @@ function renderApp(
     {
         widgets = WIDGETS,
         requests = [],
-    }: { widgets?: Record<string, MockWidget>; requests?: string[] } = {},
+        defaultRetry = false,
+        adapter: wrap = (adapter) => adapter,
+    }: {
+        widgets?: Record<string, MockWidget>;
+        requests?: string[];
+        /** The query client of the app, which retries server errors, rather than none. */
+        defaultRetry?: boolean;
+        adapter?: (adapter: DataAdapter) => DataAdapter;
+    } = {},
 ) {
     const definition: DefinitionInput = createDefinition({
         resources: [...createDefinition().resources, resource],
@@ -98,14 +107,18 @@ function renderApp(
     render(
         <Panneau
             config={result.data}
-            adapter={createRestAdapter({
-                baseUrl: '/panneau/api',
-                fetch: (input, init) => {
-                    requests.push(decodeURIComponent(String(input)));
-                    return backend.fetch(input, init);
-                },
+            adapter={wrap(
+                createRestAdapter({
+                    baseUrl: '/panneau/api',
+                    fetch: (input, init) => {
+                        requests.push(decodeURIComponent(String(input)));
+                        return backend.fetch(input, init);
+                    },
+                }),
+            )}
+            {...(!defaultRetry && {
+                queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }),
             })}
-            queryClient={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
             iconLoader={null}
             onUnauthorized={vi.fn()}
         />,
@@ -271,5 +284,135 @@ describe('the page of an item (decision 0123)', () => {
         expect(
             await screen.findByRole('heading', { level: 1, name: 'Spring photo' }),
         ).toBeVisible();
+    });
+
+    it('reads the header of the item alone without its fields', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        const requests: string[] = [];
+        renderApp(contents({ ...SHOW, fields: false }), { requests });
+        expect(
+            await screen.findByRole('heading', { level: 1, name: 'Spring photo' }),
+        ).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Edit' })).toBeVisible();
+        expect(requests).toContain('/panneau/api/resources/contents/1/header');
+        expect(requests).not.toContain('/panneau/api/resources/contents/1');
+    });
+
+    it('says at once that the numbers are unavailable, without retrying a source that fails', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        const requests: string[] = [];
+        const unavailable = () =>
+            new Response(JSON.stringify({ title: 'Unavailable', status: 503 }), {
+                status: 503,
+                headers: { 'Content-Type': 'application/problem+json' },
+            });
+        renderApp(contents(), {
+            widgets: { views: unavailable, sources: { value: 3 } },
+            requests,
+            defaultRetry: true,
+        });
+        // Well before the retries of the app (1 s, then 2 s, then 4 s)
+        expect(
+            await screen.findByText('The numbers are unavailable for now.', {}, { timeout: 500 }),
+        ).toBeVisible();
+        const views = () => requests.filter((url) => url.includes('/widgets/views'));
+        expect(views()).toHaveLength(1);
+        // "Try again" asks for the widgets of the period shown, once
+        await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(views()).toHaveLength(2));
+        expect(views().every((url) => url.includes('period[option]=30d'))).toBe(true);
+    });
+
+    it('leaves out widgets with data of their own when the adapter can’t get them', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        renderApp(contents(), {
+            adapter: ({ getItemWidgetData: _unused, ...adapter }) => adapter as DataAdapter,
+        });
+        expect(await screen.findByText('Grace Hopper')).toBeVisible();
+        expect(widget('views')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+        expect(screen.queryByText('The numbers are unavailable for now.')).toBeNull();
+    });
+
+    it('hides a widget refused with a 403 for the item', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        renderApp(contents(), {
+            widgets: {
+                ...WIDGETS,
+                sources: () =>
+                    new Response(JSON.stringify({ title: 'Forbidden', status: 403 }), {
+                        status: 403,
+                        headers: { 'Content-Type': 'application/problem+json' },
+                    }),
+            },
+        });
+        await waitFor(() => expect(widget('views')).toHaveTextContent('120'));
+        await waitFor(() => expect(widget('sources')).toBeNull());
+    });
+
+    it('has no way back to the list without `viewAny`, and opens for the item’s own `view`', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        renderApp(contents(SHOW, { abilities: { viewAny: false } }));
+        expect(
+            await screen.findByRole('heading', { level: 1, name: 'Spring photo' }),
+        ).toBeVisible();
+        expect(main().queryByRole('link', { name: 'Contents' })).toBeNull();
+    });
+
+    it('sends the form of an item the user can’t update to its page, even without `viewAny`', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/3/edit');
+        renderApp(contents(SHOW, { abilities: { viewAny: false } }));
+        expect(await screen.findByRole('heading', { level: 1, name: 'Read only' })).toBeVisible();
+        expect(window.location.pathname).toBe('/panneau/resources/contents/3');
+    });
+
+    describe('as a page of its own, not the list', () => {
+        function trackScroll() {
+            const element = screen.getByRole('main');
+            // jsdom doesn't scroll: the element keeps what it is given
+            const scroll = { top: 0 };
+            Object.defineProperty(element, 'scrollTop', {
+                configurable: true,
+                get: () => scroll.top,
+                set: (value: number) => {
+                    scroll.top = value;
+                },
+            });
+            return scroll;
+        }
+
+        it('moves the focus to its title and starts at the top, and the list gets its scroll back', async () => {
+            window.history.replaceState(null, '', '/panneau/resources/contents?period=7d');
+            renderApp();
+            const scroll = trackScroll();
+            const title = await screen.findByRole('link', { name: 'Spring photo' });
+            scroll.top = 480;
+            await userEvent.click(title);
+            await waitFor(() =>
+                expect(screen.getByRole('heading', { level: 1, name: 'Spring photo' })).toHaveFocus(),
+            );
+            expect(scroll.top).toBe(0);
+            window.history.back();
+            await waitFor(() =>
+                expect(window.location.pathname).toBe('/panneau/resources/contents'),
+            );
+            await waitFor(() => expect(scroll.top).toBe(480));
+            await waitFor(() =>
+                expect(screen.getByRole('heading', { level: 1, name: 'Contents' })).toHaveFocus(),
+            );
+        });
+
+        it('moves the focus to the title of the next item, at the top', async () => {
+            window.history.replaceState(null, '', '/panneau/resources/contents/1');
+            renderApp();
+            const scroll = trackScroll();
+            await screen.findByRole('heading', { level: 1, name: 'Spring photo' });
+            scroll.top = 300;
+            navigate('/panneau/resources/contents/3');
+            await waitFor(() =>
+                expect(screen.getByRole('heading', { level: 1, name: 'Read only' })).toHaveFocus(),
+            );
+            expect(scroll.top).toBe(0);
+        });
     });
 });

@@ -31,6 +31,7 @@ import type { PendingEdit } from './optimistic';
 import {
     dashboardPageQueryOptions,
     definitionQueryOptions,
+    itemHeaderQueryOptions,
     itemPreviewQueryOptions,
     itemWidgetDataQueryOptions,
     resourceAggregateQueryOptions,
@@ -79,6 +80,21 @@ export function useResourceItem(
     const adapter = useDataAdapter();
     const query = resourceItemQueryOptions(adapter, resource, id ?? '');
     return useQuery({ ...query, queryFn: id == null ? skipToken : query.queryFn, ...options });
+}
+
+/**
+ * The header of an item (`GET /resources/{resource}/{id}/header`, decision 0123): what the header
+ * of its page needs, or the whole item when the adapter has no `getItemHeader()`. A `404` fails
+ * with a `NotFoundError`, a `403` with a `ForbiddenError`. Pass `enabled: false` to read the whole
+ * item instead.
+ */
+export function useItemHeader(
+    resource: string,
+    id: string,
+    options: Omit<QueryHookOptions<Item, readonly unknown[]>, 'queryKey'> = {},
+): UseQueryResult<Item> {
+    const adapter = useDataAdapter();
+    return useQuery({ ...itemHeaderQueryOptions(adapter, resource, id), ...options });
 }
 
 /**

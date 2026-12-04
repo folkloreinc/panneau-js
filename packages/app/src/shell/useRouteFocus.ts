@@ -1,5 +1,8 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { getOpenMode } from '@panneau/core/internal';
+import type { Definition } from '@panneau/protocol';
+
 import {
     type ScrollPosition,
     getRestoredScroll,
@@ -8,13 +11,20 @@ import {
 } from '../location';
 import { type AppRoute, routePath } from '../routes';
 
-/** Whether two routes are the same list, with or without the panel of an item. */
-function isSameList(a: AppRoute, b: AppRoute): boolean {
-    return (
-        (a.name === 'resource.index' || a.name === 'resource.show') &&
-        (b.name === 'resource.index' || b.name === 'resource.show') &&
-        a.resource === b.resource
-    );
+/**
+ * Whether two routes are the same list, with or without the panel of an item. The show route of a
+ * resource with `"open": "show"` is the page of its item (decision 0123), another page.
+ */
+function isSameList(a: AppRoute, b: AppRoute, definition: Pick<Definition, 'resources'>): boolean {
+    if (
+        (a.name !== 'resource.index' && a.name !== 'resource.show') ||
+        (b.name !== 'resource.index' && b.name !== 'resource.show') ||
+        a.resource !== b.resource
+    ) {
+        return false;
+    }
+    const resource = definition.resources.find((candidate) => candidate.id === a.resource);
+    return resource === undefined || getOpenMode(resource) !== 'show';
 }
 
 /** How many frames a page has to grow tall enough for the scroll it is restored to. */
@@ -55,8 +65,9 @@ function focusPage(
     previous: AppRoute,
     route: AppRoute,
     basePath: string,
+    definition: Pick<Definition, 'resources'>,
 ): (() => void) | undefined {
-    if (isSameList(previous, route)) {
+    if (isSameList(previous, route, definition)) {
         if (previous.name === 'resource.show' && route.name === 'resource.index') {
             const href = routePath(previous, basePath);
             const link = [...main.querySelectorAll<HTMLAnchorElement>('a[href]')].find(
@@ -93,6 +104,7 @@ export function useRouteFocus(
     main: RefObject<HTMLElement | null>,
     route: AppRoute,
     basePath: string,
+    definition: Pick<Definition, 'resources'>,
 ): void {
     const previousRoute = useRef<AppRoute | null>(null);
     const previousEntry = useRef<number | null>(null);
@@ -129,11 +141,11 @@ export function useRouteFocus(
         // After the page renders, and after a dialog that navigated gave focus back
         let stop: (() => void) | undefined;
         const frame = window.requestAnimationFrame(() => {
-            stop = focusPage(element, previous, next, basePath);
+            stop = focusPage(element, previous, next, basePath, definition);
         });
         return () => {
             window.cancelAnimationFrame(frame);
             stop?.();
         };
-    }, [main, routeKey, basePath, entry]);
+    }, [main, routeKey, basePath, entry, definition]);
 }

@@ -75,7 +75,7 @@ export function AppLayout({
     const toggle = () => setSidebar(collapsed ? 'expanded' : 'collapsed');
 
     const main = useRef<HTMLElement>(null);
-    useRouteFocus(main, route, basePath);
+    useRouteFocus(main, route, basePath, definition);
 
     // Not while typing: ⌘\ is a key of some editors
     useShortcut({

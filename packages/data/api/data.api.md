@@ -108,6 +108,7 @@ export interface DataAdapter {
         params?: Readonly<Record<string, string>>;
     }): Promise<DashboardPageResponse>;
     getDefinition(options?: RequestOptions): Promise<Definition>;
+    getItemHeader?(resource: string, id: string, options?: RequestOptions): Promise<Item>;
     getItemWidgetData?(resource: string, id: string, widget: string, options?: ItemWidgetDataOptions): Promise<unknown>;
     getResourceAggregate?(resource: string, request: AggregateRequest, options?: RequestOptions): Promise<unknown>;
     getSession(options?: RequestOptions): Promise<Session>;
