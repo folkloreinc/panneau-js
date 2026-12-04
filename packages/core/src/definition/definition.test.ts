@@ -614,6 +614,20 @@ describe('getResourceActions', () => {
         expect(getOpenMode(panel)).toBe('panel');
         expect(ids(resolveList(panel).actions.row)).toEqual(['show', 'edit']);
     });
+
+    it('opens items in their page with `show`, whose rows have no "View" (decision 0123)', () => {
+        const resource = { ...getResource('authors'), open: 'show' };
+        expect(getOpenMode(resource)).toBe('show');
+        // `show` stays an action of the item, for its form, but not of its rows
+        expect(ids(getResourceActions(resource))).toEqual(['show', 'edit', 'duplicate', 'delete']);
+        expect(ids(resolveList(resource).actions.row)).toEqual(['edit']);
+        expect(ids(resolveList(resource).actions.form)).toEqual([
+            'show',
+            'edit',
+            'duplicate',
+            'delete',
+        ]);
+    });
 });
 
 describe('resolveResource', () => {

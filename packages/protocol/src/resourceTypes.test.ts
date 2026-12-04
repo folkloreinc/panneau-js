@@ -78,7 +78,7 @@ describe('resource types (decision 0077)', () => {
     it('lets the layout name the fields of the types, and lints their references', () => {
         expect(lintDefinition(withPages(createPages()))).toEqual([
             {
-                path: 'resources.3.types.1.fields.1.resource',
+                path: 'resources.4.types.1.fields.1.resource',
                 message: 'No resource `venues`.',
             },
         ]);
@@ -106,20 +106,20 @@ describe('resource types (decision 0077)', () => {
         });
         expect(lintDefinition(withPages(pages))).toEqual([
             {
-                path: 'resources.3.types.0.fields',
+                path: 'resources.4.types.0.fields',
                 message: 'Field names must be unique.',
             },
             {
-                path: 'resources.3.types.0.fields.0.name',
+                path: 'resources.4.types.0.fields.0.name',
                 message: 'The resource already has a field named `title`.',
             },
-            { path: 'resources.3.types.1.id', message: 'Duplicate type id `event`.' },
+            { path: 'resources.4.types.1.id', message: 'Duplicate type id `event`.' },
             {
-                path: 'resources.3.fields.1',
+                path: 'resources.4.fields.1',
                 message:
                     '`type` holds the type of the item, set when it is created: its field must be `notInForm`.',
             },
-            { path: 'resources.3.form.layout.0.name', message: 'No field named `body`.' },
+            { path: 'resources.4.form.layout.0.name', message: 'No field named `body`.' },
         ]);
     });
 
@@ -131,7 +131,7 @@ describe('resource types (decision 0077)', () => {
         });
         expect(lintDefinition(withPages(pages))).toEqual([
             {
-                path: 'resources.3.types.0.fields.0.name',
+                path: 'resources.4.types.0.fields.0.name',
                 message: '`type` holds the type of the item.',
             },
         ]);

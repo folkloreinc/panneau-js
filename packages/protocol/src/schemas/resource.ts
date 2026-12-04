@@ -86,6 +86,26 @@ export const ResourceSummarySchema = z
             'Widgets above the list of a resource, which follow its filters and its search (decision 0084).',
     });
 
+export const ResourceShowSchema = z
+    .looseObject({
+        widgets: z.array(WidgetSchema).optional().meta({
+            description:
+                'The widgets of the page of an item, for the user, in order, in the grid of a dashboard (decision 0123). The same for every item: one that does not apply to an item is hidden for it (`hideEmpty`, or refused with a `404`). Widgets with data of their own are fed by `GET /resources/{resource}/{id}/widgets/{widget}`, with the period of the page; widgets on a resource (`settings.resource`) read it as on any page, not filtered by the item.',
+        }),
+        period: OverviewPeriodSchema.optional().meta({
+            description:
+                'The period of the page of an item, chosen in its header and kept in the URL (`?period=30d`), as on a dashboard page (decision 0084). Without it, no period.',
+        }),
+        fields: z.boolean().optional().meta({
+            description:
+                "`false` leaves the item's fields out of its page. Without it, the page shows them under its widgets, as the panel of the item does.",
+        }),
+    })
+    .meta({
+        description:
+            'What the page of an item draws, at the show route, for a resource with `"open": "show"` (decision 0123): its widgets, its period and its fields. Every property is optional: without widgets, it is the read-only page of the item\'s fields. Clients read it only with `"open": "show"`.',
+    });
+
 export const ResourceSchema = z
     .looseObject({
         id: z.string().min(1),
@@ -120,11 +140,11 @@ export const ResourceSchema = z
                 "The field that holds the state of an item (Draft, Archived), usually a `select` whose options have tones: its label, in its option's tone, shows as a badge next to the item's title in relation pickers and cards (decision 0103).",
         }),
         open: z
-            .union([z.enum(['panel', 'edit']), z.string().min(1)])
+            .union([z.enum(['panel', 'edit', 'show']), z.string().min(1)])
             .optional()
             .meta({
                 description:
-                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. `page:{page}` (decision 0120): a page of `pages` with one param, which gets the id of the item, with the period of the list; without that page for the user, or with `abilities.view: false`, clients open the item as with `edit`; a backend that knows the user has no such page sends `edit` or `panel` instead. Clients treat a value they don't know as `edit`, so an older client opens the form.",
+                    "Where an item's title goes, in its list and wherever the app links to the item (decision 0082). `edit`, the default: its edit form, and the show route redirects there. An item the user can't update still opens in the panel. `panel`: the show route, with the item's details in a panel next to the list, for items read more than edited, or shown with their preview. `page:{page}` (decision 0120): a page of `pages` with one param, which gets the id of the item, with the period of the list; without that page for the user, or with `abilities.view: false`, clients open the item as with `edit`; a backend that knows the user has no such page sends `edit` or `panel` instead. `show` (decision 0123): the show route is the page of the item, full width, with the widgets, the period and the fields of `show`, and every link to the item goes there; the panel is not used. Clients treat a value they don't know as `edit`, so an older client opens the form.",
             }),
         itemActions: z.array(z.string().min(1)).optional().meta({
             description:
@@ -148,6 +168,7 @@ export const ResourceSchema = z
             description:
                 "The types of the resource's items, each with fields of its own (decision 0077). Each item has a `type`, set when it is created, among their ids.",
         }),
+        show: ResourceShowSchema.optional(),
         summary: ResourceSummarySchema.optional().meta({
             description:
                 'Widgets above the list, which follow its filters and its search (decision 0084).',
@@ -160,6 +181,7 @@ export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
 export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 export type SummaryPeriod = z.infer<typeof SummaryPeriodSchema>;
 export type ResourceSummary = z.infer<typeof ResourceSummarySchema>;
+export type ResourceShow = z.infer<typeof ResourceShowSchema>;
 export type Resource = z.infer<typeof ResourceSchema>;
 /** A resource as a backend writes it, before defaults are applied. */
 export type ResourceInput = z.input<typeof ResourceSchema>;

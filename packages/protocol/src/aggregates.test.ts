@@ -336,12 +336,12 @@ describe('the aggregates of a list in the definition', () => {
                 }),
             ),
         ).toEqual([
-            'resources.3.list.aggregates.sum.0: No field named `nope`.',
-            "resources.3.list.aggregates.sum.1: `title` can't be summed: only `number`, `range`, `duration` and `money` fields can.",
-            "resources.3.list.aggregates.sum.2: `price` can't be summed: amounts add up only in one `currency`.",
-            "resources.3.list.aggregates.sum.3: The user can't view `secret`: it can't be aggregated.",
-            'resources.3.list.aggregates.dates.0: `tokens` must be a `date` or a `datetime` to be grouped by period.',
-            "resources.3.list.aggregates.groupBy.0: The items can't be grouped by a `richtext` field.",
+            'resources.4.list.aggregates.sum.0: No field named `nope`.',
+            "resources.4.list.aggregates.sum.1: `title` can't be summed: only `number`, `range`, `duration` and `money` fields can.",
+            "resources.4.list.aggregates.sum.2: `price` can't be summed: amounts add up only in one `currency`.",
+            "resources.4.list.aggregates.sum.3: The user can't view `secret`: it can't be aggregated.",
+            'resources.4.list.aggregates.dates.0: `tokens` must be a `date` or a `datetime` to be grouped by period.',
+            "resources.4.list.aggregates.groupBy.0: The items can't be grouped by a `richtext` field.",
         ]);
     });
 

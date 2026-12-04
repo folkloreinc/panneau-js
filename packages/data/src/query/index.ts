@@ -27,6 +27,8 @@ export {
     useSearch,
     useUpdateItem,
     useWidgetData,
+    useItemHeader,
+    useItemWidgetData,
     useDashboardPage,
 } from './hooks';
 export { type SearchKeyOptions, type WidgetKeyOptions, queryKeys } from './keys';
@@ -34,7 +36,9 @@ export {
     type DataQueryOptions,
     dashboardPageQueryOptions,
     definitionQueryOptions,
+    itemHeaderQueryOptions,
     itemPreviewQueryOptions,
+    itemWidgetDataQueryOptions,
     resourceAggregateQueryOptions,
     resourceItemQueryOptions,
     resourceListQueryOptions,

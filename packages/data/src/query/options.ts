@@ -15,6 +15,7 @@ import type {
     ListResponse,
     PreviewResponse,
     SearchResponse,
+    WidgetPeriod,
 } from '@panneau/protocol';
 
 import type { DataAdapter, Values } from '../adapter';
@@ -80,6 +81,30 @@ export function resourceItemQueryOptions(
     return queryOptions({
         queryKey: queryKeys.item(resource, id),
         queryFn: ({ signal }) => adapter.get(resource, id, { signal }),
+        staleTime: ITEMS_STALE_TIME,
+    });
+}
+
+/**
+ * Query options of the header of an item (decision 0123): what the header of its page needs, for
+ * the page of an item without its fields. Without `getItemHeader()` in the adapter, the whole item,
+ * under its own key. Fresh for 30 seconds.
+ */
+export function itemHeaderQueryOptions(
+    adapter: DataAdapter,
+    resource: string,
+    id: string,
+): DataQueryOptions<Item, readonly unknown[]> {
+    const getItemHeader = adapter.getItemHeader?.bind(adapter);
+    return queryOptions<Item, Error, Item, readonly unknown[]>({
+        queryKey:
+            getItemHeader !== undefined
+                ? queryKeys.itemHeader(resource, id)
+                : queryKeys.item(resource, id),
+        queryFn: ({ signal }) =>
+            getItemHeader !== undefined
+                ? getItemHeader(resource, id, { signal })
+                : adapter.get(resource, id, { signal }),
         staleTime: ITEMS_STALE_TIME,
     });
 }
@@ -154,6 +179,33 @@ export function widgetDataQueryOptions(
         queryKey: queryKeys.widget(widget, request),
         queryFn: ({ signal }) => adapter.getWidgetData(widget, { signal, ...request }),
         // The dashboard is a glance: a minute old is fresh enough when the user comes back to it.
+        staleTime: 60_000,
+    });
+}
+
+/**
+ * Query options of the data of a widget of the page of an item, with data of its own (decision
+ * 0123): the shape of its type, unchecked, keyed under the item. `period` is the period of the
+ * page. Without `getItemWidgetData()` in the adapter, it fails: the page of an item leaves out
+ * such widgets.
+ */
+export function itemWidgetDataQueryOptions(
+    adapter: DataAdapter,
+    resource: string,
+    id: string,
+    widget: string,
+    { period }: { period?: WidgetPeriod | undefined } = {},
+): DataQueryOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> {
+    return queryOptions({
+        queryKey: queryKeys.itemWidget(resource, id, widget, { period }),
+        queryFn: ({ signal }) =>
+            adapter.getItemWidgetData !== undefined
+                ? adapter.getItemWidgetData(resource, id, widget, {
+                      signal,
+                      ...(period !== undefined && { period }),
+                  })
+                : Promise.reject(new Error('The data adapter has no getItemWidgetData().')),
+        // As the dashboard: a minute old is fresh enough when the user comes back to the item
         staleTime: 60_000,
     });
 }

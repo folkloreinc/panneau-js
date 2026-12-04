@@ -102,6 +102,10 @@ export type MockWidget = Response | Record<string, unknown> | ((context: MockWid
 // @public
 export interface MockWidgetContext {
     context: ContextValues;
+    item: {
+        resource: string;
+        data: Item;
+    } | null;
     items: (resource: string) => Item[];
     page: string | null;
     params: Readonly<Record<string, string>>;

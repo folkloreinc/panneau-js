@@ -200,6 +200,24 @@ export function createExampleDefinition(): DefinitionInput {
                 },
                 abilities: { viewAny: true, create: true },
             },
+            {
+                id: 'messages',
+                label: { singular: 'message', plural: 'messages' },
+                itemTitle: 'subject',
+                // Read rather than edited: each message opens its own page, with the number of
+                // replies over a period, then its fields (decision 0123)
+                open: 'show',
+                show: {
+                    widgets: [{ id: 'replies', type: 'stat', label: 'Replies' }],
+                    period: { options: ['7d', '30d', '90d'], default: '30d' },
+                },
+                fields: [
+                    { name: 'subject', type: 'text', rules: [{ rule: 'required' }] },
+                    { name: 'email', type: 'email' },
+                    { name: 'body', type: 'textarea' },
+                ],
+                abilities: { viewAny: true },
+            },
         ],
         menus: { main: [{ type: 'resources' }, { type: 'link', label: 'Site', url: '/' }] },
         auth: { mode: 'panneau', password: true, providers: [{ id: 'google', label: 'Google' }] },

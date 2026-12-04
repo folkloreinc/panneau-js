@@ -49,6 +49,7 @@ const PROBLEMS: Record<number, string> = {
     423: `The password must be confirmed first (\`POST /auth/password/confirm\`): a problem of type \`${PASSWORD_CONFIRMATION_PROBLEM_TYPE}\`.`,
     429: 'Too many requests: `Retry-After` gives the seconds to wait.',
     500: 'Server error, such as a widget whose data does not have the shape of its type.',
+    503: 'A source of the data is unavailable for now, such as an analytics store that does not answer (decision 0123).',
 };
 
 function problems(...statuses: number[]): JsonObject {
@@ -91,6 +92,26 @@ const pageParamsParameter = {
     description:
         'The values of the `params` of the dashboard page, from its path (decision 0120): `params[content]=42`, each one once, none empty, and all of them. Wrong params are a `422` keyed by `params`; params that the page does not declare, or that name nothing, a `404`. Not with `resource`.',
     schema: { type: 'object', additionalProperties: { type: 'string', minLength: 1 } },
+};
+
+/** The period of the overview of a widget (decision 0084), unless it has `settings.period: false`. */
+const periodParameter = {
+    name: 'period',
+    in: 'query',
+    required: false,
+    style: 'deepObject',
+    explode: true,
+    description:
+        'The period chosen in the overview of the widget (decision 0084), unless the widget has `settings.period: false`: `period[option]=30d&period[from]=2026-10-19&period[to]=2026-11-17`. `from` and `to` are its first and last days, both inclusive, in the time zone of the browser. A wrong period is a `422` keyed by `period`.',
+    schema: {
+        type: 'object',
+        properties: {
+            option: { type: 'string', enum: [...OVERVIEW_PERIODS] },
+            from: { type: 'string', format: 'date' },
+            to: { type: 'string', format: 'date' },
+        },
+        required: ['option', 'from', 'to'],
+    },
 };
 
 const listParameters = [
@@ -387,6 +408,48 @@ export function createOpenApiDocument(): JsonObject {
                 delete: {
                     operationId: 'deleteItem',
                     responses: { 204: ok('Deleted.'), ...problems(401, 403, 404, 409) },
+                },
+            },
+            '/resources/{resource}/{id}/header': {
+                parameters: [resource, id],
+                get: {
+                    operationId: 'getItemHeader',
+                    description:
+                        'The header of an item (decision 0123): the light read of the page of an item for a resource with `"open": "show"` and `"show": { "fields": false }`, for an item that is costly to read whole. The item with only `id`, `version`, `abilities`, its type, the field of `itemTitle`, and the fields that the `url` of the resource\'s `link` actions name (`getItemHeaderKeys()`). Found and authorized as for `GET /resources/{resource}/{id}`, with the same `404` and `403`.',
+                    responses: {
+                        200: ok('The header of the item.', ref('ItemResponse')),
+                        ...problems(401, 403, 404),
+                    },
+                },
+            },
+            '/resources/{resource}/{id}/widgets/{widget}': {
+                parameters: [
+                    resource,
+                    id,
+                    pathParameter('widget', 'Widget id, in `show.widgets` of the resource.'),
+                ],
+                get: {
+                    operationId: 'getItemWidgetData',
+                    description:
+                        'The data of a widget of the page of an item, for a resource with `"open": "show"` (decision 0123), read as the user. The backend finds and authorizes the item as for `GET /resources/{resource}/{id}`, then the widget. A `404` for an item that does not exist, a widget that is not in `show.widgets` for the user, or a widget refused for this item (the app hides it); a `403` for an item of the resource the user can not view. A user who can not view the resource at all gets a `404` for any id, never a `403`, so that the answer does not tell whether an item exists. A source that fails is a `503`: the app says the numbers are unavailable for now.',
+                    parameters: [periodParameter],
+                    responses: {
+                        200: ok(
+                            "The widget's data, in the shape of its type, as from `GET /dashboard/widgets/{widget}`.",
+                            {
+                                anyOf: [
+                                    ref('StatWidgetData'),
+                                    ref('SeriesWidgetData'),
+                                    ref('ListWidgetData'),
+                                    ref('BreakdownWidgetData'),
+                                    ref('MetricWidgetData'),
+                                    ref('TableWidgetData'),
+                                    { type: 'object', additionalProperties: true },
+                                ],
+                            },
+                        ),
+                        ...problems(401, 403, 404, 422, 500, 503),
+                    },
                 },
             },
             '/resources/{resource}/{id}/duplicate': {
@@ -1047,24 +1110,7 @@ export function createOpenApiDocument(): JsonObject {
                             ['filter', 'q'].includes(String(parameter.name)),
                         ),
                         pageParamsParameter,
-                        {
-                            name: 'period',
-                            in: 'query',
-                            required: false,
-                            style: 'deepObject',
-                            explode: true,
-                            description:
-                                'The period chosen in the overview of the widget (decision 0084), unless the widget has `settings.period: false`: `period[option]=30d&period[from]=2026-10-19&period[to]=2026-11-17`. `from` and `to` are its first and last days, both inclusive, in the time zone of the browser. A wrong period is a `422` keyed by `period`.',
-                            schema: {
-                                type: 'object',
-                                properties: {
-                                    option: { type: 'string', enum: [...OVERVIEW_PERIODS] },
-                                    from: { type: 'string', format: 'date' },
-                                    to: { type: 'string', format: 'date' },
-                                },
-                                required: ['option', 'from', 'to'],
-                            },
-                        },
+                        periodParameter,
                     ],
                     responses: {
                         200: ok(

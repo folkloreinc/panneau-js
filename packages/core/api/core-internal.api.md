@@ -66,7 +66,7 @@ export function getItemActions(resource: Resource, item: ActionItem, surface: It
 export function getLayoutFieldNames(layout: readonly LayoutNode[]): string[];
 
 // @public
-export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page';
+export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'show' | 'page';
 
 // @public
 export function getProblem(error: unknown): Problem | null;

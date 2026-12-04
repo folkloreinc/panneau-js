@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { type ResolvedResource, getItemValues, resolveForm } from '@panneau/core';
-import { getItemActions } from '@panneau/core/internal';
+import { getItemActions, getOpenMode } from '@panneau/core/internal';
 import { NotFoundError } from '@panneau/data';
 import { useCreateItem, useDataAdapter, useResourceItem, useUpdateItem } from '@panneau/data/query';
 import { createFieldCheckSource } from '@panneau/fields';
@@ -139,10 +139,13 @@ export function ResourceFormPage({
         ) : undefined;
 
     // An item the user can't update opens in its panel, as its title does (decisions 0040 and
-    // 0046), or is forbidden when they can't view it either.
+    // 0046), or is forbidden when they can't view it either. The panel is next to the list, which
+    // needs `viewAny`; the page of an item (`"open": "show"`, decision 0123) doesn't.
     const updatable = item === undefined || item.abilities.update === true;
     const viewable =
-        item !== undefined && item.abilities.view === true && resolved.abilities.viewAny;
+        item !== undefined &&
+        item.abilities.view === true &&
+        (resolved.abilities.viewAny || getOpenMode(resource) === 'show');
     const showHref =
         id !== null && !updatable && viewable
             ? `${routePath({ name: 'resource.show', resource: resource.id, id }, basePath)}${window.location.hash}`

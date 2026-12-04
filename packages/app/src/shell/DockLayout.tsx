@@ -63,7 +63,7 @@ export function DockLayout({
     const openGoTo = () => setGoToOpen(true);
 
     const main = useRef<HTMLElement>(null);
-    useRouteFocus(main, route, basePath);
+    useRouteFocus(main, route, basePath, definition);
     const dock = useRef<HTMLDivElement>(null);
     useToastOffset(dock);
 

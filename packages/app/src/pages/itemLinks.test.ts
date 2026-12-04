@@ -78,4 +78,43 @@ describe('getItemPath (decisions 0082 and 0120)', () => {
             ),
         ).toBe('/panneau/resources/contents/7');
     });
+
+    it('opens the page of the item with `show`, with the period of the list only (decision 0123)', () => {
+        const search = '?period=30d&filter%5Bstatus%5D=draft&sort=-title&page=3';
+        for (const one of [item, readOnly, { id: '7' }]) {
+            expect(getItemPath(resource('show'), one, '/panneau', search)).toBe(
+                '/panneau/resources/contents/7?period=30d',
+            );
+        }
+        expect(getItemPath(resource('show'), item, '/panneau', '?q=a')).toBe(
+            '/panneau/resources/contents/7',
+        );
+        // The show action goes there too
+        expect(
+            getBuiltInLinkPath(
+                resource('show'),
+                { id: 'show', kind: 'link' } as never,
+                readOnly,
+                '/panneau',
+                search,
+            ),
+        ).toBe('/panneau/resources/contents/7?period=30d');
+        // An item the user can't view opens as with `edit`
+        expect(
+            getItemPath(
+                resource('show'),
+                { id: '7', abilities: { view: false, update: true } },
+                '/panneau',
+            ),
+        ).toBe('/panneau/resources/contents/7/edit');
+        // Nor update: its page, which is forbidden for them, with the period of the list only
+        expect(
+            getItemPath(
+                resource('show'),
+                { id: '7', abilities: { view: false, update: false } },
+                '/panneau',
+                search,
+            ),
+        ).toBe('/panneau/resources/contents/7?period=30d');
+    });
 });

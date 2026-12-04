@@ -249,6 +249,12 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
         get(resource, id, { signal } = {}) {
             return data<Item>({ path: `/resources/${encode(resource)}/${encode(id)}`, signal });
         },
+        getItemHeader(resource, id, { signal } = {}) {
+            return data<Item>({
+                path: `/resources/${encode(resource)}/${encode(id)}/header`,
+                signal,
+            });
+        },
         create(resource, values, { signal } = {}) {
             return data<Item>({
                 method: 'POST',
@@ -494,6 +500,15 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
             const query = toWidgetDataParams(request);
             return json<unknown>({
                 path: `/dashboard/widgets/${encode(widget)}`,
+                ...(query.toString() !== '' && { query }),
+                signal,
+            });
+        },
+        getItemWidgetData(resource, id, widget, { signal, period } = {}) {
+            // The period alone, as on a dashboard page (decision 0123)
+            const query = toWidgetDataParams(period !== undefined ? { period } : {});
+            return json<unknown>({
+                path: `/resources/${encode(resource)}/${encode(id)}/widgets/${encode(widget)}`,
                 ...(query.toString() !== '' && { query }),
                 signal,
             });

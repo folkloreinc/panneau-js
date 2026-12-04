@@ -20,6 +20,7 @@ import type {
     ListResponse,
     PreviewResponse,
     SearchResponse,
+    WidgetPeriod,
 } from '@panneau/protocol';
 
 import type { ActionResponse, Values } from '../adapter';
@@ -30,14 +31,16 @@ import type { PendingEdit } from './optimistic';
 import {
     dashboardPageQueryOptions,
     definitionQueryOptions,
+    itemHeaderQueryOptions,
     itemPreviewQueryOptions,
+    itemWidgetDataQueryOptions,
     resourceAggregateQueryOptions,
     resourceItemQueryOptions,
     resourceListQueryOptions,
     searchQueryOptions,
     widgetDataQueryOptions,
 } from './options';
-import { invalidateActionResult, invalidateLists } from './refresh';
+import { invalidateActionResult, invalidateItemParts, invalidateLists } from './refresh';
 
 /** Options of a query hook: TanStack Query's options, without the key and the function. */
 export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<
@@ -80,14 +83,44 @@ export function useResourceItem(
 }
 
 /**
+ * The header of an item (`GET /resources/{resource}/{id}/header`, decision 0123): what the header
+ * of its page needs, or the whole item when the adapter has no `getItemHeader()`. A `404` fails
+ * with a `NotFoundError`, a `403` with a `ForbiddenError`. Pass `enabled: false` to read the whole
+ * item instead.
+ */
+export function useItemHeader(
+    resource: string,
+    id: string,
+    options: Omit<QueryHookOptions<Item, readonly unknown[]>, 'queryKey'> = {},
+): UseQueryResult<Item> {
+    const adapter = useDataAdapter();
+    return useQuery({ ...itemHeaderQueryOptions(adapter, resource, id), ...options });
+}
+
+/**
  * Prefetches the items of a resource, for a link to one that is hovered or focused: its form or
  * its panel then opens from the cache. An item that is fresh (30 seconds) or already loading isn't
  * fetched again, and a failure is left to the page that opens the item.
  */
-export function usePrefetchItem(resource: string): (id: string) => void {
+export function usePrefetchItem(
+    resource: string,
+    {
+        header = false,
+    }: {
+        /**
+         * Prefetches the header of the item rather than the item, for the page of an item without
+         * its fields, which reads nothing else (decision 0123).
+         */
+        header?: boolean;
+    } = {},
+): (id: string) => void {
     const adapter = useDataAdapter();
     const client = useQueryClient();
     return (id) => {
+        if (header) {
+            void client.prefetchQuery(itemHeaderQueryOptions(adapter, resource, id));
+            return;
+        }
         void client.prefetchQuery(resourceItemQueryOptions(adapter, resource, id));
     };
 }
@@ -147,6 +180,29 @@ export function useWidgetData(
     const adapter = useDataAdapter();
     return useQuery({
         ...widgetDataQueryOptions(adapter, widget, { page, resource, query, period, params }),
+        ...options,
+    });
+}
+
+/**
+ * The data of a widget of the page of an item, with data of its own
+ * (`GET /resources/{resource}/{id}/widgets/{widget}`, decision 0123), with the period of the page.
+ * Keyed under the item: invalidating the item refreshes it.
+ */
+export function useItemWidgetData(
+    resource: string,
+    id: string,
+    widget: string,
+    {
+        period,
+        ...options
+    }: QueryHookOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> & {
+        period?: WidgetPeriod | undefined;
+    } = {},
+): UseQueryResult<unknown> {
+    const adapter = useDataAdapter();
+    return useQuery({
+        ...itemWidgetDataQueryOptions(adapter, resource, id, widget, { period }),
         ...options,
     });
 }
@@ -282,6 +338,7 @@ export function useUpdateItem(
         const { done, saved } = endEdit(client, resource, id, edit, item);
         if (done && saved) {
             void invalidateLists(client, resource);
+            void invalidateItemParts(client, resource, id);
         }
     };
     return useMutation<Item, Error, UpdateItemVariables, OptimisticContext | undefined>({
@@ -306,7 +363,11 @@ export function useUpdateItem(
                 return;
             }
             showSaved(item);
-            return invalidateLists(client, resource);
+            // Its header and its widgets, cached under it, read it too
+            return Promise.all([
+                invalidateLists(client, resource),
+                invalidateItemParts(client, resource, item.id),
+            ]).then(() => undefined);
         },
         onError: (error, { id }, context) => {
             if (context !== undefined) {

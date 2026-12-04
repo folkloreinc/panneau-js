@@ -147,7 +147,11 @@ export function ResourceListPage({
     // Fields edited in place are saved alone, with the version of the item (decision 0043), and
     // show at once in every cached list and item.
     const update = useUpdateItem(resource.id, { optimistic: true });
-    const prefetchItem = usePrefetchItem(resource.id);
+    // The page of an item without its fields reads its header alone: the title of a row
+    // prefetches that (decision 0123)
+    const prefetchItem = usePrefetchItem(resource.id, {
+        header: getOpenMode(resource) === 'show' && resource.show?.fields === false,
+    });
     const formatError = useFormatRuleFailure(resource.fields);
     const title = capitalize(resource.label.plural, locale);
     // The item that the create page just created: the list highlights it once it shows it, without
@@ -360,8 +364,14 @@ export function ResourceListPage({
                         calendar={definitionList.calendar}
                         actions={{
                             available: filterActions(definitionList.actions, isSupported),
-                            // The main action of rows keeps its label: what the title opens
-                            primary: getOpenMode(resource) === 'edit' ? 'edit' : 'show',
+                            // The main action of rows keeps its label: what the title opens,
+                            // but the page of an item, which rows don't link to besides it
+                            primary:
+                                getOpenMode(resource) === 'edit'
+                                    ? 'edit'
+                                    : getOpenMode(resource) === 'show'
+                                      ? null
+                                      : 'show',
                             onRun: runAction,
                             preview: previewAction,
                         }}

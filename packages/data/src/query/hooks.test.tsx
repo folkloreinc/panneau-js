@@ -16,6 +16,8 @@ import {
     useDefinition,
     useDeleteItem,
     useDuplicateItem,
+    useItemHeader,
+    useItemWidgetData,
     usePrefetchItem,
     useResourceAggregate,
     useResourceAggregates,
@@ -216,6 +218,88 @@ describe('query hooks', () => {
         );
     });
 
+    it('get the data of a widget of the page of an item, under the item (decision 0123)', async () => {
+        const urls: string[] = [];
+        const adapter = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: (input) => {
+                urls.push(String(input));
+                return Promise.resolve(
+                    new Response(JSON.stringify({ value: 7 }), {
+                        headers: { 'Content-Type': 'application/json' },
+                    }),
+                );
+            },
+        });
+        const { wrapper, client } = setup(adapter);
+        const period = { option: '7d' as const, from: '2026-11-28', to: '2026-12-04' };
+        const { result } = renderHook(
+            () => useItemWidgetData('contents', '4 2', 'views', { period }),
+            { wrapper },
+        );
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(urls).toEqual([
+            `${BASE_URL}/resources/contents/4%202/widgets/views?period%5Boption%5D=7d&period%5Bfrom%5D=2026-11-28&period%5Bto%5D=2026-12-04`,
+        ]);
+        expect(
+            client.getQueryData(queryKeys.itemWidget('contents', '4 2', 'views', { period })),
+        ).toEqual({ value: 7 });
+        // Invalidating the item refreshes its widgets
+        await act(() => client.invalidateQueries({ queryKey: queryKeys.item('contents', '4 2') }));
+        await waitFor(() => expect(urls).toHaveLength(2));
+    });
+
+    it('fail the data of a widget of an item without `getItemWidgetData()` in the adapter', async () => {
+        const { getItemWidgetData: _unused, ...adapter } = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: () => Promise.reject(new Error('No request.')),
+        });
+        const { wrapper } = setup(adapter as DataAdapter);
+        const { result } = renderHook(
+            () => useItemWidgetData('contents', '42', 'views', { retry: false }),
+            { wrapper },
+        );
+        await waitFor(() => expect(result.current.isError).toBe(true));
+    });
+
+    it('get the header of an item under the item, or the whole item without `getItemHeader()` (decision 0123)', async () => {
+        const urls: string[] = [];
+        const reply = (input: string | URL | Request) => {
+            urls.push(String(input));
+            return Promise.resolve(
+                new Response(
+                    JSON.stringify({
+                        data: { id: '42', version: null, abilities: {}, title: 'A' },
+                    }),
+                    { headers: { 'Content-Type': 'application/json' } },
+                ),
+            );
+        };
+        const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch: reply });
+        const { wrapper, client } = setup(adapter);
+        const { result } = renderHook(() => useItemHeader('contents', '42'), { wrapper });
+        await waitFor(() => expect(result.current.data?.title).toBe('A'));
+        expect(urls).toEqual([`${BASE_URL}/resources/contents/42/header`]);
+        expect(client.getQueryData(queryKeys.itemHeader('contents', '42'))).toMatchObject({
+            id: '42',
+        });
+        // Invalidating the item refreshes its header
+        await act(() => client.invalidateQueries({ queryKey: queryKeys.item('contents', '42') }));
+        await waitFor(() => expect(urls).toHaveLength(2));
+
+        const { getItemHeader: _unused, ...withoutHeader } = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: reply,
+        });
+        const other = setup(withoutHeader as DataAdapter);
+        const whole = renderHook(() => useItemHeader('contents', '7'), {
+            wrapper: other.wrapper,
+        });
+        await waitFor(() => expect(whole.result.current.isSuccess).toBe(true));
+        expect(urls.at(-1)).toBe(`${BASE_URL}/resources/contents/7`);
+        expect(other.client.getQueryData(queryKeys.item('contents', '7'))).toBeDefined();
+    });
+
     it('get the data of a widget of a summary with its list query, refetched when its items change', async () => {
         const backend = createBackend();
         const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch: backend.fetch });
@@ -314,6 +398,33 @@ describe('query hooks', () => {
         expect(client.getQueryData(queryKeys.item('pages', '2'))).toMatchObject({ version: '2' });
     });
 
+    it('refresh the header and the widgets of an updated item, cached under it (decision 0123)', async () => {
+        const { wrapper, client } = setup();
+        const widgetKey = queryKeys.itemWidget('pages', '2', 'views');
+        client.setQueryData(widgetKey, { value: 1 });
+        const { result } = renderHook(
+            () => ({
+                header: useItemHeader('pages', '2'),
+                update: useUpdateItem('pages'),
+            }),
+            { wrapper },
+        );
+        await waitFor(() =>
+            expect(result.current.header.data?.title).toEqual({ en: 'About', fr: 'À propos' }),
+        );
+        await act(() =>
+            result.current.update.mutateAsync({
+                id: '2',
+                values: { title: { en: 'Team', fr: 'Équipe' } },
+            }),
+        );
+        // Fresh for 30 seconds, but read again after the save
+        await waitFor(() =>
+            expect(result.current.header.data?.title).toEqual({ en: 'Team', fr: 'Équipe' }),
+        );
+        expect(client.getQueryState(widgetKey)?.isInvalidated).toBe(true);
+    });
+
     it('put an updated item in the cached lists that show it, before they are refetched', async () => {
         const { wrapper, client } = setup();
         const { result } = renderHook(
@@ -386,6 +497,28 @@ describe('query hooks', () => {
 
         const listed = (data: { data: { id: string }[] } | undefined) =>
             data?.data.find((item) => item.id === '2');
+
+        it('refresh the header and the widgets of the item once its edits are saved', async () => {
+            const { wrapper, client, release } = setupGated();
+            const headerKey = queryKeys.itemHeader('pages', '2');
+            const widgetKey = queryKeys.itemWidget('pages', '2', 'views');
+            client.setQueryData(headerKey, { id: '2', version: '1', abilities: {} });
+            client.setQueryData(widgetKey, { value: 1 });
+            const { result } = renderPages(wrapper);
+            await waitFor(() => expect(result.current.item.isSuccess).toBe(true));
+            let saved: Promise<unknown> = Promise.resolve();
+            act(() => {
+                saved = result.current.update.mutateAsync({
+                    id: '2',
+                    values: { status: 'published' },
+                    version: result.current.item.data?.version ?? null,
+                });
+            });
+            await release();
+            await act(() => saved);
+            await waitFor(() => expect(client.getQueryState(widgetKey)?.isInvalidated).toBe(true));
+            expect(client.getQueryState(headerKey)?.isInvalidated).toBe(true);
+        });
 
         it('show the values at once in the item and the lists, with the old version', async () => {
             const { wrapper, release } = setupGated();

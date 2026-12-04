@@ -48,7 +48,13 @@ export function normalizeEtag(value: string): string {
 /** The issues of a check, and why it was skipped. */
 export class Check {
     issues: string[] = [];
+    warnings: string[] = [];
     skippedBecause: string | null = null;
+
+    /** What looks wrong without failing the check. */
+    warn(warning: string) {
+        this.warnings.push(warning);
+    }
 
     expect(condition: boolean, issue: string): boolean {
         if (!condition) {

@@ -84,6 +84,7 @@ export function createRun(options: ConformanceOptions): ConformanceRun {
                 status === 'skipped' && check.skippedBecause !== null
                     ? [check.skippedBecause]
                     : check.issues,
+            warnings: check.warnings,
         });
     };
 

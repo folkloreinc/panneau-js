@@ -4,13 +4,15 @@ import {
     getDashboardPages,
     getDashboardPeriod,
     getDashboardWidgets,
+    getItemHeaderKeys,
     getSummaryResources,
     getSummaryWidgets,
     toWidgetDataParams,
 } from '../dashboards';
 import { type WidgetPeriod, getDefaultPeriod, getPeriodRange } from '../periods';
+import { ITEM_TYPE_KEY } from '../resourceTypes';
 import { type Definition, type Widget, widgetDataSchemas } from '../schemas';
-import { ListResponseSchema } from '../schemas/api';
+import { ItemResponseSchema, ListResponseSchema } from '../schemas/api';
 import {
     WIDGET_LIST_MAX_ITEMS,
     followsPeriod,
@@ -22,6 +24,9 @@ import {
 } from '../widgets';
 import { UNKNOWN } from './check';
 import { type ConformanceRun } from './run';
+
+/** How many items of a list the widgets of the page of an item are asked for. */
+const ITEMS_TO_TRY = 5;
 
 /**
  * The dashboards and the summaries, and the period of an overview (decisions 0064 and 0084).
@@ -427,6 +432,179 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                         `/dashboard/widgets/${encodeURIComponent(widget.id)}?page=${encodeURIComponent(page)}&params%5Bid%5D=1`,
                         `Widget ${widget.id} of ${page}, which has no params, with params`,
                     );
+                }
+            }
+        },
+    );
+
+    await run(
+        'item.widgets',
+        'GET /resources/{resource}/{id}/widgets/{widget} answers the widgets of the page of an item in the shape of their type, and a 404 problem for a missing item or widget (decision 0123)',
+        async (check) => {
+            const current = definition as Definition | null;
+            const shown = (current?.resources ?? []).filter((resource) => resource.open === 'show');
+            if (shown.length === 0) {
+                check.skip('No resource opens its items in their page (`"open": "show"`).');
+                return;
+            }
+            for (const resource of shown) {
+                const base = `/resources/${encodeURIComponent(resource.id)}`;
+                const own = (resource.show?.widgets ?? []).filter(
+                    (widget) => !readsResources(widget),
+                );
+                const option =
+                    resource.show?.period !== undefined
+                        ? getDefaultPeriod(resource.show.period)
+                        : null;
+                // The period of the page, for the widgets that follow it, as clients send it
+                const widgetPath = (id: string, widget?: Widget) => {
+                    const search =
+                        option !== null && (widget === undefined || followsPeriod(widget))
+                            ? toWidgetDataParams({
+                                  period: { option, ...getPeriodRange(option) },
+                              }).toString()
+                            : '';
+                    return `${id}/widgets/${encodeURIComponent(widget?.id ?? UNKNOWN)}${search !== '' ? `?${search}` : ''}`;
+                };
+                // An item that doesn't exist: a 404, whatever the widget
+                const missing = await request(`${base}/${widgetPath(UNKNOWN, own[0])}`);
+                if (
+                    check.expect(
+                        missing.status === 404,
+                        `A widget of a missing item of "${resource.id}": expected status 404, got ${missing.status}.`,
+                    )
+                ) {
+                    check.expectProblem(missing, 404);
+                }
+                // Items of its list, when the user can list it
+                if (resource.abilities?.viewAny === false) {
+                    continue;
+                }
+                const list = await request(`${base}?perPage=${ITEMS_TO_TRY}`);
+                const items =
+                    list.status === 200
+                        ? (ListResponseSchema.safeParse(list.body).data?.data ?? [])
+                        : [];
+                const first = items[0];
+                if (first === undefined) {
+                    continue;
+                }
+                const unknown = await request(
+                    `${base}/${widgetPath(encodeURIComponent(first.id))}`,
+                );
+                if (
+                    check.expect(
+                        unknown.status === 404,
+                        `A widget that "${resource.id}" doesn't declare: expected status 404, got ${unknown.status}.`,
+                    )
+                ) {
+                    check.expectProblem(unknown, 404);
+                }
+                // Whether any widget answered something else than a 404: a backend without the
+                // route answers 404 to every request, which each widget allows
+                let answered = false;
+                for (const item of items) {
+                    const itemPath = `${base}/${encodeURIComponent(item.id)}`;
+                    for (const widget of own) {
+                        const name = `"${widget.id}" of the page of ${itemPath}`;
+                        const reply = await request(
+                            `${base}/${widgetPath(encodeURIComponent(item.id), widget)}`,
+                        );
+                        answered ||= reply.status !== 404;
+                        // Refused for this item, or a source that fails right now: a problem
+                        if ([403, 404, 503].includes(reply.status)) {
+                            check.expectProblem(reply, reply.status);
+                            continue;
+                        }
+                        if (
+                            !check.expect(
+                                reply.status === 200,
+                                `Widget ${name}: expected status 200, got ${reply.status}.`,
+                            )
+                        ) {
+                            continue;
+                        }
+                        if (isBuiltInWidgetType(widget.type)) {
+                            check.expectSchema(
+                                widgetDataSchemas[widget.type],
+                                reply.body,
+                                `The data of the ${widget.type} ${name}`,
+                            );
+                        }
+                    }
+                }
+                if (own.length > 0 && !answered) {
+                    check.warn(
+                        `No widget of the page of an item of "${resource.id}" answered anything else than a 404, for ${items.length} of its items: is GET /resources/{resource}/{id}/widgets/{widget} implemented?`,
+                    );
+                }
+            }
+        },
+    );
+
+    await run(
+        'item.header',
+        'GET /resources/{resource}/{id}/header answers the header of an item whose page has no fields, with the keys it needs, and a 404 problem for a missing item (decision 0123)',
+        async (check) => {
+            const current = definition as Definition | null;
+            const light = (current?.resources ?? []).filter(
+                (resource) => resource.open === 'show' && resource.show?.fields === false,
+            );
+            if (light.length === 0) {
+                check.skip(
+                    'No page of an item leaves its fields out (`"show": { "fields": false }`).',
+                );
+                return;
+            }
+            for (const resource of light) {
+                const base = `/resources/${encodeURIComponent(resource.id)}`;
+                const missing = await request(`${base}/${UNKNOWN}/header`);
+                if (
+                    check.expect(
+                        missing.status === 404,
+                        `The header of a missing item of "${resource.id}": expected status 404, got ${missing.status}.`,
+                    )
+                ) {
+                    check.expectProblem(missing, 404);
+                }
+                if (resource.abilities?.viewAny === false) {
+                    continue;
+                }
+                const list = await request(`${base}?perPage=1`);
+                const item =
+                    list.status === 200
+                        ? ListResponseSchema.safeParse(list.body).data?.data[0]
+                        : undefined;
+                if (item === undefined) {
+                    continue;
+                }
+                const path = `${base}/${encodeURIComponent(item.id)}/header`;
+                const reply = await request(path);
+                if (reply.status === 403) {
+                    check.expectProblem(reply, 403);
+                    continue;
+                }
+                if (!check.expectStatus(reply, 200)) {
+                    continue;
+                }
+                const header = check.expectSchema(
+                    ItemResponseSchema,
+                    reply.body,
+                    `The header ${path}`,
+                );
+                if (header === null) {
+                    continue;
+                }
+                check.expect(
+                    header.data.id === item.id,
+                    `The header ${path} has the id "${header.data.id}".`,
+                );
+                for (const key of getItemHeaderKeys(resource)) {
+                    if (key !== ITEM_TYPE_KEY && key in item && !(key in header.data)) {
+                        check.issues.push(
+                            `The header ${path} has no "${key}", which its page needs.`,
+                        );
+                    }
                 }
             }
         },

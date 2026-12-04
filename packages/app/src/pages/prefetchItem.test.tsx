@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRestAdapter } from '@panneau/data';
-import { validateBootConfig } from '@panneau/protocol';
+import { type ResourceInput, validateBootConfig } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';
 
 import { Panneau } from '../Panneau';
@@ -17,7 +17,7 @@ const wait = (ms: number) =>
     act(() => new Promise<void>((resolve) => void setTimeout(resolve, ms)));
 
 /** The app on the list of authors, which open in their form, and the requests of Ada's item. */
-async function renderList() {
+async function renderList(overrides: Partial<ResourceInput> = {}) {
     window.history.replaceState(null, '', '/panneau/resources/authors');
     const definition = createDefinition({
         resources: [
@@ -26,6 +26,7 @@ async function renderList() {
                 label: { singular: 'author', plural: 'authors' },
                 itemTitle: 'name',
                 fields: [{ name: 'name', type: 'text', label: 'Name' }],
+                ...overrides,
             },
         ],
     });
@@ -45,7 +46,7 @@ async function renderList() {
                 baseUrl: '/panneau/api',
                 fetch: (input, init) => {
                     const url = new URL(String(input), 'http://localhost');
-                    if (url.pathname.endsWith('/resources/authors/1')) {
+                    if (/\/resources\/authors\/1(\/header)?$/.test(url.pathname)) {
                         requests.push(url.pathname);
                     }
                     return backend.fetch(input, init);
@@ -102,6 +103,23 @@ describe('the links of items in a list', () => {
         await wait(AFTER_DELAY);
         act(() => link.focus());
         await wait(0);
+        expect(requests).toHaveLength(1);
+    });
+
+    it('load the header alone for the page of an item without its fields (decision 0123)', async () => {
+        const user = userEvent.setup();
+        const { link, requests } = await renderList({
+            open: 'show',
+            show: { widgets: [], fields: false },
+        });
+        await user.hover(link);
+        await wait(AFTER_DELAY);
+        expect(requests).toEqual(['/panneau/api/resources/authors/1/header']);
+
+        await user.click(link);
+        expect(window.location.pathname).toBe('/panneau/resources/authors/1');
+        // From the cache: its title is there at once
+        expect(screen.getByRole('heading', { level: 1, name: 'Ada' })).toBeVisible();
         expect(requests).toHaveLength(1);
     });
 });

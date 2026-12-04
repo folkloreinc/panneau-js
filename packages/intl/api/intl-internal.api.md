@@ -398,6 +398,7 @@ export const appMessages: {
     label: string;
     }>;
     widgetError: PanneauMessage<Record<never, never>>;
+    widgetsUnavailable: PanneauMessage<Record<never, never>>;
     widgetEmpty: PanneauMessage<Record<never, never>>;
     widgetSeeAll: PanneauMessage<Record<never, never>>;
     widgetTotal: PanneauMessage<Record<never, never>>;

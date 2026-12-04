@@ -1,6 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { can } from '@panneau/core';
-import { ForbiddenError } from '@panneau/data';
-import { useResourceAggregate, useResourceList, useWidgetData } from '@panneau/data/query';
+import { ForbiddenError, NotFoundError, isApiError } from '@panneau/data';
+import {
+    useDataAdapter,
+    useItemWidgetData,
+    useResourceAggregate,
+    useResourceList,
+    useWidgetData,
+} from '@panneau/data/query';
 import type {
     BreakdownWidgetData,
     Definition,
@@ -46,6 +54,9 @@ export { widgetListHref } from './widgetHelpers';
 export type WidgetContent =
     | { status: 'loading' }
     | { status: 'hidden' }
+    // A widget of the page of an item whose source fails (a `503`, decision 0123): the page says
+    // the numbers are unavailable, rather than drawing the widget
+    | { status: 'unavailable' }
     | { status: 'error'; retry: () => void }
     | { status: 'ready'; data: unknown; currency?: string };
 
@@ -247,6 +258,12 @@ function keepWithinPeriod<TData>(days: unknown, daysOf: (key: readonly unknown[]
     };
 }
 
+/** The item whose page holds a widget (decision 0123). */
+export interface WidgetItem {
+    resource: string;
+    id: string;
+}
+
 /** The summary of a resource that holds a widget, with the current query of its list. */
 export interface WidgetSummary {
     resource: string;
@@ -262,6 +279,8 @@ interface UseWidgetContentOptions {
     params?: Readonly<Record<string, string>> | undefined;
     /** The summary of a resource that holds the widget, instead of a page (decision 0084). */
     summary?: WidgetSummary | undefined;
+    /** The item whose page holds the widget, instead of a page or a summary (decision 0123). */
+    item?: WidgetItem | undefined;
     /** The period chosen in the overview of the widget (decision 0084). */
     period?: WidgetPeriod | null | undefined;
     definition: Definition;
@@ -295,6 +314,7 @@ function useContent({
     page,
     params,
     summary,
+    item,
     period = null,
     definition,
     basePath,
@@ -353,19 +373,51 @@ function useContent({
         },
         { enabled: enabled && !combined && aggregate !== null && canList },
     );
-    const data = useWidgetData(widget.id, {
+    const ownPeriod = period !== null && periodFilter !== false ? period : undefined;
+    const dashboardData = useWidgetData(widget.id, {
         ...(summary !== undefined
             ? { resource: summary.resource, ...(follows && { query: summary.query }) }
             : { page, ...(params !== undefined && { params }) }),
-        ...(period !== null && periodFilter !== false && { period }),
-        enabled: enabled && !readsResources(widget),
+        ...(ownPeriod !== undefined && { period: ownPeriod }),
+        enabled: enabled && item === undefined && !readsResources(widget),
         placeholderData: keepWithinPeriod(
-            period !== null && periodFilter !== false ? period : undefined,
+            ownPeriod,
             (key) => (key[4] as { period?: unknown } | undefined)?.period,
         ),
     });
+    // A widget of the page of an item asks for its data under the item (decision 0123), unless
+    // the adapter can't: then it is left out
+    const adapter = useDataAdapter();
+    const hostRetry = useQueryClient().getDefaultOptions().queries?.retry;
+    const ownItemData = item !== undefined && !readsResources(widget);
+    const withoutItemData = ownItemData && adapter.getItemWidgetData === undefined;
+    const itemData = useItemWidgetData(item?.resource ?? '', item?.id ?? '', widget.id, {
+        period: ownPeriod,
+        enabled: enabled && ownItemData && !withoutItemData,
+        // A source that fails (a `503`) is unavailable for now: the page says so at once, rather
+        // than after retries that would ask it again. Other errors retry as the host's client does.
+        retry: (failures, error) => {
+            if (isApiError(error) && error.status === 503) {
+                return false;
+            }
+            const retry = hostRetry ?? 3;
+            return typeof retry === 'function'
+                ? retry(failures, error)
+                : typeof retry === 'number'
+                  ? failures < retry
+                  : retry;
+        },
+        placeholderData: keepWithinPeriod(
+            ownPeriod,
+            (key) => (key[7] as { period?: unknown } | undefined)?.period,
+        ),
+    });
+    const data = item !== undefined ? itemData : dashboardData;
     if (combinedContent !== null) {
         return combinedContent;
+    }
+    if (withoutItemData) {
+        return { status: 'hidden' };
     }
     const query = read === null ? data : aggregate !== null ? totals : list;
     if (read !== null && !canList) {
@@ -373,6 +425,16 @@ function useContent({
     }
     if (query.error instanceof ForbiddenError) {
         return { status: 'hidden' };
+    }
+    // On the page of an item, a widget refused for that item (a `404`) is hidden, and a source
+    // that fails (a `503`) is unavailable (decision 0123)
+    if (item !== undefined && read === null && query.data === undefined) {
+        if (query.error instanceof NotFoundError) {
+            return { status: 'hidden' };
+        }
+        if (isApiError(query.error) && query.error.status === 503) {
+            return { status: 'unavailable' };
+        }
     }
     const retry = () => void query.refetch();
     if (query.data === undefined) {

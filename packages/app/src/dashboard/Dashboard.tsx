@@ -1,4 +1,11 @@
-import { type CSSProperties, Component, type ReactNode, createElement } from 'react';
+import {
+    type CSSProperties,
+    Component,
+    type ReactNode,
+    createElement,
+    use,
+    useEffect,
+} from 'react';
 
 import { type WidgetProps, getEntries, resolveEntry, usePanneau, usePlugins } from '@panneau/core';
 import { useDashboardPage } from '@panneau/data/query';
@@ -38,7 +45,13 @@ import styles from './Dashboard.module.css';
 import { widthOf } from './DashboardSkeleton';
 import { PeriodControl } from './PeriodControl';
 import { type PeriodState, useDashboardPeriod } from './period';
-import { type WidgetContent, type WidgetSummary, useWidgetContent } from './widgetContent';
+import { WidgetAvailabilityContext } from './widgetAvailability';
+import {
+    type WidgetContent,
+    type WidgetItem,
+    type WidgetSummary,
+    useWidgetContent,
+} from './widgetContent';
 import { builtInWidgets } from './widgets';
 
 export interface DashboardProps {
@@ -156,7 +169,7 @@ function WidgetBody({
     if (content.status === 'error') {
         return <WidgetError widget={widget} retry={content.retry} />;
     }
-    if (content.status === 'hidden') {
+    if (content.status === 'hidden' || content.status === 'unavailable') {
         return null;
     }
     // A plugin's widget, or a built-in one, which a plugin can replace (decision 0097)
@@ -185,18 +198,21 @@ function DashboardWidget({
     page,
     params,
     summary,
+    item,
     period,
     definition,
     basePath,
 }: Omit<DashboardGridProps, 'widgets'> & { widget: Widget }) {
     const intl = usePanneauIntl();
     const plugins = usePlugins();
+    const availability = use(WidgetAvailabilityContext);
     const drawn = getEntries(plugins, 'widgets', { builtIn: builtInWidgets }).has(widget.type);
     const content = useWidgetContent({
         widget,
         page,
         params,
         summary,
+        item,
         period,
         definition,
         basePath,
@@ -213,7 +229,13 @@ function DashboardWidget({
         period !== null && period !== undefined && followsPeriod(widget, summary?.resource)
             ? period.option
             : null;
-    if (drawn && content.status === 'hidden') {
+    const unavailable = drawn && content.status === 'unavailable';
+    // The page says it once, for every widget whose source is unavailable
+    useEffect(() => {
+        availability?.report(widget.id, unavailable);
+        return () => availability?.report(widget.id, false);
+    }, [availability, widget.id, unavailable]);
+    if (drawn && (content.status === 'hidden' || unavailable)) {
         return null;
     }
     return (
@@ -254,6 +276,12 @@ export interface DashboardGridProps {
      * that resource and those with data of their own get the current query of its list.
      */
     summary?: WidgetSummary | undefined;
+    /**
+     * The item whose page holds them, instead of a page or a summary (decision 0123): those with
+     * data of their own ask for it under the item, a widget refused for the item is hidden, and
+     * one whose source fails is reported to `WidgetAvailabilityContext`.
+     */
+    item?: WidgetItem | undefined;
     /** The period chosen in the overview: the widgets that follow it get it (decision 0084). */
     period?: WidgetPeriod | null | undefined;
     definition: Definition;
@@ -270,6 +298,7 @@ export function DashboardGrid({
     page,
     params,
     summary,
+    item,
     period,
     definition,
     basePath,
@@ -283,6 +312,7 @@ export function DashboardGrid({
                     page={page}
                     params={params}
                     summary={summary}
+                    item={item}
                     period={period}
                     definition={definition}
                     basePath={basePath}

@@ -75,7 +75,15 @@ export function invalidateActionResult(client: QueryClient, resource: string, re
 export function isRunFinished(run: ActionRun): boolean;
 
 // @public
+export function itemHeaderQueryOptions(adapter: DataAdapter, resource: string, id: string): DataQueryOptions<Item, readonly unknown[]>;
+
+// @public
 export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, id: string, values?: Values): DataQueryOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>;
+
+// @public
+export function itemWidgetDataQueryOptions(adapter: DataAdapter, resource: string, id: string, widget: string, input?: {
+    period?: WidgetPeriod | undefined;
+}): DataQueryOptions<unknown, ReturnType<typeof queryKeys.itemWidget>>;
 
 // @public
 export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<UseQueryOptions<TData, Error, TData, TKey>, 'queryKey' | 'queryFn'>;
@@ -91,6 +99,12 @@ export const queryKeys: {
     aggregate: (resource: string, request?: AggregateRequest) => readonly ["panneau", "resources", string, "aggregate", AggregateRequest];
     items: (resource: string) => readonly ["panneau", "resources", string, "item"];
     item: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string];
+    itemHeader: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string, "header"];
+    itemWidget: (resource: string, id: string, widget: string, input?: {
+        period?: WidgetPeriod | undefined;
+    }) => readonly ["panneau", "resources", string, "item", string, "widgets", string, {
+        readonly period?: WidgetPeriod | undefined;
+    }];
     itemPreview: (resource: string, id: string, values?: Record<string, unknown>) => readonly ["panneau", "resources", string, "item", string, "preview", Record<string, unknown>];
     search: (q: string, options?: SearchKeyOptions) => readonly ["panneau", "search", string, SearchKeyOptions];
     account: () => readonly ["panneau", "account"];
@@ -190,13 +204,23 @@ export function useDeleteItem(resource: string): UseMutationResult<void, Error, 
 export function useDuplicateItem(resource: string): UseMutationResult<Item, Error, string>;
 
 // @public
+export function useItemHeader(resource: string, id: string, options?: Omit<QueryHookOptions<Item, readonly unknown[]>, 'queryKey'>): UseQueryResult<Item>;
+
+// @public
 export function useItemPreview(resource: string, id: string, values?: Values, options?: QueryHookOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>): UseQueryResult<PreviewResponse>;
+
+// @public
+export function useItemWidgetData(resource: string, id: string, widget: string, input?: QueryHookOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> & {
+    period?: WidgetPeriod | undefined;
+}): UseQueryResult<unknown>;
 
 // @public
 export function useOptionalDataAdapter(): DataAdapter | null;
 
 // @public
-export function usePrefetchItem(resource: string): (id: string) => void;
+export function usePrefetchItem(resource: string, input?: {
+    header?: boolean;
+}): (id: string) => void;
 
 // @public
 export function useResourceAggregate(resource: string, request?: AggregateRequest, options?: QueryHookOptions<unknown, ReturnType<typeof queryKeys.aggregate>>): UseQueryResult<unknown>;

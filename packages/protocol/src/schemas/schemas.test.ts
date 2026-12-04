@@ -107,7 +107,7 @@ describe('Definition', () => {
         expect(result.success).toBe(false);
         if (!result.success) {
             expect(result.issues).toContainEqual({
-                path: 'resources.3.id',
+                path: 'resources.4.id',
                 message: 'Duplicate resource id `pages`.',
             });
         }
