@@ -35,25 +35,29 @@ export function useAddPasskey(): {
         supportsPasskeys() &&
         adapter.passkeyRegistrationOptions !== undefined &&
         adapter.addPasskey !== undefined;
-    const add = async (name: string) => {
-        try {
-            const { options } = await confirmation.run(
+    const add = (name: string): Promise<boolean> =>
+        confirmation
+            .run(
                 () =>
                     adapter.passkeyRegistrationOptions?.() ??
                     Promise.reject(new Error('No passkeys.')),
-            );
-            const credential = await createPasskey(options);
-            await (adapter.addPasskey?.({ name, credential }) ??
-                Promise.reject(new Error('No passkeys.')));
-        } catch (error) {
-            // Cancelled, in the browser or in the password dialog
-            if (isPasskeyCancelled(error) || error instanceof PasswordConfirmationError) {
-                return false;
-            }
-            throw error;
-        }
-        await queryClient.invalidateQueries({ queryKey: queryKeys.passkeys() });
-        return true;
-    };
+            )
+            .then(({ options }) => createPasskey(options))
+            .then(
+                (credential) =>
+                    adapter.addPasskey?.({ name, credential }) ??
+                    Promise.reject(new Error('No passkeys.')),
+            )
+            .then(async () => {
+                await queryClient.invalidateQueries({ queryKey: queryKeys.passkeys() });
+                return true;
+            })
+            .catch((error: unknown) => {
+                // Cancelled, in the browser or in the password dialog
+                if (isPasskeyCancelled(error) || error instanceof PasswordConfirmationError) {
+                    return false;
+                }
+                throw error;
+            });
     return { available, add, dialog: confirmation.dialog };
 }
