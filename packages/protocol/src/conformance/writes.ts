@@ -1,6 +1,6 @@
 import { getLinkTypes } from '../links';
 import type { Definition, Field, Resource } from '../schemas';
-import { ActionResult, ItemResponse } from '../schemas/api';
+import { ActionResultSchema, ItemResponseSchema } from '../schemas/api';
 import { getFieldSets } from '../traversal';
 import { isEqual } from '../values';
 import { type Check, normalizeEtag } from './check';
@@ -204,7 +204,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 201)) {
             return;
         }
-        const item = check.expectSchema(ItemResponse, reply.body, 'The created item');
+        const item = check.expectSchema(ItemResponseSchema, reply.body, 'The created item');
         createdId = item?.data.id ?? null;
         createdVersion = item?.data.version ?? null;
     });
@@ -224,7 +224,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 200)) {
             return;
         }
-        const item = check.expectSchema(ItemResponse, reply.body, 'The updated item');
+        const item = check.expectSchema(ItemResponseSchema, reply.body, 'The updated item');
         if (item !== null && createdVersion !== null) {
             check.expect(
                 item.data.version !== createdVersion,
@@ -331,7 +331,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             // The current version: earlier checks may have updated the item
             const current = await request(itemPath());
             const item = check.expectStatus(current, 200)
-                ? check.expectSchema(ItemResponse, current.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, current.body, 'The item')
                 : null;
             if (item === null) {
                 return;
@@ -399,7 +399,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             // The current version: earlier checks may have updated the item
             const before = await request(itemPath());
             const item = check.expectStatus(before, 200)
-                ? check.expectSchema(ItemResponse, before.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, before.body, 'The item')
                 : null;
             if (item === null) {
                 return;
@@ -432,7 +432,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             // As a list edits a field in place: the item's version, and the one field
             const current = await request(itemPath());
             const before = check.expectStatus(current, 200)
-                ? check.expectSchema(ItemResponse, current.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, current.body, 'The item')
                 : null;
             if (before === null) {
                 return;
@@ -456,7 +456,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const after = check.expectSchema(ItemResponse, reply.body, 'The updated item');
+            const after = check.expectSchema(ItemResponseSchema, reply.body, 'The updated item');
             if (after === null) {
                 return;
             }
@@ -502,7 +502,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             }
             const current = await request(itemPath());
             const before = check.expectStatus(current, 200)
-                ? check.expectSchema(ItemResponse, current.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, current.body, 'The item')
                 : null;
             if (before === null) {
                 return;
@@ -518,7 +518,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const after = check.expectSchema(ItemResponse, reply.body, 'The updated item');
+            const after = check.expectSchema(ItemResponseSchema, reply.body, 'The updated item');
             if (after === null) {
                 return;
             }
@@ -568,7 +568,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             }
             const reply = await request(itemPath());
             const created = check.expectStatus(reply, 200)
-                ? check.expectSchema(ItemResponse, reply.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, reply.body, 'The item')
                 : null;
             if (created === null) {
                 return;
@@ -582,7 +582,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(copy, 201)) {
                 return;
             }
-            const duplicated = check.expectSchema(ItemResponse, copy.body, 'The copy');
+            const duplicated = check.expectSchema(ItemResponseSchema, copy.body, 'The copy');
             if (duplicated === null) {
                 return;
             }
@@ -634,7 +634,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             }
             const before = await request(itemPath());
             const item = check.expectStatus(before, 200)
-                ? check.expectSchema(ItemResponse, before.body, 'The item')
+                ? check.expectSchema(ItemResponseSchema, before.body, 'The item')
                 : null;
             if (item === null) {
                 return;
@@ -647,7 +647,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             const result = check.expectSchema(
-                ActionResult,
+                ActionResultSchema,
                 reply.body,
                 `The result of \`${action.id}\``,
             );
@@ -679,7 +679,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             const restored = check.expectSchema(
-                ItemResponse,
+                ItemResponseSchema,
                 after.body,
                 'The item after the undo',
             );

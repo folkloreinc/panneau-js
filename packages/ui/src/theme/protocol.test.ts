@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Theme as ThemeData, Theme as ThemeSchema } from '@panneau/protocol';
+import { type Theme as ThemeData, Theme as ThemeSchema } from '@panneau/protocol/schemas';
 
 import { bootstrapTheme } from './bootstrap';
 import { defineTheme } from './defineTheme';

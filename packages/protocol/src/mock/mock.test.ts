@@ -6,7 +6,12 @@ import {
     MAX_PER_PAGE,
     TWO_FACTOR_REQUIRED_PROBLEM_TYPE,
 } from '../constants';
-import { ConnectionTokenResponse, ConnectionsResponse, ListResponse } from '../schemas';
+import type { ListResponse } from '../schemas';
+import {
+    ConnectionTokenResponseSchema,
+    ConnectionsResponseSchema,
+    ListResponseSchema,
+} from '../schemas';
 import { type MockMail, type MockUser, createExampleDefinition, createMockBackend } from './index';
 
 function createBackend() {
@@ -133,7 +138,7 @@ describe('the context of the mock backend', () => {
             '/panneau/api/resources/pages',
             headers('site=main'),
         );
-        const list = ListResponse.parse(await response.json());
+        const list = ListResponseSchema.parse(await response.json());
         expect(list.data.map((item) => item.site)).toEqual(['main']);
     });
 });
@@ -184,7 +189,7 @@ describe('createMockBackend', () => {
                 pages: Array.from({ length: 120 }, (_, index) => ({ title: { fr: `${index}` } })),
             },
         });
-        const list = ListResponse.parse(
+        const list = ListResponseSchema.parse(
             await (await backend.fetch('/panneau/api/resources/pages?perPage=500')).json(),
         );
         expect(list.data).toHaveLength(MAX_PER_PAGE);
@@ -295,7 +300,7 @@ describe('createMockBackend', () => {
         };
         const first = await list('perPage=2');
         expect(first.body.meta).toEqual({ perPage: 2, nextCursor: 'o2', previousCursor: null });
-        expect(ListResponse.safeParse(first.body).success).toBe(true);
+        expect(ListResponseSchema.safeParse(first.body).success).toBe(true);
         const second = await list('perPage=2&cursor=o2');
         expect(second.body.data.map((item) => item.id)).toEqual(['3']);
         expect(second.body.meta).toEqual({ perPage: 2, nextCursor: null, previousCursor: null });
@@ -1273,7 +1278,7 @@ describe('connections in the mock backend', () => {
 
     it('lists, makes and revokes the connections of the user', async () => {
         const { api, post } = createConnectionsBackend(true);
-        expect(ConnectionsResponse.parse(await (await api('')).json()).data).toMatchObject([
+        expect(ConnectionsResponseSchema.parse(await (await api('')).json()).data).toMatchObject([
             { id: 'client:1', type: 'client', name: 'Claude', write: true, lastUsedAt: null },
         ]);
 
@@ -1281,16 +1286,16 @@ describe('connections in the mock backend', () => {
         expect((await post({ name: 'Laptop', write: 'yes' })).status).toBe(422);
         const made = await post({ name: 'Laptop', write: true });
         expect(made.status).toBe(201);
-        const { token, connection } = ConnectionTokenResponse.parse(await made.json());
+        const { token, connection } = ConnectionTokenResponseSchema.parse(await made.json());
         expect(token).not.toBe('');
         expect(connection).toMatchObject({ type: 'token', name: 'Laptop', write: true });
 
-        const listed = ConnectionsResponse.parse(await (await api('')).json());
+        const listed = ConnectionsResponseSchema.parse(await (await api('')).json());
         expect(listed.data.map(({ id }) => id)).toEqual([connection.id, 'client:1']);
 
         expect((await api('/client:1', { method: 'DELETE' })).status).toBe(204);
         expect((await api('/client:1', { method: 'DELETE' })).status).toBe(404);
-        expect(ConnectionsResponse.parse(await (await api('')).json()).data).toHaveLength(1);
+        expect(ConnectionsResponseSchema.parse(await (await api('')).json()).data).toHaveLength(1);
     });
 
     it("refuses a token when the account can't make one", async () => {

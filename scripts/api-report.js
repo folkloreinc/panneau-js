@@ -135,6 +135,13 @@ for (const { subpath, types, report } of entryPoints) {
                 if (name !== undefined && isExportedBySibling(exportedNames, name, subpath)) {
                     message.logLevel = 'none';
                 }
+                // The zod schemas of @panneau/protocol are named `DefinitionSchema` inside the
+                // package, apart from their types, and `./schemas` exports them as `Definition`
+                // (#554): `z.infer<typeof DefinitionSchema>` names a schema users can import.
+                const schemas = exportedNames.find((entry) => entry.subpath === './schemas');
+                if (name?.endsWith('Schema') && schemas?.names.has(name.slice(0, -6))) {
+                    message.logLevel = 'none';
+                }
             }
         },
     });

@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
 import { isBuiltInItemAction, isBuiltInLink } from '../constants';
-import { Abilities } from './common';
-import { Field } from './field';
+import { AbilitiesSchema } from './common';
+import { FieldSchema } from './field';
 import { actionJsonRules } from './jsonRules';
-import { LayoutNode } from './layout';
+import { LayoutNodeSchema } from './layout';
 
-export const ActionScope = z.enum(['item', 'selection', 'resource']);
+export const ActionScopeSchema = z.enum(['item', 'selection', 'resource']);
 
-export const ActionPlacement = z.enum(['row', 'toolbar', 'form', 'menu']);
+export const ActionPlacementSchema = z.enum(['row', 'toolbar', 'form', 'menu']);
 
-export const ActionConfirm = z.union([
+export const ActionConfirmSchema = z.union([
     z.boolean(),
     z.looseObject({
         title: z.string().optional(),
@@ -23,7 +23,7 @@ export const ActionConfirm = z.union([
     }),
 ]);
 
-export const Action = z
+export const ActionSchema = z
     .looseObject({
         id: z.string().min(1),
         label: z.string().optional().meta({
@@ -35,8 +35,8 @@ export const Action = z
             description:
                 '`server` calls the action endpoint; `link` navigates; `client` runs a plugin handler.',
         }),
-        scope: z.array(ActionScope).min(1),
-        placement: z.array(ActionPlacement).optional(),
+        scope: z.array(ActionScopeSchema).min(1),
+        placement: z.array(ActionPlacementSchema).optional(),
         destructive: z.boolean().optional(),
         tone: z
             .string()
@@ -46,9 +46,12 @@ export const Action = z
                 description:
                     'The color of its icon in rows and of its button in the header of an item (decision 0091): a tone of the theme, such as `info`. An action that destroys is always `danger`.',
             }),
-        confirm: ActionConfirm.optional(),
-        fields: z.array(Field).optional().meta({ description: 'Parameters, shown in a modal.' }),
-        layout: z.array(LayoutNode).optional(),
+        confirm: ActionConfirmSchema.optional(),
+        fields: z
+            .array(FieldSchema)
+            .optional()
+            .meta({ description: 'Parameters, shown in a modal.' }),
+        layout: z.array(LayoutNodeSchema).optional(),
         queued: z
             .boolean()
             .optional()
@@ -70,7 +73,7 @@ export const Action = z
             .optional()
             .meta({ description: '`link`: name of a route in the definition.' }),
         component: z.string().optional().meta({ description: '`client`: the plugin handler.' }),
-        abilities: Abilities.optional().meta({
+        abilities: AbilitiesSchema.optional().meta({
             description: '`run`: whether the current user can run the action on the resource.',
         }),
     })
@@ -110,9 +113,9 @@ export const Action = z
         ...actionJsonRules,
     });
 
-export type ActionScope = z.infer<typeof ActionScope>;
-export type ActionPlacement = z.infer<typeof ActionPlacement>;
-export type ActionConfirm = z.infer<typeof ActionConfirm>;
-export type Action = z.infer<typeof Action>;
+export type ActionScope = z.infer<typeof ActionScopeSchema>;
+export type ActionPlacement = z.infer<typeof ActionPlacementSchema>;
+export type ActionConfirm = z.infer<typeof ActionConfirmSchema>;
+export type Action = z.infer<typeof ActionSchema>;
 /** An action as a backend writes it: `kind` defaults to `server`. */
-export type ActionInput = z.input<typeof Action>;
+export type ActionInput = z.input<typeof ActionSchema>;

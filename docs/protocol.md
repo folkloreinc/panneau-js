@@ -1254,7 +1254,8 @@ The account page lists what lets an agent in as the user, makes personal tokens 
 
 `@panneau/protocol` ships:
 
-- **schemas and TypeScript types**. `Definition` is a definition after parsing, with defaults applied; `DefinitionInput` is a definition as a backend writes it.
+- **TypeScript types**. `Definition` is a definition after parsing, with defaults applied; `DefinitionInput` is a definition as a backend writes it.
+- **the zod schemas** (`@panneau/protocol/schemas`): `Definition`, `Item`…, with the names of their types, which that entry point exports too. Each one is typed as a `z.ZodType` of its type, so that zod's own types stay out of Panneau's API: what a schema parses follows semver, how it is built with zod doesn't.
 - **validation helpers**:
     - `validateDefinition()` checks the schema, then the references between parts;
     - `lintDefinition()` checks those references alone: layout nodes and columns that name a field, relations that name a resource, unique names, the aggregates of lists, and the widgets of the dashboards and the summaries on a resource;

@@ -1,7 +1,8 @@
 import { CONTEXT_HEADER, CONTEXT_PROBLEM_TYPE } from '../constants';
 import { formatContextHeader } from '../context';
-import { Definition } from '../schemas';
-import { ContextOptionsResponse } from '../schemas/api';
+import type { Definition } from '../schemas';
+import { DefinitionSchema } from '../schemas';
+import { ContextOptionsResponseSchema } from '../schemas/api';
 import { UNKNOWN } from './check';
 import { type ConformanceRun } from './run';
 
@@ -43,7 +44,7 @@ export async function checkContext(ctx: ConformanceRun): Promise<void> {
                         return;
                     }
                     const choices = check.expectSchema(
-                        ContextOptionsResponse,
+                        ContextOptionsResponseSchema,
                         reply.body,
                         `The choices of "${param.name}"`,
                     );
@@ -78,7 +79,7 @@ export async function checkContext(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const built = check.expectSchema(Definition, reply.body, 'The definition');
+            const built = check.expectSchema(DefinitionSchema, reply.body, 'The definition');
             const param = built?.context?.params.find(({ name }) => name === chosen.name);
             check.expect(
                 param?.value === chosen.value,

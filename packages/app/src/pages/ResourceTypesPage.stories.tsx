@@ -7,7 +7,7 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, within } from 'storybook/test';
 
 import { resolveResource } from '@panneau/core/internal';
-import { Resource } from '@panneau/protocol';
+import { Resource } from '@panneau/protocol/schemas';
 
 import { ResourceTypesPage } from './ResourceTypesPage';
 

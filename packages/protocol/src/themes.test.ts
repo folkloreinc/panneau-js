@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DefinitionTheme, Theme } from './schemas/theme';
+import { DefinitionThemeSchema, ThemeSchema } from './schemas/theme';
 import { mergeThemes } from './themes';
 
 describe('Theme', () => {
@@ -25,15 +25,15 @@ describe('Theme', () => {
             },
             components: { badge: { variants: { tag: { 'panneau-badge-radius': '0' } } } },
         };
-        expect(Theme.safeParse(theme).success).toBe(true);
+        expect(ThemeSchema.safeParse(theme).success).toBe(true);
     });
 
     it('refuses values and names that would break out of the CSS', () => {
-        expect(Theme.safeParse({ tokens: { 'panneau-color-text': 'red}body{' } }).success).toBe(
-            false,
-        );
-        expect(Theme.safeParse({ tokens: { 'bad name': 'red' } }).success).toBe(false);
-        expect(Theme.safeParse({ tokens: {}, tones: { Signal: 'red' } }).success).toBe(false);
+        expect(
+            ThemeSchema.safeParse({ tokens: { 'panneau-color-text': 'red}body{' } }).success,
+        ).toBe(false);
+        expect(ThemeSchema.safeParse({ tokens: { 'bad name': 'red' } }).success).toBe(false);
+        expect(ThemeSchema.safeParse({ tokens: {}, tones: { Signal: 'red' } }).success).toBe(false);
     });
 
     it('accepts fonts, and refuses font faces that would break out of the rule', () => {
@@ -41,32 +41,33 @@ describe('Theme', () => {
             { family: 'Geist', src: 'url(data:font/woff2;base64,AAAA)', display: 'swap' },
             { stylesheet: 'https://fonts.example.com/inter.css' },
         ];
-        expect(Theme.safeParse({ tokens: {}, fonts }).success).toBe(true);
+        expect(ThemeSchema.safeParse({ tokens: {}, fonts }).success).toBe(true);
         expect(
-            Theme.safeParse({ tokens: {}, fonts: [{ family: 'A"}', src: 'local(a)' }] }).success,
+            ThemeSchema.safeParse({ tokens: {}, fonts: [{ family: 'A"}', src: 'local(a)' }] })
+                .success,
         ).toBe(false);
     });
 
     it('accepts the tokens of each density, and a density in the definition', () => {
         expect(
-            Theme.safeParse({
+            ThemeSchema.safeParse({
                 tokens: {},
                 densities: { compact: { 'panneau-control-height': '2rem' } },
             }).success,
         ).toBe(true);
-        expect(DefinitionTheme.safeParse({ density: 'compact' }).success).toBe(true);
-        expect(DefinitionTheme.safeParse({ density: 'dense' }).success).toBe(false);
+        expect(DefinitionThemeSchema.safeParse({ density: 'compact' }).success).toBe(true);
+        expect(DefinitionThemeSchema.safeParse({ density: 'dense' }).success).toBe(false);
     });
 
     it("locks the density of a definition, hiding the user's choice (decision 0104)", () => {
-        expect(DefinitionTheme.safeParse({ density: 'compact', lockDensity: true }).success).toBe(
-            true,
-        );
-        expect(DefinitionTheme.safeParse({ lockDensity: 'yes' }).success).toBe(false);
+        expect(
+            DefinitionThemeSchema.safeParse({ density: 'compact', lockDensity: true }).success,
+        ).toBe(true);
+        expect(DefinitionThemeSchema.safeParse({ lockDensity: 'yes' }).success).toBe(false);
     });
 
     it('lets the theme of a definition extend themes of plugins, without its own tokens', () => {
-        const result = DefinitionTheme.safeParse({ colorScheme: 'auto', extends: ['brand'] });
+        const result = DefinitionThemeSchema.safeParse({ colorScheme: 'auto', extends: ['brand'] });
         expect(result.success).toBe(true);
     });
 });

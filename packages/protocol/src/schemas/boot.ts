@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { PROTOCOL_VERSION } from '../version';
-import { Auth, Definition } from './definition';
+import { AuthSchema, DefinitionSchema } from './definition';
 
-export const BootConfig = z
+export const BootConfigSchema = z
     .looseObject({
         protocol: z.literal(PROTOCOL_VERSION),
         apiBaseUrl: z.string().min(1).meta({
@@ -22,11 +22,11 @@ export const BootConfig = z
             .min(2)
             .meta({ description: 'BCP 47 locale of the UI, used before the definition loads.' }),
         // The type is written out so that declaration files reference the definition's schema.
-        definition: Definition.optional().meta({
+        definition: DefinitionSchema.optional().meta({
             description:
                 'The definition for the current user, inlined so the app skips the first `GET /definition`.',
-        }) as z.ZodOptional<typeof Definition>,
-        auth: Auth.optional().meta({
+        }) as z.ZodOptional<typeof DefinitionSchema>,
+        auth: AuthSchema.optional().meta({
             description:
                 'The `auth` of the definition, for the login page of the `panneau` auth mode, which shows before the definition can be loaded.',
         }),
@@ -40,6 +40,6 @@ export const BootConfig = z
             'What a server writes in the page so the app can start, in the element `#panneau-boot`.',
     });
 
-export type BootConfig = z.infer<typeof BootConfig>;
+export type BootConfig = z.infer<typeof BootConfigSchema>;
 /** A boot config as a backend writes it, before defaults are applied. */
-export type BootConfigInput = z.input<typeof BootConfig>;
+export type BootConfigInput = z.input<typeof BootConfigSchema>;

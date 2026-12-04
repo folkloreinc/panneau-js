@@ -1,11 +1,10 @@
+import { resolveBlockTypeSets, validate } from '@panneau/protocol';
 import {
     ActionResult,
     ActionRun,
     type Definition,
     Definition as DefinitionSchema,
-    resolveBlockTypeSets,
-    validate,
-} from '@panneau/protocol';
+} from '@panneau/protocol/schemas';
 
 import type { ActionResponse } from './adapter';
 import { InvalidResponseError } from './errors';

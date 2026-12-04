@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
-import { Abilities, Id, RouteReference } from './common';
-import { ContextOption, User } from './definition';
+import { AbilitiesSchema, IdSchema, RouteReferenceSchema } from './common';
+import { ContextOptionSchema, UserSchema } from './definition';
 
-export const Item = z
+export const ItemSchema = z
     .looseObject({
-        id: Id,
+        id: IdSchema,
         version: z.string().nullable().meta({
             description: 'Changes on every update. `null` when the backend has no versions.',
         }),
-        abilities: Abilities,
+        abilities: AbilitiesSchema,
         type: z.string().min(1).optional().meta({
             description:
                 "In a resource with `types`: the id of the item's type (decision 0077). Set when the item is created; updates ignore it.",
@@ -19,14 +19,14 @@ export const Item = z
         description: 'An item of a resource. Its other properties are the values of its fields.',
     });
 
-export const Pagination = z.looseObject({
+export const PaginationSchema = z.looseObject({
     page: z.number().int().positive(),
     perPage: z.number().int().positive(),
     total: z.number().int().nonnegative(),
     lastPage: z.number().int().positive(),
 });
 
-export const CursorPagination = z
+export const CursorPaginationSchema = z
     .looseObject({
         perPage: z.number().int().positive(),
         nextCursor: z.string().min(1).nullable().meta({
@@ -45,14 +45,14 @@ export const CursorPagination = z
             'The meta of a page of a list whose `pagination` is `cursor`: no page numbers, and no total unless the backend has one.',
     });
 
-export const ItemResponse = z.looseObject({ data: Item });
+export const ItemResponseSchema = z.looseObject({ data: ItemSchema });
 
-export const ListResponse = z.looseObject({
-    data: z.array(Item),
-    meta: z.union([Pagination, CursorPagination]),
+export const ListResponseSchema = z.looseObject({
+    data: z.array(ItemSchema),
+    meta: z.union([PaginationSchema, CursorPaginationSchema]),
 });
 
-export const Problem = z
+export const ProblemSchema = z
     .looseObject({
         type: z.string().meta({ description: 'A URI reference that identifies the problem type.' }),
         title: z.string(),
@@ -63,7 +63,9 @@ export const Problem = z
             .record(z.string(), z.array(z.string()))
             .optional()
             .meta({ description: '`422`: messages keyed by the dot path of the invalid value.' }),
-        current: Item.optional().meta({ description: '`412`: the current version of the item.' }),
+        current: ItemSchema.optional().meta({
+            description: '`412`: the current version of the item.',
+        }),
         param: z.string().optional().meta({
             description:
                 "`403` of type `urn:panneau:problem:context`: the param of the context whose value the user can't use.",
@@ -71,8 +73,8 @@ export const Problem = z
     })
     .meta({ description: 'An error, as RFC 9457 problem details (`application/problem+json`).' });
 
-export const Selection = z.union([
-    z.looseObject({ ids: z.array(Id).min(1) }),
+export const SelectionSchema = z.union([
+    z.looseObject({ ids: z.array(IdSchema).min(1) }),
     z.looseObject({
         query: z.looseObject({
             filter: z.record(z.string(), z.unknown()).optional().meta({
@@ -81,12 +83,12 @@ export const Selection = z.union([
             }),
             q: z.string().optional(),
         }),
-        except: z.array(Id).optional(),
+        except: z.array(IdSchema).optional(),
     }),
 ]);
 
-export const ActionRequest = z.looseObject({
-    selection: Selection.optional().meta({
+export const ActionRequestSchema = z.looseObject({
+    selection: SelectionSchema.optional().meta({
         description: 'Omitted for actions on the whole resource.',
     }),
     values: z.record(z.string(), z.unknown()).optional(),
@@ -96,8 +98,8 @@ export const ActionRequest = z.looseObject({
     }),
 });
 
-export const ActionItemResult = z.looseObject({
-    id: Id,
+export const ActionItemResultSchema = z.looseObject({
+    id: IdSchema,
     status: z.enum(['failed', 'skipped']),
     message: z.string().optional(),
     reason: z.string().optional().meta({
@@ -106,7 +108,7 @@ export const ActionItemResult = z.looseObject({
     }),
 });
 
-export const ActionResult = z.looseObject({
+export const ActionResultSchema = z.looseObject({
     message: z.string().optional(),
     summary: z
         .looseObject({
@@ -116,11 +118,11 @@ export const ActionResult = z.looseObject({
         })
         .optional(),
     results: z
-        .array(ActionItemResult)
+        .array(ActionItemResultSchema)
         .optional()
         .meta({ description: 'The items that did not succeed.' }),
     refresh: z.enum(['none', 'items', 'list']).optional(),
-    redirect: z.union([z.string(), RouteReference]).nullable().optional(),
+    redirect: z.union([z.string(), RouteReferenceSchema]).nullable().optional(),
     download: z
         .looseObject({
             url: z.string(),
@@ -135,7 +137,7 @@ export const ActionResult = z.looseObject({
                 description:
                     'An action of the same resource that undoes this run: `restore` after a `delete` with a trash, or the inverse a project declares (`unarchive`).',
             }),
-            items: z.array(Id).min(1).max(100).meta({
+            items: z.array(IdSchema).min(1).max(100).meta({
                 description:
                     'The items the run changed, to run the undo on: not those it skipped or failed. At most `UNDO_LIMIT` (100): a larger run has no `undo`.',
             }),
@@ -151,21 +153,21 @@ export const ActionResult = z.looseObject({
         }),
 });
 
-export const ActionRun = z.looseObject({
-    id: Id,
+export const ActionRunSchema = z.looseObject({
+    id: IdSchema,
     action: z.string(),
     resource: z.string(),
     status: z.enum(['queued', 'running', 'succeeded', 'partial', 'failed', 'cancelled']),
     progress: z.number().int().nonnegative(),
     total: z.number().int().nonnegative().nullable(),
-    result: ActionResult.optional().meta({ description: 'Set once the run has finished.' }),
+    result: ActionResultSchema.optional().meta({ description: 'Set once the run has finished.' }),
     createdAt: z.string().optional(),
     finishedAt: z.string().nullable().optional(),
 });
 
-export const ActionRunResponse = z.looseObject({ run: ActionRun });
+export const ActionRunResponseSchema = z.looseObject({ run: ActionRunSchema });
 
-export const MediaTransform = z
+export const MediaTransformSchema = z
     .looseObject({
         crop: z
             .looseObject({
@@ -197,8 +199,8 @@ export const MediaTransform = z
                 "What a transform for one use starts from: the original file by default, or the media's own transform (`media`). With `media`, the crop and the focal point are relative to the media's version instead of the original (decision 0031).",
         }),
         // Return types are written out so that declaration files keep the recursion.
-        get baseTransform(): z.ZodOptional<typeof MediaTransform> {
-            return MediaTransform.optional().meta({
+        get baseTransform(): z.ZodOptional<typeof MediaTransformSchema> {
+            return MediaTransformSchema.optional().meta({
                 description:
                     'With `base: "media"`: the media\'s own transform this one was made on. When the media\'s transform is no longer the same, clients ask to check the crop, and renderers clamp it.',
             });
@@ -209,12 +211,12 @@ export const MediaTransform = z
             "Non-destructive edits of an image, applied in this order: crop, then rotate, then flip. Renderers ignore the keys they don't know, which editor tools can add.",
     });
 
-export const UploadReference = z.looseObject({ upload: z.string().min(1) }).meta({
+export const UploadReferenceSchema = z.looseObject({ upload: z.string().min(1) }).meta({
     description:
         'A file uploaded directly to storage, by the id of its upload: in a file value, such as the `file` of a media, or an action parameter.',
 });
 
-export const StoredFile = z
+export const StoredFileSchema = z
     .looseObject({
         name: z.string().meta({ description: 'The name of the file, as the user knows it.' }),
         url: z.string().nullable().optional().meta({
@@ -232,7 +234,7 @@ export const StoredFile = z
             'A file stored by the backend: the value of a `file` field in items. Requests send it back to keep the file, `{ "upload" }` to replace it, or `null` to remove it.',
     });
 
-export const Upload = z
+export const UploadSchema = z
     .looseObject({
         id: z.string().min(1).meta({ description: 'The id of the upload: `upl_…`.' }),
         key: z.string().optional().meta({ description: 'The key of the object in storage.' }),
@@ -245,9 +247,9 @@ export const Upload = z
             'A file the browser uploaded to storage, before it becomes a media, an import or another value.',
     });
 
-export const UploadResponse = z.looseObject({ data: Upload });
+export const UploadResponseSchema = z.looseObject({ data: UploadSchema });
 
-export const UploadSignRequest = z
+export const UploadSignRequestSchema = z
     .looseObject({
         method: z.enum(['GET', 'POST', 'PUT', 'DELETE']),
         key: z.string().min(1),
@@ -260,7 +262,7 @@ export const UploadSignRequest = z
         description: "A request of the browser's S3 client to sign (Uppy 6's `signRequest`).",
     });
 
-export const UploadSignResponse = z
+export const UploadSignResponseSchema = z
     .looseObject({
         url: z.string(),
         key: z
@@ -277,7 +279,7 @@ export const UploadSignResponse = z
     })
     .meta({ description: 'A presigned request.' });
 
-export const MediaInfo = z
+export const MediaInfoSchema = z
     .looseObject({
         type: z.string().meta({
             description:
@@ -323,7 +325,7 @@ export const MediaInfo = z
                     "Why the processing failed, when `status` is `failed`, so that editors see it without the backend's monitoring.",
             }),
         metadata: z.record(z.string(), z.unknown()).optional(),
-        transform: MediaTransform.nullable().optional().meta({
+        transform: MediaTransformSchema.nullable().optional().meta({
             description:
                 "The media's own transform, from its library, which clients need to draw a transform for one use made over it (decision 0031).",
         }),
@@ -333,23 +335,23 @@ export const MediaInfo = z
             'What the backend computed about the file of a media item: the `media` of the items of a `media` resource, and of the values of `media` fields. Read-only: the editable properties of a media are the fields of its resource.',
     });
 
-export const MediaItem = Item.extend({
-    media: MediaInfo,
+export const MediaItemSchema = ItemSchema.extend({
+    media: MediaInfoSchema,
 }).meta({
     description:
         'An item of a resource of kind `media`: the values of its fields (`file`, the original, and those of the project), and the `media` the backend computed.',
 });
 
-export const MediaReference = z
+export const MediaReferenceSchema = z
     .looseObject({
-        id: Id,
+        id: IdSchema,
         resource: z.string().optional().meta({
             description:
                 'The library of the media. Required for a field that allows several libraries, since ids are unique only within their resource (decision 0027).',
         }),
         label: z.string().optional().meta({ description: 'The `itemTitle` of the media.' }),
-        media: MediaInfo.optional(),
-        transform: MediaTransform.nullable().optional().meta({
+        media: MediaInfoSchema.optional(),
+        transform: MediaTransformSchema.nullable().optional().meta({
             description:
                 'The edits of the image for this use only: from the original file, or over the media\'s own transform with `base: "media"`.',
         }),
@@ -359,14 +361,14 @@ export const MediaReference = z
             'The value of a `media` or `image` field in items: the media, with what lists and fields show, and its edits for this use. Requests send the id, or `{ id, resource, transform }`: `resource` is required when the field allows several libraries.',
     });
 
-export const FieldCheckRequest = z
+export const FieldCheckRequestSchema = z
     .looseObject({
         value: z.string().meta({ description: 'The value to check, as it is typed.' }),
         locale: z
             .string()
             .optional()
             .meta({ description: 'The locale of the value, for a localized field.' }),
-        id: Id.nullable()
+        id: IdSchema.nullable()
             .optional()
             .meta({ description: 'The item being edited, or null when creating one.' }),
         values: z.record(z.string(), z.unknown()).optional().meta({
@@ -376,7 +378,7 @@ export const FieldCheckRequest = z
     })
     .meta({ description: 'A value of a field with `check`, to check with the backend.' });
 
-export const FieldCheckResponse = z
+export const FieldCheckResponseSchema = z
     .looseObject({
         available: z.boolean().meta({
             description:
@@ -403,14 +405,14 @@ export const FieldCheckResponse = z
             'What the backend says about a value: not authoritative, since saving still validates it.',
     });
 
-export const Session = z.looseObject({ user: User });
+export const SessionSchema = z.looseObject({ user: UserSchema });
 
-export const TwoFactorChallenge = z.looseObject({ twoFactor: z.literal(true) }).meta({
+export const TwoFactorChallengeSchema = z.looseObject({ twoFactor: z.literal(true) }).meta({
     description:
         'The answer of `POST /auth/login` when a second factor is needed: the login waits for `POST /auth/two-factor/challenge`.',
 });
 
-export const TwoFactorStatus = z
+export const TwoFactorStatusSchema = z
     .looseObject({
         status: z.enum(['disabled', 'pending', 'enabled']).meta({
             description: '`pending`: set up, not confirmed with a code yet.',
@@ -421,7 +423,7 @@ export const TwoFactorStatus = z
     })
     .meta({ description: 'The two-factor authentication of the current user.' });
 
-export const TwoFactorSetup = z
+export const TwoFactorSetupSchema = z
     .looseObject({
         secret: z.string().meta({ description: 'The secret, to type in an authenticator app.' }),
         otpauthUrl: z.string().meta({ description: 'The `otpauth://totp/…` URL of the secret.' }),
@@ -432,7 +434,7 @@ export const TwoFactorSetup = z
     })
     .meta({ description: 'A two-factor authentication to confirm with a code.' });
 
-export const WebAuthnOptions = z
+export const WebAuthnOptionsSchema = z
     .looseObject({
         options: z.record(z.string(), z.unknown()).meta({
             description:
@@ -441,9 +443,9 @@ export const WebAuthnOptions = z
     })
     .meta({ description: 'The options of a WebAuthn ceremony.' });
 
-export const Passkey = z
+export const PasskeySchema = z
     .looseObject({
-        id: Id,
+        id: IdSchema,
         name: z.string(),
         authenticator: z.string().nullable().optional().meta({
             description: 'What keeps it, when the backend knows: "iCloud Keychain", "1Password"…',
@@ -456,7 +458,7 @@ export const Passkey = z
     })
     .meta({ description: 'A passkey of the current user.' });
 
-export const Connection = z
+export const ConnectionSchema = z
     .looseObject({
         id: z.string().min(1).meta({
             description:
@@ -482,11 +484,11 @@ export const Connection = z
             'A connection of the current user to the MCP server (decision 0113): a personal token, or an OAuth client they authorized.',
     });
 
-export const ConnectionsResponse = z
-    .looseObject({ data: z.array(Connection) })
+export const ConnectionsResponseSchema = z
+    .looseObject({ data: z.array(ConnectionSchema) })
     .meta({ description: 'The connections of the current user, the newest first.' });
 
-export const ConnectionTokenRequest = z
+export const ConnectionTokenRequestSchema = z
     .looseObject({
         name: z.string().min(1).meta({ description: 'What the user calls the token.' }),
         write: z.boolean().optional().meta({
@@ -495,29 +497,29 @@ export const ConnectionTokenRequest = z
     })
     .meta({ description: 'A new personal token of the current user.' });
 
-export const ConnectionTokenResponse = z
+export const ConnectionTokenResponseSchema = z
     .looseObject({
         token: z.string().min(1).meta({
             description: 'The token, in plain text: answered once, never again.',
         }),
-        connection: Connection,
+        connection: ConnectionSchema,
     })
     .meta({ description: 'A new personal token, and its connection.' });
 
-export const RecoveryCodes = z.looseObject({ recoveryCodes: z.array(z.string()) }).meta({
+export const RecoveryCodesSchema = z.looseObject({ recoveryCodes: z.array(z.string()) }).meta({
     description: 'Codes that each log in once in place of a code of the authenticator app.',
 });
 
-export const ContextOptionsResponse = z
-    .looseObject({ data: z.array(ContextOption) })
+export const ContextOptionsResponseSchema = z
+    .looseObject({ data: z.array(ContextOptionSchema) })
     .meta({ description: 'The first choices of a param of the context that match `q`.' });
 
-export const SearchResponse = z
+export const SearchResponseSchema = z
     .looseObject({
         data: z.array(
             z.looseObject({
                 resource: z.string().meta({ description: 'The id of the resource.' }),
-                items: z.array(Item),
+                items: z.array(ItemSchema),
                 total: z.number().int().nonnegative().optional().meta({
                     description:
                         'How many items of the resource match, when the backend counts them: the list of the resource, searched, shows them all.',
@@ -530,9 +532,12 @@ export const SearchResponse = z
             'The results of the global search: the resources with results, in the order of the definition.',
     });
 
-export const PreviewResponse = z.looseObject({ url: z.string(), expiresAt: z.string().optional() });
+export const PreviewResponseSchema = z.looseObject({
+    url: z.string(),
+    expiresAt: z.string().optional(),
+});
 
-export const EmbedValue = z
+export const EmbedValueSchema = z
     .looseObject({
         url: z.string().meta({ description: 'The URL of the video, sound or post.' }),
         type: z.enum(['video', 'audio', 'photo', 'rich', 'link']).optional(),
@@ -555,9 +560,9 @@ export const EmbedValue = z
             'The value of an `embed` field: its URL, and what the backend got from its oEmbed.',
     });
 
-export const EmbedResponse = z.looseObject({ data: EmbedValue });
+export const EmbedResponseSchema = z.looseObject({ data: EmbedValueSchema });
 
-export const DashboardPageResponse = z
+export const DashboardPageResponseSchema = z
     .looseObject({
         title: z.string().nullable().optional().meta({
             description:
@@ -569,7 +574,7 @@ export const DashboardPageResponse = z
             'A dashboard page with `params` for their values (decision 0120): the backend found what they name and lets the user view it.',
     });
 
-export const LocationValue = z
+export const LocationValueSchema = z
     .looseObject({
         lat: z.number().min(-90).max(90),
         lng: z.number().min(-180).max(180),
@@ -577,7 +582,7 @@ export const LocationValue = z
     })
     .meta({ description: 'The value of a `location` field: a point, and its address.' });
 
-export const AddressValue = z
+export const AddressValueSchema = z
     .looseObject({
         street: z.string().optional().meta({ description: 'The number and the street.' }),
         unit: z.string().optional().meta({ description: 'An apartment, a suite or a floor.' }),
@@ -604,7 +609,7 @@ export const AddressValue = z
             'The value of an `address` field (decision 0054): the parts of a postal address, the empty ones left out.',
     });
 
-export const LinkValue = z
+export const LinkValueSchema = z
     .looseObject({
         type: z.string().min(1).meta({
             description:
@@ -644,7 +649,7 @@ export const LinkValue = z
     })
     .meta({ description: 'The value of a `link` field (decision 0055).' });
 
-export const DateRangeValue = z
+export const DateRangeValueSchema = z
     .looseObject({
         start: z.string().nullable().meta({
             description:
@@ -668,7 +673,7 @@ export const DateRangeValue = z
             'The value of a `daterange` field: a start and an end, days or date-times (decision 0053).',
     });
 
-export const MoneyValue = z
+export const MoneyValueSchema = z
     .looseObject({
         amount: z.number().int().meta({
             description:
@@ -683,49 +688,49 @@ export const MoneyValue = z
         description: 'The value of a `money` field: an amount and its currency (decision 0053).',
     });
 
-export type Item = z.infer<typeof Item>;
-export type Pagination = z.infer<typeof Pagination>;
-export type ItemResponse = z.infer<typeof ItemResponse>;
-export type CursorPagination = z.infer<typeof CursorPagination>;
-export type ListResponse = z.infer<typeof ListResponse>;
-export type ContextOptionsResponse = z.infer<typeof ContextOptionsResponse>;
-export type Problem = z.infer<typeof Problem>;
-export type Selection = z.infer<typeof Selection>;
-export type ActionRequest = z.infer<typeof ActionRequest>;
-export type ActionItemResult = z.infer<typeof ActionItemResult>;
-export type ActionResult = z.infer<typeof ActionResult>;
-export type ActionRun = z.infer<typeof ActionRun>;
-export type ActionRunResponse = z.infer<typeof ActionRunResponse>;
-export type MediaTransform = z.infer<typeof MediaTransform>;
-export type UploadReference = z.infer<typeof UploadReference>;
-export type StoredFile = z.infer<typeof StoredFile>;
-export type Upload = z.infer<typeof Upload>;
-export type UploadResponse = z.infer<typeof UploadResponse>;
-export type UploadSignRequest = z.infer<typeof UploadSignRequest>;
-export type UploadSignResponse = z.infer<typeof UploadSignResponse>;
-export type FieldCheckRequest = z.infer<typeof FieldCheckRequest>;
-export type FieldCheckResponse = z.infer<typeof FieldCheckResponse>;
-export type MediaInfo = z.infer<typeof MediaInfo>;
-export type MediaItem = z.infer<typeof MediaItem>;
-export type MediaReference = z.infer<typeof MediaReference>;
-export type Session = z.infer<typeof Session>;
-export type TwoFactorChallenge = z.infer<typeof TwoFactorChallenge>;
-export type TwoFactorStatus = z.infer<typeof TwoFactorStatus>;
-export type TwoFactorSetup = z.infer<typeof TwoFactorSetup>;
-export type RecoveryCodes = z.infer<typeof RecoveryCodes>;
-export type WebAuthnOptions = z.infer<typeof WebAuthnOptions>;
-export type Passkey = z.infer<typeof Passkey>;
-export type Connection = z.infer<typeof Connection>;
-export type ConnectionsResponse = z.infer<typeof ConnectionsResponse>;
-export type ConnectionTokenRequest = z.infer<typeof ConnectionTokenRequest>;
-export type ConnectionTokenResponse = z.infer<typeof ConnectionTokenResponse>;
-export type SearchResponse = z.infer<typeof SearchResponse>;
-export type PreviewResponse = z.infer<typeof PreviewResponse>;
-export type EmbedValue = z.infer<typeof EmbedValue>;
-export type EmbedResponse = z.infer<typeof EmbedResponse>;
-export type DashboardPageResponse = z.infer<typeof DashboardPageResponse>;
-export type LocationValue = z.infer<typeof LocationValue>;
-export type AddressValue = z.infer<typeof AddressValue>;
-export type LinkValue = z.infer<typeof LinkValue>;
-export type DateRangeValue = z.infer<typeof DateRangeValue>;
-export type MoneyValue = z.infer<typeof MoneyValue>;
+export type Item = z.infer<typeof ItemSchema>;
+export type Pagination = z.infer<typeof PaginationSchema>;
+export type ItemResponse = z.infer<typeof ItemResponseSchema>;
+export type CursorPagination = z.infer<typeof CursorPaginationSchema>;
+export type ListResponse = z.infer<typeof ListResponseSchema>;
+export type ContextOptionsResponse = z.infer<typeof ContextOptionsResponseSchema>;
+export type Problem = z.infer<typeof ProblemSchema>;
+export type Selection = z.infer<typeof SelectionSchema>;
+export type ActionRequest = z.infer<typeof ActionRequestSchema>;
+export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
+export type ActionResult = z.infer<typeof ActionResultSchema>;
+export type ActionRun = z.infer<typeof ActionRunSchema>;
+export type ActionRunResponse = z.infer<typeof ActionRunResponseSchema>;
+export type MediaTransform = z.infer<typeof MediaTransformSchema>;
+export type UploadReference = z.infer<typeof UploadReferenceSchema>;
+export type StoredFile = z.infer<typeof StoredFileSchema>;
+export type Upload = z.infer<typeof UploadSchema>;
+export type UploadResponse = z.infer<typeof UploadResponseSchema>;
+export type UploadSignRequest = z.infer<typeof UploadSignRequestSchema>;
+export type UploadSignResponse = z.infer<typeof UploadSignResponseSchema>;
+export type FieldCheckRequest = z.infer<typeof FieldCheckRequestSchema>;
+export type FieldCheckResponse = z.infer<typeof FieldCheckResponseSchema>;
+export type MediaInfo = z.infer<typeof MediaInfoSchema>;
+export type MediaItem = z.infer<typeof MediaItemSchema>;
+export type MediaReference = z.infer<typeof MediaReferenceSchema>;
+export type Session = z.infer<typeof SessionSchema>;
+export type TwoFactorChallenge = z.infer<typeof TwoFactorChallengeSchema>;
+export type TwoFactorStatus = z.infer<typeof TwoFactorStatusSchema>;
+export type TwoFactorSetup = z.infer<typeof TwoFactorSetupSchema>;
+export type RecoveryCodes = z.infer<typeof RecoveryCodesSchema>;
+export type WebAuthnOptions = z.infer<typeof WebAuthnOptionsSchema>;
+export type Passkey = z.infer<typeof PasskeySchema>;
+export type Connection = z.infer<typeof ConnectionSchema>;
+export type ConnectionsResponse = z.infer<typeof ConnectionsResponseSchema>;
+export type ConnectionTokenRequest = z.infer<typeof ConnectionTokenRequestSchema>;
+export type ConnectionTokenResponse = z.infer<typeof ConnectionTokenResponseSchema>;
+export type SearchResponse = z.infer<typeof SearchResponseSchema>;
+export type PreviewResponse = z.infer<typeof PreviewResponseSchema>;
+export type EmbedValue = z.infer<typeof EmbedValueSchema>;
+export type EmbedResponse = z.infer<typeof EmbedResponseSchema>;
+export type DashboardPageResponse = z.infer<typeof DashboardPageResponseSchema>;
+export type LocationValue = z.infer<typeof LocationValueSchema>;
+export type AddressValue = z.infer<typeof AddressValueSchema>;
+export type LinkValue = z.infer<typeof LinkValueSchema>;
+export type DateRangeValue = z.infer<typeof DateRangeValueSchema>;
+export type MoneyValue = z.infer<typeof MoneyValueSchema>;

@@ -2,12 +2,13 @@ import { IDS_FILTER, MAX_PER_PAGE } from '../constants';
 import { getItemImageField } from '../libraries';
 import { type FilterRange, isCursorPage, toSearchParams } from '../query';
 import type { Definition, Resource } from '../schemas';
+import type { ListResponse } from '../schemas/api';
 import {
-    ActionResult,
-    FieldCheckResponse,
-    ItemResponse,
-    ListResponse,
-    UploadSignResponse,
+    ActionResultSchema,
+    FieldCheckResponseSchema,
+    ItemResponseSchema,
+    ListResponseSchema,
+    UploadSignResponseSchema,
 } from '../schemas/api';
 import { isFilled } from '../values';
 import { UNKNOWN, normalizeEtag } from './check';
@@ -34,7 +35,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 200)) {
             return;
         }
-        const list = check.expectSchema(ListResponse, reply.body, 'The list');
+        const list = check.expectSchema(ListResponseSchema, reply.body, 'The list');
         if (list === null) {
             return;
         }
@@ -59,7 +60,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
                 `${resourcePath()}?${toSearchParams({ perPage: 2, cursor: meta.nextCursor })}`,
             );
             if (check.expectStatus(next, 200)) {
-                const page = check.expectSchema(ListResponse, next.body, 'The next page');
+                const page = check.expectSchema(ListResponseSchema, next.body, 'The next page');
                 const repeated = (page?.data ?? []).filter((item) =>
                     list.data.some((first) => first.id === item.id),
                 );
@@ -87,7 +88,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
         }
         const reply = await request(`${resourcePath()}?sort=${encodeURIComponent(`-${sort}`)}`);
         if (check.expectStatus(reply, 200)) {
-            check.expectSchema(ListResponse, reply.body, 'The sorted list');
+            check.expectSchema(ListResponseSchema, reply.body, 'The sorted list');
         }
     });
 
@@ -109,7 +110,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
                 if (!check.expectStatus(reply, 200)) {
                     return null;
                 }
-                return check.expectSchema(ListResponse, reply.body, label);
+                return check.expectSchema(ListResponseSchema, reply.body, label);
             };
             const all = await list(null, 'The list');
             if (all === null) {
@@ -157,7 +158,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(first, 200)) {
                 return;
             }
-            const page = check.expectSchema(ListResponse, first.body, 'The list');
+            const page = check.expectSchema(ListResponseSchema, first.body, 'The list');
             const items = page?.data ?? [];
             if (items.length < 2) {
                 check.skip('The list has fewer than 2 items.');
@@ -173,7 +174,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             const filtered = check.expectSchema(
-                ListResponse,
+                ListResponseSchema,
                 reply.body,
                 'The list filtered on ids',
             );
@@ -197,7 +198,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 200)) {
             return;
         }
-        const list = check.expectSchema(ListResponse, reply.body, 'The list');
+        const list = check.expectSchema(ListResponseSchema, reply.body, 'The list');
         if (list === null) {
             return;
         }
@@ -236,7 +237,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             // Items still have their id, version and abilities
-            const list = check.expectSchema(ListResponse, reply.body, 'The list with fields');
+            const list = check.expectSchema(ListResponseSchema, reply.body, 'The list with fields');
             const extra = [
                 ...new Set(
                     (list?.data ?? []).flatMap((item) => others.filter((name) => name in item)),
@@ -266,7 +267,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             const page = async (label: string) => {
                 const reply = await request(`${resourcePath()}?page=1&perPage=20`);
                 return check.expectStatus(reply, 200)
-                    ? check.expectSchema(ListResponse, reply.body, label)
+                    ? check.expectSchema(ListResponseSchema, reply.body, label)
                     : null;
             };
             const before = await page('The list before the dry run');
@@ -280,7 +281,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const result = check.expectSchema(ActionResult, reply.body, 'The dry run result');
+            const result = check.expectSchema(ActionResultSchema, reply.body, 'The dry run result');
             if (result !== null && before !== null) {
                 check.expect(
                     result.summary !== undefined,
@@ -332,7 +333,11 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const result = check.expectSchema(ActionResult, reply.body, 'The dry run of `delete`');
+            const result = check.expectSchema(
+                ActionResultSchema,
+                reply.body,
+                'The dry run of `delete`',
+            );
             if (result !== null) {
                 check.expect(
                     result.summary !== undefined &&
@@ -368,7 +373,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             const reply = await sign({ method: 'POST', key: 'panneau-conformance.txt' });
             if (check.expectStatus(reply, 200)) {
                 const signed = check.expectSchema(
-                    UploadSignResponse,
+                    UploadSignResponseSchema,
                     reply.body,
                     'The signed request',
                 );
@@ -417,7 +422,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
                 }),
             });
             if (check.expectStatus(reply, 200)) {
-                check.expectSchema(FieldCheckResponse, reply.body, 'The check');
+                check.expectSchema(FieldCheckResponseSchema, reply.body, 'The check');
             }
             check.expectProblem(
                 await request(checkPath(UNKNOWN), { method: 'POST', body: '{"value":"x"}' }),
@@ -442,7 +447,7 @@ export async function checkLists(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const item = check.expectSchema(ItemResponse, reply.body, 'The item');
+            const item = check.expectSchema(ItemResponseSchema, reply.body, 'The item');
             if (item === null) {
                 return;
             }

@@ -11,7 +11,7 @@ import {
     createOpenApiDocument,
     createThemeJsonSchema,
 } from './openapi';
-import { Definition } from './schemas';
+import { DefinitionSchema } from './schemas';
 
 function collectRefs(value: unknown, refs: Set<string> = new Set()): Set<string> {
     if (Array.isArray(value)) {
@@ -164,7 +164,7 @@ describe('OpenAPI document', () => {
             false,
         );
         expect(
-            Definition.parse({
+            DefinitionSchema.parse({
                 ...createDefinition(),
                 agents: { mcp: { url: '/mcp', tokens: true } },
             }).agents?.mcp?.tokens,
@@ -242,6 +242,6 @@ describe('the JSON Schema of the definition', () => {
     it.each(cases)('checks %s as the schemas do', (_name, action, valid) => {
         const definition = withAction(action);
         expect(validate(definition)).toBe(valid);
-        expect(Definition.safeParse(definition).success).toBe(valid);
+        expect(DefinitionSchema.safeParse(definition).success).toBe(valid);
     });
 });

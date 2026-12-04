@@ -1,4 +1,5 @@
-import { Definition, type DefinitionInput, type Resource } from '@panneau/protocol';
+import type { DefinitionInput } from '@panneau/protocol';
+import { Definition, type Resource } from '@panneau/protocol/schemas';
 
 export function createDefinitionInput(): DefinitionInput {
     return {

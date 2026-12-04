@@ -29,7 +29,7 @@ const WidgetQuery = z.record(z.string(), z.union([QueryValue, z.array(QueryValue
 
 const FractionDigits = z.number().int().min(0).max(20);
 
-export const WidgetNumberFormat = z
+export const WidgetNumberFormatSchema = z
     .looseObject({
         style: z.enum(WIDGET_FORMAT_STYLES).optional().meta({
             description:
@@ -90,7 +90,7 @@ export const WidgetNumberFormat = z
             'How the numbers of a widget are written: options of `Intl.NumberFormat`, for the locale of the user (decision 0089). `{ "style": "currency", "currency": "USD" }` writes `9.08` as `$9.08`, `{ "style": "unit", "unit": "megabyte" }` as `9.08 MB`.',
     });
 
-export const WidgetAlertSettings = z
+export const WidgetAlertSettingsSchema = z
     .looseObject({
         query: WidgetQuery.meta({
             description:
@@ -110,7 +110,7 @@ export const WidgetAlertSettings = z
 
 const SourcePeriod = z.union([z.string().min(1), z.literal(false)]);
 
-export const WidgetSeriesSource = z
+export const WidgetSeriesSourceSchema = z
     .looseObject({
         resource: z.string().min(1).meta({ description: 'The resource it counts or sums.' }),
         label: z.string().min(1).meta({ description: 'The name of its line, in the legend.' }),
@@ -129,14 +129,14 @@ export const WidgetSeriesSource = z
         tone: ToneName.optional().meta({
             description: 'The tone of its line, instead of a categorical color.',
         }),
-        alert: WidgetAlertSettings.optional(),
+        alert: WidgetAlertSettingsSchema.optional(),
     })
     .meta({
         description:
             'A line of a `series` on resources (decision 0089): the count or the sum of a resource per period.',
     });
 
-export const WidgetRowSource = z
+export const WidgetRowSourceSchema = z
     .looseObject({
         resource: z.string().min(1).meta({ description: 'The resource it counts or sums.' }),
         label: z.string().min(1).meta({ description: 'The name of the row.' }),
@@ -152,14 +152,14 @@ export const WidgetRowSource = z
             description:
                 'The `date-range` filter of its list that gets the period of the overview, and the previous one for its change: `settings.period` of the widget by default.',
         }),
-        alert: WidgetAlertSettings.optional(),
+        alert: WidgetAlertSettingsSchema.optional(),
     })
     .meta({
         description:
             'A row of a `table` on resources (decision 0089): one subject, counted or summed over the period.',
     });
 
-export const WidgetSettings = z
+export const WidgetSettingsSchema = z
     .looseObject({
         resource: z.string().min(1).optional().meta({
             description:
@@ -195,7 +195,7 @@ export const WidgetSettings = z
             description:
                 "In the summary of a resource (decision 0084): `false` keeps the widget on the whole resource, without the list's current filters and search. Widgets on that resource, and widgets with data of their own, follow the list by default.",
         }),
-        format: WidgetNumberFormat.optional().meta({
+        format: WidgetNumberFormatSchema.optional().meta({
             description:
                 'Built-in types: how their numbers are written (decision 0089). It wins over the `format` of their data, key by key. A sum of `money` is written in its currency without it.',
         }),
@@ -223,7 +223,7 @@ export const WidgetSettings = z
                 description: `With \`resource\` and a \`group\` on a period, for a \`series\`: a field of the \`groupBy\` of the aggregates of the list with a filter of its own. A line per value, for the ${WIDGET_SOURCES_MAX} largest, and the rest as "Other".`,
             }),
         sources: z
-            .array(WidgetSeriesSource)
+            .array(WidgetSeriesSourceSchema)
             .min(1)
             .max(WIDGET_SOURCES_MAX)
             .optional()
@@ -238,7 +238,7 @@ export const WidgetSettings = z
                 'A `list`: `true` shows the whole description of each item, on as many lines as it takes, instead of one line cut with an ellipsis.',
         }),
         rows: z
-            .array(WidgetRowSource)
+            .array(WidgetRowSourceSchema)
             .min(1)
             .max(WIDGET_TABLE_MAX_ROWS)
             .optional()
@@ -251,7 +251,7 @@ export const WidgetSettings = z
             'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
     });
 
-export const OverviewPeriod = z
+export const OverviewPeriodSchema = z
     .looseObject({
         options: z.array(z.enum(OVERVIEW_PERIODS)).min(1).meta({
             description:
@@ -267,7 +267,7 @@ export const OverviewPeriod = z
             'One period for the widgets of a dashboard page or a summary, chosen in its header and kept in the URL (`?period=30d`, decision 0084).',
     });
 
-export const Widget = z.looseObject({
+export const WidgetSchema = z.looseObject({
     id: z
         .string()
         .min(1)
@@ -281,14 +281,14 @@ export const Widget = z.looseObject({
         description:
             'Columns of a grid of 12. Defaults to 3 for a `stat`, 6 for others. One column on a phone.',
     }),
-    settings: WidgetSettings.optional(),
+    settings: WidgetSettingsSchema.optional(),
 });
 
-export const WidgetBadge = z
+export const WidgetBadgeSchema = z
     .looseObject({ label: z.string(), tone: ToneName.optional() })
     .meta({ description: 'A badge: a word, in a tone of the theme.' });
 
-export const StatWidgetData = z
+export const StatWidgetDataSchema = z
     .looseObject({
         value: z.number().meta({ description: 'The number, in large type.' }),
         help: z.string().nullable().optional().meta({
@@ -307,11 +307,11 @@ export const StatWidgetData = z
             description:
                 'A target for the number (a budget, a quota), drawn as a meter under it. Past it, the meter takes `tone`, or `danger` without one (decision 0084).',
         }),
-        format: WidgetNumberFormat.nullable().optional(),
+        format: WidgetNumberFormatSchema.nullable().optional(),
     })
     .meta({ description: 'The data of a `stat` widget: a number (decision 0064).' });
 
-export const SeriesPoint = z.looseObject({
+export const SeriesPointSchema = z.looseObject({
     date: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -337,7 +337,7 @@ function checkPointDates(
     });
 }
 
-export const WidgetAlert = z
+export const WidgetAlertSchema = z
     .looseObject({
         value: z.number().meta({ description: 'How many items call for attention.' }),
         label: z.string().meta({
@@ -352,13 +352,13 @@ export const WidgetAlert = z
             'A count that calls for attention (decision 0089): `4 failed`, in its tone, shown when it is above 0.',
     });
 
-export const SeriesWidgetSeries = z
+export const SeriesWidgetSeriesSchema = z
     .looseObject({
         key: z.union([z.string(), z.number(), z.boolean()]).nullable().optional().meta({
             description: 'The value it is the line of, for a line per value of a field.',
         }),
         label: z.string().meta({ description: 'Its name, in the legend.' }),
-        points: z.array(SeriesPoint).meta({
+        points: z.array(SeriesPointSchema).meta({
             description: 'One point per period, the dates going up. A date missing is 0.',
         }),
         total: z.number().nullable().optional().meta({
@@ -371,19 +371,19 @@ export const SeriesWidgetSeries = z
         help: z.string().nullable().optional().meta({
             description: 'A line under its label in the legend.',
         }),
-        alert: WidgetAlert.nullable().optional(),
+        alert: WidgetAlertSchema.nullable().optional(),
     })
     .meta({ description: 'A line of a `series` with several (decision 0089).' });
 
-export const SeriesWidgetData = z
+export const SeriesWidgetDataSchema = z
     .looseObject({
         period: z.enum(WIDGET_SERIES_PERIODS).meta({ description: 'The period of each point.' }),
-        points: z.array(SeriesPoint).meta({
+        points: z.array(SeriesPointSchema).meta({
             description:
                 'One point per period, the dates going up. Periods without a value are points at 0. With `series`, the total of the lines per period, or none (`[]`): clients that only draw one line draw it.',
         }),
         series: z
-            .array(SeriesWidgetSeries)
+            .array(SeriesWidgetSeriesSchema)
             .max(WIDGET_SERIES_MAX_SERIES)
             .optional()
             .meta({
@@ -392,7 +392,7 @@ export const SeriesWidgetData = z
         total: z.number().nullable().optional().meta({
             description: 'The total over the points, shown with the line.',
         }),
-        format: WidgetNumberFormat.nullable().optional(),
+        format: WidgetNumberFormatSchema.nullable().optional(),
     })
     .superRefine((data, context) => {
         checkPointDates(data.points, ['points'], context);
@@ -405,7 +405,7 @@ export const SeriesWidgetData = z
             'The data of a `series` widget: a line of values per period (decision 0064), or several (decision 0089).',
     });
 
-export const ListWidgetItem = z.looseObject({
+export const ListWidgetItemSchema = z.looseObject({
     title: z.string(),
     description: z.string().nullable().optional(),
     meta: z
@@ -414,13 +414,13 @@ export const ListWidgetItem = z.looseObject({
         .optional()
         .meta({ description: 'A short fact at the end of the item: `12 answers`.' }),
     url: z.string().nullable().optional(),
-    badge: WidgetBadge.nullable().optional(),
+    badge: WidgetBadgeSchema.nullable().optional(),
 });
 
-export const ListWidgetData = z
+export const ListWidgetDataSchema = z
     .looseObject({
         items: z
-            .array(ListWidgetItem)
+            .array(ListWidgetItemSchema)
             .max(WIDGET_LIST_MAX_ITEMS)
             .meta({
                 description: `At most ${WIDGET_LIST_MAX_ITEMS} items, the most useful first.`,
@@ -436,7 +436,7 @@ export const ListWidgetData = z
     })
     .meta({ description: 'The data of a `list` widget: a few items (decision 0064).' });
 
-export const BreakdownWidgetItem = z.looseObject({
+export const BreakdownWidgetItemSchema = z.looseObject({
     label: z.string().meta({ description: 'What the part is, translated: `Failed`.' }),
     value: z.number().meta({ description: 'The count or the sum of the part.' }),
     tone: ToneName.nullable().optional().meta({
@@ -453,10 +453,10 @@ export const BreakdownWidgetItem = z.looseObject({
     }),
 });
 
-export const BreakdownWidgetData = z
+export const BreakdownWidgetDataSchema = z
     .looseObject({
         items: z
-            .array(BreakdownWidgetItem)
+            .array(BreakdownWidgetItemSchema)
             .max(WIDGET_BREAKDOWN_MAX_ITEMS)
             .meta({
                 description: `The parts, at most ${WIDGET_BREAKDOWN_MAX_ITEMS}: clients draw the largest first.`,
@@ -468,14 +468,14 @@ export const BreakdownWidgetData = z
         other: z.number().nullable().optional().meta({
             description: 'The rest of the total, past the items: drawn last, as "Other".',
         }),
-        format: WidgetNumberFormat.nullable().optional(),
+        format: WidgetNumberFormatSchema.nullable().optional(),
     })
     .meta({
         description:
             'The data of a `breakdown` widget: the parts of a total, as horizontal bars (decision 0084).',
     });
 
-export const MetricWidgetData = z
+export const MetricWidgetDataSchema = z
     .looseObject({
         value: z.number().nullable().meta({
             description:
@@ -497,7 +497,7 @@ export const MetricWidgetData = z
         target: z.number().positive().nullable().optional().meta({
             description: 'A target for the number, drawn as a meter under it, as for a `stat`.',
         }),
-        points: z.array(SeriesPoint).nullable().optional().meta({
+        points: z.array(SeriesPointSchema).nullable().optional().meta({
             description:
                 'Its trend: one point per period, the dates going up, drawn as a small line.',
         }),
@@ -505,7 +505,7 @@ export const MetricWidgetData = z
             description: 'The period of each point.',
         }),
         parts: z
-            .array(BreakdownWidgetItem)
+            .array(BreakdownWidgetItemSchema)
             .max(WIDGET_BREAKDOWN_MAX_ITEMS)
             .nullable()
             .optional()
@@ -515,7 +515,7 @@ export const MetricWidgetData = z
         other: z.number().nullable().optional().meta({
             description: 'The rest of the value, past the parts: drawn last, as "Other".',
         }),
-        format: WidgetNumberFormat.nullable().optional(),
+        format: WidgetNumberFormatSchema.nullable().optional(),
     })
     .superRefine((data, context) => {
         checkPointDates(data.points, ['points'], context);
@@ -525,7 +525,7 @@ export const MetricWidgetData = z
             'The data of a `metric` widget: one subject in one card, its number, its change from the previous period, its trend and its parts (decision 0089).',
     });
 
-export const TableWidgetColumn = z
+export const TableWidgetColumnSchema = z
     .looseObject({
         key: z.string().min(1).meta({ description: 'The key of its cells in each row.' }),
         label: z.string().meta({ description: 'Its header, translated.' }),
@@ -536,14 +536,14 @@ export const TableWidgetColumn = z
         align: z.enum(WIDGET_TABLE_ALIGNS).optional().meta({
             description: '`end` by default for numbers, `start` for text.',
         }),
-        format: WidgetNumberFormat.nullable().optional().meta({
+        format: WidgetNumberFormatSchema.nullable().optional().meta({
             description:
                 'How its numbers are written: the `format` of the widget by default. Unused by a column of text.',
         }),
     })
     .meta({ description: 'A column of a `table` widget.' });
 
-export const TableWidgetCell = z
+export const TableWidgetCellSchema = z
     .union([
         z.number(),
         z.null(),
@@ -556,7 +556,7 @@ export const TableWidgetCell = z
             help: z.string().nullable().optional().meta({
                 description: 'A word after the number, translated: `rejected` in `6 rejected`.',
             }),
-            format: WidgetNumberFormat.nullable().optional().meta({
+            format: WidgetNumberFormatSchema.nullable().optional().meta({
                 description: 'How this number is written, instead of the format of its column.',
             }),
         }),
@@ -566,30 +566,30 @@ export const TableWidgetCell = z
             'A cell of a `table` widget: a number, `null` for none, or a number with a tone and a word; in a column of text, a string or `null`.',
     });
 
-export const TableWidgetRow = z
+export const TableWidgetRowSchema = z
     .looseObject({
         label: z.string().meta({ description: 'What the row is about, in its first column.' }),
         url: z.string().nullable().optional().meta({ description: 'Where its label links.' }),
-        cells: z.record(z.string(), TableWidgetCell).meta({
+        cells: z.record(z.string(), TableWidgetCellSchema).meta({
             description: 'Its cells, by the `key` of their column. A cell missing is empty.',
         }),
-        points: z.array(SeriesPoint).nullable().optional().meta({
+        points: z.array(SeriesPointSchema).nullable().optional().meta({
             description: 'Its trend, drawn as a small line in a last column: the dates going up.',
         }),
     })
     .meta({ description: 'A row of a `table` widget: one subject.' });
 
-export const TableWidgetData = z
+export const TableWidgetDataSchema = z
     .looseObject({
         columns: z
-            .array(TableWidgetColumn)
+            .array(TableWidgetColumnSchema)
             .min(1)
             .max(WIDGET_TABLE_MAX_COLUMNS)
             .meta({
                 description: `Its columns of numbers or of text, at most ${WIDGET_TABLE_MAX_COLUMNS}, after the column of the labels.`,
             }),
         rows: z
-            .array(TableWidgetRow)
+            .array(TableWidgetRowSchema)
             .max(WIDGET_TABLE_MAX_ROWS)
             .meta({ description: `Its rows, at most ${WIDGET_TABLE_MAX_ROWS}.` }),
         period: z.enum(WIDGET_SERIES_PERIODS).nullable().optional().meta({
@@ -599,7 +599,7 @@ export const TableWidgetData = z
             description: 'The message without rows, translated.',
         }),
         url: z.string().nullable().optional().meta({ description: 'Where "See all" links.' }),
-        format: WidgetNumberFormat.nullable().optional(),
+        format: WidgetNumberFormatSchema.nullable().optional(),
     })
     .superRefine((data, context) => {
         const keys = new Set<string>();
@@ -639,33 +639,33 @@ export const TableWidgetData = z
 
 /** The schema of the data of each built-in widget type. */
 export const widgetDataSchemas = {
-    stat: StatWidgetData,
-    series: SeriesWidgetData,
-    list: ListWidgetData,
-    breakdown: BreakdownWidgetData,
-    metric: MetricWidgetData,
-    table: TableWidgetData,
+    stat: StatWidgetDataSchema,
+    series: SeriesWidgetDataSchema,
+    list: ListWidgetDataSchema,
+    breakdown: BreakdownWidgetDataSchema,
+    metric: MetricWidgetDataSchema,
+    table: TableWidgetDataSchema,
 } as const;
 
-export type OverviewPeriod = z.infer<typeof OverviewPeriod>;
-export type WidgetSettings = z.infer<typeof WidgetSettings>;
-export type Widget = z.infer<typeof Widget>;
-export type WidgetBadge = z.infer<typeof WidgetBadge>;
-export type StatWidgetData = z.infer<typeof StatWidgetData>;
-export type SeriesPoint = z.infer<typeof SeriesPoint>;
-export type SeriesWidgetData = z.infer<typeof SeriesWidgetData>;
-export type ListWidgetItem = z.infer<typeof ListWidgetItem>;
-export type ListWidgetData = z.infer<typeof ListWidgetData>;
-export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItem>;
-export type BreakdownWidgetData = z.infer<typeof BreakdownWidgetData>;
-export type WidgetNumberFormat = z.infer<typeof WidgetNumberFormat>;
-export type WidgetAlertSettings = z.infer<typeof WidgetAlertSettings>;
-export type WidgetSeriesSource = z.infer<typeof WidgetSeriesSource>;
-export type WidgetRowSource = z.infer<typeof WidgetRowSource>;
-export type WidgetAlert = z.infer<typeof WidgetAlert>;
-export type SeriesWidgetSeries = z.infer<typeof SeriesWidgetSeries>;
-export type MetricWidgetData = z.infer<typeof MetricWidgetData>;
-export type TableWidgetColumn = z.infer<typeof TableWidgetColumn>;
-export type TableWidgetCell = z.infer<typeof TableWidgetCell>;
-export type TableWidgetRow = z.infer<typeof TableWidgetRow>;
-export type TableWidgetData = z.infer<typeof TableWidgetData>;
+export type OverviewPeriod = z.infer<typeof OverviewPeriodSchema>;
+export type WidgetSettings = z.infer<typeof WidgetSettingsSchema>;
+export type Widget = z.infer<typeof WidgetSchema>;
+export type WidgetBadge = z.infer<typeof WidgetBadgeSchema>;
+export type StatWidgetData = z.infer<typeof StatWidgetDataSchema>;
+export type SeriesPoint = z.infer<typeof SeriesPointSchema>;
+export type SeriesWidgetData = z.infer<typeof SeriesWidgetDataSchema>;
+export type ListWidgetItem = z.infer<typeof ListWidgetItemSchema>;
+export type ListWidgetData = z.infer<typeof ListWidgetDataSchema>;
+export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItemSchema>;
+export type BreakdownWidgetData = z.infer<typeof BreakdownWidgetDataSchema>;
+export type WidgetNumberFormat = z.infer<typeof WidgetNumberFormatSchema>;
+export type WidgetAlertSettings = z.infer<typeof WidgetAlertSettingsSchema>;
+export type WidgetSeriesSource = z.infer<typeof WidgetSeriesSourceSchema>;
+export type WidgetRowSource = z.infer<typeof WidgetRowSourceSchema>;
+export type WidgetAlert = z.infer<typeof WidgetAlertSchema>;
+export type SeriesWidgetSeries = z.infer<typeof SeriesWidgetSeriesSchema>;
+export type MetricWidgetData = z.infer<typeof MetricWidgetDataSchema>;
+export type TableWidgetColumn = z.infer<typeof TableWidgetColumnSchema>;
+export type TableWidgetCell = z.infer<typeof TableWidgetCellSchema>;
+export type TableWidgetRow = z.infer<typeof TableWidgetRowSchema>;
+export type TableWidgetData = z.infer<typeof TableWidgetDataSchema>;

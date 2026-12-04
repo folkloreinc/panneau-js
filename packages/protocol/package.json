@@ -21,6 +21,11 @@
             "types": "./dist/runtime/index.d.ts",
             "default": "./dist/runtime/index.js"
         },
+        "./schemas": {
+            "@panneau/source": "./src/schemas/public.ts",
+            "types": "./dist/schemas/public.d.ts",
+            "default": "./dist/schemas/public.js"
+        },
         "./mock": {
             "@panneau/source": "./src/mock/index.ts",
             "types": "./dist/mock/index.d.ts",

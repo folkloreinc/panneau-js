@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { Definition, getMediaLibraries } from '@panneau/protocol';
+import { getMediaLibraries } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';
+import { Definition } from '@panneau/protocol/schemas';
 
 import { createPlaygroundDefinition, createPlaygroundItems } from './definition';
 

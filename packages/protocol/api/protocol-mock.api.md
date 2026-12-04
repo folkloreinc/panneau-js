@@ -7,21 +7,7 @@
 import { z } from 'zod';
 
 // @public (undocumented)
-export const Connection: z.ZodObject<{
-    id: z.ZodString;
-    type: z.ZodEnum<{
-        client: "client";
-        token: "token";
-    }>;
-    name: z.ZodString;
-    write: z.ZodBoolean;
-    createdAt: z.ZodString;
-    lastUsedAt: z.ZodNullable<z.ZodString>;
-    expiresAt: z.ZodNullable<z.ZodString>;
-}, z.core.$loose>;
-
-// @public (undocumented)
-export type Connection = z.infer<typeof Connection>;
+export type Connection = z.infer<typeof ConnectionSchema>;
 
 // @public
 export function createExampleDefinition(): DefinitionInput;

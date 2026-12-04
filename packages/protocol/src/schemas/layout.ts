@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { Condition } from './common';
+import { ConditionSchema } from './common';
 
-export const LayoutNode = z
+export const LayoutNodeSchema = z
     .looseObject({
         type: z
             .string()
@@ -33,10 +33,10 @@ export const LayoutNode = z
             .meta({ description: 'Width on a 12-column grid, inside a `row`.' }),
         collapsible: z.boolean().optional(),
         collapsed: z.boolean().optional(),
-        visibleWhen: Condition.optional(),
+        visibleWhen: ConditionSchema.optional(),
         // The return type is written out so that declaration files keep the recursion.
-        get children(): z.ZodOptional<z.ZodArray<typeof LayoutNode>> {
-            return z.array(LayoutNode).optional();
+        get children(): z.ZodOptional<z.ZodArray<typeof LayoutNodeSchema>> {
+            return z.array(LayoutNodeSchema).optional();
         },
     })
     .meta({
@@ -44,4 +44,4 @@ export const LayoutNode = z
             'A node of a form layout. Containers (`row`, `column`, `section`, `tabs`, `tab`, `sidebar`) have `children`. Fields that no node references are appended at the end of the form.',
     });
 
-export type LayoutNode = z.infer<typeof LayoutNode>;
+export type LayoutNode = z.infer<typeof LayoutNodeSchema>;

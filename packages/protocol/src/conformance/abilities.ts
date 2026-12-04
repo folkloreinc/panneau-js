@@ -1,5 +1,5 @@
 import type { Definition, Resource } from '../schemas';
-import { ActionResult } from '../schemas/api';
+import { ActionResultSchema } from '../schemas/api';
 import { type Check } from './check';
 import { type ConformanceRun, getResourcePath, listItems as listItemsOf } from './run';
 
@@ -100,7 +100,11 @@ export async function checkAbilities(ctx: ConformanceRun): Promise<void> {
             if (!check.expectStatus(reply, 200)) {
                 return;
             }
-            const result = check.expectSchema(ActionResult, reply.body, 'The dry run of `delete`');
+            const result = check.expectSchema(
+                ActionResultSchema,
+                reply.body,
+                'The dry run of `delete`',
+            );
             check.expect(
                 result === null ||
                     (result.summary?.skipped === 1 && result.summary.succeeded === ids.length - 1),

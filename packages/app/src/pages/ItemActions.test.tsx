@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ActionRunnerProvider } from '@panneau/actions';
 import { PanneauProvider } from '@panneau/core';
 import { selectItemActions } from '@panneau/core/internal';
-import { type Action, Definition, type Item } from '@panneau/protocol';
+import { type Action, Definition, type Item } from '@panneau/protocol/schemas';
 import { PanneauRoot } from '@panneau/ui';
 
 import { createDefinition } from '../__fixtures__/definition';

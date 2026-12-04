@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { PanneauProvider } from '@panneau/core';
-import { Definition, type DefinitionInput } from '@panneau/protocol';
+import type { DefinitionInput } from '@panneau/protocol';
+import { Definition } from '@panneau/protocol/schemas';
 
 import { createDefinition } from '../__fixtures__/definition';
 import { PageRouteContext } from '../pageRoute';
