@@ -1,5 +1,10 @@
-import { type Definition, resolveBlockTypeSets, validate } from '@panneau/protocol';
-import { ActionResultSchema, ActionRunSchema, DefinitionSchema } from '@panneau/protocol/schemas';
+import { resolveBlockTypeSets, validate } from '@panneau/protocol';
+import {
+    ActionResult,
+    ActionRun,
+    type Definition,
+    Definition as DefinitionSchema,
+} from '@panneau/protocol/schemas';
 
 import type { ActionResponse } from './adapter';
 import { InvalidResponseError } from './errors';
@@ -24,13 +29,13 @@ export function checkDefinition(body: unknown): Definition {
 /** The answer of an action: its run when queued (`202`), its result otherwise, validated. */
 export function checkActionResponse(status: number, body: unknown): ActionResponse {
     if (status === 202) {
-        const run = validate(ActionRunSchema, (body as { run?: unknown }).run);
+        const run = validate(ActionRun, (body as { run?: unknown }).run);
         if (!run.success) {
             throw new InvalidResponseError('The action run is invalid.', run.issues);
         }
         return { run: run.data };
     }
-    const result = validate(ActionResultSchema, body);
+    const result = validate(ActionResult, body);
     if (!result.success) {
         throw new InvalidResponseError('The action result is invalid.', result.issues);
     }

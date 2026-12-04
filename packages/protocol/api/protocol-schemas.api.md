@@ -7,436 +7,870 @@
 import { z } from 'zod';
 
 // @public (undocumented)
-export const AbilitiesSchema: z.ZodType<Abilities>;
+export const Abilities: z.ZodType<Abilities>;
 
 // @public (undocumented)
-export const ActionConfirmSchema: z.ZodType<ActionConfirm>;
+export type Abilities = z.infer<typeof AbilitiesSchema>;
 
 // @public (undocumented)
-export const ActionItemResultSchema: z.ZodType<ActionItemResult>;
+export const Action: z.ZodType<Action, ActionInput>;
 
 // @public (undocumented)
-export const ActionPlacementSchema: z.ZodType<ActionPlacement>;
+export type Action = z.infer<typeof ActionSchema>;
 
 // @public (undocumented)
-export const ActionRequestSchema: z.ZodType<ActionRequest>;
+export const ActionConfirm: z.ZodType<ActionConfirm>;
 
 // @public (undocumented)
-export const ActionResultSchema: z.ZodType<ActionResult>;
+export type ActionConfirm = z.infer<typeof ActionConfirmSchema>;
 
 // @public (undocumented)
-export const ActionRunResponseSchema: z.ZodType<ActionRunResponse>;
+export const ActionItemResult: z.ZodType<ActionItemResult>;
 
 // @public (undocumented)
-export const ActionRunSchema: z.ZodType<ActionRun>;
+export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
 
 // @public (undocumented)
-export const ActionSchema: z.ZodType<Action, ActionInput>;
+export const ActionPlacement: z.ZodType<ActionPlacement>;
 
 // @public (undocumented)
-export const ActionScopeSchema: z.ZodType<ActionScope>;
+export type ActionPlacement = z.infer<typeof ActionPlacementSchema>;
 
 // @public (undocumented)
-export const AddressSettingsSchema: z.ZodType<AddressSettings>;
+export const ActionRequest: z.ZodType<ActionRequest>;
 
 // @public (undocumented)
-export const AddressValueSchema: z.ZodType<AddressValue>;
+export type ActionRequest = z.infer<typeof ActionRequestSchema>;
 
 // @public (undocumented)
-export const AgentActionSchema: z.ZodType<AgentAction>;
+export const ActionResult: z.ZodType<ActionResult>;
 
 // @public (undocumented)
-export const AgentBlockTypeSchema: z.ZodType<AgentBlockType>;
+export type ActionResult = z.infer<typeof ActionResultSchema>;
 
 // @public (undocumented)
-export const AgentConfirmationRequiredSchema: z.ZodType<AgentConfirmationRequired>;
+export const ActionRun: z.ZodType<ActionRun>;
 
 // @public (undocumented)
-export const AgentDescribeArgumentsSchema: z.ZodType<AgentDescribeArguments>;
+export type ActionRun = z.infer<typeof ActionRunSchema>;
 
 // @public (undocumented)
-export const AgentDescribePartSchema: z.ZodType<AgentDescribePart>;
+export const ActionRunResponse: z.ZodType<ActionRunResponse>;
 
 // @public (undocumented)
-export const AgentDescribeResultSchema: z.ZodType<AgentDescribeResult>;
+export type ActionRunResponse = z.infer<typeof ActionRunResponseSchema>;
 
 // @public (undocumented)
-export const AgentFieldSchema: z.ZodType<AgentField>;
+export const ActionScope: z.ZodType<ActionScope>;
 
 // @public (undocumented)
-export const AgentFindItemsArgumentsSchema: z.ZodType<AgentFindItemsArguments>;
+export type ActionScope = z.infer<typeof ActionScopeSchema>;
 
 // @public (undocumented)
-export const AgentFindItemsResultSchema: z.ZodType<AgentFindItemsResult>;
+export const AddressSettings: z.ZodType<AddressSettings>;
 
 // @public (undocumented)
-export const AgentGetItemArgumentsSchema: z.ZodType<AgentGetItemArguments>;
+export type AddressSettings = z.infer<typeof AddressSettingsSchema>;
 
 // @public (undocumented)
-export const AgentListItemSchema: z.ZodType<AgentListItem>;
+export const AddressValue: z.ZodType<AddressValue>;
 
 // @public (undocumented)
-export const AgentResourceDescriptionSchema: z.ZodType<AgentResourceDescription>;
+export type AddressValue = z.infer<typeof AddressValueSchema>;
 
 // @public (undocumented)
-export const AgentResourceListSchema: z.ZodType<AgentResourceList>;
+export const AgentAction: z.ZodType<AgentAction>;
 
 // @public (undocumented)
-export const AgentResourceSummarySchema: z.ZodType<AgentResourceSummary>;
+export type AgentAction = z.infer<typeof AgentActionSchema>;
 
 // @public (undocumented)
-export const AgentRunActionArgumentsSchema: z.ZodType<AgentRunActionArguments>;
+export const AgentBlockType: z.ZodType<AgentBlockType>;
 
 // @public (undocumented)
-export const AgentRunActionResultSchema: z.ZodType<AgentRunActionResult>;
+export type AgentBlockType = z.infer<typeof AgentBlockTypeSchema>;
 
 // @public (undocumented)
-export const AgentSaveItemArgumentsSchema: z.ZodType<AgentSaveItemArguments>;
+export const AgentConfirmationRequired: z.ZodType<AgentConfirmationRequired>;
 
 // @public (undocumented)
-export const AgentsSchema: z.ZodType<Agents>;
+export type AgentConfirmationRequired = z.infer<typeof AgentConfirmationRequiredSchema>;
 
 // @public (undocumented)
-export const AgentUploadFileArgumentsSchema: z.ZodType<AgentUploadFileArguments>;
+export const AgentDescribeArguments: z.ZodType<AgentDescribeArguments>;
 
 // @public (undocumented)
-export const AgentUploadFileResultSchema: z.ZodType<AgentUploadFileResult>;
+export type AgentDescribeArguments = z.infer<typeof AgentDescribeArgumentsSchema>;
 
 // @public (undocumented)
-export const AuthProviderSchema: z.ZodType<AuthProvider>;
+export const AgentDescribePart: z.ZodType<AgentDescribePart>;
 
 // @public (undocumented)
-export const AuthSchema: z.ZodType<Auth>;
+export type AgentDescribePart = z.infer<typeof AgentDescribePartSchema>;
 
 // @public (undocumented)
-export const AuthTokenSchema: z.ZodType<AuthToken>;
+export const AgentDescribeResult: z.ZodType<AgentDescribeResult>;
 
 // @public (undocumented)
-export const BlockTypeSchema: z.ZodType<BlockType>;
+export type AgentDescribeResult = z.infer<typeof AgentDescribeResultSchema>;
 
 // @public (undocumented)
-export const BootConfigSchema: z.ZodType<BootConfig, BootConfigInput>;
+export const AgentField: z.ZodType<AgentField>;
 
 // @public (undocumented)
-export const BreakdownWidgetDataSchema: z.ZodType<BreakdownWidgetData>;
+export type AgentField = z.infer<typeof AgentFieldSchema>;
 
 // @public (undocumented)
-export const BreakdownWidgetItemSchema: z.ZodType<BreakdownWidgetItem>;
+export const AgentFindItemsArguments: z.ZodType<AgentFindItemsArguments>;
 
 // @public (undocumented)
-export const ColumnSchema: z.ZodType<Column>;
+export type AgentFindItemsArguments = z.infer<typeof AgentFindItemsArgumentsSchema>;
 
 // @public (undocumented)
-export const ConditionSchema: z.ZodType<Condition>;
+export const AgentFindItemsResult: z.ZodType<AgentFindItemsResult>;
 
 // @public (undocumented)
-export const ConnectionSchema: z.ZodType<Connection>;
+export type AgentFindItemsResult = z.infer<typeof AgentFindItemsResultSchema>;
 
 // @public (undocumented)
-export const ConnectionsResponseSchema: z.ZodType<ConnectionsResponse>;
+export const AgentGetItemArguments: z.ZodType<AgentGetItemArguments>;
 
 // @public (undocumented)
-export const ConnectionTokenRequestSchema: z.ZodType<ConnectionTokenRequest>;
+export type AgentGetItemArguments = z.infer<typeof AgentGetItemArgumentsSchema>;
 
 // @public (undocumented)
-export const ConnectionTokenResponseSchema: z.ZodType<ConnectionTokenResponse>;
+export const AgentListItem: z.ZodType<AgentListItem>;
 
 // @public (undocumented)
-export const ContextOptionSchema: z.ZodType<ContextOption>;
+export type AgentListItem = z.infer<typeof AgentListItemSchema>;
 
 // @public (undocumented)
-export const ContextOptionsResponseSchema: z.ZodType<ContextOptionsResponse>;
+export const AgentResourceDescription: z.ZodType<AgentResourceDescription>;
 
 // @public (undocumented)
-export const ContextParamSchema: z.ZodType<ContextParam>;
+export type AgentResourceDescription = z.infer<typeof AgentResourceDescriptionSchema>;
 
 // @public (undocumented)
-export const CursorPaginationSchema: z.ZodType<CursorPagination>;
+export const AgentResourceList: z.ZodType<AgentResourceList>;
 
 // @public (undocumented)
-export const DashboardPageResponseSchema: z.ZodType<DashboardPageResponse>;
+export type AgentResourceList = z.infer<typeof AgentResourceListSchema>;
 
 // @public (undocumented)
-export const DateRangeSettingsSchema: z.ZodType<DateRangeSettings>;
+export const AgentResourceSummary: z.ZodType<AgentResourceSummary>;
 
 // @public (undocumented)
-export const DateRangeValueSchema: z.ZodType<DateRangeValue>;
+export type AgentResourceSummary = z.infer<typeof AgentResourceSummarySchema>;
 
 // @public (undocumented)
-export const DateSettingsSchema: z.ZodType<DateSettings>;
+export const AgentRunActionArguments: z.ZodType<AgentRunActionArguments>;
 
 // @public (undocumented)
-export const DateShortcutSchema: z.ZodType<DateShortcut>;
+export type AgentRunActionArguments = z.infer<typeof AgentRunActionArgumentsSchema>;
 
 // @public (undocumented)
-export const DefinitionContextSchema: z.ZodType<DefinitionContext>;
+export const AgentRunActionResult: z.ZodType<AgentRunActionResult>;
 
 // @public (undocumented)
-export const DefinitionSchema: z.ZodType<Definition, DefinitionInput>;
+export type AgentRunActionResult = z.infer<typeof AgentRunActionResultSchema>;
 
 // @public (undocumented)
-export const DefinitionThemeSchema: z.ZodType<DefinitionTheme>;
+export const Agents: z.ZodType<Agents>;
 
 // @public (undocumented)
-export const DurationSettingsSchema: z.ZodType<DurationSettings>;
+export type Agents = z.infer<typeof AgentsSchema>;
 
 // @public (undocumented)
-export const EmbedResponseSchema: z.ZodType<EmbedResponse>;
+export const AgentSaveItemArguments: z.ZodType<AgentSaveItemArguments>;
 
 // @public (undocumented)
-export const EmbedValueSchema: z.ZodType<EmbedValue>;
+export type AgentSaveItemArguments = z.infer<typeof AgentSaveItemArgumentsSchema>;
 
 // @public (undocumented)
-export const FieldCheckRequestSchema: z.ZodType<FieldCheckRequest>;
+export const AgentUploadFileArguments: z.ZodType<AgentUploadFileArguments>;
 
 // @public (undocumented)
-export const FieldCheckResponseSchema: z.ZodType<FieldCheckResponse>;
+export type AgentUploadFileArguments = z.infer<typeof AgentUploadFileArgumentsSchema>;
 
 // @public (undocumented)
-export const FieldSchema: z.ZodType<Field>;
+export const AgentUploadFileResult: z.ZodType<AgentUploadFileResult>;
 
 // @public (undocumented)
-export const FilterSchema: z.ZodType<Filter>;
+export type AgentUploadFileResult = z.infer<typeof AgentUploadFileResultSchema>;
 
 // @public (undocumented)
-export const IdSchema: z.ZodType<Id>;
+export const Auth: z.ZodType<Auth>;
 
 // @public (undocumented)
-export const InterfaceLocaleSchema: z.ZodType<InterfaceLocale>;
+export type Auth = z.infer<typeof AuthSchema>;
 
 // @public (undocumented)
-export const ItemResponseSchema: z.ZodType<ItemResponse>;
+export const AuthProvider: z.ZodType<AuthProvider>;
 
 // @public (undocumented)
-export const ItemSchema: z.ZodType<Item>;
+export type AuthProvider = z.infer<typeof AuthProviderSchema>;
 
 // @public (undocumented)
-export const LayoutNodeSchema: z.ZodType<LayoutNode>;
+export const AuthToken: z.ZodType<AuthToken>;
 
 // @public (undocumented)
-export const LinkSettingsSchema: z.ZodType<LinkSettings>;
+export type AuthToken = z.infer<typeof AuthTokenSchema>;
 
 // @public (undocumented)
-export const LinkTypeSettingSchema: z.ZodType<LinkTypeSetting>;
+export const BlockType: z.ZodType<BlockType>;
 
 // @public (undocumented)
-export const LinkValueSchema: z.ZodType<LinkValue>;
+export type BlockType = z.infer<typeof BlockTypeSchema>;
 
 // @public (undocumented)
-export const ListAggregatesSchema: z.ZodType<ListAggregates>;
+export const BootConfig: z.ZodType<BootConfig, BootConfigInput>;
 
 // @public (undocumented)
-export const ListCalendarSchema: z.ZodType<ListCalendar>;
+export type BootConfig = z.infer<typeof BootConfigSchema>;
 
 // @public (undocumented)
-export const ListDefinitionSchema: z.ZodType<ListDefinition>;
+export const BreakdownWidgetData: z.ZodType<BreakdownWidgetData>;
 
 // @public (undocumented)
-export const ListResponseSchema: z.ZodType<ListResponse>;
+export type BreakdownWidgetData = z.infer<typeof BreakdownWidgetDataSchema>;
 
 // @public (undocumented)
-export const ListWidgetDataSchema: z.ZodType<ListWidgetData>;
+export const BreakdownWidgetItem: z.ZodType<BreakdownWidgetItem>;
 
 // @public (undocumented)
-export const ListWidgetItemSchema: z.ZodType<ListWidgetItem>;
+export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItemSchema>;
 
 // @public (undocumented)
-export const LocationValueSchema: z.ZodType<LocationValue>;
+export const Column: z.ZodType<Column>;
 
 // @public (undocumented)
-export const MediaInfoSchema: z.ZodType<MediaInfo>;
+export type Column = z.infer<typeof ColumnSchema>;
 
 // @public (undocumented)
-export const MediaItemSchema: z.ZodType<MediaItem>;
+export const Condition: z.ZodType<Condition>;
 
 // @public (undocumented)
-export const MediaReferenceSchema: z.ZodType<MediaReference>;
+export type Condition = z.infer<typeof ConditionSchema>;
 
 // @public (undocumented)
-export const MediaTransformSchema: z.ZodType<MediaTransform>;
+export const Connection: z.ZodType<Connection>;
 
 // @public (undocumented)
-export const MenuItemSchema: z.ZodType<MenuItem>;
+export type Connection = z.infer<typeof ConnectionSchema>;
 
 // @public (undocumented)
-export const MetricWidgetDataSchema: z.ZodType<MetricWidgetData>;
+export const ConnectionsResponse: z.ZodType<ConnectionsResponse>;
 
 // @public (undocumented)
-export const MoneySettingsSchema: z.ZodType<MoneySettings>;
+export type ConnectionsResponse = z.infer<typeof ConnectionsResponseSchema>;
 
 // @public (undocumented)
-export const MoneyValueSchema: z.ZodType<MoneyValue>;
+export const ConnectionTokenRequest: z.ZodType<ConnectionTokenRequest>;
 
 // @public (undocumented)
-export const OptionSchema: z.ZodType<Option_2>;
+export type ConnectionTokenRequest = z.infer<typeof ConnectionTokenRequestSchema>;
 
 // @public (undocumented)
-export const OverviewPeriodSchema: z.ZodType<OverviewPeriod>;
+export const ConnectionTokenResponse: z.ZodType<ConnectionTokenResponse>;
 
 // @public (undocumented)
-export const PageSchema: z.ZodType<Page>;
+export type ConnectionTokenResponse = z.infer<typeof ConnectionTokenResponseSchema>;
 
 // @public (undocumented)
-export const PaginationSchema: z.ZodType<Pagination>;
+export const ContextOption: z.ZodType<ContextOption>;
 
 // @public (undocumented)
-export const PasskeySchema: z.ZodType<Passkey>;
+export type ContextOption = z.infer<typeof ContextOptionSchema>;
 
 // @public (undocumented)
-export const PreviewResponseSchema: z.ZodType<PreviewResponse>;
+export const ContextOptionsResponse: z.ZodType<ContextOptionsResponse>;
 
 // @public (undocumented)
-export const ProblemSchema: z.ZodType<Problem>;
+export type ContextOptionsResponse = z.infer<typeof ContextOptionsResponseSchema>;
 
 // @public (undocumented)
-export const RecoveryCodesSchema: z.ZodType<RecoveryCodes>;
+export const ContextParam: z.ZodType<ContextParam>;
 
 // @public (undocumented)
-export const RepeaterSettingsSchema: z.ZodType<RepeaterSettings>;
+export type ContextParam = z.infer<typeof ContextParamSchema>;
 
 // @public (undocumented)
-export const ResourceFeaturesSchema: z.ZodType<ResourceFeatures>;
+export const CursorPagination: z.ZodType<CursorPagination>;
 
 // @public (undocumented)
-export const ResourceSchema: z.ZodType<Resource, ResourceInput>;
+export type CursorPagination = z.infer<typeof CursorPaginationSchema>;
 
 // @public (undocumented)
-export const ResourceSummarySchema: z.ZodType<ResourceSummary>;
+export const DashboardPageResponse: z.ZodType<DashboardPageResponse>;
 
 // @public (undocumented)
-export const ResourceTypeSchema: z.ZodType<ResourceType>;
+export type DashboardPageResponse = z.infer<typeof DashboardPageResponseSchema>;
 
 // @public (undocumented)
-export const RichTextSettingsSchema: z.ZodType<RichTextSettings>;
+export const DateRangeSettings: z.ZodType<DateRangeSettings>;
 
 // @public (undocumented)
-export const RichTextStyleSchema: z.ZodType<RichTextStyle>;
+export type DateRangeSettings = z.infer<typeof DateRangeSettingsSchema>;
 
 // @public (undocumented)
-export const RouteReferenceSchema: z.ZodType<RouteReference>;
+export const DateRangeValue: z.ZodType<DateRangeValue>;
 
 // @public (undocumented)
-export const RuleSchema: z.ZodType<Rule>;
+export type DateRangeValue = z.infer<typeof DateRangeValueSchema>;
 
 // @public (undocumented)
-export const SearchResponseSchema: z.ZodType<SearchResponse>;
+export const DateSettings: z.ZodType<DateSettings>;
 
 // @public (undocumented)
-export const SelectionSchema: z.ZodType<Selection_2>;
+export type DateSettings = z.infer<typeof DateSettingsSchema>;
 
 // @public (undocumented)
-export const SelectSettingsSchema: z.ZodType<SelectSettings>;
+export const DateShortcut: z.ZodType<DateShortcut>;
 
 // @public (undocumented)
-export const SeriesPointSchema: z.ZodType<SeriesPoint>;
+export type DateShortcut = z.infer<typeof DateShortcutSchema>;
 
 // @public (undocumented)
-export const SeriesWidgetDataSchema: z.ZodType<SeriesWidgetData>;
+export const Definition: z.ZodType<Definition, DefinitionInput>;
 
 // @public (undocumented)
-export const SeriesWidgetSeriesSchema: z.ZodType<SeriesWidgetSeries>;
+export type Definition = z.infer<typeof DefinitionSchema>;
 
 // @public (undocumented)
-export const SessionSchema: z.ZodType<Session>;
+export const DefinitionContext: z.ZodType<DefinitionContext>;
 
 // @public (undocumented)
-export const StatWidgetDataSchema: z.ZodType<StatWidgetData>;
+export type DefinitionContext = z.infer<typeof DefinitionContextSchema>;
 
 // @public (undocumented)
-export const StoredFileSchema: z.ZodType<StoredFile>;
+export const DefinitionTheme: z.ZodType<DefinitionTheme>;
 
 // @public (undocumented)
-export const SummaryPeriodSchema: z.ZodType<SummaryPeriod>;
+export type DefinitionTheme = z.infer<typeof DefinitionThemeSchema>;
 
 // @public (undocumented)
-export const TableWidgetCellSchema: z.ZodType<TableWidgetCell>;
+export const DurationSettings: z.ZodType<DurationSettings>;
 
 // @public (undocumented)
-export const TableWidgetColumnSchema: z.ZodType<TableWidgetColumn>;
+export type DurationSettings = z.infer<typeof DurationSettingsSchema>;
 
 // @public (undocumented)
-export const TableWidgetDataSchema: z.ZodType<TableWidgetData>;
+export const EmbedResponse: z.ZodType<EmbedResponse>;
 
 // @public (undocumented)
-export const TableWidgetRowSchema: z.ZodType<TableWidgetRow>;
+export type EmbedResponse = z.infer<typeof EmbedResponseSchema>;
 
 // @public (undocumented)
-export const ThemeFontFaceSchema: z.ZodType<ThemeFontFace>;
+export const EmbedValue: z.ZodType<EmbedValue>;
 
 // @public (undocumented)
-export const ThemeFontSchema: z.ZodType<ThemeFont>;
+export type EmbedValue = z.infer<typeof EmbedValueSchema>;
 
 // @public (undocumented)
-export const ThemeFontStylesheetSchema: z.ZodType<ThemeFontStylesheet>;
+export const Field: z.ZodType<Field>;
 
 // @public (undocumented)
-export const ThemeSchema: z.ZodType<Theme>;
+export type Field = z.infer<typeof FieldSchema>;
 
 // @public (undocumented)
-export const ThemeTokensSchema: z.ZodType<ThemeTokens>;
+export const FieldCheckRequest: z.ZodType<FieldCheckRequest>;
 
 // @public (undocumented)
-export const ToneInputSchema: z.ZodType<ToneInput>;
+export type FieldCheckRequest = z.infer<typeof FieldCheckRequestSchema>;
 
 // @public (undocumented)
-export const ToneValuesSchema: z.ZodType<ToneValues>;
+export const FieldCheckResponse: z.ZodType<FieldCheckResponse>;
 
 // @public (undocumented)
-export const TwoFactorChallengeSchema: z.ZodType<TwoFactorChallenge>;
+export type FieldCheckResponse = z.infer<typeof FieldCheckResponseSchema>;
 
 // @public (undocumented)
-export const TwoFactorSetupSchema: z.ZodType<TwoFactorSetup>;
+export const Filter: z.ZodType<Filter>;
 
 // @public (undocumented)
-export const TwoFactorStatusSchema: z.ZodType<TwoFactorStatus>;
+export type Filter = z.infer<typeof FilterSchema>;
 
 // @public (undocumented)
-export const UploadReferenceSchema: z.ZodType<UploadReference>;
+export const Id: z.ZodType<Id>;
 
 // @public (undocumented)
-export const UploadResponseSchema: z.ZodType<UploadResponse>;
+export type Id = z.infer<typeof IdSchema>;
 
 // @public (undocumented)
-export const UploadSchema: z.ZodType<Upload>;
+export const InterfaceLocale: z.ZodType<InterfaceLocale>;
 
 // @public (undocumented)
-export const UploadSignRequestSchema: z.ZodType<UploadSignRequest>;
+export type InterfaceLocale = z.infer<typeof InterfaceLocaleSchema>;
 
 // @public (undocumented)
-export const UploadSignResponseSchema: z.ZodType<UploadSignResponse>;
+export const Item: z.ZodType<Item>;
 
 // @public (undocumented)
-export const UploadsSchema: z.ZodType<Uploads>;
+export type Item = z.infer<typeof ItemSchema>;
 
 // @public (undocumented)
-export const UserSchema: z.ZodType<User>;
+export const ItemResponse: z.ZodType<ItemResponse>;
 
 // @public (undocumented)
-export const WebAuthnOptionsSchema: z.ZodType<WebAuthnOptions>;
+export type ItemResponse = z.infer<typeof ItemResponseSchema>;
 
 // @public (undocumented)
-export const WidgetAlertSchema: z.ZodType<WidgetAlert>;
+export const LayoutNode: z.ZodType<LayoutNode>;
 
 // @public (undocumented)
-export const WidgetAlertSettingsSchema: z.ZodType<WidgetAlertSettings>;
+export type LayoutNode = z.infer<typeof LayoutNodeSchema>;
 
 // @public (undocumented)
-export const WidgetBadgeSchema: z.ZodType<WidgetBadge>;
+export const LinkSettings: z.ZodType<LinkSettings>;
 
 // @public (undocumented)
-export const WidgetNumberFormatSchema: z.ZodType<WidgetNumberFormat>;
+export type LinkSettings = z.infer<typeof LinkSettingsSchema>;
 
 // @public (undocumented)
-export const WidgetRowSourceSchema: z.ZodType<WidgetRowSource>;
+export const LinkTypeSetting: z.ZodType<LinkTypeSetting>;
 
 // @public (undocumented)
-export const WidgetSchema: z.ZodType<Widget>;
+export type LinkTypeSetting = z.infer<typeof LinkTypeSettingSchema>;
 
 // @public (undocumented)
-export const WidgetSeriesSourceSchema: z.ZodType<WidgetSeriesSource>;
+export const LinkValue: z.ZodType<LinkValue>;
 
 // @public (undocumented)
-export const WidgetSettingsSchema: z.ZodType<WidgetSettings>;
+export type LinkValue = z.infer<typeof LinkValueSchema>;
+
+// @public (undocumented)
+export const ListAggregates: z.ZodType<ListAggregates>;
+
+// @public (undocumented)
+export type ListAggregates = z.infer<typeof ListAggregatesSchema>;
+
+// @public (undocumented)
+export const ListCalendar: z.ZodType<ListCalendar>;
+
+// @public (undocumented)
+export type ListCalendar = z.infer<typeof ListCalendarSchema>;
+
+// @public (undocumented)
+export const ListDefinition: z.ZodType<ListDefinition>;
+
+// @public (undocumented)
+export type ListDefinition = z.infer<typeof ListDefinitionSchema>;
+
+// @public (undocumented)
+export const ListResponse: z.ZodType<ListResponse>;
+
+// @public (undocumented)
+export type ListResponse = z.infer<typeof ListResponseSchema>;
+
+// @public (undocumented)
+export const ListWidgetData: z.ZodType<ListWidgetData>;
+
+// @public (undocumented)
+export type ListWidgetData = z.infer<typeof ListWidgetDataSchema>;
+
+// @public (undocumented)
+export const ListWidgetItem: z.ZodType<ListWidgetItem>;
+
+// @public (undocumented)
+export type ListWidgetItem = z.infer<typeof ListWidgetItemSchema>;
+
+// @public (undocumented)
+export const LocationValue: z.ZodType<LocationValue>;
+
+// @public (undocumented)
+export type LocationValue = z.infer<typeof LocationValueSchema>;
+
+// @public (undocumented)
+export const MediaInfo: z.ZodType<MediaInfo>;
+
+// @public (undocumented)
+export type MediaInfo = z.infer<typeof MediaInfoSchema>;
+
+// @public (undocumented)
+export const MediaItem: z.ZodType<MediaItem>;
+
+// @public (undocumented)
+export type MediaItem = z.infer<typeof MediaItemSchema>;
+
+// @public (undocumented)
+export const MediaReference: z.ZodType<MediaReference>;
+
+// @public (undocumented)
+export type MediaReference = z.infer<typeof MediaReferenceSchema>;
+
+// @public (undocumented)
+export const MediaTransform: z.ZodType<MediaTransform>;
+
+// @public (undocumented)
+export type MediaTransform = z.infer<typeof MediaTransformSchema>;
+
+// @public (undocumented)
+export const MenuItem: z.ZodType<MenuItem>;
+
+// @public (undocumented)
+export type MenuItem = z.infer<typeof MenuItemSchema>;
+
+// @public (undocumented)
+export const MetricWidgetData: z.ZodType<MetricWidgetData>;
+
+// @public (undocumented)
+export type MetricWidgetData = z.infer<typeof MetricWidgetDataSchema>;
+
+// @public (undocumented)
+export const MoneySettings: z.ZodType<MoneySettings>;
+
+// @public (undocumented)
+export type MoneySettings = z.infer<typeof MoneySettingsSchema>;
+
+// @public (undocumented)
+export const MoneyValue: z.ZodType<MoneyValue>;
+
+// @public (undocumented)
+export type MoneyValue = z.infer<typeof MoneyValueSchema>;
+
+// @public (undocumented)
+const Option_2: z.ZodType<Option_2>;
+
+// @public (undocumented)
+type Option_2 = z.infer<typeof OptionSchema>;
+export { Option_2 as Option }
+
+// @public (undocumented)
+export const OverviewPeriod: z.ZodType<OverviewPeriod>;
+
+// @public (undocumented)
+export type OverviewPeriod = z.infer<typeof OverviewPeriodSchema>;
+
+// @public (undocumented)
+export const Page: z.ZodType<Page>;
+
+// @public (undocumented)
+export type Page = z.infer<typeof PageSchema>;
+
+// @public (undocumented)
+export const Pagination: z.ZodType<Pagination>;
+
+// @public (undocumented)
+export type Pagination = z.infer<typeof PaginationSchema>;
+
+// @public (undocumented)
+export const Passkey: z.ZodType<Passkey>;
+
+// @public (undocumented)
+export type Passkey = z.infer<typeof PasskeySchema>;
+
+// @public (undocumented)
+export const PreviewResponse: z.ZodType<PreviewResponse>;
+
+// @public (undocumented)
+export type PreviewResponse = z.infer<typeof PreviewResponseSchema>;
+
+// @public (undocumented)
+export const Problem: z.ZodType<Problem>;
+
+// @public (undocumented)
+export type Problem = z.infer<typeof ProblemSchema>;
+
+// @public (undocumented)
+export const RecoveryCodes: z.ZodType<RecoveryCodes>;
+
+// @public (undocumented)
+export type RecoveryCodes = z.infer<typeof RecoveryCodesSchema>;
+
+// @public (undocumented)
+export const RepeaterSettings: z.ZodType<RepeaterSettings>;
+
+// @public (undocumented)
+export type RepeaterSettings = z.infer<typeof RepeaterSettingsSchema>;
+
+// @public (undocumented)
+export const Resource: z.ZodType<Resource, ResourceInput>;
+
+// @public (undocumented)
+export type Resource = z.infer<typeof ResourceSchema>;
+
+// @public (undocumented)
+export const ResourceFeatures: z.ZodType<ResourceFeatures>;
+
+// @public (undocumented)
+export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
+
+// @public (undocumented)
+export const ResourceSummary: z.ZodType<ResourceSummary>;
+
+// @public (undocumented)
+export type ResourceSummary = z.infer<typeof ResourceSummarySchema>;
+
+// @public (undocumented)
+export const ResourceType: z.ZodType<ResourceType>;
+
+// @public (undocumented)
+export type ResourceType = z.infer<typeof ResourceTypeSchema>;
+
+// @public (undocumented)
+export const RichTextSettings: z.ZodType<RichTextSettings>;
+
+// @public (undocumented)
+export type RichTextSettings = z.infer<typeof RichTextSettingsSchema>;
+
+// @public (undocumented)
+export const RichTextStyle: z.ZodType<RichTextStyle>;
+
+// @public (undocumented)
+export type RichTextStyle = z.infer<typeof RichTextStyleSchema>;
+
+// @public (undocumented)
+export const RouteReference: z.ZodType<RouteReference>;
+
+// @public (undocumented)
+export type RouteReference = z.infer<typeof RouteReferenceSchema>;
+
+// @public (undocumented)
+export const Rule: z.ZodType<Rule>;
+
+// @public (undocumented)
+export type Rule = z.infer<typeof RuleSchema>;
+
+// @public (undocumented)
+export const SearchResponse: z.ZodType<SearchResponse>;
+
+// @public (undocumented)
+export type SearchResponse = z.infer<typeof SearchResponseSchema>;
+
+// @public (undocumented)
+const Selection_2: z.ZodType<Selection_2>;
+
+// @public (undocumented)
+type Selection_2 = z.infer<typeof SelectionSchema>;
+export { Selection_2 as Selection }
+
+// @public (undocumented)
+export const SelectSettings: z.ZodType<SelectSettings>;
+
+// @public (undocumented)
+export type SelectSettings = z.infer<typeof SelectSettingsSchema>;
+
+// @public (undocumented)
+export const SeriesPoint: z.ZodType<SeriesPoint>;
+
+// @public (undocumented)
+export type SeriesPoint = z.infer<typeof SeriesPointSchema>;
+
+// @public (undocumented)
+export const SeriesWidgetData: z.ZodType<SeriesWidgetData>;
+
+// @public (undocumented)
+export type SeriesWidgetData = z.infer<typeof SeriesWidgetDataSchema>;
+
+// @public (undocumented)
+export const SeriesWidgetSeries: z.ZodType<SeriesWidgetSeries>;
+
+// @public (undocumented)
+export type SeriesWidgetSeries = z.infer<typeof SeriesWidgetSeriesSchema>;
+
+// @public (undocumented)
+export const Session: z.ZodType<Session>;
+
+// @public (undocumented)
+export type Session = z.infer<typeof SessionSchema>;
+
+// @public (undocumented)
+export const StatWidgetData: z.ZodType<StatWidgetData>;
+
+// @public (undocumented)
+export type StatWidgetData = z.infer<typeof StatWidgetDataSchema>;
+
+// @public (undocumented)
+export const StoredFile: z.ZodType<StoredFile>;
+
+// @public (undocumented)
+export type StoredFile = z.infer<typeof StoredFileSchema>;
+
+// @public (undocumented)
+export const SummaryPeriod: z.ZodType<SummaryPeriod>;
+
+// @public (undocumented)
+export type SummaryPeriod = z.infer<typeof SummaryPeriodSchema>;
+
+// @public (undocumented)
+export const TableWidgetCell: z.ZodType<TableWidgetCell>;
+
+// @public (undocumented)
+export type TableWidgetCell = z.infer<typeof TableWidgetCellSchema>;
+
+// @public (undocumented)
+export const TableWidgetColumn: z.ZodType<TableWidgetColumn>;
+
+// @public (undocumented)
+export type TableWidgetColumn = z.infer<typeof TableWidgetColumnSchema>;
+
+// @public (undocumented)
+export const TableWidgetData: z.ZodType<TableWidgetData>;
+
+// @public (undocumented)
+export type TableWidgetData = z.infer<typeof TableWidgetDataSchema>;
+
+// @public (undocumented)
+export const TableWidgetRow: z.ZodType<TableWidgetRow>;
+
+// @public (undocumented)
+export type TableWidgetRow = z.infer<typeof TableWidgetRowSchema>;
+
+// @public (undocumented)
+export const Theme: z.ZodType<Theme>;
+
+// @public (undocumented)
+export type Theme = z.infer<typeof ThemeSchema>;
+
+// @public (undocumented)
+export const ThemeFont: z.ZodType<ThemeFont>;
+
+// @public (undocumented)
+export type ThemeFont = z.infer<typeof ThemeFontSchema>;
+
+// @public (undocumented)
+export const ThemeFontFace: z.ZodType<ThemeFontFace>;
+
+// @public (undocumented)
+export type ThemeFontFace = z.infer<typeof ThemeFontFaceSchema>;
+
+// @public (undocumented)
+export const ThemeFontStylesheet: z.ZodType<ThemeFontStylesheet>;
+
+// @public (undocumented)
+export type ThemeFontStylesheet = z.infer<typeof ThemeFontStylesheetSchema>;
+
+// @public (undocumented)
+export const ThemeTokens: z.ZodType<ThemeTokens>;
+
+// @public (undocumented)
+export type ThemeTokens = z.infer<typeof ThemeTokensSchema>;
+
+// @public (undocumented)
+export const ToneInput: z.ZodType<ToneInput>;
+
+// @public (undocumented)
+export type ToneInput = z.infer<typeof ToneInputSchema>;
+
+// @public (undocumented)
+export const ToneValues: z.ZodType<ToneValues>;
+
+// @public (undocumented)
+export type ToneValues = z.infer<typeof ToneValuesSchema>;
+
+// @public (undocumented)
+export const TwoFactorChallenge: z.ZodType<TwoFactorChallenge>;
+
+// @public (undocumented)
+export type TwoFactorChallenge = z.infer<typeof TwoFactorChallengeSchema>;
+
+// @public (undocumented)
+export const TwoFactorSetup: z.ZodType<TwoFactorSetup>;
+
+// @public (undocumented)
+export type TwoFactorSetup = z.infer<typeof TwoFactorSetupSchema>;
+
+// @public (undocumented)
+export const TwoFactorStatus: z.ZodType<TwoFactorStatus>;
+
+// @public (undocumented)
+export type TwoFactorStatus = z.infer<typeof TwoFactorStatusSchema>;
+
+// @public (undocumented)
+export const Upload: z.ZodType<Upload>;
+
+// @public (undocumented)
+export type Upload = z.infer<typeof UploadSchema>;
+
+// @public (undocumented)
+export const UploadReference: z.ZodType<UploadReference>;
+
+// @public (undocumented)
+export type UploadReference = z.infer<typeof UploadReferenceSchema>;
+
+// @public (undocumented)
+export const UploadResponse: z.ZodType<UploadResponse>;
+
+// @public (undocumented)
+export type UploadResponse = z.infer<typeof UploadResponseSchema>;
+
+// @public (undocumented)
+export const Uploads: z.ZodType<Uploads>;
+
+// @public (undocumented)
+export type Uploads = z.infer<typeof UploadsSchema>;
+
+// @public (undocumented)
+export const UploadSignRequest: z.ZodType<UploadSignRequest>;
+
+// @public (undocumented)
+export type UploadSignRequest = z.infer<typeof UploadSignRequestSchema>;
+
+// @public (undocumented)
+export const UploadSignResponse: z.ZodType<UploadSignResponse>;
+
+// @public (undocumented)
+export type UploadSignResponse = z.infer<typeof UploadSignResponseSchema>;
+
+// @public (undocumented)
+export const User: z.ZodType<User>;
+
+// @public (undocumented)
+export type User = z.infer<typeof UserSchema>;
+
+// @public (undocumented)
+export const WebAuthnOptions: z.ZodType<WebAuthnOptions>;
+
+// @public (undocumented)
+export type WebAuthnOptions = z.infer<typeof WebAuthnOptionsSchema>;
+
+// @public (undocumented)
+export const Widget: z.ZodType<Widget>;
+
+// @public (undocumented)
+export type Widget = z.infer<typeof WidgetSchema>;
+
+// @public (undocumented)
+export const WidgetAlert: z.ZodType<WidgetAlert>;
+
+// @public (undocumented)
+export type WidgetAlert = z.infer<typeof WidgetAlertSchema>;
+
+// @public (undocumented)
+export const WidgetAlertSettings: z.ZodType<WidgetAlertSettings>;
+
+// @public (undocumented)
+export type WidgetAlertSettings = z.infer<typeof WidgetAlertSettingsSchema>;
+
+// @public (undocumented)
+export const WidgetBadge: z.ZodType<WidgetBadge>;
+
+// @public (undocumented)
+export type WidgetBadge = z.infer<typeof WidgetBadgeSchema>;
+
+// @public (undocumented)
+export const WidgetNumberFormat: z.ZodType<WidgetNumberFormat>;
+
+// @public (undocumented)
+export type WidgetNumberFormat = z.infer<typeof WidgetNumberFormatSchema>;
+
+// @public (undocumented)
+export const WidgetRowSource: z.ZodType<WidgetRowSource>;
+
+// @public (undocumented)
+export type WidgetRowSource = z.infer<typeof WidgetRowSourceSchema>;
+
+// @public (undocumented)
+export const WidgetSeriesSource: z.ZodType<WidgetSeriesSource>;
+
+// @public (undocumented)
+export type WidgetSeriesSource = z.infer<typeof WidgetSeriesSourceSchema>;
+
+// @public (undocumented)
+export const WidgetSettings: z.ZodType<WidgetSettings>;
+
+// @public (undocumented)
+export type WidgetSettings = z.infer<typeof WidgetSettingsSchema>;
 
 // (No @packageDocumentation comment for this package)
 

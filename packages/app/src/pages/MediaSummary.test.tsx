@@ -2,13 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { PanneauProvider } from '@panneau/core';
-import type { Item } from '@panneau/protocol';
-import { DefinitionSchema } from '@panneau/protocol/schemas';
+import { Definition, type Item } from '@panneau/protocol/schemas';
 
 import { createDefinition } from '../__fixtures__/definition';
 import { MediaSummary } from './MediaSummary';
 
-const definition = DefinitionSchema.parse(createDefinition());
+const definition = Definition.parse(createDefinition());
 
 function renderSummary(item: Record<string, unknown>) {
     return render(

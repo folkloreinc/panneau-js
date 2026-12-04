@@ -7,11 +7,11 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, within } from 'storybook/test';
 
 import { resolveResource } from '@panneau/core/internal';
-import { ResourceSchema } from '@panneau/protocol/schemas';
+import { Resource } from '@panneau/protocol/schemas';
 
 import { ResourceTypesPage } from './ResourceTypesPage';
 
-const pages = ResourceSchema.parse({
+const pages = Resource.parse({
     id: 'pages',
     label: { singular: 'page', plural: 'pages' },
     fields: [{ name: 'title', type: 'text' }],

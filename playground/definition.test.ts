@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getMediaLibraries } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';
-import { DefinitionSchema } from '@panneau/protocol/schemas';
+import { Definition } from '@panneau/protocol/schemas';
 
 import { createPlaygroundDefinition, createPlaygroundItems } from './definition';
 
@@ -25,7 +25,7 @@ function labelsOf(node: unknown): string[] {
 
 describe('the playground definition', () => {
     it('is a valid definition', () => {
-        expect(DefinitionSchema.safeParse(definition).error).toBeUndefined();
+        expect(Definition.safeParse(definition).error).toBeUndefined();
     });
 
     it('shows its pages in English, with a label on every field', () => {

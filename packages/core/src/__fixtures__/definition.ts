@@ -1,5 +1,5 @@
-import type { Definition, DefinitionInput, Resource } from '@panneau/protocol';
-import { DefinitionSchema } from '@panneau/protocol/schemas';
+import type { DefinitionInput } from '@panneau/protocol';
+import { Definition, type Resource } from '@panneau/protocol/schemas';
 
 export function createDefinitionInput(): DefinitionInput {
     return {
@@ -137,7 +137,7 @@ export function createDefinitionInput(): DefinitionInput {
 
 /** The test definition, parsed (with defaults applied). */
 export function createDefinition(): Definition {
-    return DefinitionSchema.parse(createDefinitionInput());
+    return Definition.parse(createDefinitionInput());
 }
 
 export function getResource(id: string): Resource {

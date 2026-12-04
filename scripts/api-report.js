@@ -131,10 +131,15 @@ for (const { subpath, types, report } of entryPoints) {
                 versionNoticeShown = true;
             }
             if (message.messageId === 'ae-forgotten-export') {
-                // API Extractor names a symbol `Option_2` when its name is taken, by a global of
-                // the DOM (`Option`, `Selection`) for example: the sibling exports it as `Option`.
-                const name = /The symbol "([^"]+?)(?:_\d+)?"/.exec(message.text)?.[1];
+                const name = /The symbol "([^"]+)"/.exec(message.text)?.[1];
                 if (name !== undefined && isExportedBySibling(exportedNames, name, subpath)) {
+                    message.logLevel = 'none';
+                }
+                // The zod schemas of @panneau/protocol are named `DefinitionSchema` inside the
+                // package, apart from their types, and `./schemas` exports them as `Definition`
+                // (#554): `z.infer<typeof DefinitionSchema>` names a schema users can import.
+                const schemas = exportedNames.find((entry) => entry.subpath === './schemas');
+                if (name?.endsWith('Schema') && schemas?.names.has(name.slice(0, -6))) {
                     message.logLevel = 'none';
                 }
             }

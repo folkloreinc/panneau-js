@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 import { PanneauProvider } from '@panneau/core';
 import type { DefinitionInput } from '@panneau/protocol';
-import { DefinitionSchema } from '@panneau/protocol/schemas';
+import { Definition } from '@panneau/protocol/schemas';
 
 import { createDefinition } from '../__fixtures__/definition';
 import { PageRouteContext } from '../pageRoute';
 import type { AppRoute } from '../routes';
 import { PageHeader, type PageHeaderProps } from './PageHeader';
 
-const definition = DefinitionSchema.parse(
+const definition = Definition.parse(
     createDefinition({
         pages: { activity: { component: 'dashboard', label: 'Activity' } },
         resources: createDefinition().resources.map((resource) =>
