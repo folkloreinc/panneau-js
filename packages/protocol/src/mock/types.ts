@@ -46,7 +46,11 @@ export interface MockBackendOptions {
      * wrong keys, as a backend answers it. Widgets without data, built-in widgets on a resource, and
      * widgets that aren't on the page or in the summary are a `404`; `page` and `resource` together,
      * or a wrong period, are a `422`, and the summary of a resource that can't be listed a `403`.
-     * Functions get the period of the overview (decision 0084).
+     * Functions get the period of the overview (decision 0084). They also answer
+     * `GET /resources/{resource}/{id}/widgets/{widget}`, for the widgets of the page of an item
+     * (`show.widgets` of a resource with `"open": "show"`, decision 0123), whose functions get the
+     * item: an item that doesn't exist is a `404`, one that can't be viewed a `403`, and every id of
+     * a resource whose items don't open their page a `404`.
      */
     widgets?: Record<string, MockWidget>;
     /**
@@ -91,8 +95,16 @@ export interface MockWidgetContext {
      * widget of a summary.
      */
     page: string | null;
-    /** The resource whose summary holds the widget, or `null` for a widget of a dashboard page. */
+    /**
+     * The resource whose summary holds the widget, or `null` for a widget of a dashboard page or
+     * of the page of an item.
+     */
     resource: string | null;
+    /**
+     * The item whose page holds the widget (decision 0123), found and authorized as for
+     * `GET /resources/{resource}/{id}`, or `null` for a widget of a dashboard page or a summary.
+     */
+    item: { resource: string; data: Item } | null;
     /** In a summary: the filters and the search of the list (`filter[…]`, `q`). Empty otherwise. */
     query: WidgetListQuery;
     /** The period of the overview (`period[option]`, `period[from]`, `period[to]`), or `null`. */

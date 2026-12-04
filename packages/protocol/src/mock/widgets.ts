@@ -3,14 +3,18 @@ import type { ContextValues } from '../context';
 import {
     getDashboardWidgets,
     getSummaryWidgets,
+    readItemWidgetDataQuery,
     readPageParams,
     readWidgetDataQuery,
 } from '../dashboards';
 import type { DefinitionInput } from '../schemas';
 import type { Item } from '../schemas/api';
+import type { Widget } from '../schemas';
 import { checkWidgetData, readsResources } from '../widgets';
 import { json, problem } from './http';
+import type { MockRoute } from './route';
 import type { MockState } from './state';
+import type { MockWidgetContext } from './types';
 
 /** The widgets with data of their own of a mock backend. */
 export function createMockWidgets(
@@ -110,22 +114,71 @@ export function createMockWidgets(
                 ? getSummaryWidgets(current, read.resource)
                 : getDashboardWidgets(current, read.page)
         ).find((candidate) => candidate.id === id);
-        const data = options.widgets?.[id];
+        return respond(widget, {
+            context: values,
+            page: read.page ?? null,
+            resource: read.resource ?? null,
+            item: null,
+            query: read.query ?? {},
+            period: read.period,
+            params: read.page !== undefined ? read.params : {},
+            items: (resource) => inScope(resource, store.get(resource) ?? []),
+        });
+    };
+    // `GET /resources/{resource}/{id}/widgets/{widget}` (decision 0123): a widget of the page of
+    // an item, which is found and authorized as for `GET /resources/{resource}/{id}`. `null` for
+    // another route.
+    const answerItemWidget = async (route: MockRoute): Promise<Response | null> => {
+        const { segments, method, url, context: values, resource, scoped, inScope } = route;
+        if (segments.length !== 5 || segments[3] !== 'widgets' || method !== 'GET') {
+            return null;
+        }
+        const read = readItemWidgetDataQuery(url.searchParams);
+        if (read.errors !== undefined) {
+            return problem(422, 'The given data was invalid.', {
+                type: 'urn:panneau:problem:validation',
+                errors: read.errors,
+            });
+        }
+        const declared = definitionFor(values).resources.find(
+            (candidate) => candidate.id === resource.id,
+        );
+        // A resource whose items have no page for the user: a 404 for any id, which tells
+        // nothing of its items
+        if (declared?.open !== 'show') {
+            return problem(404, 'Widget not found.');
+        }
+        const item = scoped.find((candidate) => candidate.id === segments[2]);
+        if (item === undefined) {
+            return problem(404, 'Item not found.');
+        }
+        if (item.abilities.view !== true) {
+            return problem(403, 'This item can’t be viewed.');
+        }
+        const widget = (declared.show?.widgets ?? []).find(
+            (candidate) => candidate.id === segments[4],
+        );
+        return respond(widget, {
+            context: values,
+            page: null,
+            resource: null,
+            item: { resource: resource.id, data: item },
+            query: {},
+            period: read.period,
+            params: {},
+            items: (other) => inScope(other, store.get(other) ?? []),
+        });
+    };
+    // The answer of a widget with data of its own: its data, checked against the shape of its type
+    const respond = async (
+        widget: Widget | undefined,
+        context: MockWidgetContext,
+    ): Promise<Response> => {
+        const data = widget !== undefined ? options.widgets?.[widget.id] : undefined;
         if (widget === undefined || readsResources(widget) || data === undefined) {
             return problem(404, 'Widget not found.');
         }
-        const answer =
-            typeof data === 'function'
-                ? await data({
-                      context: values,
-                      page: read.page ?? null,
-                      resource: read.resource ?? null,
-                      query: read.query ?? {},
-                      period: read.period,
-                      params: read.page !== undefined ? read.params : {},
-                      items: (resource) => inScope(resource, store.get(resource) ?? []),
-                  })
-                : data;
+        const answer = typeof data === 'function' ? await data(context) : data;
         if (answer instanceof Response) {
             return answer;
         }
@@ -137,5 +190,5 @@ export function createMockWidgets(
               });
     };
 
-    return { answerWidget, answerPage };
+    return { answerWidget, answerPage, answerItemWidget };
 }

@@ -431,4 +431,95 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
             }
         },
     );
+
+    await run(
+        'item.widgets',
+        'GET /resources/{resource}/{id}/widgets/{widget} answers the widgets of the page of an item in the shape of their type, and a 404 problem for a missing item or widget (decision 0123)',
+        async (check) => {
+            const current = definition as Definition | null;
+            const shown = (current?.resources ?? []).filter((resource) => resource.open === 'show');
+            if (shown.length === 0) {
+                check.skip('No resource opens its items in their page (`"open": "show"`).');
+                return;
+            }
+            for (const resource of shown) {
+                const base = `/resources/${encodeURIComponent(resource.id)}`;
+                const own = (resource.show?.widgets ?? []).filter(
+                    (widget) => !readsResources(widget),
+                );
+                const option =
+                    resource.show?.period !== undefined
+                        ? getDefaultPeriod(resource.show.period)
+                        : null;
+                // The period of the page, for the widgets that follow it, as clients send it
+                const widgetPath = (id: string, widget?: Widget) => {
+                    const search =
+                        option !== null && (widget === undefined || followsPeriod(widget))
+                            ? toWidgetDataParams({
+                                  period: { option, ...getPeriodRange(option) },
+                              }).toString()
+                            : '';
+                    return `${id}/widgets/${encodeURIComponent(widget?.id ?? UNKNOWN)}${search !== '' ? `?${search}` : ''}`;
+                };
+                // An item that doesn't exist: a 404, whatever the widget
+                const missing = await request(`${base}/${widgetPath(UNKNOWN, own[0])}`);
+                if (
+                    check.expect(
+                        missing.status === 404,
+                        `A widget of a missing item of "${resource.id}": expected status 404, got ${missing.status}.`,
+                    )
+                ) {
+                    check.expectProblem(missing, 404);
+                }
+                // An item of its list, when the user can list it
+                if (resource.abilities?.viewAny === false) {
+                    continue;
+                }
+                const list = await request(`${base}?perPage=1`);
+                const item =
+                    list.status === 200
+                        ? ListResponseSchema.safeParse(list.body).data?.data[0]
+                        : undefined;
+                if (item === undefined) {
+                    continue;
+                }
+                const itemPath = `${base}/${encodeURIComponent(item.id)}`;
+                const unknown = await request(`${base}/${widgetPath(encodeURIComponent(item.id))}`);
+                if (
+                    check.expect(
+                        unknown.status === 404,
+                        `A widget that "${resource.id}" doesn't declare: expected status 404, got ${unknown.status}.`,
+                    )
+                ) {
+                    check.expectProblem(unknown, 404);
+                }
+                for (const widget of own) {
+                    const name = `"${widget.id}" of the page of ${itemPath}`;
+                    const reply = await request(
+                        `${base}/${widgetPath(encodeURIComponent(item.id), widget)}`,
+                    );
+                    // Refused for this item, or a source that fails right now: a problem
+                    if ([403, 404, 503].includes(reply.status)) {
+                        check.expectProblem(reply, reply.status);
+                        continue;
+                    }
+                    if (
+                        !check.expect(
+                            reply.status === 200,
+                            `Widget ${name}: expected status 200, got ${reply.status}.`,
+                        )
+                    ) {
+                        continue;
+                    }
+                    if (isBuiltInWidgetType(widget.type)) {
+                        check.expectSchema(
+                            widgetDataSchemas[widget.type],
+                            reply.body,
+                            `The data of the ${widget.type} ${name}`,
+                        );
+                    }
+                }
+            }
+        },
+    );
 }

@@ -217,6 +217,8 @@ function createBackend() {
                 rows: [{ label: 'Summaries', cells: { cost: 9.08 } }],
             },
             health: ({ query }) => ({ value: query.q !== undefined ? 0 : 1 }),
+            // A widget of the page of a message (decision 0123), with the item it is about
+            replies: ({ item }) => ({ value: item?.data.subject === 'Hello' ? 2 : 0 }),
         },
         auth: { users: [{ email: 'ada@example.com', password: 'secret' }] },
         context: {
@@ -226,6 +228,7 @@ function createBackend() {
                     : [],
         },
         items: {
+            messages: [{ subject: 'Hello', email: 'ada@example.com', body: 'Hi!' }],
             pages: [
                 {
                     title: { fr: 'Accueil', en: 'Home' },
@@ -430,6 +433,43 @@ describe('runConformance', () => {
         expect(check?.status).toBe('failed');
         expect(check?.issues).toContain(
             'Widget signups of activity, which has no params, with params: expected status 404, got 200.',
+        );
+    });
+
+    it('checks the widgets of the page of an item, and a 404 for a missing item (decision 0123)', async () => {
+        const backend = createBackend();
+        const requested: string[] = [];
+        const passing = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: (input, init) => {
+                requested.push(input);
+                return backend.fetch(input, init);
+            },
+        });
+        expect(passing.checks.find(({ id }) => id === 'item.widgets')?.status).toBe('passed');
+        // With the default period of the page, as the app asks for it
+        expect(requested.filter((url) => url.includes('/widgets/replies'))).toEqual([
+            expect.stringMatching(
+                /\/resources\/messages\/__panneau_conformance_unknown__\/widgets\/replies\?period%5Boption%5D=30d&period%5Bfrom%5D=/,
+            ),
+            expect.stringMatching(/\/resources\/messages\/\d+\/widgets\/replies\?period%5Boption%5D=30d/),
+        ]);
+        // A backend that answers the widgets of any id, as if the item existed
+        const report = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: (input, init) =>
+                input.includes('/__panneau_conformance_unknown__/widgets/')
+                    ? Promise.resolve(
+                          new Response(JSON.stringify({ value: 0 }), {
+                              headers: { 'Content-Type': 'application/json' },
+                          }),
+                      )
+                    : backend.fetch(input, init),
+        });
+        const check = report.checks.find(({ id }) => id === 'item.widgets');
+        expect(check?.status).toBe('failed');
+        expect(check?.issues).toContain(
+            'A widget of a missing item of "messages": expected status 404, got 200.',
         );
     });
 
@@ -834,6 +874,7 @@ describe('runConformance', () => {
             'dashboard.widgets.period',
             'dashboard.widgets.unknown',
             'dashboard.pages.params',
+            'item.widgets',
             'create.invalid',
             'create.implied-rules',
             'update.parts',

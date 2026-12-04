@@ -110,6 +110,7 @@ import {
     ResourceFeaturesSchema,
     type ResourceInput,
     ResourceSchema,
+    ResourceShowSchema,
     ResourceSummarySchema,
     ResourceTypeSchema,
     RichTextSettingsSchema,
@@ -364,6 +365,8 @@ export const ResourceFeatures: z.ZodType<ResourceFeatures> = ResourceFeaturesSch
 export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
 export const Resource: z.ZodType<Resource, ResourceInput> = ResourceSchema;
 export type Resource = z.infer<typeof ResourceSchema>;
+export const ResourceShow: z.ZodType<ResourceShow> = ResourceShowSchema;
+export type ResourceShow = z.infer<typeof ResourceShowSchema>;
 export const ResourceSummary: z.ZodType<ResourceSummary> = ResourceSummarySchema;
 export type ResourceSummary = z.infer<typeof ResourceSummarySchema>;
 export const ResourceType: z.ZodType<ResourceType> = ResourceTypeSchema;

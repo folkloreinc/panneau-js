@@ -42,7 +42,7 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
     const { handleUploads, resolveValues } = createMockUploads(state);
     const { search } = createMockSearch(state);
     const { names, choicesOf, readContext, definitionFor } = createMockContext(state);
-    const { answerWidget, answerPage } = createMockWidgets(state, definitionFor);
+    const { answerWidget, answerPage, answerItemWidget } = createMockWidgets(state, definitionFor);
 
     const handle = async (request: Request): Promise<Response> => {
         const response = await answer(request);
@@ -180,6 +180,7 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
             (await answerAction(state, route)) ??
             (await answerDuplicate(state, route)) ??
             (await answerPreview(state, route)) ??
+            (await answerItemWidget(route)) ??
             answerItem(state, route, files)
         );
     };

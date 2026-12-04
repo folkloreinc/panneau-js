@@ -59,7 +59,7 @@ The protocol is the only contract between a Panneau frontend and its backend. It
     "label": { "singular": "page", "plural": "pages" },
     "description": "Les pages du site, de l'accueil aux pages légales.", // what it holds and when to use it (decision 0106)
     "itemStatus": "status", // the state of an item, a badge in relation pickers and cards (decision 0103)
-    "open": "edit", // where an item's title goes: "edit" (the default), "panel", or "page:content-stats", a page with one param
+    "open": "edit", // where an item's title goes: "edit" (the default), "panel", "show", its own page, or "page:content-stats", a page with one param
     "itemActions": ["show", "edit", "duplicate", "delete"], // the built-in item actions shown, the default
     "fields": [ /* Field */ ],
     "form": { "layout": [ /* LayoutNode */ ], "languageSwitch": true }, // one language switch for the localized fields (decision 0108)
@@ -486,12 +486,12 @@ Built-in actions use reserved ids:
 
 **Built-in item actions** ([decisions/0040](decisions/0040-row-links-and-open-mode.md)). `show`, `edit`, `duplicate` and `delete` exist on every resource without being declared. The client shows each one on the items whose abilities allow it; a missing or false ability hides it:
 
-| Action      | Ability     | What it does                                                     |
-| ----------- | ----------- | ---------------------------------------------------------------- |
-| `show`      | `view`      | links to the item: its form, or its panel with `"open": "panel"` |
-| `edit`      | `update`    | links to the item's form                                         |
-| `duplicate` | `duplicate` | `POST /resources/{resource}/{id}/duplicate`, then opens the copy |
-| `delete`    | `delete`    | the `delete` action, after a confirmation, also on selections    |
+| Action      | Ability     | What it does                                                                                                   |
+| ----------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `show`      | `view`      | links to the item: its form, its panel with `"open": "panel"`, or its page with `"open": "show"` (not in rows) |
+| `edit`      | `update`    | links to the item's form                                                                                       |
+| `duplicate` | `duplicate` | `POST /resources/{resource}/{id}/duplicate`, then opens the copy                                               |
+| `delete`    | `delete`    | the `delete` action, after a confirmation, also on selections                                                  |
 
 - `itemActions` on a resource picks some of them, in its order: `"itemActions": ["edit", "delete"]`. `[]` shows none. Without it, the four are shown.
 - A declared action with one of these ids replaces the built-in one (an `edit` with a `url`, a `delete` with its own confirmation), and takes the built-in one's `placement`, `confirm`, `destructive` and `dryRun` when it doesn't set them. It is still shown by the ability above, and only if `itemActions` lists it. Its `label` is optional.
@@ -504,6 +504,8 @@ Built-in actions use reserved ids:
 - Other declared actions are for the resource's own operations, and keep their rules: a `link` is shown unless the item says `false`, other actions when the item lists their id.
 
 **What opens an item.** `open` on a resource says where an item's title goes, in its list and wherever the app links to the item ([decisions/0082](decisions/0082-items-open-in-their-form.md)): `edit` (the default), its form; `panel`, the show route with its details next to the list ([decisions/0028](decisions/0028-item-panel.md)), for items read more than edited, or shown with their preview. With `edit`, the show route redirects to the edit route, and `show` is left out. An item without `abilities.update: true` still opens in the panel. Clients treat a string they don't know as `edit`.
+
+**An item with a page of its own** ([decisions/0123](decisions/0123-the-show-page-of-an-item.md)): with `"open": "show"`, the show route is the page of the item, full width, in place of its list, described by the [`show`](#show-page) of the resource. Every link to the item goes there: the rows of its list (with the `period` of the list), the global search, the recent items, the `list` widgets, the item just created, the links of `relation` fields, and the `show` action, which rows leave out since their title goes there. The panel is not used, and the edit route still opens the form. An item with `abilities.view: false` opens as with `edit`. A client older than this decision reads `"show"` as a value it doesn't know, so as `edit`, and ignores `show`. Pick `show` when the page is the item's own page, and a page with params (below) for anything else.
 
 **An item that opens a page** ([decisions/0120](decisions/0120-dashboard-pages-with-params.md)): `"open": "page:content-stats"` names a page of `pages` with one param, which gets the id of the item: `{basePath}/pages/content-stats/{id}`, with the `period` of the list (not its filters, sort or paging). The rows of its list, the global search, the recent items, the `list` widgets, the item just created and the links of `relation` fields go there. The `show` action still opens the item's details in the panel, and the edit route still opens the form. Without that page for the user, or with `abilities.view: false`, the item opens as with `edit`. A client older than this decision reads the string as a value it doesn't know, so as `edit`. `lintDefinition()` checks that the page exists with exactly one param.
 
@@ -640,6 +642,37 @@ A resource can have a **summary**: widgets drawn above its list, between the hea
 - **Data of its own.** A widget with data of its own gets it from `GET /dashboard/widgets/{widget}?resource={resource}`, with the filters and the search of the list (`filter[…]`, `q`) as the list sends them, unless it has `settings.followsList: false`. The request never has the sort or the paging of the list: `page` is the page of a dashboard, and `page` and `resource` together are a `422`. A widget that isn't in the summary of that resource for the user is a `404`, and the summary of a resource the user can't list (`viewAny: false`) a `403`. `toWidgetDataParams()` and `readWidgetDataQuery()` of `@panneau/protocol/runtime` write and read these parameters.
 - **Collapsible.** The user hides or shows the summary, and the browser remembers it per resource.
 - **The list can come second.** With `"list": "collapsed"`, the resource opens on its summary, its list folded under it behind "Show the N items" (its `meta.total`). A URL that asks for some items (filters, a search, a page or a sort, as the links of the widgets give), or an item, shows the list at once, and so does hiding the summary.
+
+### Show page
+
+A resource with `"open": "show"` has a page for each of its items, at the show route `{basePath}/resources/{resource}/{id}`, which its `show` describes ([decisions/0123](decisions/0123-the-show-page-of-an-item.md)). Every property is optional, and so is `show`: without widgets, it is the read-only page of the item's fields.
+
+```jsonc
+"open": "show",
+"show": {
+    // Data of its own, from GET /resources/{resource}/{id}/widgets/{widget}
+    "widgets": [
+        { "id": "views", "type": "stat", "label": "Views" },
+        { "id": "sources", "type": "breakdown", "label": "Sources" }
+    ],
+    "period": { "options": ["7d", "30d", "90d", "year"], "default": "30d" }, // as on a dashboard page
+    "fields": false // leaves out the item's fields, shown under the widgets without it
+}
+```
+
+- **The page.** Its header has the item's title (also the document title), the way back to the list when the user can list the resource, the item's actions as its panel and form have them (without `show`), and the period. Its body is the grid of a dashboard with the widgets, then the item's fields as the panel shows them, unless `fields` is `false`. The page asks for the item with `GET /resources/{resource}/{id}`: a `404` is the not-found page, a `403` the forbidden page.
+- **Widgets.** The widgets have the types, layout, states and checks of those of a dashboard, at `resources.<i>.show.widgets.<j>`, and are the same for every item: one that doesn't apply to an item is hidden for it, with `settings.hideEmpty` or a `404`. Widgets on a resource (`settings.resource`, `sources`, `rows`) read it as on any page: the item doesn't filter them.
+- **Data of its own.** A widget with data of its own gets it from `GET /resources/{resource}/{id}/widgets/{widget}`, with the [period](#period) of the page (`period[option]`, `period[from]`, `period[to]`) and nothing else. The backend finds and authorizes the item as for `GET /resources/{resource}/{id}`, then answers the data, or:
+    - a `404` for an item that doesn't exist, a widget that isn't in `show.widgets` for the user, or a widget refused for that item: the app hides the widget;
+    - a `403` for an item of the resource that the user can't view: the app hides the widget;
+    - a `404`, never a `403`, for any id of a resource whose items the user can't view at all, so that the answer doesn't tell whether an item exists;
+    - a `422` for a wrong period;
+    - a `503` when a source of the data fails: the app doesn't draw the widget, and says once, above the widgets, that the numbers are unavailable for now.
+
+    `readItemWidgetDataQuery()` of `@panneau/protocol/runtime` reads the period of such a request. The cache of a widget is keyed by the item and the period.
+
+- **The period** is chosen in the header and kept in the URL (`?period=30d`). A link from the list keeps the list's `period`, which the page opens on when it offers it, else on its default; the way back to the list keeps the page's period when the summary of the list offers it.
+- `show` is read only with `"open": "show"`: a backend can send it to a user whose items open otherwise.
 
 ### Period
 
@@ -1183,6 +1216,7 @@ With `auth.mode = "external"`, the frontend only calls `GET /auth/session` and s
 | `GET /dashboard/widgets/{widget}?page=`                                     | the data of a widget of a [dashboard](#dashboard) page of the user, `home` without `page`           |
 | `GET /dashboard/widgets/{widget}?resource=`                                 | the data of a widget of the [summary](#summary) of a resource, with the list's `filter[…]` and `q`  |
 | `GET /dashboard/widgets/{widget}?period[option]=&period[from]=&period[to]=` | with `page` or `resource`: the [period](#period) of its overview                                    |
+| `GET /resources/{resource}/{id}/widgets/{widget}?period[option]=…`          | the data of a widget of the [page of an item](#show-page), with its period                          |
 | `GET /locale/{locale}?next=`                                                | optional: switches the interface to a locale of `interfaceLocales`, then redirects to `next`        |
 | `POST /resources/{resource}/{id}/preview`                                   | sends the unsaved values; returns `{ "url": "…", "expiresAt": "…" }` for iframe previews            |
 

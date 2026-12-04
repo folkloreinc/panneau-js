@@ -31,6 +31,7 @@ export type {
     Resource,
     ResourceFeatures,
     ResourceInput,
+    ResourceShow,
     ResourceSummary,
     ResourceType,
     SummaryPeriod,

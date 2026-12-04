@@ -104,6 +104,7 @@ import {
 import {
     ResourceFeaturesSchema,
     ResourceSchema,
+    ResourceShowSchema,
     ResourceSummarySchema,
     ResourceTypeSchema,
     SummaryPeriodSchema,
@@ -192,6 +193,7 @@ export const namedSchemas = {
     ResourceType: ResourceTypeSchema,
     SummaryPeriod: SummaryPeriodSchema,
     ResourceSummary: ResourceSummarySchema,
+    ResourceShow: ResourceShowSchema,
     Resource: ResourceSchema,
     User: UserSchema,
     AuthProvider: AuthProviderSchema,

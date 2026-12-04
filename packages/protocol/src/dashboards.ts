@@ -248,6 +248,18 @@ function readPeriod(params: URLSearchParams): WidgetPeriod | null | string {
 }
 
 /**
+ * Reads the query parameters of `GET /resources/{resource}/{id}/widgets/{widget}` (decision
+ * 0123), as a backend does: the period of the page of the item, or `null`. A wrong period is an
+ * error keyed by `period`: a `422`. Other parameters are not read.
+ */
+export function readItemWidgetDataQuery(
+    params: URLSearchParams,
+): { period: WidgetPeriod | null; errors?: undefined } | { errors: Record<string, string[]> } {
+    const period = readPeriod(params);
+    return typeof period === 'string' ? { errors: { period: [period] } } : { period };
+}
+
+/**
  * Reads the query parameters of `GET /dashboard/widgets/{widget}` (decision 0084), as a backend
  * does: a widget of the summary of `resource`, with the filters and the search of its list, or of
  * the dashboard page `page`, `home` without it, with the values of its params (decision 0120), and

@@ -228,6 +228,7 @@ describe('@panneau/protocol/runtime', () => {
             'parseContextHeader',
             'parseRatio',
             'readAggregateQuery',
+            'readItemWidgetDataQuery',
             'readPageParams',
             'readPeriodOption',
             'readSearchQuery',

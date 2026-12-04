@@ -118,6 +118,7 @@ export {
     getSummaryResources,
     getSummaryWidgets,
     appendPageParams,
+    readItemWidgetDataQuery,
     readPageParams,
     readWidgetDataQuery,
     toWidgetDataParams,

@@ -304,6 +304,18 @@ export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
                 hasPeriod: period !== undefined,
             });
         }
+        if (resource.show !== undefined) {
+            // The page of an item (decision 0123): its widgets and its period, as on a dashboard
+            const showPath = `resources.${index}.show`;
+            const period = resource.show.period;
+            if (period !== undefined) {
+                checkPeriod(period, `${showPath}.period`, issues);
+            }
+            checkWidgets(definition, resource.show.widgets ?? [], `${showPath}.widgets`, issues, {
+                hasPeriod: period !== undefined,
+                overview: 'page',
+            });
+        }
         allFields(resource, `resources.${index}`).forEach(({ field, path }) => {
             if (
                 field.type === 'relation' &&
@@ -872,7 +884,11 @@ function checkWidgets(
     widgets: Widget[],
     widgetsPath: string,
     issues: ValidationIssue[],
-    { summaryOf, hasPeriod = false }: { summaryOf?: string; hasPeriod?: boolean } = {},
+    {
+        summaryOf,
+        hasPeriod = false,
+        overview = summaryOf !== undefined ? 'summary' : 'dashboard',
+    }: { summaryOf?: string; hasPeriod?: boolean; overview?: string } = {},
 ) {
     const ids = new Set<string>();
     widgets.forEach((widget, index) => {
@@ -904,7 +920,7 @@ function checkWidgets(
         if (settings.period !== undefined && !hasPeriod) {
             issues.push({
                 path: `${path}.settings.period`,
-                message: `Its ${summaryOf !== undefined ? 'summary' : 'dashboard'} has no \`period\`.`,
+                message: `Its ${overview} has no \`period\`.`,
             });
         }
         Object.entries(TYPED_SETTINGS).forEach(([key, types]) => {
