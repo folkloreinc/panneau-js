@@ -1,18 +1,31 @@
 /* A media of a library over its form: its preview, and what is known about its file. Side by side
-   when the page is wide enough. */
+   when the page is wide enough. A card on the sunken surface, with the border, the radius and the
+   padding of the sections of the form under it. */
 .summary {
     display: grid;
     gap: var(--panneau-space-4);
     margin-bottom: var(--panneau-space-6);
+    padding: var(--panneau-space-4) var(--panneau-space-5);
+    background-color: var(--panneau-color-surface-sunken);
+    border: var(--panneau-border-width) solid var(--panneau-color-border);
+    border-radius: var(--panneau-radius-lg);
     container: panneau-media-summary / inline-size;
 }
 
+/* As the sections of a narrow form. */
+@container panneau-root (max-width: 36rem) {
+    .summary {
+        padding: var(--panneau-space-3);
+    }
+}
+
+/* On the card's background, without a frame of its own: an image narrower than its column (a
+   portrait) sits on the card, not in a second box. */
 .preview {
     display: grid;
     place-items: center;
     min-height: 10rem;
     overflow: hidden;
-    background-color: var(--panneau-color-surface-sunken);
     border-radius: var(--panneau-radius-md);
 }
 
