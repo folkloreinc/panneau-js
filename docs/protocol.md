@@ -465,7 +465,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
     - `toolbar`: on the list, for selections and resource actions;
     - `form`: in the header of the item, in its panel and its form;
     - `menu`: in an overflow menu.
-- **`confirm`:** `true` uses a default message. Its `message` can use `{count}`.
+- **`confirm`:** `true` uses a default message. Its `message` can use `{count}`. A `server` action with `fields` asks for them first, in a dialog whose submit button is the confirmation: its `title` and `message` head the form, and its labels are those of the buttons.
 - **`destructive`:** styles the action and its confirmation as dangerous.
 - **`tone`:** the color of the action, a tone of the theme ([decision 0091](decisions/0091-actions-in-their-tones.md)): its icon in rows, its outline in the header of an item. Without it, the built-in actions have theirs (`show` `info`, `edit` `accent`, `restore` `success`), a `link` that leaves the admin is `info`, and the others `neutral`. An action that destroys is always `danger`.
 - **`undoable`** ([0063](decisions/0063-undo-instead-of-a-confirmation.md)): the action can be undone, so it runs **without a confirmation**, unless it sets `confirm` itself, and the toast of its result has "Undo" when the result has an `undo` (below). The confirmation comes back above `UNDO_LIMIT` items (100), counted from the selection or the dry run, and for queued runs. Only for an action whose inverse doesn't depend on each item's previous value ("Change the status" of items that each had their own is not undoable).
@@ -910,6 +910,7 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 }
 ```
 
+- **`message`** keeps its line breaks (`\n`): one line per group the action changed, for instance.
 - **`results`** only lists the items that didn't succeed.
 - **`reason`** for skipped items is `forbidden`, `not_found`, `unchanged` or `in_use`. `in_use`: something else uses the item, so the action can't apply to it: a media that a model uses can't be deleted. The client names the item and says to remove it from where it is used first. When it is the only item, the result has no `undo`; when others were deleted, `undo` lists only those. A `DELETE` of an item in use answers a `409` problem.
 - **`refresh`:**

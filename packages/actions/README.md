@@ -59,7 +59,7 @@ function Pages() {
 `useActionRunner(resource)` returns a function that takes a list's `ListActionEvent` (or `{ action, scope: 'item', item }` for the item of a form). Lists confirm the action first, when it asks for it; then the runner:
 
 - **`server` actions:**
-    1. asks for the parameters (`fields`, in their `layout`) in a dialog, with the forms of `@panneau/forms`: client validation, then the `422` errors of the action endpoint on the fields;
+    1. asks for the parameters (`fields`, in their `layout`) in a dialog, with the forms of `@panneau/forms`: client validation, then the `422` errors of the action endpoint on the fields. That dialog is the confirmation of an action with parameters, which lists and the header of an item don't ask first (`asksConfirmation()` of `@panneau/core`): the `title` and `message` of its `confirm` head the form, and its `confirmLabel` and `cancelLabel` are those of the buttons;
     2. runs the action through the adapter, with the item or the selection (`ids`, or the list query with exceptions), or nothing for the resource;
     3. shows the result in a toast that names what it was done to (the item by the `itemTitle` of its resource, or the count of items): its `message`, the counts of what didn't succeed, and a "Details" button that lists those items with their message or reason. One toast per action and target: running it again replaces it ([decision 0062](../../docs/decisions/0062-toasts.md));
     4. calls `onResult` (refresh what it changed), opens the `download`, and goes to the `redirect`.

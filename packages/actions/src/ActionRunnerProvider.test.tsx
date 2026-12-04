@@ -520,6 +520,34 @@ describe('ActionRunnerProvider', () => {
             expect(runAction).toHaveBeenCalledTimes(2);
         });
 
+        it('carry the confirmation of the action, which lists leave to them (#634)', async () => {
+            const user = userEvent.setup();
+            const adapter = createAdapter();
+            const { outcomes, run } = renderRunner(
+                {
+                    action: {
+                        ...notify,
+                        confirm: {
+                            title: 'Notify {count, plural, one {# author} other {# authors}}?',
+                            message: 'They get an email from “{action}”.',
+                            confirmLabel: 'Send',
+                            cancelLabel: 'Not now',
+                        },
+                    },
+                    scope: 'selection',
+                    selection: { ids: ['1', '2'] },
+                    count: 2,
+                },
+                { adapter },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Notify 2 authors?' });
+            expect(dialog).toHaveTextContent('They get an email from “Notify”.');
+            await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
+            await waitFor(() => expect(outcomes).toEqual([false]));
+            expect(adapter.runAction).not.toHaveBeenCalled();
+        });
+
         it('gives false when the user cancels them', async () => {
             const user = userEvent.setup();
             const adapter = createAdapter();

@@ -232,12 +232,14 @@
 .title {
     font-weight: var(--panneau-font-weight-medium);
     overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .description {
     font-size: var(--panneau-font-size-sm);
     color: var(--panneau-color-text-muted);
     overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .actions {

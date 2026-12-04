@@ -710,6 +710,46 @@ describe('ListView', () => {
         );
     });
 
+    it('leaves the confirmation of an action with parameters to its runner (#634)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const fields: Field[] = [{ name: 'note', type: 'text', label: 'Note' }];
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                total={40}
+                actions={{
+                    available: [
+                        { ...publish, fields, dryRun: true },
+                        { ...exportAction, confirm: true, fields },
+                    ],
+                    onRun: onAction,
+                    preview: () => Promise.resolve({ skipped: 0 }),
+                }}
+            />,
+        );
+        // A row, a selection by ids, every matching item and the resource: no confirmation first
+        await user.click(screen.getByRole('button', { name: 'Publish: Contact' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+        await user.click(screen.getByRole('button', { name: 'Select' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Select Contact' }));
+        const bar = screen.getByText(/selected/).parentElement as HTMLElement;
+        await user.click(within(bar).getByRole('button', { name: 'Publish' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(2));
+        await user.click(await screen.findByRole('button', { name: 'Select' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Select every item of the page' }));
+        await user.click(screen.getByRole('button', { name: 'Select all 40 items' }));
+        const all = screen.getByText(/selected, on every page/).parentElement as HTMLElement;
+        await user.click(within(all).getByRole('button', { name: 'Publish' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(3));
+        await user.click(screen.getByRole('button', { name: 'Export' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(4));
+        expect(onAction).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'resource' }));
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
     it('shows the icons that actions name, and those given by action id', async () => {
         renderList(
             <ListView
