@@ -64,10 +64,10 @@ export const Image: Story = {
         const canvas = within(canvasElement);
         const summary = canvas.getByRole('region', { name: 'Details' });
         await expect(within(summary).getAllByRole('term')).toHaveLength(4);
-        // A card: the surface and the border of the tokens, and a padding around its content
+        // A card: the sunken surface and the border of the tokens, and a padding around its content
         const style = getComputedStyle(summary);
         await expect(style.backgroundColor).toBe(
-            resolved(summary, 'backgroundColor', 'var(--panneau-color-surface)'),
+            resolved(summary, 'backgroundColor', 'var(--panneau-color-surface-sunken)'),
         );
         await expect(style.borderTopColor).toBe(
             resolved(summary, 'borderTopColor', 'var(--panneau-color-border)'),
@@ -75,15 +75,42 @@ export const Image: Story = {
         await expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
         await expect(parseFloat(style.paddingTop)).toBeGreaterThan(0);
         await expect(parseFloat(style.paddingLeft)).toBeGreaterThan(0);
-        // The preview keeps its sunken frame inside the card (its image is decorative, `alt=""`,
-        // without a role)
+        // The preview sits on the card, without a frame of its own (its image is decorative,
+        // `alt=""`, without a role)
         const preview = summary.querySelector('img')?.parentElement;
         if (preview === undefined || preview === null) {
             throw new Error('No preview');
         }
-        await expect(getComputedStyle(preview).backgroundColor).toBe(
-            resolved(summary, 'backgroundColor', 'var(--panneau-color-surface-sunken)'),
-        );
+        await expect(getComputedStyle(preview).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    },
+};
+
+const lighthouse = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 4"><rect width="3" height="4" fill="#fecaca"/><rect x="1.1" y="1" width="0.8" height="3" fill="#ffffff"/><rect x="1.1" y="1.6" width="0.8" height="0.4" fill="#dc2626"/><rect x="1.1" y="2.6" width="0.8" height="0.4" fill="#dc2626"/></svg>',
+)}`;
+
+/** A portrait image, narrower than its column: it sits on the card, without a second frame. */
+export const Portrait: Story = {
+    args: {
+        item: {
+            id: 'med_3',
+            version: null,
+            abilities: {},
+            file: { name: 'lighthouse.svg', url: lighthouse },
+            media: {
+                type: 'image',
+                mime: 'image/svg+xml',
+                size: 214_000,
+                url: lighthouse,
+                width: 3000,
+                height: 4000,
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const summary = within(canvasElement).getByRole('region', { name: 'Details' });
+        await expect(summary.querySelector('img')).toBeVisible();
+        await expect(within(summary).getByText('3,000 × 4,000')).toBeVisible();
     },
 };
 
