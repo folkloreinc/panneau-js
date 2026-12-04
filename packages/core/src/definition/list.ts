@@ -176,14 +176,15 @@ export function getResourceActions(resource: Resource): Action[] {
 
 /**
  * Where the title of an item goes (`open` of the resource, decision 0082): `edit`, its form, the
- * default, or `panel`, the show route with the item's details next to the list, or `page`, a page
+ * default, or `panel`, the show route with the item's details next to the list, or `show`, the
+ * show route as the page of the item, with the widgets of `show` (decision 0123), or `page`, a page
  * of the app about the item (decision 0120). A string it doesn't know is `edit`.
  */
-export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'page' {
+export function getOpenMode(resource: Resource): 'panel' | 'edit' | 'show' | 'page' {
     if (getOpenPage(resource.open) !== null) {
         return 'page';
     }
-    return resource.open === 'panel' ? 'panel' : 'edit';
+    return resource.open === 'panel' || resource.open === 'show' ? resource.open : 'edit';
 }
 
 /**
@@ -223,7 +224,12 @@ export function resolveList(resource: Resource): ResolvedList {
         }
         return resolved;
     });
-    const actions = groupActions(getResourceActions(resource));
+    const grouped = groupActions(getResourceActions(resource));
+    // The title of a row opens the page of its item (decision 0123): no "View" next to it
+    const actions =
+        getOpenMode(resource) === 'show'
+            ? { ...grouped, row: grouped.row.filter((action) => action.id !== 'show') }
+            : grouped;
     const hasSelectionAction = getResourceActions(resource).some(
         (action) => action.scope.includes('selection') && canRunAction(action),
     );

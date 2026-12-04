@@ -27,6 +27,7 @@ import type {
     User,
     WebAuthnOptions,
     WidgetDataRequest,
+    WidgetPeriod,
 } from '@panneau/protocol';
 
 import type { PresignedUploads } from './uploads';
@@ -52,6 +53,15 @@ export interface SearchOptions extends RequestOptions {
  * page or the summary of a resource with the query of its list (decision 0084).
  */
 export interface WidgetDataOptions extends RequestOptions, WidgetDataRequest {}
+
+/**
+ * Options of the data of a widget of the page of an item
+ * (`GET /resources/{resource}/{id}/widgets/{widget}`, decision 0123): the period of the page.
+ */
+export interface ItemWidgetDataOptions extends RequestOptions {
+    /** The period chosen on the page, unless the widget has `settings.period: false`. */
+    period?: WidgetPeriod;
+}
 
 export interface UpdateOptions extends RequestOptions {
     /**
@@ -320,6 +330,19 @@ export interface DataAdapter {
      * defines.
      */
     getWidgetData(widget: string, options?: WidgetDataOptions): Promise<unknown>;
+    /**
+     * Data of a widget of the page of an item (`GET /resources/{resource}/{id}/widgets/{widget}`,
+     * decision 0123), in the shape its type defines. A `404` or a `403` fails with a
+     * `NotFoundError` or a `ForbiddenError` (the widget is refused for that item), a source that
+     * fails with an `ApiError` of status `503`. Optional: without it, the page of an item draws
+     * no widgets with data of their own.
+     */
+    getItemWidgetData?(
+        resource: string,
+        id: string,
+        widget: string,
+        options?: ItemWidgetDataOptions,
+    ): Promise<unknown>;
     /**
      * A dashboard page with params, for their values (`GET /dashboard/pages/{page}`, decision
      * 0120): its title. Optional: without it, the app draws such a page with its label.

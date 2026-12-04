@@ -3,6 +3,7 @@ import {
     HOME_PAGE,
     type ListQuery,
     type WidgetDataRequest,
+    type WidgetPeriod,
 } from '@panneau/protocol';
 
 /**
@@ -41,6 +42,27 @@ export const queryKeys = {
         ['panneau', 'resources', resource, 'aggregate', request] as const,
     items: (resource: string) => ['panneau', 'resources', resource, 'item'] as const,
     item: (resource: string, id: string) => ['panneau', 'resources', resource, 'item', id] as const,
+    /**
+     * A widget of the page of an item (decision 0123), under the item's key: invalidating the item
+     * (a save, an action) refreshes its widgets, and removing it removes them. With a period, by
+     * it too.
+     */
+    itemWidget: (
+        resource: string,
+        id: string,
+        widget: string,
+        { period }: { period?: WidgetPeriod | undefined } = {},
+    ) =>
+        [
+            'panneau',
+            'resources',
+            resource,
+            'item',
+            id,
+            'widgets',
+            widget,
+            { ...(period !== undefined && { period }) },
+        ] as const,
     /** Under the item's key: refetching or invalidating the item refreshes its preview. */
     itemPreview: (resource: string, id: string, values: Record<string, unknown> = {}) =>
         ['panneau', 'resources', resource, 'item', id, 'preview', values] as const,

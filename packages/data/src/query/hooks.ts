@@ -20,6 +20,7 @@ import type {
     ListResponse,
     PreviewResponse,
     SearchResponse,
+    WidgetPeriod,
 } from '@panneau/protocol';
 
 import type { ActionResponse, Values } from '../adapter';
@@ -31,6 +32,7 @@ import {
     dashboardPageQueryOptions,
     definitionQueryOptions,
     itemPreviewQueryOptions,
+    itemWidgetDataQueryOptions,
     resourceAggregateQueryOptions,
     resourceItemQueryOptions,
     resourceListQueryOptions,
@@ -147,6 +149,29 @@ export function useWidgetData(
     const adapter = useDataAdapter();
     return useQuery({
         ...widgetDataQueryOptions(adapter, widget, { page, resource, query, period, params }),
+        ...options,
+    });
+}
+
+/**
+ * The data of a widget of the page of an item, with data of its own
+ * (`GET /resources/{resource}/{id}/widgets/{widget}`, decision 0123), with the period of the page.
+ * Keyed under the item: invalidating the item refreshes it.
+ */
+export function useItemWidgetData(
+    resource: string,
+    id: string,
+    widget: string,
+    {
+        period,
+        ...options
+    }: QueryHookOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> & {
+        period?: WidgetPeriod | undefined;
+    } = {},
+): UseQueryResult<unknown> {
+    const adapter = useDataAdapter();
+    return useQuery({
+        ...itemWidgetDataQueryOptions(adapter, resource, id, widget, { period }),
         ...options,
     });
 }

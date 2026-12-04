@@ -16,6 +16,7 @@ import {
     useDefinition,
     useDeleteItem,
     useDuplicateItem,
+    useItemWidgetData,
     usePrefetchItem,
     useResourceAggregate,
     useResourceAggregates,
@@ -214,6 +215,50 @@ describe('query hooks', () => {
         expect(client.getQueryCache().findAll({ queryKey: ['panneau', 'dashboard'] })).toHaveLength(
             4,
         );
+    });
+
+    it('get the data of a widget of the page of an item, under the item (decision 0123)', async () => {
+        const urls: string[] = [];
+        const adapter = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: (input) => {
+                urls.push(String(input));
+                return Promise.resolve(
+                    new Response(JSON.stringify({ value: 7 }), {
+                        headers: { 'Content-Type': 'application/json' },
+                    }),
+                );
+            },
+        });
+        const { wrapper, client } = setup(adapter);
+        const period = { option: '7d' as const, from: '2026-11-28', to: '2026-12-04' };
+        const { result } = renderHook(
+            () => useItemWidgetData('contents', '4 2', 'views', { period }),
+            { wrapper },
+        );
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(urls).toEqual([
+            `${BASE_URL}/resources/contents/4%202/widgets/views?period%5Boption%5D=7d&period%5Bfrom%5D=2026-11-28&period%5Bto%5D=2026-12-04`,
+        ]);
+        expect(
+            client.getQueryData(queryKeys.itemWidget('contents', '4 2', 'views', { period })),
+        ).toEqual({ value: 7 });
+        // Invalidating the item refreshes its widgets
+        await act(() => client.invalidateQueries({ queryKey: queryKeys.item('contents', '4 2') }));
+        await waitFor(() => expect(urls).toHaveLength(2));
+    });
+
+    it('fail the data of a widget of an item without `getItemWidgetData()` in the adapter', async () => {
+        const { getItemWidgetData: _unused, ...adapter } = createRestAdapter({
+            baseUrl: BASE_URL,
+            fetch: () => Promise.reject(new Error('No request.')),
+        });
+        const { wrapper } = setup(adapter as DataAdapter);
+        const { result } = renderHook(
+            () => useItemWidgetData('contents', '42', 'views', { retry: false }),
+            { wrapper },
+        );
+        await waitFor(() => expect(result.current.isError).toBe(true));
     });
 
     it('get the data of a widget of a summary with its list query, refetched when its items change', async () => {

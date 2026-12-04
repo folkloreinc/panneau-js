@@ -15,6 +15,7 @@ import type {
     ListResponse,
     PreviewResponse,
     SearchResponse,
+    WidgetPeriod,
 } from '@panneau/protocol';
 
 import type { DataAdapter, Values } from '../adapter';
@@ -154,6 +155,32 @@ export function widgetDataQueryOptions(
         queryKey: queryKeys.widget(widget, request),
         queryFn: ({ signal }) => adapter.getWidgetData(widget, { signal, ...request }),
         // The dashboard is a glance: a minute old is fresh enough when the user comes back to it.
+        staleTime: 60_000,
+    });
+}
+
+/**
+ * Query options of the data of a widget of the page of an item, with data of its own (decision
+ * 0123): the shape of its type, unchecked, keyed under the item. `period` is the period of the
+ * page. Without `getItemWidgetData()` in the adapter, it fails.
+ */
+export function itemWidgetDataQueryOptions(
+    adapter: DataAdapter,
+    resource: string,
+    id: string,
+    widget: string,
+    { period }: { period?: WidgetPeriod | undefined } = {},
+): DataQueryOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> {
+    return queryOptions({
+        queryKey: queryKeys.itemWidget(resource, id, widget, { period }),
+        queryFn: ({ signal }) =>
+            adapter.getItemWidgetData !== undefined
+                ? adapter.getItemWidgetData(resource, id, widget, {
+                      signal,
+                      ...(period !== undefined && { period }),
+                  })
+                : Promise.reject(new Error('The data adapter has no getItemWidgetData().')),
+        // As the dashboard: a minute old is fresh enough when the user comes back to the item
         staleTime: 60_000,
     });
 }

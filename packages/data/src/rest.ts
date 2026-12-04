@@ -498,6 +498,15 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
                 signal,
             });
         },
+        getItemWidgetData(resource, id, widget, { signal, period } = {}) {
+            // The period alone, as on a dashboard page (decision 0123)
+            const query = toWidgetDataParams(period !== undefined ? { period } : {});
+            return json<unknown>({
+                path: `/resources/${encode(resource)}/${encode(id)}/widgets/${encode(widget)}`,
+                ...(query.toString() !== '' && { query }),
+                signal,
+            });
+        },
         getDashboardPage(page, { signal, params } = {}) {
             const query = appendPageParams(new URLSearchParams(), params);
             return json<DashboardPageResponse>({
