@@ -31,12 +31,8 @@ import { AuthForm } from '../auth/AuthLayout';
 import { usePasswordConfirmation } from '../auth/ConfirmPasswordDialog';
 import { RecoveryCodes } from '../auth/RecoveryCodes';
 import { TwoFactorSetup } from '../auth/TwoFactorSetup';
-import {
-    createPasskey,
-    defaultPasskeyName,
-    isPasskeyCancelled,
-    supportsPasskeys,
-} from '../auth/webauthn';
+import { useAddPasskey } from '../auth/useAddPasskey';
+import { defaultPasskeyName, isPasskeyCancelled } from '../auth/webauthn';
 import { useDocumentTitle } from '../documentTitle';
 import { ConnectionsSection } from './AccountConnections';
 import { PageHeader, PageLayout } from './PageHeader';
@@ -430,10 +426,7 @@ function PasskeysSection() {
             .then(refresh, failed)
             .finally(() => setRemoving(null));
     };
-    const canAdd =
-        supportsPasskeys() &&
-        adapter.passkeyRegistrationOptions !== undefined &&
-        adapter.addPasskey !== undefined;
+    const adding = useAddPasskey();
     return (
         <Card title={intl.formatMessage(appMessages.passkeys)}>
             <div className={styles.accountForm}>
@@ -465,33 +458,12 @@ function PasskeysSection() {
                         {intl.formatMessage(appMessages.noPasskeys)}
                     </p>
                 )}
-                {canAdd ? (
+                {adding.available ? (
                     <AuthForm
                         fields={['name', 'credential']}
                         submitLabel={intl.formatMessage(appMessages.addPasskey)}
                         errorMessage={intl.formatMessage(appMessages.passkeyError)}
-                        onSubmit={() =>
-                            confirmation
-                                .run(
-                                    () =>
-                                        adapter.passkeyRegistrationOptions?.() ??
-                                        Promise.reject(new Error('No passkeys.')),
-                                )
-                                .then(({ options }) => createPasskey(options))
-                                .then((credential) =>
-                                    adapter.addPasskey?.({ name: name.trim(), credential }),
-                                )
-                                .then(refresh)
-                                .catch((error: unknown) => {
-                                    // Cancelled, in the browser or in the password dialog
-                                    if (
-                                        !isPasskeyCancelled(error) &&
-                                        !(error instanceof PasswordConfirmationError)
-                                    ) {
-                                        throw error;
-                                    }
-                                })
-                        }
+                        onSubmit={() => adding.add(name.trim()).then(() => undefined)}
                     >
                         {(errors) => (
                             <TextInput
@@ -507,6 +479,7 @@ function PasskeysSection() {
                 ) : null}
             </div>
             {confirmation.dialog}
+            {adding.dialog}
         </Card>
     );
 }

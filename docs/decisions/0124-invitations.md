@@ -66,4 +66,4 @@ The answers:
 
 - `laravel-panneau` sends the invitation email and answers `POST /auth/invitation`, under this contract ([folkloreinc/laravel-panneau#411](https://github.com/folkloreinc/laravel-panneau/issues/411)).
 - The app has no endpoint to ask for a new invitation: a guest whose link expired can't prove who they are. Sending a new one is up to whoever invited them, in the backend. With `auth.passwordReset`, the "Forgot your password?" link of the login page also works for an invited user, if the backend lets it.
-- Offering a passkey once the password is set, when `auth.passkeys` is on, comes later ([#648](https://github.com/folkloreinc/panneau-js/issues/648)): it needs the user logged in, which this decision gives.
+- Offering a passkey once the password is set, when `auth.passkeys` is on, comes in [0125](0125-passkey-suggestion.md) ([#648](https://github.com/folkloreinc/panneau-js/issues/648)): it needs the user logged in, which this decision gives.

@@ -52,6 +52,7 @@ import {
     EmailVerificationLinkPage,
     InvitationPage,
     LoginPage,
+    PasskeySuggestion,
     ResetPasswordPage,
     TwoFactorRequiredPage,
     VerifyEmailPage,
@@ -356,10 +357,14 @@ function Content({
             navigate(`${url.pathname}${url.search}${url.hash}`, { replace: true });
         }
     }, [cameBack]);
-    const loggedIn = () => {
+    // A login with the password, or an accepted invitation, suggests a passkey once (decision
+    // 0125): not a login with a passkey, nor with a provider, which comes back with a full load.
+    const [suggestsPasskey, setSuggestsPasskey] = useState(false);
+    const loggedIn = ({ withPassword }: { withPassword: boolean }) => {
         forgetUser();
         setNotice(null);
         setLoggedInHere(true);
+        setSuggestsPasskey(withPassword);
         session.logIn();
     };
     const logIn = async (credentials: LoginCredentials) => {
@@ -368,7 +373,7 @@ function Content({
         if ('twoFactor' in result && result.twoFactor === true) {
             return 'two-factor' as const;
         }
-        loggedIn();
+        loggedIn({ withPassword: 'password' in credentials });
         return undefined;
     };
     // What the login page says after an auth page, and the email it starts with
@@ -452,7 +457,7 @@ function Content({
                     }
                     // The backend logged the user in (decision 0124): the home page, as them
                     onDone={() => {
-                        loggedIn();
+                        loggedIn({ withPassword: true });
                         navigate(home, { replace: true });
                     }}
                     onLogIn={() => navigate(home, { replace: true })}
@@ -486,15 +491,16 @@ function Content({
                                   }
                                   const credential = await getPasskey(request.options);
                                   await adapter.passkeyLogin?.({ credential });
-                                  loggedIn();
+                                  loggedIn({ withPassword: false });
                               },
                           }
                         : {})}
                     {...(adapter.twoFactorChallenge !== undefined
                         ? {
                               onTwoFactorChallenge: async (answer: TwoFactorAnswer) => {
+                                  // The second factor of a login with the password
                                   await adapter.twoFactorChallenge?.(answer);
-                                  loggedIn();
+                                  loggedIn({ withPassword: true });
                               },
                           }
                         : {})}
@@ -575,6 +581,18 @@ function Content({
                                     onLogOut={logOut}
                                     relatedItems={relatedItems}
                                 />
+                                {suggestsPasskey &&
+                                definition.auth?.passkeys === true &&
+                                scoped.listPasskeys !== undefined &&
+                                scoped.passkeyRegistrationOptions !== undefined &&
+                                scoped.addPasskey !== undefined ? (
+                                    <PasskeySuggestion
+                                        basePath={normalizeBase(config.basePath)}
+                                        user={String(definition.user?.id ?? '')}
+                                        account={definition.auth.account === true}
+                                        onClose={() => setSuggestsPasskey(false)}
+                                    />
+                                ) : null}
                             </FieldsProvider>
                         </CurrentContextProvider>
                     </DataAdapterProvider>
