@@ -1,5 +1,13 @@
 # @panneau/fields
 
+## 5.0.0-alpha.63
+
+### Patch Changes
+
+- @panneau/intl@5.0.0-alpha.63
+  - @panneau/protocol@5.0.0-alpha.63
+  - @panneau/ui@5.0.0-alpha.63
+
 ## 5.0.0-alpha.62
 
 ### Patch Changes
