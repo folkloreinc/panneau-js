@@ -1,5 +1,15 @@
 # @panneau/fields
 
+## 5.0.0-alpha.61
+
+### Patch Changes
+
+- Updated dependencies [26f4a85]
+- Updated dependencies [091b2fb]
+  - @panneau/ui@5.0.0-alpha.61
+  - @panneau/protocol@5.0.0-alpha.61
+  - @panneau/intl@5.0.0-alpha.61
+
 ## 5.0.0-alpha.60
 
 ### Patch Changes

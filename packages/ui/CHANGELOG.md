@@ -1,5 +1,12 @@
 # @panneau/ui
 
+## 5.0.0-alpha.61
+
+### Patch Changes
+
+- 26f4a85: The message of an action result keeps its line breaks (#634), in its toast and in its details: the title and description of toasts keep the `\n` of their text.
+- @panneau/intl@5.0.0-alpha.61
+
 ## 5.0.0-alpha.60
 
 ### Minor Changes
