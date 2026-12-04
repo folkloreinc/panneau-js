@@ -13,6 +13,7 @@ import {
 } from '@panneau/protocol';
 import { runConformance } from '@panneau/protocol/conformance';
 import { createMockBackend } from '@panneau/protocol/mock';
+import { DefinitionSchema } from '@panneau/protocol/schemas';
 import { checkValues, evaluateCondition } from '@panneau/protocol/runtime';
 ```
 
@@ -20,14 +21,28 @@ import { checkValues, evaluateCondition } from '@panneau/protocol/runtime';
 
 | Export                                     | Content                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@panneau/protocol`                        | Schemas (Zod) and types, `validateDefinition()`, `validateBootConfig()`, `lintDefinition()`, `checkValues()` (portable rules), `evaluateCondition()`, list query helpers, OpenAPI and JSON Schema generators                                                                                                                            |
+| `@panneau/protocol`                        | Types, `validateDefinition()`, `validateBootConfig()`, `lintDefinition()`, `checkValues()` (portable rules), `evaluateCondition()`, list query helpers, OpenAPI and JSON Schema generators                                                                                                                                              |
 | `@panneau/protocol/runtime`                | The constants and the helpers that run in the browser, without zod: `checkValues()`, `checkRules()`, `evaluateCondition()`, `lintDefinition()`, `getValue()`, `isFilled()`, `isProblem()`, `toSearchParams()`, `fromSearchParams()`, `isFilterRange()`, `matchesFilterRange()`, `mergeThemes()`. The main entry point also exports them |
+| `@panneau/protocol/schemas`                | The Zod schemas, named after their type: `DefinitionSchema`, `ItemSchema`… See [Schemas](#schemas)                                                                                                                                                                                                                                      |
 | `@panneau/protocol/mock`                   | `createMockBackend()`: an in-memory backend for tests and development                                                                                                                                                                                                                                                                   |
 | `@panneau/protocol/conformance`            | `runConformance()`: checks a live backend against the protocol                                                                                                                                                                                                                                                                          |
 | `@panneau/protocol/definition.schema.json` | JSON Schema of the definition                                                                                                                                                                                                                                                                                                           |
 | `@panneau/protocol/openapi.json`           | OpenAPI 3.1 document of the API                                                                                                                                                                                                                                                                                                         |
 | `@panneau/protocol/boot.schema.json`       | JSON Schema of the boot config, which a server writes in the page of the app                                                                                                                                                                                                                                                            |
 | `@panneau/protocol/theme.schema.json`      | JSON Schema of a theme of `@panneau/ui`, for themes written as JSON files                                                                                                                                                                                                                                                               |
+
+## Schemas
+
+The Zod schemas of the protocol are in `@panneau/protocol/schemas`, not in the main entry point. Each one is named after the type it parses, with `Schema` at the end, and typed as a `z.ZodType` of that type:
+
+```ts
+import type { Definition } from '@panneau/protocol';
+import { DefinitionSchema } from '@panneau/protocol/schemas';
+
+const definition: Definition = DefinitionSchema.parse(body);
+```
+
+What a schema accepts and returns follows the protocol version and Panneau's semver. How it is built with Zod doesn't: it is typed as `z.ZodType`, so `.shape`, `.extend()` and the other methods of an object schema aren't part of the API, and a minor version of Zod can't change Panneau's types. To check a definition or a boot config, prefer `validateDefinition()` and `validateBootConfig()`, which also check what the schemas can't.
 
 ## Changing the protocol
 

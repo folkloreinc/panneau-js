@@ -4,7 +4,7 @@ import { createDefinition } from './__fixtures__/definition';
 import { createMockBackend } from './mock';
 import { getPreviousRange } from './periods';
 import type { DefinitionInput, ResourceInput, Widget } from './schemas';
-import { WidgetNumberFormat, widgetDataSchemas } from './schemas';
+import { WidgetNumberFormatSchema, widgetDataSchemas } from './schemas';
 import { validateDefinition } from './validate';
 import {
     checkWidgetData,
@@ -322,19 +322,22 @@ describe('combined widgets (decision 0089)', () => {
         });
 
         it('refuse a format that Intl.NumberFormat would not take', () => {
-            expect(WidgetNumberFormat.safeParse({ style: 'unit', unit: 'megabyte' }).success).toBe(
-                true,
-            );
             expect(
-                WidgetNumberFormat.safeParse({ style: 'unit', unit: 'kilometer-per-hour' }).success,
+                WidgetNumberFormatSchema.safeParse({ style: 'unit', unit: 'megabyte' }).success,
             ).toBe(true);
-            expect(WidgetNumberFormat.safeParse({ style: 'currency' }).success).toBe(false);
-            expect(WidgetNumberFormat.safeParse({ style: 'unit', unit: 'parsec' }).success).toBe(
-                false,
-            );
             expect(
-                WidgetNumberFormat.safeParse({ minimumFractionDigits: 3, maximumFractionDigits: 1 })
+                WidgetNumberFormatSchema.safeParse({ style: 'unit', unit: 'kilometer-per-hour' })
                     .success,
+            ).toBe(true);
+            expect(WidgetNumberFormatSchema.safeParse({ style: 'currency' }).success).toBe(false);
+            expect(
+                WidgetNumberFormatSchema.safeParse({ style: 'unit', unit: 'parsec' }).success,
+            ).toBe(false);
+            expect(
+                WidgetNumberFormatSchema.safeParse({
+                    minimumFractionDigits: 3,
+                    maximumFractionDigits: 1,
+                }).success,
             ).toBe(false);
         });
     });

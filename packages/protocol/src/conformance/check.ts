@@ -3,7 +3,8 @@
 import type { z } from 'zod';
 
 import { nextPeriod } from '../aggregates';
-import { Problem } from '../schemas/api';
+import type { Problem } from '../schemas/api';
+import { ProblemSchema } from '../schemas/api';
 import { PROBLEM_CONTENT_TYPE } from '../version';
 import type { WidgetSeriesPeriod } from '../widgets';
 
@@ -83,7 +84,7 @@ export class Check {
             reply.contentType.startsWith(PROBLEM_CONTENT_TYPE),
             `Expected content type ${PROBLEM_CONTENT_TYPE}, got "${reply.contentType}".`,
         );
-        return this.expectSchema(Problem, reply.body, 'The error');
+        return this.expectSchema(ProblemSchema, reply.body, 'The error');
     }
 
     skip(reason: string) {

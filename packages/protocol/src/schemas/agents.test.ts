@@ -4,19 +4,19 @@ import { describe, expect, it } from 'vitest';
 import { createAgentsJsonSchema } from '../openapi';
 import {
     AGENT_TOOLS,
-    AgentDescribeArguments,
-    AgentDescribeResult,
-    AgentFindItemsArguments,
-    AgentFindItemsResult,
-    AgentGetItemArguments,
-    AgentResourceDescription,
-    AgentRunActionArguments,
-    AgentRunActionResult,
-    AgentSaveItemArguments,
-    AgentUploadFileArguments,
-    AgentUploadFileResult,
-    Item,
-    ListResponse,
+    AgentDescribeArgumentsSchema,
+    AgentDescribeResultSchema,
+    AgentFindItemsArgumentsSchema,
+    AgentFindItemsResultSchema,
+    AgentGetItemArgumentsSchema,
+    AgentResourceDescriptionSchema,
+    AgentRunActionArgumentsSchema,
+    AgentRunActionResultSchema,
+    AgentSaveItemArgumentsSchema,
+    AgentUploadFileArgumentsSchema,
+    AgentUploadFileResultSchema,
+    ItemSchema,
+    ListResponseSchema,
     agentToolSchemas,
 } from './index';
 
@@ -70,14 +70,14 @@ describe('the tools of agents', () => {
     });
 
     it('describes the resources, or one resource', () => {
-        const args = accepts(AgentDescribeArguments);
+        const args = accepts(AgentDescribeArgumentsSchema);
         expect(args({})).toBe(true);
         expect(args({ resource: 'articles', parts: ['fields', 'actions'] })).toBe(true);
         expect(args({ resource: 'articles', parts: ['layout'] })).toBe(false);
         expect(args({ parts: ['fields'] })).toBe(false);
         expect(args({ resource: 'articles', page: 2 })).toBe(false);
 
-        const result = accepts(AgentDescribeResult);
+        const result = accepts(AgentDescribeResultSchema);
         expect(
             result({
                 resources: [
@@ -90,12 +90,12 @@ describe('the tools of agents', () => {
                 context: { params: [{ name: 'site', label: 'Site', value: 'ca' }] },
             }),
         ).toBe(true);
-        expect(AgentResourceDescription.safeParse(description).success).toBe(true);
+        expect(AgentResourceDescriptionSchema.safeParse(description).success).toBe(true);
         expect(result(description)).toBe(true);
     });
 
     it('searches every resource, or lists one', () => {
-        const args = accepts(AgentFindItemsArguments);
+        const args = accepts(AgentFindItemsArgumentsSchema);
         expect(args({ q: 'hello', limit: 5 })).toBe(true);
         expect(args({ q: 'hello', filter: { status: 'draft' } })).toBe(false);
         expect(args({ limit: 5 })).toBe(false);
@@ -109,7 +109,7 @@ describe('the tools of agents', () => {
         expect(args({ resource: 'articles', page: 2, cursor: 'abc' })).toBe(false);
         expect(args({ resource: 'articles', limit: 5 })).toBe(false);
 
-        const result = accepts(AgentFindItemsResult);
+        const result = accepts(AgentFindItemsResultSchema);
         expect(result({ data: [{ resource: 'articles', items: [item], total: 1 }] })).toBe(true);
         expect(
             result({ data: [item], meta: { page: 1, perPage: 50, total: 1, lastPage: 1 } }),
@@ -119,23 +119,23 @@ describe('the tools of agents', () => {
     it('lists items without their abilities, which the HTTP list requires', () => {
         const light = { id: '12', version: 'v3', title: 'Hello' };
         const page = { data: [light], meta: { page: 1, perPage: 50, total: 1, lastPage: 1 } };
-        expect(accepts(AgentFindItemsResult)(page)).toBe(true);
-        expect(accepts(AgentFindItemsResult)({ data: [{ resource: 'a', items: [light] }] })).toBe(
-            true,
-        );
-        expect(accepts(ListResponse)(page)).toBe(false);
+        expect(accepts(AgentFindItemsResultSchema)(page)).toBe(true);
+        expect(
+            accepts(AgentFindItemsResultSchema)({ data: [{ resource: 'a', items: [light] }] }),
+        ).toBe(true);
+        expect(accepts(ListResponseSchema)(page)).toBe(false);
     });
 
     it('gets an item, with its version and its abilities', () => {
-        expect(AgentGetItemArguments.safeParse({ resource: 'articles', id: '12' }).success).toBe(
-            true,
-        );
-        expect(AgentGetItemArguments.safeParse({ resource: 'articles' }).success).toBe(false);
-        expect(Item.safeParse(item).success).toBe(true);
+        expect(
+            AgentGetItemArgumentsSchema.safeParse({ resource: 'articles', id: '12' }).success,
+        ).toBe(true);
+        expect(AgentGetItemArgumentsSchema.safeParse({ resource: 'articles' }).success).toBe(false);
+        expect(ItemSchema.safeParse(item).success).toBe(true);
     });
 
     it('creates an item, or changes one at the version it read', () => {
-        const args = accepts(AgentSaveItemArguments);
+        const args = accepts(AgentSaveItemArgumentsSchema);
         expect(args({ resource: 'articles', type: 'news', values: { title: 'Hi' } })).toBe(true);
         expect(
             args({ resource: 'articles', id: '12', version: 'v3', values: { title: 'Hi' } }),
@@ -150,7 +150,7 @@ describe('the tools of agents', () => {
     });
 
     it('runs an action, or asks for a confirmation first', () => {
-        const args = accepts(AgentRunActionArguments);
+        const args = accepts(AgentRunActionArgumentsSchema);
         expect(
             args({
                 resource: 'articles',
@@ -169,7 +169,7 @@ describe('the tools of agents', () => {
         ).toBe(true);
         expect(args({ resource: 'articles' })).toBe(false);
 
-        const result = accepts(AgentRunActionResult);
+        const result = accepts(AgentRunActionResultSchema);
         expect(
             result({
                 status: 'confirmation_required',
@@ -189,7 +189,7 @@ describe('the tools of agents', () => {
     });
 
     it('asks where to send a file, which is never an argument', () => {
-        const args = accepts(AgentUploadFileArguments);
+        const args = accepts(AgentUploadFileArgumentsSchema);
         expect(args({ name: 'cover.png' })).toBe(true);
         expect(args({ resource: 'images', name: 'cover.png', values: { alt: 'A cover' } })).toBe(
             true,
@@ -200,7 +200,7 @@ describe('the tools of agents', () => {
         expect(args({ name: 'cover.png', values: { file: 'iVBORw0KGgo=' } })).toBe(false);
         expect(args({ name: 'cover.png', content: 'iVBORw0KGgo=' })).toBe(false);
 
-        const result = accepts(AgentUploadFileResult);
+        const result = accepts(AgentUploadFileResultSchema);
         const upload = {
             resource: 'images',
             name: 'cover.png',
@@ -257,7 +257,7 @@ describe('the tools of agents', () => {
 describe('a field, as an agent reads it', () => {
     it('takes a required mode, not any string', () => {
         expect(
-            AgentResourceDescription.safeParse({
+            AgentResourceDescriptionSchema.safeParse({
                 ...description,
                 fields: [{ name: 'slug', type: 'text', required: 'always' }],
             }).success,

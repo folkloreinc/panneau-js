@@ -1,5 +1,5 @@
 import type { Definition, Resource } from '../schemas';
-import { ListResponse, SearchResponse } from '../schemas/api';
+import { ListResponseSchema, SearchResponseSchema } from '../schemas/api';
 import {
     SEARCH_DEFAULT_LIMIT,
     SEARCH_MAX_LIMIT,
@@ -54,7 +54,7 @@ export async function checkSearch(ctx: ConformanceRun): Promise<void> {
             const reply = await request(
                 `/resources/${encodeURIComponent(candidate.id)}?page=1&perPage=1`,
             );
-            const list = ListResponse.safeParse(reply.body);
+            const list = ListResponseSchema.safeParse(reply.body);
             const title = list.success ? textOf(list.data.data[0]?.[candidate.itemTitle]) : null;
             const term = title?.split(/\s+/).find((word) => word.length >= 2);
             if (term !== undefined) {
@@ -71,7 +71,7 @@ export async function checkSearch(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 200)) {
             return;
         }
-        const results = check.expectSchema(SearchResponse, reply.body, 'The results');
+        const results = check.expectSchema(SearchResponseSchema, reply.body, 'The results');
         if (results === null) {
             return;
         }
@@ -108,7 +108,7 @@ export async function checkSearch(ctx: ConformanceRun): Promise<void> {
         if (!check.expectStatus(reply, 200)) {
             return;
         }
-        const results = check.expectSchema(SearchResponse, reply.body, 'The results');
+        const results = check.expectSchema(SearchResponseSchema, reply.body, 'The results');
         if (results !== null) {
             check.expect(
                 results.data.length === 1 &&

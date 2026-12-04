@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    type Definition,
-    type DefinitionInput,
-    Definition as DefinitionSchema,
-} from '@panneau/protocol';
+import type { Definition, DefinitionInput } from '@panneau/protocol';
+import { DefinitionSchema } from '@panneau/protocol/schemas';
 
 import { createDefinition } from './__fixtures__/definition';
 import { getListKey, rememberListSearch } from './listLocation';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createDefinition } from './__fixtures__/definition';
 import { getOpenPage } from './dashboards';
 import type { DefinitionInput, ResourceInput } from './schemas';
-import { Resource } from './schemas';
+import { ResourceSchema } from './schemas';
 import { validateDefinition } from './validate';
 
 /** The fixture, whose first resource opens its items with `open`, with pages and a context. */
@@ -49,7 +49,8 @@ describe('items that open a page (decision 0120)', () => {
         expect(getOpenPage('edit')).toBeNull();
         // The schema of the resource takes any string, as before
         expect(
-            Resource.safeParse({ ...createDefinition().resources[0], open: 'page:x' }).success,
+            ResourceSchema.safeParse({ ...createDefinition().resources[0], open: 'page:x' })
+                .success,
         ).toBe(true);
     });
 });

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { Action } from './action';
-import { Abilities } from './common';
-import { Field } from './field';
-import { LayoutNode } from './layout';
-import { ListDefinition } from './list';
-import { OverviewPeriod, Widget } from './widget';
+import { ActionSchema } from './action';
+import { AbilitiesSchema } from './common';
+import { FieldSchema } from './field';
+import { LayoutNodeSchema } from './layout';
+import { ListDefinitionSchema } from './list';
+import { OverviewPeriodSchema, WidgetSchema } from './widget';
 
-export const ResourceFeatures = z.looseObject({
+export const ResourceFeaturesSchema = z.looseObject({
     drafts: z.boolean().optional(),
     revisions: z.boolean().optional(),
     preview: z
@@ -28,7 +28,7 @@ export const ResourceFeatures = z.looseObject({
     }),
 });
 
-export const ResourceType = z
+export const ResourceTypeSchema = z
     .looseObject({
         id: z.string().min(1).meta({
             description: 'The `type` of the items of this type, which the client sends on create.',
@@ -43,13 +43,13 @@ export const ResourceType = z
             .meta({ description: 'A line under the label, in the choice of a type.' }),
         icon: z.string().optional(),
         // The return type is written out so that declaration files name `Field`.
-        get fields(): z.ZodArray<typeof Field> {
-            return z.array(Field).meta({
+        get fields(): z.ZodArray<typeof FieldSchema> {
+            return z.array(FieldSchema).meta({
                 description:
                     "The type's own fields, after those of the resource. The resource's `form.layout` can name them: forms of the other types leave them out.",
             });
         },
-        abilities: Abilities.optional().meta({
+        abilities: AbilitiesSchema.optional().meta({
             description:
                 '`create: false`: the type is not offered when creating, and the backend refuses to create one (a singleton such as the home page). Its items can still be edited.',
         }),
@@ -59,7 +59,7 @@ export const ResourceType = z
             'A type of the items of a resource (decision 0077): the items of a type have the fields of the resource and its own.',
     });
 
-export const SummaryPeriod = OverviewPeriod.extend({
+export const SummaryPeriodSchema = OverviewPeriodSchema.extend({
     filter: z.string().min(1).optional().meta({
         description:
             "The id of the list's `date-range` filter that the period sets. Defaults to the first `date-range` filter of the list.",
@@ -69,9 +69,9 @@ export const SummaryPeriod = OverviewPeriod.extend({
         "The period of a summary (decision 0084): the list's own `date-range` filter, so choosing it filters the rows too.",
 });
 
-export const ResourceSummary = z
+export const ResourceSummarySchema = z
     .looseObject({
-        widgets: z.array(Widget).meta({
+        widgets: z.array(WidgetSchema).meta({
             description:
                 "The widgets of the summary for the user, in order, drawn above the list in the grid of a dashboard. Widgets on this resource get the list's current filters and search, unless `settings.followsList` is `false`. Widgets with data of their own are fed by `GET /dashboard/widgets/{widget}?resource={resource}`, with the filters and the search of the list.",
         }),
@@ -79,14 +79,14 @@ export const ResourceSummary = z
             description:
                 '`collapsed`: the resource opens on its summary, with its list folded under it behind "Show the N items". Without it, the list is shown under the summary.',
         }),
-        period: SummaryPeriod.optional(),
+        period: SummaryPeriodSchema.optional(),
     })
     .meta({
         description:
             'Widgets above the list of a resource, which follow its filters and its search (decision 0084).',
     });
 
-export const Resource = z
+export const ResourceSchema = z
     .looseObject({
         id: z.string().min(1),
         kind: z.string().min(1).optional().meta({
@@ -130,25 +130,25 @@ export const Resource = z
             description:
                 "The built-in item actions the resource shows, in their order (decision 0040): some of `show`, `edit`, `duplicate` and `delete`. Defaults to all four. Each one is shown on the items whose abilities allow it (`view`, `update`, `duplicate`, `delete`). `[]` shows none. Clients ignore ids they don't know.",
         }),
-        fields: z.array(Field),
+        fields: z.array(FieldSchema),
         form: z
             .looseObject({
-                layout: z.array(LayoutNode).optional(),
+                layout: z.array(LayoutNodeSchema).optional(),
                 languageSwitch: z.boolean().optional().meta({
                     description:
                         "One language switch above the form's fields, which sets the language of every localized field at once, the user's choice remembered by the browser (decision 0108). Without it, or with `false`, each localized field has its own switch only. Clients show it when the form has localized fields and the definition more than one locale.",
                 }),
             })
             .optional(),
-        list: ListDefinition.optional(),
-        actions: z.array(Action).optional(),
-        abilities: Abilities.optional(),
-        features: ResourceFeatures.optional(),
-        types: z.array(ResourceType).optional().meta({
+        list: ListDefinitionSchema.optional(),
+        actions: z.array(ActionSchema).optional(),
+        abilities: AbilitiesSchema.optional(),
+        features: ResourceFeaturesSchema.optional(),
+        types: z.array(ResourceTypeSchema).optional().meta({
             description:
                 "The types of the resource's items, each with fields of its own (decision 0077). Each item has a `type`, set when it is created, among their ids.",
         }),
-        summary: ResourceSummary.optional().meta({
+        summary: ResourceSummarySchema.optional().meta({
             description:
                 'Widgets above the list, which follow its filters and its search (decision 0084).',
         }),
@@ -156,10 +156,10 @@ export const Resource = z
     })
     .meta({ description: 'A set of items managed in the admin.' });
 
-export type ResourceFeatures = z.infer<typeof ResourceFeatures>;
-export type ResourceType = z.infer<typeof ResourceType>;
-export type SummaryPeriod = z.infer<typeof SummaryPeriod>;
-export type ResourceSummary = z.infer<typeof ResourceSummary>;
-export type Resource = z.infer<typeof Resource>;
+export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
+export type ResourceType = z.infer<typeof ResourceTypeSchema>;
+export type SummaryPeriod = z.infer<typeof SummaryPeriodSchema>;
+export type ResourceSummary = z.infer<typeof ResourceSummarySchema>;
+export type Resource = z.infer<typeof ResourceSchema>;
 /** A resource as a backend writes it, before defaults are applied. */
-export type ResourceInput = z.input<typeof Resource>;
+export type ResourceInput = z.input<typeof ResourceSchema>;

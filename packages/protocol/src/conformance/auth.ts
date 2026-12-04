@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
-import { type Definition, User } from '../schemas';
-import { ConnectionsResponse, Passkey, TwoFactorStatus, WebAuthnOptions } from '../schemas/api';
+import { type Definition, UserSchema } from '../schemas';
+import {
+    ConnectionsResponseSchema,
+    PasskeySchema,
+    TwoFactorStatusSchema,
+    WebAuthnOptionsSchema,
+} from '../schemas/api';
 import { UNKNOWN } from './check';
 import { type ConformanceRun } from './run';
 
-const AccountResponse = z.looseObject({ data: User });
-const PasskeysResponse = z.looseObject({ data: z.array(Passkey) });
+const AccountResponse = z.looseObject({ data: UserSchema });
+const PasskeysResponse = z.looseObject({ data: z.array(PasskeySchema) });
 
 /**
  * Authentication: password reset and email verification, the account, OAuth providers, passkeys and
@@ -147,7 +152,11 @@ export async function checkAuth(ctx: ConformanceRun): Promise<void> {
             }
             const reply = await request('/auth/passkeys/options', { method: 'POST' });
             if (check.expectStatus(reply, 200)) {
-                const options = check.expectSchema(WebAuthnOptions, reply.body, 'The options');
+                const options = check.expectSchema(
+                    WebAuthnOptionsSchema,
+                    reply.body,
+                    'The options',
+                );
                 check.expect(
                     typeof options?.options.challenge === 'string',
                     'Expected a `challenge` in the options.',
@@ -197,7 +206,7 @@ export async function checkAuth(ctx: ConformanceRun): Promise<void> {
             }
             const reply = await request('/account/connections');
             if (check.expectStatus(reply, 200)) {
-                check.expectSchema(ConnectionsResponse, reply.body, 'The connections');
+                check.expectSchema(ConnectionsResponseSchema, reply.body, 'The connections');
             }
         },
     );
@@ -214,7 +223,7 @@ export async function checkAuth(ctx: ConformanceRun): Promise<void> {
             }
             const reply = await request('/account/two-factor');
             if (check.expectStatus(reply, 200)) {
-                check.expectSchema(TwoFactorStatus, reply.body, 'The status');
+                check.expectSchema(TwoFactorStatusSchema, reply.body, 'The status');
             }
         },
     );

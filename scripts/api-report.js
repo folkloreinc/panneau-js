@@ -131,7 +131,9 @@ for (const { subpath, types, report } of entryPoints) {
                 versionNoticeShown = true;
             }
             if (message.messageId === 'ae-forgotten-export') {
-                const name = /The symbol "([^"]+)"/.exec(message.text)?.[1];
+                // API Extractor names a symbol `Option_2` when its name is taken, by a global of
+                // the DOM (`Option`, `Selection`) for example: the sibling exports it as `Option`.
+                const name = /The symbol "([^"]+?)(?:_\d+)?"/.exec(message.text)?.[1];
                 if (name !== undefined && isExportedBySibling(exportedNames, name, subpath)) {
                     message.logLevel = 'none';
                 }

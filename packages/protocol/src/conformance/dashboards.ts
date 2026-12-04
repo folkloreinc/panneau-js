@@ -10,7 +10,7 @@ import {
 } from '../dashboards';
 import { type WidgetPeriod, getDefaultPeriod, getPeriodRange } from '../periods';
 import { type Definition, type Widget, widgetDataSchemas } from '../schemas';
-import { ListResponse } from '../schemas/api';
+import { ListResponseSchema } from '../schemas/api';
 import {
     WIDGET_LIST_MAX_ITEMS,
     followsPeriod,
@@ -217,7 +217,7 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                     continue;
                 }
                 const list = check.expectSchema(
-                    ListResponse,
+                    ListResponseSchema,
                     reply.body,
                     `The list of the widget ${name}`,
                 );

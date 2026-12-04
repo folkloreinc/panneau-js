@@ -13,9 +13,9 @@ import {
 import { OVERVIEW_PERIODS } from './periods';
 import { createSchemaRegistry } from './schemas';
 import * as agents from './schemas/agents';
-import { BootConfig } from './schemas/boot';
-import { Definition } from './schemas/definition';
-import { Theme } from './schemas/theme';
+import { BootConfigSchema } from './schemas/boot';
+import { DefinitionSchema } from './schemas/definition';
+import { ThemeSchema } from './schemas/theme';
 import {
     SEARCH_DEFAULT_LIMIT,
     SEARCH_MAX_LENGTH,
@@ -163,7 +163,7 @@ export function createComponentSchemas(): Record<string, JsonObject> {
 export function createDefinitionJsonSchema(): JsonObject {
     return {
         $id: 'https://github.com/folkloreinc/panneau-js/blob/v5.x/packages/protocol/schema/definition.schema.json',
-        ...(z.toJSONSchema(Definition, {
+        ...(z.toJSONSchema(DefinitionSchema, {
             io: 'input',
             metadata: createSchemaRegistry(),
         }) as JsonObject),
@@ -174,7 +174,7 @@ export function createDefinitionJsonSchema(): JsonObject {
 export function createThemeJsonSchema(): JsonObject {
     return {
         $id: 'https://github.com/folkloreinc/panneau-js/blob/v5.x/packages/protocol/schema/theme.schema.json',
-        ...(z.toJSONSchema(Theme, {
+        ...(z.toJSONSchema(ThemeSchema, {
             io: 'input',
             metadata: createSchemaRegistry(),
         }) as JsonObject),
@@ -185,7 +185,7 @@ export function createThemeJsonSchema(): JsonObject {
 export function createBootConfigJsonSchema(): JsonObject {
     return {
         $id: 'https://github.com/folkloreinc/panneau-js/blob/v5.x/packages/protocol/schema/boot.schema.json',
-        ...(z.toJSONSchema(BootConfig, {
+        ...(z.toJSONSchema(BootConfigSchema, {
             io: 'input',
             metadata: createSchemaRegistry(),
         }) as JsonObject),
@@ -196,8 +196,8 @@ export function createBootConfigJsonSchema(): JsonObject {
 export function createAgentsJsonSchema(): JsonObject {
     const registry = createSchemaRegistry();
     Object.entries(agents).forEach(([id, schema]) => {
-        if (id.startsWith('Agent') && schema instanceof z.ZodType) {
-            registry.add(schema, { id });
+        if (id.startsWith('Agent') && id.endsWith('Schema') && schema instanceof z.ZodType) {
+            registry.add(schema, { id: id.slice(0, -'Schema'.length) });
         }
     });
     const tools = z

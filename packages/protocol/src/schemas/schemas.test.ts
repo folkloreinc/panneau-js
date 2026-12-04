@@ -4,25 +4,25 @@ import { createDefinition } from '../__fixtures__/definition';
 import { lintDefinition } from '../lint';
 import { validate, validateDefinition } from '../validate';
 import {
-    Action,
-    AddressSettings,
-    AddressValue,
-    BlockType,
-    DateSettings,
-    Definition,
-    DurationSettings,
-    Field,
-    Filter,
-    Item,
-    LinkSettings,
-    LinkValue,
-    ListDefinition,
-    ListResponse,
-    MediaTransform,
-    Problem,
-    RepeaterSettings,
-    RichTextSettings,
-    SelectSettings,
+    ActionSchema,
+    AddressSettingsSchema,
+    AddressValueSchema,
+    BlockTypeSchema,
+    DateSettingsSchema,
+    DefinitionSchema,
+    DurationSettingsSchema,
+    FieldSchema,
+    FilterSchema,
+    ItemSchema,
+    LinkSettingsSchema,
+    LinkValueSchema,
+    ListDefinitionSchema,
+    ListResponseSchema,
+    MediaTransformSchema,
+    ProblemSchema,
+    RepeaterSettingsSchema,
+    RichTextSettingsSchema,
+    SelectSettingsSchema,
 } from './index';
 
 describe('Definition', () => {
@@ -42,7 +42,7 @@ describe('Definition', () => {
                     calendar: { field: 'published_at', perPage },
                 };
             }
-            return Definition.safeParse(definition);
+            return DefinitionSchema.safeParse(definition);
         };
         expect(list(100).success).toBe(true);
         const issues = list(101).error?.issues.map((issue) => issue.path.join('.'));
@@ -55,7 +55,7 @@ describe('Definition', () => {
 
     it('keeps properties it does not know, so later versions can add some', () => {
         const definition = { ...createDefinition(), futureOption: { enabled: true } };
-        const parsed = Definition.parse(definition);
+        const parsed = DefinitionSchema.parse(definition);
         expect(parsed).toHaveProperty('futureOption', { enabled: true });
     });
 
@@ -64,7 +64,7 @@ describe('Definition', () => {
             { locale: 'fr', label: 'Français', url: '/panneau/api/locale/fr' },
             { locale: 'en', label: 'English', url: '/panneau/api/locale/en' },
         ];
-        const parsed = Definition.parse({ ...createDefinition(), interfaceLocales });
+        const parsed = DefinitionSchema.parse({ ...createDefinition(), interfaceLocales });
         expect(parsed.interfaceLocales).toEqual(interfaceLocales);
         expect(
             validateDefinition({
@@ -80,20 +80,20 @@ describe('Definition', () => {
     });
 
     it('keeps the filter id `ids` for the filter of every list on ids', () => {
-        expect(Filter.safeParse({ id: 'ids', type: 'text' }).success).toBe(false);
-        expect(Filter.safeParse({ id: 'idsx', type: 'text' }).success).toBe(true);
-        expect(Filter.safeParse({ id: 'status', type: 'select' }).success).toBe(true);
+        expect(FilterSchema.safeParse({ id: 'ids', type: 'text' }).success).toBe(false);
+        expect(FilterSchema.safeParse({ id: 'idsx', type: 'text' }).success).toBe(true);
+        expect(FilterSchema.safeParse({ id: 'status', type: 'select' }).success).toBe(true);
     });
 
     it('says which filters show first, and the page sizes of a list', () => {
-        expect(Filter.safeParse({ id: 'status', type: 'select', primary: true }).success).toBe(
-            true,
-        );
-        expect(Filter.safeParse({ id: 'status', type: 'select', primary: 'yes' }).success).toBe(
-            false,
-        );
-        expect(ListDefinition.safeParse({ perPageOptions: [25, 50] }).success).toBe(true);
-        expect(ListDefinition.safeParse({ perPageOptions: [0] }).success).toBe(false);
+        expect(
+            FilterSchema.safeParse({ id: 'status', type: 'select', primary: true }).success,
+        ).toBe(true);
+        expect(
+            FilterSchema.safeParse({ id: 'status', type: 'select', primary: 'yes' }).success,
+        ).toBe(false);
+        expect(ListDefinitionSchema.safeParse({ perPageOptions: [25, 50] }).success).toBe(true);
+        expect(ListDefinitionSchema.safeParse({ perPageOptions: [0] }).success).toBe(false);
     });
 
     it('refuses duplicate resource ids', () => {
@@ -121,7 +121,7 @@ describe('Definition', () => {
         }
         first.open = 'edit';
         second.open = 'site';
-        const parsed = Definition.parse(definition);
+        const parsed = DefinitionSchema.parse(definition);
         expect(parsed.resources[0]?.open).toBe('edit');
         expect(parsed.resources[1]?.open).toBe('site');
         expect(
@@ -143,7 +143,8 @@ describe('Definition', () => {
 describe('Field', () => {
     it('accepts plugin field types and settings', () => {
         expect(
-            Field.safeParse({ name: 'slug', type: 'page-slug', settings: { prefix: '/' } }).success,
+            FieldSchema.safeParse({ name: 'slug', type: 'page-slug', settings: { prefix: '/' } })
+                .success,
         ).toBe(true);
     });
 
@@ -153,33 +154,38 @@ describe('Field', () => {
             type: 'select',
             options: [{ value: 'failed', label: 'Failed', tone }],
         });
-        expect(Field.safeParse(field('danger')).success).toBe(true);
-        expect(Field.safeParse(field('brand-signal')).success).toBe(true);
-        expect(Field.safeParse(field('Danger!')).success).toBe(false);
+        expect(FieldSchema.safeParse(field('danger')).success).toBe(true);
+        expect(FieldSchema.safeParse(field('brand-signal')).success).toBe(true);
+        expect(FieldSchema.safeParse(field('Danger!')).success).toBe(false);
     });
 
     it('describes the settings of richtext fields', () => {
         expect(
-            RichTextSettings.safeParse({
+            RichTextSettingsSchema.safeParse({
                 toolbar: ['heading', 'style', '|', 'bold', 'logo'],
                 headings: [2, 3],
                 styles: [{ label: 'Big paragraph', class: 'big', element: 'p' }],
                 links: { newTab: 'external' },
             }).success,
         ).toBe(true);
-        expect(RichTextSettings.safeParse({ headings: [7] }).success).toBe(false);
-        expect(RichTextSettings.safeParse({ styles: [{ label: 'Big' }] }).success).toBe(false);
+        expect(RichTextSettingsSchema.safeParse({ headings: [7] }).success).toBe(false);
+        expect(RichTextSettingsSchema.safeParse({ styles: [{ label: 'Big' }] }).success).toBe(
+            false,
+        );
         expect(
-            RichTextSettings.safeParse({ styles: [{ label: 'Box', class: 'box', element: 'div' }] })
-                .success,
+            RichTextSettingsSchema.safeParse({
+                styles: [{ label: 'Box', class: 'box', element: 'div' }],
+            }).success,
         ).toBe(false);
-        expect(RichTextSettings.safeParse({ links: { newTab: 'always' } }).success).toBe(false);
+        expect(RichTextSettingsSchema.safeParse({ links: { newTab: 'always' } }).success).toBe(
+            false,
+        );
     });
 
     it('describes the settings of date and select fields', () => {
-        expect(DateSettings.safeParse({}).success).toBe(true);
+        expect(DateSettingsSchema.safeParse({}).success).toBe(true);
         expect(
-            DateSettings.safeParse({
+            DateSettingsSchema.safeParse({
                 shortcuts: [
                     'today',
                     'tomorrow',
@@ -188,22 +194,25 @@ describe('Field', () => {
                 ],
             }).success,
         ).toBe(true);
-        expect(DateSettings.safeParse({ shortcuts: ['next week'] }).success).toBe(false);
-        expect(DateSettings.safeParse({ shortcuts: [{ days: 7 }] }).success).toBe(false);
-        expect(DateSettings.safeParse({ shortcuts: [{ label: 'Soon', days: 1.5 }] }).success).toBe(
-            false,
-        );
-        expect(DateSettings.safeParse({ shortcuts: [{ label: 'Soon', hours: 1 }] }).success).toBe(
-            false,
-        );
-        expect(SelectSettings.safeParse({ search: true, widget: 'select' }).success).toBe(true);
-        expect(SelectSettings.safeParse({ search: 'yes' }).success).toBe(false);
+        expect(DateSettingsSchema.safeParse({ shortcuts: ['next week'] }).success).toBe(false);
+        expect(DateSettingsSchema.safeParse({ shortcuts: [{ days: 7 }] }).success).toBe(false);
         expect(
-            RepeaterSettings.safeParse({ collapsible: false, itemTitle: '{first} {last}' }).success,
+            DateSettingsSchema.safeParse({ shortcuts: [{ label: 'Soon', days: 1.5 }] }).success,
+        ).toBe(false);
+        expect(
+            DateSettingsSchema.safeParse({ shortcuts: [{ label: 'Soon', hours: 1 }] }).success,
+        ).toBe(false);
+        expect(SelectSettingsSchema.safeParse({ search: true, widget: 'select' }).success).toBe(
+            true,
+        );
+        expect(SelectSettingsSchema.safeParse({ search: 'yes' }).success).toBe(false);
+        expect(
+            RepeaterSettingsSchema.safeParse({ collapsible: false, itemTitle: '{first} {last}' })
+                .success,
         ).toBe(true);
-        expect(RepeaterSettings.safeParse({ itemTitle: 3 }).success).toBe(false);
-        expect(RepeaterSettings.safeParse({ itemTitle: '' }).success).toBe(false);
-        expect(RepeaterSettings.safeParse({ collapsible: 'no' }).success).toBe(false);
+        expect(RepeaterSettingsSchema.safeParse({ itemTitle: 3 }).success).toBe(false);
+        expect(RepeaterSettingsSchema.safeParse({ itemTitle: '' }).success).toBe(false);
+        expect(RepeaterSettingsSchema.safeParse({ collapsible: 'no' }).success).toBe(false);
     });
 
     it('accepts block types with an icon, a description and a title', () => {
@@ -215,50 +224,53 @@ describe('Field', () => {
             itemTitle: '{author}',
             fields: [{ name: 'author', type: 'text' }],
         };
-        expect(BlockType.safeParse(type).success).toBe(true);
-        expect(BlockType.safeParse({ ...type, itemTitle: '' }).success).toBe(false);
-        expect(BlockType.safeParse({ ...type, description: 1 }).success).toBe(false);
+        expect(BlockTypeSchema.safeParse(type).success).toBe(true);
+        expect(BlockTypeSchema.safeParse({ ...type, itemTitle: '' }).success).toBe(false);
+        expect(BlockTypeSchema.safeParse({ ...type, description: 1 }).success).toBe(false);
     });
 
     it('describes the settings of duration fields', () => {
-        expect(DurationSettings.safeParse({}).success).toBe(true);
+        expect(DurationSettingsSchema.safeParse({}).success).toBe(true);
         expect(
-            DurationSettings.safeParse({ unit: 'minutes', precision: 'hours', largestUnit: 'days' })
-                .success,
+            DurationSettingsSchema.safeParse({
+                unit: 'minutes',
+                precision: 'hours',
+                largestUnit: 'days',
+            }).success,
         ).toBe(true);
-        expect(DurationSettings.safeParse({ unit: 'weeks' }).success).toBe(false);
-        expect(DurationSettings.safeParse({ precision: 'milliseconds' }).success).toBe(false);
-        expect(DurationSettings.safeParse({ largestUnit: 'months' }).success).toBe(false);
+        expect(DurationSettingsSchema.safeParse({ unit: 'weeks' }).success).toBe(false);
+        expect(DurationSettingsSchema.safeParse({ precision: 'milliseconds' }).success).toBe(false);
+        expect(DurationSettingsSchema.safeParse({ largestUnit: 'months' }).success).toBe(false);
     });
 
     it('describes the settings of link and address fields', () => {
         expect(
-            LinkSettings.safeParse({
+            LinkSettingsSchema.safeParse({
                 types: ['page', 'url', { id: 'anchor', label: 'Anchor', pattern: '^#' }],
                 newTab: 'external',
                 label: 'required',
             }).success,
         ).toBe(true);
-        expect(LinkSettings.safeParse({ types: ['ftp'] }).success).toBe(false);
-        expect(LinkSettings.safeParse({ types: [{ id: 'url', label: 'URL' }] }).success).toBe(
+        expect(LinkSettingsSchema.safeParse({ types: ['ftp'] }).success).toBe(false);
+        expect(LinkSettingsSchema.safeParse({ types: [{ id: 'url', label: 'URL' }] }).success).toBe(
             false,
         );
-        expect(LinkSettings.safeParse({ label: 'yes' }).success).toBe(false);
+        expect(LinkSettingsSchema.safeParse({ label: 'yes' }).success).toBe(false);
         expect(
-            AddressSettings.safeParse({
+            AddressSettingsSchema.safeParse({
                 country: 'CA',
                 countries: ['CA', 'US'],
                 required: ['street', 'postalCode'],
                 point: true,
             }).success,
         ).toBe(true);
-        expect(AddressSettings.safeParse({ country: 'ca' }).success).toBe(false);
-        expect(AddressSettings.safeParse({ required: ['zip'] }).success).toBe(false);
+        expect(AddressSettingsSchema.safeParse({ country: 'ca' }).success).toBe(false);
+        expect(AddressSettingsSchema.safeParse({ required: ['zip'] }).success).toBe(false);
     });
 
     it('describes address and link values', () => {
         expect(
-            AddressValue.safeParse({
+            AddressValueSchema.safeParse({
                 street: '1234 Rue Saint-Denis',
                 city: 'Montréal',
                 region: 'QC',
@@ -267,9 +279,9 @@ describe('Field', () => {
                 point: { lat: 45.5, lng: -73.6 },
             }).success,
         ).toBe(true);
-        expect(AddressValue.safeParse({ country: 'Canada' }).success).toBe(false);
+        expect(AddressValueSchema.safeParse({ country: 'Canada' }).success).toBe(false);
         expect(
-            LinkValue.safeParse({
+            LinkValueSchema.safeParse({
                 type: 'page',
                 page: { id: '12', resource: 'pages', label: 'About' },
                 url: 'https://example.com/about',
@@ -277,21 +289,30 @@ describe('Field', () => {
                 newTab: false,
             }).success,
         ).toBe(true);
-        expect(LinkValue.safeParse({ url: 'https://example.com' }).success).toBe(false);
+        expect(LinkValueSchema.safeParse({ url: 'https://example.com' }).success).toBe(false);
     });
 
     it('checks the parameters of known rules', () => {
         expect(
-            Field.safeParse({ name: 'title', type: 'text', rules: [{ rule: 'max', value: '12' }] })
-                .success,
+            FieldSchema.safeParse({
+                name: 'title',
+                type: 'text',
+                rules: [{ rule: 'max', value: '12' }],
+            }).success,
         ).toBe(false);
         expect(
-            Field.safeParse({ name: 'title', type: 'text', rules: [{ rule: 'max', value: 12 }] })
-                .success,
+            FieldSchema.safeParse({
+                name: 'title',
+                type: 'text',
+                rules: [{ rule: 'max', value: 12 }],
+            }).success,
         ).toBe(true);
         const postal = (value: unknown) =>
-            Field.safeParse({ name: 'zip', type: 'text', rules: [{ rule: 'postalCode', value }] })
-                .success;
+            FieldSchema.safeParse({
+                name: 'zip',
+                type: 'text',
+                rules: [{ rule: 'postalCode', value }],
+            }).success;
         expect(postal('CA')).toBe(true);
         expect(postal({ field: 'country' })).toBe(true);
         expect(postal(undefined)).toBe(true);
@@ -300,8 +321,11 @@ describe('Field', () => {
 
     it('checks the providers of a providers rule', () => {
         const embed = (value: unknown) =>
-            Field.safeParse({ name: 'video', type: 'embed', rules: [{ rule: 'providers', value }] })
-                .success;
+            FieldSchema.safeParse({
+                name: 'video',
+                type: 'embed',
+                rules: [{ rule: 'providers', value }],
+            }).success;
         expect(embed(['YouTube', 'Vimeo'])).toBe(true);
         expect(embed([])).toBe(false);
         expect(embed('YouTube')).toBe(false);
@@ -309,28 +333,30 @@ describe('Field', () => {
 
     it('accepts rules added by later versions', () => {
         expect(
-            Field.safeParse({ name: 'code', type: 'text', rules: [{ rule: 'luhn' }] }).success,
+            FieldSchema.safeParse({ name: 'code', type: 'text', rules: [{ rule: 'luhn' }] })
+                .success,
         ).toBe(true);
     });
 });
 
 describe('Action', () => {
     it('defaults to a server action', () => {
-        expect(Action.parse({ id: 'publish', label: 'Publish', scope: ['item'] }).kind).toBe(
+        expect(ActionSchema.parse({ id: 'publish', label: 'Publish', scope: ['item'] }).kind).toBe(
             'server',
         );
     });
 
     it('needs a url or a route for a link, and a component for a client action', () => {
         expect(
-            Action.safeParse({ id: 'open', label: 'Open', kind: 'link', scope: ['item'] }).success,
-        ).toBe(false);
-        expect(
-            Action.safeParse({ id: 'copy', label: 'Copy', kind: 'client', scope: ['item'] })
+            ActionSchema.safeParse({ id: 'open', label: 'Open', kind: 'link', scope: ['item'] })
                 .success,
         ).toBe(false);
         expect(
-            Action.safeParse({
+            ActionSchema.safeParse({ id: 'copy', label: 'Copy', kind: 'client', scope: ['item'] })
+                .success,
+        ).toBe(false);
+        expect(
+            ActionSchema.safeParse({
                 id: 'copy',
                 label: 'Copy',
                 kind: 'client',
@@ -341,21 +367,25 @@ describe('Action', () => {
     });
 
     it('needs a label, except for the built-in item actions', () => {
-        expect(Action.safeParse({ id: 'delete', scope: ['item'] }).success).toBe(true);
-        expect(Action.safeParse({ id: 'duplicate', scope: ['item'] }).success).toBe(true);
-        expect(Action.safeParse({ id: 'publish', scope: ['item'] }).success).toBe(false);
-        expect(Action.safeParse({ id: 'edit', kind: 'link', scope: ['item'] }).success).toBe(true);
-        expect(Action.safeParse({ id: 'show', kind: 'link', scope: ['item'] }).success).toBe(true);
+        expect(ActionSchema.safeParse({ id: 'delete', scope: ['item'] }).success).toBe(true);
+        expect(ActionSchema.safeParse({ id: 'duplicate', scope: ['item'] }).success).toBe(true);
+        expect(ActionSchema.safeParse({ id: 'publish', scope: ['item'] }).success).toBe(false);
+        expect(ActionSchema.safeParse({ id: 'edit', kind: 'link', scope: ['item'] }).success).toBe(
+            true,
+        );
+        expect(ActionSchema.safeParse({ id: 'show', kind: 'link', scope: ['item'] }).success).toBe(
+            true,
+        );
     });
 
     it('resolves the built-in links without a url or a route', () => {
-        expect(Action.parse({ id: 'edit', kind: 'link', scope: ['item'] })).toEqual({
+        expect(ActionSchema.parse({ id: 'edit', kind: 'link', scope: ['item'] })).toEqual({
             id: 'edit',
             kind: 'link',
             scope: ['item'],
         });
         expect(
-            Action.safeParse({
+            ActionSchema.safeParse({
                 id: 'edit',
                 label: 'Edit',
                 kind: 'link',
@@ -366,13 +396,13 @@ describe('Action', () => {
     });
 
     it('reserves the ids of the built-in links for links', () => {
-        const result = Action.safeParse({ id: 'edit', label: 'Edit', scope: ['item'] });
+        const result = ActionSchema.safeParse({ id: 'edit', label: 'Edit', scope: ['item'] });
         expect(result.success).toBe(false);
         expect(result.error?.issues[0]?.path).toEqual(['kind']);
     });
 
     it('needs at least one scope', () => {
-        expect(Action.safeParse({ id: 'publish', label: 'Publish', scope: [] }).success).toBe(
+        expect(ActionSchema.safeParse({ id: 'publish', label: 'Publish', scope: [] }).success).toBe(
             false,
         );
     });
@@ -380,27 +410,27 @@ describe('Action', () => {
 
 describe('API payloads', () => {
     it('requires id, version and abilities on items', () => {
-        expect(Item.safeParse({ id: '1', title: 'Hello' }).success).toBe(false);
+        expect(ItemSchema.safeParse({ id: '1', title: 'Hello' }).success).toBe(false);
         expect(
-            Item.safeParse({ id: '1', version: null, abilities: {}, title: 'Hello' }).success,
+            ItemSchema.safeParse({ id: '1', version: null, abilities: {}, title: 'Hello' }).success,
         ).toBe(true);
     });
 
     it('validates lists', () => {
         const list = { data: [], meta: { page: 1, perPage: 20, total: 0, lastPage: 1 } };
-        expect(validate(ListResponse, list).success).toBe(true);
+        expect(validate(ListResponseSchema, list).success).toBe(true);
     });
 
     it('validates problems', () => {
         expect(
-            Problem.safeParse({
+            ProblemSchema.safeParse({
                 type: 'urn:panneau:problem:validation',
                 title: 'Invalid',
                 status: 422,
                 errors: { 'title.fr': ['Required.'] },
             }).success,
         ).toBe(true);
-        expect(Problem.safeParse({ title: 'Invalid', status: 200 }).success).toBe(false);
+        expect(ProblemSchema.safeParse({ title: 'Invalid', status: 200 }).success).toBe(false);
     });
 });
 
@@ -586,13 +616,14 @@ describe('MediaTransform', () => {
             flipX: true,
             focalPoint: { x: 0.42, y: 0.35 },
         };
-        expect(MediaTransform.safeParse(transform).success).toBe(true);
+        expect(MediaTransformSchema.safeParse(transform).success).toBe(true);
     });
 
     it('refuses a crop in fractional or negative pixels, or empty', () => {
         const crop = (values: Record<string, number>) =>
-            MediaTransform.safeParse({ crop: { x: 0, y: 0, width: 10, height: 10, ...values } })
-                .success;
+            MediaTransformSchema.safeParse({
+                crop: { x: 0, y: 0, width: 10, height: 10, ...values },
+            }).success;
         expect(crop({ x: 1.5 })).toBe(false);
         expect(crop({ y: -1 })).toBe(false);
         expect(crop({ width: 0 })).toBe(false);
@@ -601,18 +632,20 @@ describe('MediaTransform', () => {
 
     it('says its base, with the media transform it was made on (decision 0031)', () => {
         expect(
-            MediaTransform.safeParse({
+            MediaTransformSchema.safeParse({
                 base: 'media',
                 baseTransform: { rotate: 90 },
                 crop: { x: 0, y: 900, width: 3024, height: 1701 },
             }).success,
         ).toBe(true);
-        expect(MediaTransform.safeParse({ base: 'library' }).success).toBe(false);
-        expect(MediaTransform.safeParse({ baseTransform: { rotate: 45 } }).success).toBe(false);
+        expect(MediaTransformSchema.safeParse({ base: 'library' }).success).toBe(false);
+        expect(MediaTransformSchema.safeParse({ baseTransform: { rotate: 45 } }).success).toBe(
+            false,
+        );
     });
 
     it('keeps the keys that editor tools add', () => {
-        expect(MediaTransform.parse({ rotate: 90, filter: 'sepia' })).toEqual({
+        expect(MediaTransformSchema.parse({ rotate: 90, filter: 'sepia' })).toEqual({
             rotate: 90,
             filter: 'sepia',
         });
@@ -622,7 +655,7 @@ describe('MediaTransform', () => {
 describe('the tel rule', () => {
     it('can allow an extension', () => {
         const field = (rule: Record<string, unknown>) =>
-            Field.safeParse({ name: 'phone', type: 'tel', rules: [rule] }).success;
+            FieldSchema.safeParse({ name: 'phone', type: 'tel', rules: [rule] }).success;
         expect(field({ rule: 'tel' })).toBe(true);
         expect(field({ rule: 'tel', extension: true })).toBe(true);
         expect(field({ rule: 'tel', extension: 'yes' })).toBe(false);
@@ -640,22 +673,23 @@ describe('the image field', () => {
             transformBase: 'choose',
             rules: [{ rule: 'crop', value: { ratios: ['16:9', '1:1'], required: true } }],
         };
-        expect(Field.safeParse(field).success).toBe(true);
+        expect(FieldSchema.safeParse(field).success).toBe(true);
     });
 
     it('refuses ratios it cannot read, and an unknown base', () => {
-        expect(Field.safeParse({ name: 'cover', type: 'image', ratios: ['16/9'] }).success).toBe(
-            false,
-        );
         expect(
-            Field.safeParse({
+            FieldSchema.safeParse({ name: 'cover', type: 'image', ratios: ['16/9'] }).success,
+        ).toBe(false);
+        expect(
+            FieldSchema.safeParse({
                 name: 'cover',
                 type: 'image',
                 rules: [{ rule: 'crop', value: { ratios: ['wide'] } }],
             }).success,
         ).toBe(false);
         expect(
-            Field.safeParse({ name: 'cover', type: 'image', transformBase: 'library' }).success,
+            FieldSchema.safeParse({ name: 'cover', type: 'image', transformBase: 'library' })
+                .success,
         ).toBe(false);
     });
 
@@ -684,12 +718,12 @@ describe('the image field', () => {
     });
 
     it('can keep no transform, without ratios or the crop rule', () => {
-        expect(Field.safeParse({ name: 'cover', type: 'image', transforms: false }).success).toBe(
-            true,
-        );
-        expect(Field.safeParse({ name: 'cover', type: 'image', transforms: 'no' }).success).toBe(
-            false,
-        );
+        expect(
+            FieldSchema.safeParse({ name: 'cover', type: 'image', transforms: false }).success,
+        ).toBe(true);
+        expect(
+            FieldSchema.safeParse({ name: 'cover', type: 'image', transforms: 'no' }).success,
+        ).toBe(false);
 
         const definition = createDefinition();
         const authors = definition.resources.find((resource) => resource.id === 'authors');

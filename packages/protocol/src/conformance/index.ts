@@ -1,4 +1,4 @@
-import { Definition } from '../schemas';
+import { DefinitionSchema } from '../schemas';
 import { checkAbilities } from './abilities';
 import { checkAggregates } from './aggregates';
 import { checkAuth } from './auth';
@@ -29,7 +29,11 @@ export async function runConformance(options: ConformanceOptions): Promise<Confo
     await run('definition', 'GET /definition returns a valid definition', async (check) => {
         const reply = await request('/definition');
         if (check.expectStatus(reply, 200)) {
-            ctx.state.definition = check.expectSchema(Definition, reply.body, 'The definition');
+            ctx.state.definition = check.expectSchema(
+                DefinitionSchema,
+                reply.body,
+                'The definition',
+            );
         }
     });
 

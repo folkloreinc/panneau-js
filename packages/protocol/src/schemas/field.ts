@@ -9,7 +9,7 @@ import {
     PORTABLE_RULES,
     RICH_TEXT_STYLE_ELEMENTS,
 } from '../constants';
-import { Abilities, Condition, Option } from './common';
+import { AbilitiesSchema, ConditionSchema, OptionSchema } from './common';
 
 const message = z
     .string()
@@ -44,7 +44,7 @@ const DateBound = z.union([
     z.looseObject({ field: z.string().min(1) }).meta({ description: 'Another field of the form.' }),
 ]);
 
-export const Rule = z
+export const RuleSchema = z
     .union([
         z.looseObject({
             rule: z.literal('required'),
@@ -167,7 +167,7 @@ export const Rule = z
             'A portable validation rule. `min` and `max` apply to numbers, to the amount of `money` values (in minor units), and to the length of text and arrays. `daterange` and `money` are implied by their types, with the `open` bounds and the `currencies` of the field (decision 0053). `accept` lists MIME types (`image/*`). `maxSize` is in bytes. `tel` checks an E.164 number, with an extension when `extension` is `true`. `crop` checks the transform of each image of an `image` or `media` value (decision 0031). `postalCode` checks a postal code against the format of its country, for the countries whose format Panneau knows: Canada and the United States (decision 0054). `providers` lists the providers of an `embed` value (decision 0058).',
     });
 
-export const BlockType = z.looseObject({
+export const BlockTypeSchema = z.looseObject({
     id: z.string().min(1),
     label: z.string(),
     icon: z.string().optional().meta({
@@ -182,12 +182,12 @@ export const BlockType = z.looseObject({
             "The title of a block of this type in its collapsed header, in place of the repeater's `settings.itemTitle`: a field name (`heading`), or a template of field names in braces (`{name} ({role})`).",
     }),
     // Return types are written out so that declaration files keep the recursion.
-    get fields(): z.ZodArray<typeof Field> {
-        return z.array(Field);
+    get fields(): z.ZodArray<typeof FieldSchema> {
+        return z.array(FieldSchema);
     },
 });
 
-export const Field = z
+export const FieldSchema = z
     .looseObject({
         name: z.string().min(1),
         type: z
@@ -206,7 +206,7 @@ export const Field = z
             description:
                 "Nobody edits the field (a computed value). For a field the current user can't edit, use `abilities.update: false`.",
         }),
-        abilities: Abilities.optional().meta({
+        abilities: AbilitiesSchema.optional().meta({
             description:
                 "What the current user can do with the field (decision 0046). Only `false` restricts: `view: false` leaves the field out of forms, details and lists, and items don't carry its value; `update: false` makes it read-only, and the backend ignores its value. For the fields at the top of a resource and of its types.",
         }),
@@ -216,9 +216,9 @@ export const Field = z
             description:
                 'Forms leave the field out, even when their layout names it, and never add it at the end. Items still give its value, which lists, details, item panels and references read: the URL of a page, shown under its title (decision 0071). The backend ignores its value on create and update, as it ignores `readOnly` fields, and the field is not edited inline. For the fields at the top of a resource and of its types.',
         }),
-        rules: z.array(Rule).optional(),
-        visibleWhen: Condition.optional(),
-        options: z.array(Option).optional().meta({ description: '`select`: the choices.' }),
+        rules: z.array(RuleSchema).optional(),
+        visibleWhen: ConditionSchema.optional(),
+        options: z.array(OptionSchema).optional().meta({ description: '`select`: the choices.' }),
         multiple: z.boolean().optional().meta({
             description:
                 '`select`, `relation`, `media`, `image`, `file`, `country`, and compound fields: the value is an array.',
@@ -263,15 +263,15 @@ export const Field = z
         display: z.string().optional().meta({
             description: 'Display used in lists, when it differs from the default one of the type.',
         }),
-        get fields(): z.ZodOptional<z.ZodArray<typeof Field>> {
-            return z.array(Field).optional().meta({
+        get fields(): z.ZodOptional<z.ZodArray<typeof FieldSchema>> {
+            return z.array(FieldSchema).optional().meta({
                 description:
                     "`group` and `repeater`: the nested fields. On a type that isn't built in, they make it a compound field (decision 0065): its value is an object of them, or a list of objects with `multiple`, and a client without the type's plugin renders it as a `group` or a `repeater`.",
             });
         },
-        get types(): z.ZodOptional<z.ZodArray<typeof BlockType>> {
+        get types(): z.ZodOptional<z.ZodArray<typeof BlockTypeSchema>> {
             return z
-                .array(BlockType)
+                .array(BlockTypeSchema)
                 .optional()
                 .meta({ description: '`repeater`: typed blocks, each with its own fields.' });
         },
@@ -284,7 +284,7 @@ export const Field = z
     .meta({ description: 'A field of a form.' });
 
 /** A block style of a `richtext` field: a named class on an element (`<p class="big">`). */
-export const RichTextStyle = z
+export const RichTextStyleSchema = z
     .looseObject({
         label: z.string().meta({ description: 'The name of the style in the toolbar.' }),
         class: z.string().min(1).meta({
@@ -305,7 +305,7 @@ export const RichTextStyle = z
  * The `settings` of a `richtext` field: its toolbar, heading levels, block styles and which links
  * open in a new tab. `validateDefinition()` checks them.
  */
-export const RichTextSettings = z
+export const RichTextSettingsSchema = z
     .looseObject({
         toolbar: z.array(z.string().min(1)).optional().meta({
             description:
@@ -314,7 +314,7 @@ export const RichTextSettings = z
         headings: z.array(z.number().int().min(1).max(6)).optional().meta({
             description: 'The heading levels the toolbar offers. Defaults to 2, 3 and 4.',
         }),
-        styles: z.array(RichTextStyle).optional().meta({ description: 'The block styles.' }),
+        styles: z.array(RichTextStyleSchema).optional().meta({ description: 'The block styles.' }),
         links: z
             .looseObject({
                 newTab: z.enum(['choose', 'external', 'never']).optional().meta({
@@ -333,7 +333,7 @@ export const RichTextSettings = z
  * The `settings` of a `duration` field: the unit of its value, and the parts its input shows.
  * `validateDefinition()` checks them.
  */
-export const DurationSettings = z
+export const DurationSettingsSchema = z
     .looseObject({
         unit: z.enum(DURATION_UNITS).optional().meta({
             description:
@@ -354,7 +354,7 @@ export const DurationSettings = z
     });
 
 /** A type of link that a site adds to a `link` field, in its `settings.types`. */
-export const LinkTypeSetting = z
+export const LinkTypeSettingSchema = z
     .looseObject({
         id: z
             .string()
@@ -375,10 +375,10 @@ export const LinkTypeSetting = z
     });
 
 /** The `settings` of a `link` field (decision 0055). `validateDefinition()` checks them. */
-export const LinkSettings = z
+export const LinkSettingsSchema = z
     .looseObject({
         types: z
-            .array(z.union([z.enum(BUILT_IN_LINK_TYPES), LinkTypeSetting]))
+            .array(z.union([z.enum(BUILT_IN_LINK_TYPES), LinkTypeSettingSchema]))
             .min(1)
             .optional()
             .meta({
@@ -403,7 +403,7 @@ export const LinkSettings = z
     });
 
 /** The `settings` of an `address` field (decision 0054). `validateDefinition()` checks them. */
-export const AddressSettings = z
+export const AddressSettingsSchema = z
     .looseObject({
         country: CountryCode.optional().meta({
             description: 'The country of a new address. The field sets it once a part is typed.',
@@ -430,7 +430,7 @@ export const AddressSettings = z
     });
 
 /** The `settings` of a `daterange` field (decision 0053). `validateDefinition()` checks them. */
-export const DateRangeSettings = z
+export const DateRangeSettingsSchema = z
     .looseObject({
         time: z.boolean().optional().meta({
             description:
@@ -462,7 +462,7 @@ const shortcutOffset = (unit: string) =>
         .meta({ description: `${unit} added to the date it starts from; negative to go back.` });
 
 /** A shortcut of a `date` field: a date worked out from today, or from another date field. */
-export const DateShortcut = z
+export const DateShortcutSchema = z
     .union([
         z.enum(DATE_SHORTCUTS).meta({
             description: 'Today, yesterday or tomorrow, in the zone of the user, with its label.',
@@ -487,9 +487,9 @@ export const DateShortcut = z
     .meta({ description: 'A button under a `date` field that fills it with a date.' });
 
 /** The `settings` of a `date` field. `validateDefinition()` checks them. */
-export const DateSettings = z
+export const DateSettingsSchema = z
     .looseObject({
-        shortcuts: z.array(DateShortcut).optional().meta({
+        shortcuts: z.array(DateShortcutSchema).optional().meta({
             description:
                 'Buttons under the field that fill it with a date, in this order: `["today", { "label": "A year after the start", "from": "starts_on", "years": 1 }]`.',
         }),
@@ -497,7 +497,7 @@ export const DateSettings = z
     .meta({ description: 'The `settings` of a `date` field: shortcuts to fill it.' });
 
 /** The `settings` of a `select` field. `validateDefinition()` checks them. */
-export const SelectSettings = z
+export const SelectSettingsSchema = z
     .looseObject({
         search: z.boolean().optional().meta({
             description:
@@ -507,7 +507,7 @@ export const SelectSettings = z
     .meta({ description: 'The `settings` of a `select` field.' });
 
 /** The `settings` of a `repeater` field. `validateDefinition()` checks them. */
-export const RepeaterSettings = z
+export const RepeaterSettingsSchema = z
     .looseObject({
         collapsible: z.boolean().optional().meta({
             description:
@@ -523,7 +523,7 @@ export const RepeaterSettings = z
     });
 
 /** The `settings` of a `money` field (decision 0053). `validateDefinition()` checks them. */
-export const MoneySettings = z
+export const MoneySettingsSchema = z
     .looseObject({
         currency: CurrencyCode.optional().meta({
             description: 'The currency of every amount: the field shows it and cannot change it.',
@@ -538,30 +538,30 @@ export const MoneySettings = z
             'The `settings` of a `money` field: its currency, or the currencies to pick from. `min` and `max` rules apply to the amount, in minor units.',
     });
 
-export type Rule = z.infer<typeof Rule>;
-export type BlockType = z.infer<typeof BlockType>;
-export type Field = z.infer<typeof Field>;
+export type Rule = z.infer<typeof RuleSchema>;
+export type BlockType = z.infer<typeof BlockTypeSchema>;
+export type Field = z.infer<typeof FieldSchema>;
 /** A block style of a `richtext` field. */
-export type RichTextStyle = z.infer<typeof RichTextStyle>;
+export type RichTextStyle = z.infer<typeof RichTextStyleSchema>;
 /** The `settings` of a `richtext` field. */
-export type RichTextSettings = z.infer<typeof RichTextSettings>;
+export type RichTextSettings = z.infer<typeof RichTextSettingsSchema>;
 /** A type of link that a site adds to a `link` field. */
-export type LinkTypeSetting = z.infer<typeof LinkTypeSetting>;
+export type LinkTypeSetting = z.infer<typeof LinkTypeSettingSchema>;
 /** The `settings` of a `link` field. */
-export type LinkSettings = z.infer<typeof LinkSettings>;
+export type LinkSettings = z.infer<typeof LinkSettingsSchema>;
 /** The `settings` of an `address` field. */
-export type AddressSettings = z.infer<typeof AddressSettings>;
+export type AddressSettings = z.infer<typeof AddressSettingsSchema>;
 /** A shortcut of a `date` field. */
-export type DateShortcut = z.infer<typeof DateShortcut>;
+export type DateShortcut = z.infer<typeof DateShortcutSchema>;
 /** The `settings` of a `date` field. */
-export type DateSettings = z.infer<typeof DateSettings>;
+export type DateSettings = z.infer<typeof DateSettingsSchema>;
 /** The `settings` of a `repeater` field. */
-export type RepeaterSettings = z.infer<typeof RepeaterSettings>;
+export type RepeaterSettings = z.infer<typeof RepeaterSettingsSchema>;
 /** The `settings` of a `select` field. */
-export type SelectSettings = z.infer<typeof SelectSettings>;
+export type SelectSettings = z.infer<typeof SelectSettingsSchema>;
 /** The `settings` of a `daterange` field. */
-export type DateRangeSettings = z.infer<typeof DateRangeSettings>;
+export type DateRangeSettings = z.infer<typeof DateRangeSettingsSchema>;
 /** The `settings` of a `money` field. */
-export type MoneySettings = z.infer<typeof MoneySettings>;
+export type MoneySettings = z.infer<typeof MoneySettingsSchema>;
 /** The `settings` of a `duration` field. */
-export type DurationSettings = z.infer<typeof DurationSettings>;
+export type DurationSettings = z.infer<typeof DurationSettingsSchema>;

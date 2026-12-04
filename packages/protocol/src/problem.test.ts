@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isProblem } from './problem';
-import { Problem } from './schemas/api';
+import { ProblemSchema } from './schemas/api';
 
 const item = { id: '12', version: '3', abilities: { update: true } };
 
@@ -75,7 +75,7 @@ const cases: [string, unknown][] = [
 
 describe('isProblem()', () => {
     it.each(cases)('agrees with the Problem schema on %s', (_name, value) => {
-        expect(isProblem(value)).toBe(Problem.safeParse(value).success);
+        expect(isProblem(value)).toBe(ProblemSchema.safeParse(value).success);
     });
 
     it('accepts problems and refuses other values', () => {

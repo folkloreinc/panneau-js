@@ -2,7 +2,7 @@
 import { CONTEXT_HEADER } from '../constants';
 import { formatContextHeader } from '../context';
 import type { Definition, Resource } from '../schemas';
-import { type Item, ListResponse } from '../schemas/api';
+import { type Item, ListResponseSchema } from '../schemas/api';
 import { Check, type Reply } from './check';
 import type { ConformanceCheck, ConformanceOptions, ConformanceStatus } from './types';
 
@@ -112,5 +112,5 @@ export async function listItems(ctx: ConformanceRun, check: Check): Promise<Item
     if (!check.expectStatus(reply, 200)) {
         return null;
     }
-    return check.expectSchema(ListResponse, reply.body, 'The list')?.data ?? null;
+    return check.expectSchema(ListResponseSchema, reply.body, 'The list')?.data ?? null;
 }

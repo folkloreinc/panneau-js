@@ -2,11 +2,17 @@
 import { z } from 'zod';
 
 import { SEARCH_MAX_LIMIT } from '../search';
-import { ActionScope } from './action';
-import { ActionResult, Item, ListResponse, SearchResponse, Selection } from './api';
-import { Abilities, Id, Option } from './common';
-import { DefinitionContext } from './definition';
-import { Filter } from './list';
+import { ActionScopeSchema } from './action';
+import {
+    ActionResultSchema,
+    ItemSchema,
+    ListResponseSchema,
+    SearchResponseSchema,
+    SelectionSchema,
+} from './api';
+import { AbilitiesSchema, IdSchema, OptionSchema } from './common';
+import { DefinitionContextSchema } from './definition';
+import { FilterSchema } from './list';
 
 /** The tools of an MCP server of Panneau, and whether each one writes (decisions 0106 and 0115). */
 export const AGENT_TOOLS = {
@@ -22,9 +28,9 @@ export type AgentToolName = keyof typeof AGENT_TOOLS;
 /** The most items a page of `find_items` holds. */
 export const AGENT_MAX_PER_PAGE = 50;
 
-export const AgentDescribePart = z.enum(['fields', 'list', 'actions']);
+export const AgentDescribePartSchema = z.enum(['fields', 'list', 'actions']);
 
-export const AgentField = z
+export const AgentFieldSchema = z
     .looseObject({
         name: z.string().min(1),
         type: z.string().min(1),
@@ -52,7 +58,7 @@ export const AgentField = z
         readOnly: z.boolean().optional().meta({
             description: '`save_item` ignores its value: read-only, or not editable by the user.',
         }),
-        options: z.array(Option).optional(),
+        options: z.array(OptionSchema).optional(),
         resource: z
             .union([z.string().min(1), z.array(z.string().min(1))])
             .optional()
@@ -62,13 +68,13 @@ export const AgentField = z
                 'An example of the value `save_item` takes, given by the fields whose value is not a plain scalar (a `money`, a `daterange`, an `address`, a `link`).',
         }),
         // The return types are written out so that declaration files keep the recursion.
-        get fields(): z.ZodOptional<z.ZodArray<typeof AgentField>> {
-            return z.array(AgentField).optional().meta({
+        get fields(): z.ZodOptional<z.ZodArray<typeof AgentFieldSchema>> {
+            return z.array(AgentFieldSchema).optional().meta({
                 description: 'The fields of the value of a group, or of each item of a repeater.',
             });
         },
-        get types(): z.ZodOptional<z.ZodArray<typeof AgentBlockType>> {
-            return z.array(AgentBlockType).optional().meta({
+        get types(): z.ZodOptional<z.ZodArray<typeof AgentBlockTypeSchema>> {
+            return z.array(AgentBlockTypeSchema).optional().meta({
                 description:
                     'A repeater of blocks: the types of block it takes. Each block of its value has the `type` of one of their ids.',
             });
@@ -76,20 +82,23 @@ export const AgentField = z
     })
     .meta({ description: 'A field, as an agent reads it: what it takes, not how it is shown.' });
 
-export const AgentBlockType = z.looseObject({
+export const AgentBlockTypeSchema = z.looseObject({
     id: z.string().min(1),
     label: z.string(),
-    get fields(): z.ZodArray<typeof AgentField> {
-        return z.array(AgentField);
+    get fields(): z.ZodArray<typeof AgentFieldSchema> {
+        return z.array(AgentFieldSchema);
     },
 });
 
-export const AgentAction = z
+export const AgentActionSchema = z
     .looseObject({
         id: z.string().min(1),
         label: z.string(),
-        scope: z.array(ActionScope).min(1),
-        fields: z.array(AgentField).optional().meta({ description: 'The `values` it takes.' }),
+        scope: z.array(ActionScopeSchema).min(1),
+        fields: z
+            .array(AgentFieldSchema)
+            .optional()
+            .meta({ description: 'The `values` it takes.' }),
         destructive: z.boolean().optional(),
         undoable: z.boolean().optional(),
         dryRun: z.boolean().optional().meta({ description: '`run_action` takes `dryRun`.' }),
@@ -103,19 +112,19 @@ export const AgentAction = z
             'An action the user can run, declared or built in (`delete`, `restore`, `duplicate`).',
     });
 
-export const AgentResourceDescription = z
+export const AgentResourceDescriptionSchema = z
     .looseObject({
         id: z.string().min(1),
         label: z.looseObject({ singular: z.string(), plural: z.string() }),
         description: z.string().optional(),
-        fields: z.array(AgentField).optional(),
+        fields: z.array(AgentFieldSchema).optional(),
         types: z
             .array(
                 z.looseObject({
                     id: z.string().min(1),
                     label: z.string(),
                     description: z.string().optional(),
-                    fields: z.array(AgentField),
+                    fields: z.array(AgentFieldSchema),
                 }),
             )
             .optional()
@@ -125,7 +134,7 @@ export const AgentResourceDescription = z
             }),
         list: z
             .looseObject({
-                filters: z.array(Filter).optional(),
+                filters: z.array(FilterSchema).optional(),
                 sorts: z.array(z.string().min(1)).optional(),
                 defaultSort: z.string().optional().meta({
                     description: 'The `sort` of `find_items` without one: `-published_at`.',
@@ -133,7 +142,7 @@ export const AgentResourceDescription = z
                 search: z.boolean().optional().meta({ description: '`find_items` takes `q`.' }),
             })
             .optional(),
-        actions: z.array(AgentAction).optional(),
+        actions: z.array(AgentActionSchema).optional(),
         abilities: z.record(z.string(), z.boolean()).optional().meta({
             description:
                 'What the user can do with the resource, by ability (`viewAny`, `create`).',
@@ -144,7 +153,7 @@ export const AgentResourceDescription = z
             'A resource, as `describe` answers it to an agent (decision 0106): no layout, columns, icons or placements. Only the `parts` asked for, all of them by default.',
     });
 
-export const AgentResourceSummary = z.looseObject({
+export const AgentResourceSummarySchema = z.looseObject({
     id: z.string().min(1),
     label: z.looseObject({ singular: z.string(), plural: z.string() }),
     description: z.string().optional(),
@@ -156,10 +165,10 @@ const issue = (context: z.core.$RefinementCtx, path: string, message: string) =>
 
 const values = z.record(z.string(), z.unknown());
 
-export const AgentDescribeArguments = z
+export const AgentDescribeArgumentsSchema = z
     .strictObject({
         resource: z.string().min(1).optional(),
-        parts: z.array(AgentDescribePart).min(1).optional(),
+        parts: z.array(AgentDescribePartSchema).min(1).optional(),
     })
     .superRefine((args, context) => {
         if (args.parts !== undefined && args.resource === undefined) {
@@ -167,16 +176,19 @@ export const AgentDescribeArguments = z
         }
     });
 
-export const AgentResourceList = z.looseObject({
-    resources: z.array(AgentResourceSummary),
-    context: DefinitionContext.optional().meta({
+export const AgentResourceListSchema = z.looseObject({
+    resources: z.array(AgentResourceSummarySchema),
+    context: DefinitionContextSchema.optional().meta({
         description: 'The context the connection was made for (decision 0045).',
     }),
 });
 
-export const AgentDescribeResult = z.union([AgentResourceList, AgentResourceDescription]);
+export const AgentDescribeResultSchema = z.union([
+    AgentResourceListSchema,
+    AgentResourceDescriptionSchema,
+]);
 
-export const AgentFindItemsArguments = z
+export const AgentFindItemsArgumentsSchema = z
     .strictObject({
         resource: z.string().min(1).optional(),
         q: z.string().optional(),
@@ -210,8 +222,8 @@ export const AgentFindItemsArguments = z
         }
     });
 
-export const AgentListItem = Item.extend({
-    abilities: Abilities.optional().meta({
+export const AgentListItemSchema = ItemSchema.extend({
+    abilities: AbilitiesSchema.optional().meta({
         description: 'Left out by `find_items`, to keep lists light: `get_item` gives them.',
     }),
 }).meta({
@@ -219,23 +231,27 @@ export const AgentListItem = Item.extend({
         'An item, as `find_items` answers it: its `id`, `version` and the fields asked for, without its abilities.',
 });
 
-export const AgentFindItemsResult = z.union([
-    ListResponse.extend({ data: z.array(AgentListItem) }),
-    SearchResponse.extend({
-        data: z.array(SearchResponse.shape.data.element.extend({ items: z.array(AgentListItem) })),
+export const AgentFindItemsResultSchema = z.union([
+    ListResponseSchema.extend({ data: z.array(AgentListItemSchema) }),
+    SearchResponseSchema.extend({
+        data: z.array(
+            SearchResponseSchema.shape.data.element.extend({ items: z.array(AgentListItemSchema) }),
+        ),
     }),
 ]);
 
-export const AgentGetItemArguments = z.strictObject({
+export const AgentGetItemArgumentsSchema = z.strictObject({
     resource: z.string().min(1),
-    id: Id,
+    id: IdSchema,
     fields: z.array(z.string().min(1)).min(1).optional(),
 });
 
-export const AgentSaveItemArguments = z
+export const AgentSaveItemArgumentsSchema = z
     .strictObject({
         resource: z.string().min(1),
-        id: Id.optional().meta({ description: 'The item to change. Without it, creates one.' }),
+        id: IdSchema.optional().meta({
+            description: 'The item to change. Without it, creates one.',
+        }),
         version: z.string().nullable().optional().meta({
             description: 'With `id`, required: the `version` of the item the agent read.',
         }),
@@ -259,10 +275,10 @@ export const AgentSaveItemArguments = z
         }
     });
 
-export const AgentRunActionArguments = z.strictObject({
+export const AgentRunActionArgumentsSchema = z.strictObject({
     resource: z.string().min(1),
     action: z.string().min(1),
-    selection: Selection.optional().meta({
+    selection: SelectionSchema.optional().meta({
         description: 'Omitted for actions on the whole resource.',
     }),
     values: values.optional(),
@@ -273,11 +289,11 @@ export const AgentRunActionArguments = z.strictObject({
     }),
 });
 
-export const AgentConfirmationRequired = z
+export const AgentConfirmationRequiredSchema = z
     .looseObject({
         status: z.literal('confirmation_required'),
         message: z.string(),
-        preview: ActionResult.extend({
+        preview: ActionResultSchema.extend({
             count: z.number().int().nonnegative().optional().meta({
                 description: 'Without a dry run: how many items the selection holds.',
             }),
@@ -289,14 +305,14 @@ export const AgentConfirmationRequired = z
             'The action did not run: the agent shows `message` and `preview` to its user, then calls again with `confirmation`.',
     });
 
-export const AgentRunActionResult = z.union([
-    AgentConfirmationRequired,
-    ActionResult.extend({
-        item: Item.optional().meta({ description: '`duplicate`: the copy.' }),
+export const AgentRunActionResultSchema = z.union([
+    AgentConfirmationRequiredSchema,
+    ActionResultSchema.extend({
+        item: ItemSchema.optional().meta({ description: '`duplicate`: the copy.' }),
     }),
 ]);
 
-export const AgentUploadFileArguments = z
+export const AgentUploadFileArgumentsSchema = z
     .strictObject({
         resource: z.string().min(1).optional().meta({
             description:
@@ -316,7 +332,7 @@ export const AgentUploadFileArguments = z
         }
     });
 
-export const AgentUploadFileResult = z
+export const AgentUploadFileResultSchema = z
     .looseObject({
         resource: z.string().min(1).meta({ description: 'The media library the file goes to.' }),
         name: z.string().min(1),
@@ -336,30 +352,30 @@ export const AgentUploadFileResult = z
 
 /** The schemas of each tool, which `createAgentsJsonSchema` writes to `agents.schema.json`. */
 export const agentToolSchemas = {
-    describe: { arguments: AgentDescribeArguments, result: AgentDescribeResult },
-    find_items: { arguments: AgentFindItemsArguments, result: AgentFindItemsResult },
-    get_item: { arguments: AgentGetItemArguments, result: Item },
-    save_item: { arguments: AgentSaveItemArguments, result: Item },
-    run_action: { arguments: AgentRunActionArguments, result: AgentRunActionResult },
-    upload_file: { arguments: AgentUploadFileArguments, result: AgentUploadFileResult },
+    describe: { arguments: AgentDescribeArgumentsSchema, result: AgentDescribeResultSchema },
+    find_items: { arguments: AgentFindItemsArgumentsSchema, result: AgentFindItemsResultSchema },
+    get_item: { arguments: AgentGetItemArgumentsSchema, result: ItemSchema },
+    save_item: { arguments: AgentSaveItemArgumentsSchema, result: ItemSchema },
+    run_action: { arguments: AgentRunActionArgumentsSchema, result: AgentRunActionResultSchema },
+    upload_file: { arguments: AgentUploadFileArgumentsSchema, result: AgentUploadFileResultSchema },
 } satisfies Record<AgentToolName, { arguments: z.ZodType; result: z.ZodType }>;
 
-export type AgentDescribePart = z.infer<typeof AgentDescribePart>;
-export type AgentField = z.infer<typeof AgentField>;
-export type AgentBlockType = z.infer<typeof AgentBlockType>;
-export type AgentAction = z.infer<typeof AgentAction>;
-export type AgentResourceDescription = z.infer<typeof AgentResourceDescription>;
-export type AgentResourceSummary = z.infer<typeof AgentResourceSummary>;
-export type AgentResourceList = z.infer<typeof AgentResourceList>;
-export type AgentDescribeArguments = z.infer<typeof AgentDescribeArguments>;
-export type AgentDescribeResult = z.infer<typeof AgentDescribeResult>;
-export type AgentFindItemsArguments = z.infer<typeof AgentFindItemsArguments>;
-export type AgentListItem = z.infer<typeof AgentListItem>;
-export type AgentFindItemsResult = z.infer<typeof AgentFindItemsResult>;
-export type AgentGetItemArguments = z.infer<typeof AgentGetItemArguments>;
-export type AgentSaveItemArguments = z.infer<typeof AgentSaveItemArguments>;
-export type AgentRunActionArguments = z.infer<typeof AgentRunActionArguments>;
-export type AgentConfirmationRequired = z.infer<typeof AgentConfirmationRequired>;
-export type AgentRunActionResult = z.infer<typeof AgentRunActionResult>;
-export type AgentUploadFileArguments = z.infer<typeof AgentUploadFileArguments>;
-export type AgentUploadFileResult = z.infer<typeof AgentUploadFileResult>;
+export type AgentDescribePart = z.infer<typeof AgentDescribePartSchema>;
+export type AgentField = z.infer<typeof AgentFieldSchema>;
+export type AgentBlockType = z.infer<typeof AgentBlockTypeSchema>;
+export type AgentAction = z.infer<typeof AgentActionSchema>;
+export type AgentResourceDescription = z.infer<typeof AgentResourceDescriptionSchema>;
+export type AgentResourceSummary = z.infer<typeof AgentResourceSummarySchema>;
+export type AgentResourceList = z.infer<typeof AgentResourceListSchema>;
+export type AgentDescribeArguments = z.infer<typeof AgentDescribeArgumentsSchema>;
+export type AgentDescribeResult = z.infer<typeof AgentDescribeResultSchema>;
+export type AgentFindItemsArguments = z.infer<typeof AgentFindItemsArgumentsSchema>;
+export type AgentListItem = z.infer<typeof AgentListItemSchema>;
+export type AgentFindItemsResult = z.infer<typeof AgentFindItemsResultSchema>;
+export type AgentGetItemArguments = z.infer<typeof AgentGetItemArgumentsSchema>;
+export type AgentSaveItemArguments = z.infer<typeof AgentSaveItemArgumentsSchema>;
+export type AgentRunActionArguments = z.infer<typeof AgentRunActionArgumentsSchema>;
+export type AgentConfirmationRequired = z.infer<typeof AgentConfirmationRequiredSchema>;
+export type AgentRunActionResult = z.infer<typeof AgentRunActionResultSchema>;
+export type AgentUploadFileArguments = z.infer<typeof AgentUploadFileArgumentsSchema>;
+export type AgentUploadFileResult = z.infer<typeof AgentUploadFileResultSchema>;

@@ -1,8 +1,14 @@
 import type { z } from 'zod';
 
 import { toAggregateParams } from '../aggregates';
-import { BreakdownWidgetData, type Definition, SeriesWidgetData, StatWidgetData } from '../schemas';
-import { ListResponse } from '../schemas/api';
+import {
+    BreakdownWidgetDataSchema,
+    type Definition,
+    SeriesWidgetDataSchema,
+    StatWidgetDataSchema,
+} from '../schemas';
+import type { ListResponse } from '../schemas/api';
+import { ListResponseSchema } from '../schemas/api';
 import { UNKNOWN, expectPeriods } from './check';
 import { type ConformanceRun } from './run';
 
@@ -52,12 +58,12 @@ export async function checkAggregates(ctx: ConformanceRun): Promise<void> {
                     return check.expectSchema(schema, reply.body, label(params));
                 };
                 // The count is the total of the list
-                const count = await fetchShape(toAggregateParams({}), StatWidgetData);
+                const count = await fetchShape(toAggregateParams({}), StatWidgetDataSchema);
                 const list = await request(
                     `/resources/${encodeURIComponent(current.id)}?perPage=1`,
                 );
                 const total =
-                    list.status === 200 && ListResponse.safeParse(list.body).success
+                    list.status === 200 && ListResponseSchema.safeParse(list.body).success
                         ? (list.body as ListResponse).meta.total
                         : undefined;
                 if (count !== null && typeof total === 'number') {
@@ -69,16 +75,19 @@ export async function checkAggregates(ctx: ConformanceRun): Promise<void> {
                 for (const field of aggregates.sum ?? []) {
                     await fetchShape(
                         toAggregateParams({ measure: `sum:${field}` }),
-                        StatWidgetData,
+                        StatWidgetDataSchema,
                     );
                 }
                 for (const field of aggregates.groupBy ?? []) {
-                    await fetchShape(toAggregateParams({ group: field }), BreakdownWidgetData);
+                    await fetchShape(
+                        toAggregateParams({ group: field }),
+                        BreakdownWidgetDataSchema,
+                    );
                 }
                 for (const field of aggregates.dates ?? []) {
                     for (const period of ['day', 'week', 'month'] as const) {
                         const params = toAggregateParams({ group: `${period}:${field}` });
-                        const series = await fetchShape(params, SeriesWidgetData);
+                        const series = await fetchShape(params, SeriesWidgetDataSchema);
                         if (series === null) {
                             continue;
                         }
@@ -99,7 +108,7 @@ export async function checkAggregates(ctx: ConformanceRun): Promise<void> {
                         filter: { [field]: { from: '2026-01-01', to: '2026-01-07' } },
                         group: `day:${field}`,
                     });
-                    const series = await fetchShape(params, SeriesWidgetData);
+                    const series = await fetchShape(params, SeriesWidgetDataSchema);
                     if (series !== null) {
                         const dates = series.points.map((point) => point.date);
                         check.expect(

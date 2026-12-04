@@ -2,19 +2,21 @@ import type { z } from 'zod';
 
 import { resolveBlockTypeSets } from './blockTypeSets';
 import { lintDefinition } from './lint';
-import { BootConfig } from './schemas/boot';
-import { Definition } from './schemas/definition';
+import type { BootConfig } from './schemas/boot';
+import { BootConfigSchema } from './schemas/boot';
+import type { Definition } from './schemas/definition';
+import { DefinitionSchema } from './schemas/definition';
 import {
-    AddressSettings,
-    DateRangeSettings,
-    DateSettings,
-    DurationSettings,
+    AddressSettingsSchema,
+    DateRangeSettingsSchema,
+    DateSettingsSchema,
+    DurationSettingsSchema,
     type Field,
-    LinkSettings,
-    MoneySettings,
-    RepeaterSettings,
-    RichTextSettings,
-    SelectSettings,
+    LinkSettingsSchema,
+    MoneySettingsSchema,
+    RepeaterSettingsSchema,
+    RichTextSettingsSchema,
+    SelectSettingsSchema,
 } from './schemas/field';
 
 export interface ValidationIssue {
@@ -46,15 +48,15 @@ export function validate<T extends z.ZodType>(
 
 /** The schemas of the settings of the types that the protocol describes. */
 const SETTINGS: Readonly<Record<string, z.ZodType>> = {
-    date: DateSettings,
-    select: SelectSettings,
-    richtext: RichTextSettings,
-    duration: DurationSettings,
-    daterange: DateRangeSettings,
-    money: MoneySettings,
-    link: LinkSettings,
-    address: AddressSettings,
-    repeater: RepeaterSettings,
+    date: DateSettingsSchema,
+    select: SelectSettingsSchema,
+    richtext: RichTextSettingsSchema,
+    duration: DurationSettingsSchema,
+    daterange: DateRangeSettingsSchema,
+    money: MoneySettingsSchema,
+    link: LinkSettingsSchema,
+    address: AddressSettingsSchema,
+    repeater: RepeaterSettingsSchema,
 };
 
 /**
@@ -91,7 +93,7 @@ function checkFieldSettings(fields: readonly Field[], path: string): ValidationI
  * `RepeaterSettings`).
  */
 export function validateDefinition(input: unknown): ValidationResult<Definition> {
-    const result = validate(Definition, input);
+    const result = validate(DefinitionSchema, input);
     if (!result.success) {
         return result;
     }
@@ -123,7 +125,7 @@ export function validateDefinition(input: unknown): ValidationResult<Definition>
  * its parts, if any.
  */
 export function validateBootConfig(input: unknown): ValidationResult<BootConfig> {
-    const result = validate(BootConfig, input);
+    const result = validate(BootConfigSchema, input);
     if (!result.success || result.data.definition === undefined) {
         return result;
     }

@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { MAX_PER_PAGE } from '../constants';
-import { Option } from './common';
+import { OptionSchema } from './common';
 
-export const Column = z
+export const ColumnSchema = z
     .looseObject({
         field: z.string().min(1).optional().meta({ description: 'The field shown in the column.' }),
         id: z
@@ -29,7 +29,7 @@ export const Column = z
         message: 'A column needs a `field` or an `id`.',
     });
 
-export const Filter = z.looseObject({
+export const FilterSchema = z.looseObject({
     id: z
         .string()
         .min(1)
@@ -43,7 +43,7 @@ export const Filter = z.looseObject({
             'Built-in: `text`, `select`, `toggle`, `date`, `date-range`, `relation`. A `date-range` value is the bounds of a range: `filter[id][from]` and `filter[id][to]`, days (`2026-01-31`), both inclusive and both optional.',
     }),
     label: z.string().optional(),
-    options: z.array(Option).optional(),
+    options: z.array(OptionSchema).optional(),
     resource: z.string().optional(),
     multiple: z.boolean().optional(),
     default: z.unknown().optional(),
@@ -53,7 +53,7 @@ export const Filter = z.looseObject({
     }),
 });
 
-export const ListCalendar = z.looseObject({
+export const ListCalendarSchema = z.looseObject({
     field: z
         .string()
         .min(1)
@@ -68,7 +68,7 @@ export const ListCalendar = z.looseObject({
     }),
 });
 
-export const ListAggregates = z
+export const ListAggregatesSchema = z
     .looseObject({
         sum: z.array(z.string().min(1)).optional().meta({
             description:
@@ -88,9 +88,9 @@ export const ListAggregates = z
             'What `GET /resources/{resource}/aggregate` can count, sum and group by (decision 0084): nothing that is not declared.',
     });
 
-export const ListDefinition = z.looseObject({
-    columns: z.array(Column).optional(),
-    filters: z.array(Filter).optional(),
+export const ListDefinitionSchema = z.looseObject({
+    columns: z.array(ColumnSchema).optional(),
+    filters: z.array(FilterSchema).optional(),
     sorts: z
         .array(z.string().min(1))
         .optional()
@@ -124,18 +124,18 @@ export const ListDefinition = z.looseObject({
             'Fields that columns edit in place, on items that can be updated: `text`, `number`, `select`, `boolean` and `date`. Each change is a `PATCH` with the one field and `If-Match` (decision 0043).',
     }),
     selectable: z.boolean().optional(),
-    calendar: ListCalendar.optional().meta({
+    calendar: ListCalendarSchema.optional().meta({
         description:
             'The calendar of the list: the items of a month on the days of a date field, asked for through a `date-range` filter instead of pages (decision 0044).',
     }),
-    aggregates: ListAggregates.optional().meta({
+    aggregates: ListAggregatesSchema.optional().meta({
         description:
             'The fields that `GET /resources/{resource}/aggregate` sums and groups by (decision 0084). Without it, the resource has no aggregates.',
     }),
 });
 
-export type Column = z.infer<typeof Column>;
-export type Filter = z.infer<typeof Filter>;
-export type ListDefinition = z.infer<typeof ListDefinition>;
-export type ListCalendar = z.infer<typeof ListCalendar>;
-export type ListAggregates = z.infer<typeof ListAggregates>;
+export type Column = z.infer<typeof ColumnSchema>;
+export type Filter = z.infer<typeof FilterSchema>;
+export type ListDefinition = z.infer<typeof ListDefinitionSchema>;
+export type ListCalendar = z.infer<typeof ListCalendarSchema>;
+export type ListAggregates = z.infer<typeof ListAggregatesSchema>;
