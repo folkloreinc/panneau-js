@@ -711,6 +711,28 @@ export function createOpenApiDocument(): JsonObject {
                     },
                 },
             },
+            '/auth/invitation': {
+                post: {
+                    operationId: 'acceptInvitation',
+                    summary: `With \`auth.invitations\`: sets the password of an invited user, with the token and the email of the link to the page of the app at \`{basePath}/${AUTH_PAGE_PATHS.invitation}?token=…&email=…\`, and logs them in. A link that is invalid, expired or already used is a \`422\` with a message in \`errors.token\` or \`errors.email\`, as the password reset; a password that the rules refuse, a \`422\` with \`errors.password\`.`,
+                    requestBody: {
+                        required: true,
+                        content: json({
+                            type: 'object',
+                            required: ['token', 'email', 'password'],
+                            properties: {
+                                token: { type: 'string' },
+                                email: { type: 'string' },
+                                password: { type: 'string' },
+                            },
+                        }),
+                    },
+                    responses: {
+                        204: ok('The password was set, and the user is logged in on the session.'),
+                        ...problems(422, 429),
+                    },
+                },
+            },
             '/auth/email/verification': {
                 post: {
                     operationId: 'sendEmailVerification',

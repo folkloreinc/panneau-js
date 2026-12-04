@@ -108,6 +108,7 @@ function createBackend() {
     definition.auth = {
         mode: 'panneau',
         passwordReset: true,
+        invitations: true,
         emailVerification: true,
         twoFactor: true,
         account: true,
@@ -807,6 +808,7 @@ describe('runConformance', () => {
         expect(statuses).toMatchObject({
             'auth.password-forgot': 'passed',
             'auth.password-reset': 'passed',
+            'auth.invitation': 'passed',
             'auth.email-verify': 'passed',
             'account.two-factor': 'passed',
             account: 'passed',
@@ -831,7 +833,11 @@ describe('runConformance', () => {
                     { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
                 );
             }
-            if (path.endsWith('/auth/email/verify') || path.endsWith('/auth/password/reset')) {
+            if (
+                path.endsWith('/auth/email/verify') ||
+                path.endsWith('/auth/password/reset') ||
+                path.endsWith('/auth/invitation')
+            ) {
                 return new Response(null, { status: 204 });
             }
             return backend.fetch(input, init);
@@ -844,6 +850,7 @@ describe('runConformance', () => {
         expect(failed.map((check) => check.id)).toEqual([
             'auth.password-forgot',
             'auth.password-reset',
+            'auth.invitation',
             'auth.email-verify',
         ]);
 
@@ -856,7 +863,7 @@ describe('runConformance', () => {
             plain.checks
                 .filter((check) => check.id.startsWith('auth.'))
                 .map((check) => check.status),
-        ).toEqual(['skipped', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
+        ).toEqual(['skipped', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
         expect(plain.checks.find((check) => check.id === 'account.two-factor')?.status).toBe(
             'skipped',
         );
@@ -951,6 +958,7 @@ describe('runConformance', () => {
             'context.refused',
             'auth.password-forgot',
             'auth.password-reset',
+            'auth.invitation',
             'auth.email-verify',
             'auth.providers',
             'auth.passkeys',

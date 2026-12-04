@@ -267,7 +267,12 @@ export const AUTH_ERROR_CODES = ['provider', 'email', 'domain', 'access'] as con
 /** A code of `AUTH_ERROR_CODES`. */
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
+/**
+ * The pages of the app that the links of the auth emails open, under its base path: the password
+ * reset and the email verification (decision 0048), and the invitation (decision 0124).
+ */
 export const AUTH_PAGE_PATHS = {
     resetPassword: 'auth/reset-password',
     verifyEmail: 'auth/verify-email',
+    invitation: 'auth/invitation',
 } as const;

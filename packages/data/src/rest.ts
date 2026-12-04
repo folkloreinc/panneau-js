@@ -453,6 +453,9 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
         async resetPassword(reset, { signal } = {}) {
             await send({ method: 'POST', path: '/auth/password/reset', body: reset, signal });
         },
+        async acceptInvitation(acceptance, { signal } = {}) {
+            await send({ method: 'POST', path: '/auth/invitation', body: acceptance, signal });
+        },
         async sendEmailVerification({ signal } = {}) {
             await send({ method: 'POST', path: '/auth/email/verification', signal });
         },

@@ -22,6 +22,7 @@ describe('matchAuthPage', () => {
         expect(matchAuthPage('/panneau/auth/reset-password', '/panneau')).toBe('resetPassword');
         expect(matchAuthPage('/panneau/auth/verify-email/', '/panneau/')).toBe('verifyEmail');
         expect(matchAuthPage('/auth/verify-email', '/')).toBe('verifyEmail');
+        expect(matchAuthPage('/panneau/auth/invitation', '/panneau')).toBe('invitation');
     });
 
     it('matches nothing else', () => {

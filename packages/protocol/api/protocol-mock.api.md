@@ -59,7 +59,7 @@ export interface MockContextOptions {
 // @public
 export interface MockMail {
     // (undocumented)
-    kind: 'password-reset' | 'email-verification';
+    kind: 'password-reset' | 'email-verification' | 'invitation';
     path: string;
     // (undocumented)
     to: string;
@@ -84,6 +84,7 @@ export interface MockUser {
     email: string;
     emailVerified?: boolean;
     id?: string;
+    invited?: boolean;
     name?: string;
     passkeys?: {
         id: string;

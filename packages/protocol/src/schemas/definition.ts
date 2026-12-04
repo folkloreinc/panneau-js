@@ -65,6 +65,10 @@ export const AuthSchema = z.looseObject({
         description:
             '`panneau`: a "Forgot your password?" link on the login page, through `POST /auth/password/forgot` and `POST /auth/password/reset`.',
     }),
+    invitations: z.boolean().optional().meta({
+        description:
+            '`panneau`: invited users choose their password on the page of the app at `{basePath}/auth/invitation?token=…&email=…`, which the link of their invitation opens, through `POST /auth/invitation`. Accepting the invitation logs them in.',
+    }),
     twoFactor: z.boolean().optional().meta({
         description:
             '`panneau`: two-factor authentication, which users set up through `/account/two-factor`, and which a password login asks for with a `202`.',

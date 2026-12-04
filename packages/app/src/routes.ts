@@ -15,7 +15,9 @@ export type AppRoute =
     | { name: 'account' }
     | { name: 'not-found' };
 
-/** An auth page of the app, which the links of the backend's emails open (decision 0048). */
+/**
+ * An auth page of the app, which the links of the backend's emails open (decisions 0048 and 0124).
+ */
 export type AuthPage = keyof typeof AUTH_PAGE_PATHS;
 
 /**

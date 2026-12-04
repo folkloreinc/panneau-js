@@ -138,6 +138,16 @@ export interface PasswordReset {
 }
 
 /**
+ * What `acceptInvitation()` sends: the token and the email of the link of an invitation, and the
+ * password the invited user chose (decision 0124).
+ */
+export interface InvitationAcceptance {
+    token: string;
+    email: string;
+    password: string;
+}
+
+/**
  * Everything Panneau needs from a backend. `createRestAdapter()` implements it over the HTTP API of
  * the protocol. A product with its own API implements it to use the engine and the app.
  *
@@ -291,6 +301,14 @@ export interface DataAdapter {
      * or a password the backend refuses. It doesn't log in.
      */
     resetPassword?(reset: PasswordReset, options?: RequestOptions): Promise<void>;
+    /**
+     * Sets the password of an invited user with the token and the email of the link of their
+     * invitation (`POST /auth/invitation`), for `auth.invitations` (decision 0124), and logs them
+     * in. Rejects with a `ValidationError`: in `errors.token` or `errors.email` for a link that is
+     * invalid, expired or already used, in `errors.password` for a password the backend refuses.
+     * Optional: without it, the app has no invitation page.
+     */
+    acceptInvitation?(acceptance: InvitationAcceptance, options?: RequestOptions): Promise<void>;
     /**
      * Emails the current user a new link that verifies their address
      * (`POST /auth/email/verification`), for `auth.emailVerification` (decision 0048). Optional.

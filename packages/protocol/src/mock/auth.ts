@@ -16,6 +16,12 @@ export interface MockUser {
     name?: string;
     email: string;
     password: string;
+    /**
+     * Whether the user was invited and hasn't chosen a password yet, for `auth.invitations`
+     * (decision 0124): `password` doesn't log in, and the backend "sends" the invitation as it
+     * starts. Defaults to false.
+     */
+    invited?: boolean;
     /** Whether the email address is verified, for `auth.emailVerification`. Defaults to true. */
     emailVerified?: boolean;
     /**
@@ -42,7 +48,7 @@ export interface MockUser {
 
 /** An email that the mock backend "sends", with the path of its link under the app's base path. */
 export interface MockMail {
-    kind: 'password-reset' | 'email-verification';
+    kind: 'password-reset' | 'email-verification' | 'invitation';
     to: string;
     token: string;
     /** The page of the app that the link opens, with its query: `auth/reset-password?token=…`. */
@@ -52,8 +58,8 @@ export interface MockMail {
 /**
  * The auth of the mock backend: its users, and who is logged in. With it, the routes of the
  * `panneau` auth mode answer (`/auth/login`, `/auth/logout`, `/auth/session`, and those of
- * `auth.passwordReset` and `auth.emailVerification`), and the other routes answer `401` to
- * guests.
+ * `auth.passwordReset`, `auth.invitations` and `auth.emailVerification`), and the other routes
+ * answer `401` to guests.
  */
 export interface MockAuthOptions {
     users: MockUser[];
@@ -77,6 +83,7 @@ interface Account {
     name: string;
     email: string;
     password: string;
+    invited: boolean;
     emailVerified: boolean;
     twoFactor: TwoFactorStatus['status'];
     recoveryCodes: string[];
@@ -180,6 +187,7 @@ export function createMockAuth(
         name: user.name ?? user.email,
         email: user.email,
         password: user.password,
+        invited: user.invited ?? false,
         emailVerified: user.emailVerified ?? true,
         twoFactor: user.twoFactor === true ? 'enabled' : 'disabled',
         recoveryCodes: [...(user.recoveryCodes ?? [])],
@@ -213,6 +221,7 @@ export function createMockAuth(
     // Tokens of the links sent, to their account
     const resets = new Map<string, Account>();
     const verifications = new Map<string, Account>();
+    const invitations = new Map<string, Account>();
 
     const find = (email: unknown) =>
         typeof email === 'string'
@@ -230,11 +239,18 @@ export function createMockAuth(
         if (kind === 'password-reset') {
             resets.set(token, account);
             query.set('email', account.email);
+        } else if (kind === 'invitation') {
+            invitations.set(token, account);
+            query.set('email', account.email);
         } else {
             verifications.set(token, account);
         }
         const page =
-            kind === 'password-reset' ? AUTH_PAGE_PATHS.resetPassword : AUTH_PAGE_PATHS.verifyEmail;
+            kind === 'password-reset'
+                ? AUTH_PAGE_PATHS.resetPassword
+                : kind === 'invitation'
+                  ? AUTH_PAGE_PATHS.invitation
+                  : AUTH_PAGE_PATHS.verifyEmail;
         options.onMail?.({ kind, to: account.email, token, path: `${page}?${query.toString()}` });
     };
 
@@ -248,7 +264,7 @@ export function createMockAuth(
         'POST login': async (body) => {
             const { email, password } = await body();
             const account = find(email);
-            if (account === undefined || account.password !== password) {
+            if (account === undefined || account.invited || account.password !== password) {
                 return invalid({ email: ['These credentials do not match our records.'] });
             }
             if (settings?.twoFactor === true && account.twoFactor === 'enabled') {
@@ -349,6 +365,33 @@ export function createMockAuth(
             resets.delete(token as string);
             return json(204, null);
         };
+    }
+    if (settings?.invitations === true) {
+        // An invited user chooses their password, and is logged in (decision 0124). An invalid,
+        // expired or used link is refused as the token of a password reset.
+        routes['POST invitation'] = async (body) => {
+            const { token, email, password } = await body();
+            const account = typeof token === 'string' ? invitations.get(token) : undefined;
+            if (account === undefined || find(email) !== account) {
+                return invalid({ email: ['This invitation link is invalid or has expired.'] });
+            }
+            if (typeof password !== 'string' || password.length < 8) {
+                return invalid({ password: ['The password field must be at least 8 characters.'] });
+            }
+            account.password = password;
+            account.invited = false;
+            // The link proves the address
+            account.emailVerified = true;
+            invitations.delete(token as string);
+            pending = null;
+            current = account;
+            return json(204, null);
+        };
+        for (const account of accounts) {
+            if (account.invited) {
+                send('invitation', account);
+            }
+        }
     }
     if (settings?.emailVerification === true) {
         routes['POST email/verification'] = () => {

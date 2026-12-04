@@ -30,6 +30,17 @@ export const appFr: Record<string, string> = {
     'panneau.app.resetPasswordError': 'Le mot de passe n’a pas pu être changé. Réessayez.',
     'panneau.app.resetLinkIncomplete':
         'Ce lien est incomplet. Demandez-en un nouveau depuis la page de connexion.',
+    'panneau.app.invitationTitle': 'Choisir votre mot de passe',
+    'panneau.app.invitationHelp':
+        'Vous avez reçu une invitation. Choisissez le mot de passe avec lequel vous vous connecterez.',
+    'panneau.app.confirmTheChosenPassword': 'Confirmer le mot de passe',
+    'panneau.app.acceptInvitation': 'Enregistrer le mot de passe et continuer',
+    'panneau.app.acceptInvitationError': 'Le mot de passe n’a pas pu être enregistré. Réessayez.',
+    'panneau.app.invitationExpired':
+        'Ce lien d’invitation a expiré ou a déjà servi. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, demandez-en une nouvelle à la personne qui vous l’a envoyée.',
+    'panneau.app.invitationIncomplete':
+        'Ce lien est incomplet. Ouvrez de nouveau le lien du courriel d’invitation, ou demandez-en une nouvelle à la personne qui vous l’a envoyée.',
+    'panneau.app.goToLogIn': 'Aller à la connexion',
     'panneau.app.passwordWasReset':
         'Votre mot de passe a été changé. Connectez-vous avec le nouveau.',
     'panneau.app.verifyEmailTitle': 'Vérifier votre adresse courriel',
