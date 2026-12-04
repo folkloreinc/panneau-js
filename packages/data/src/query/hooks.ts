@@ -40,7 +40,7 @@ import {
     searchQueryOptions,
     widgetDataQueryOptions,
 } from './options';
-import { invalidateActionResult, invalidateLists } from './refresh';
+import { invalidateActionResult, invalidateItemParts, invalidateLists } from './refresh';
 
 /** Options of a query hook: TanStack Query's options, without the key and the function. */
 export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<
@@ -102,10 +102,25 @@ export function useItemHeader(
  * its panel then opens from the cache. An item that is fresh (30 seconds) or already loading isn't
  * fetched again, and a failure is left to the page that opens the item.
  */
-export function usePrefetchItem(resource: string): (id: string) => void {
+export function usePrefetchItem(
+    resource: string,
+    {
+        header = false,
+    }: {
+        /**
+         * Prefetches the header of the item rather than the item, for the page of an item without
+         * its fields, which reads nothing else (decision 0123).
+         */
+        header?: boolean;
+    } = {},
+): (id: string) => void {
     const adapter = useDataAdapter();
     const client = useQueryClient();
     return (id) => {
+        if (header) {
+            void client.prefetchQuery(itemHeaderQueryOptions(adapter, resource, id));
+            return;
+        }
         void client.prefetchQuery(resourceItemQueryOptions(adapter, resource, id));
     };
 }
@@ -323,6 +338,7 @@ export function useUpdateItem(
         const { done, saved } = endEdit(client, resource, id, edit, item);
         if (done && saved) {
             void invalidateLists(client, resource);
+            void invalidateItemParts(client, resource, id);
         }
     };
     return useMutation<Item, Error, UpdateItemVariables, OptimisticContext | undefined>({
@@ -347,7 +363,11 @@ export function useUpdateItem(
                 return;
             }
             showSaved(item);
-            return invalidateLists(client, resource);
+            // Its header and its widgets, cached under it, read it too
+            return Promise.all([
+                invalidateLists(client, resource),
+                invalidateItemParts(client, resource, item.id),
+            ]).then(() => undefined);
         },
         onError: (error, { id }, context) => {
             if (context !== undefined) {

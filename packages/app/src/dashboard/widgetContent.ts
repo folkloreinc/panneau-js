@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { can } from '@panneau/core';
-import { ApiError, ForbiddenError, NotFoundError } from '@panneau/data';
+import { ForbiddenError, NotFoundError, isApiError } from '@panneau/data';
 import {
     useDataAdapter,
     useItemWidgetData,
@@ -386,16 +388,25 @@ function useContent({
     // A widget of the page of an item asks for its data under the item (decision 0123), unless
     // the adapter can't: then it is left out
     const adapter = useDataAdapter();
+    const hostRetry = useQueryClient().getDefaultOptions().queries?.retry;
     const ownItemData = item !== undefined && !readsResources(widget);
     const withoutItemData = ownItemData && adapter.getItemWidgetData === undefined;
     const itemData = useItemWidgetData(item?.resource ?? '', item?.id ?? '', widget.id, {
         period: ownPeriod,
         enabled: enabled && ownItemData && !withoutItemData,
         // A source that fails (a `503`) is unavailable for now: the page says so at once, rather
-        // than after retries that would ask it again. Client errors don't change on retry.
-        retry: (failures, error) =>
-            !(error instanceof ApiError && (error.status < 500 || error.status === 503)) &&
-            failures < 3,
+        // than after retries that would ask it again. Other errors retry as the host's client does.
+        retry: (failures, error) => {
+            if (isApiError(error) && error.status === 503) {
+                return false;
+            }
+            const retry = hostRetry ?? 3;
+            return typeof retry === 'function'
+                ? retry(failures, error)
+                : typeof retry === 'number'
+                  ? failures < retry
+                  : retry;
+        },
         placeholderData: keepWithinPeriod(
             ownPeriod,
             (key) => (key[7] as { period?: unknown } | undefined)?.period,
@@ -421,7 +432,7 @@ function useContent({
         if (query.error instanceof NotFoundError) {
             return { status: 'hidden' };
         }
-        if (query.error instanceof ApiError && query.error.status === 503) {
+        if (isApiError(query.error) && query.error.status === 503) {
             return { status: 'unavailable' };
         }
     }

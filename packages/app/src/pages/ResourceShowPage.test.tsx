@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -325,10 +325,43 @@ describe('the page of an item (decision 0123)', () => {
         ).toBeVisible();
         const views = () => requests.filter((url) => url.includes('/widgets/views'));
         expect(views()).toHaveLength(1);
-        // "Try again" asks for the widgets of the period shown, once
+        // Another period, then back: the data of both periods is in the cache
+        await userEvent.click(screen.getByRole('radio', { name: /7/ }));
+        await waitFor(() =>
+            expect(views().some((url) => url.includes('period[option]=7d'))).toBe(true),
+        );
+        await userEvent.click(screen.getByRole('radio', { name: /30/ }));
+        await screen.findByText('The numbers are unavailable for now.');
+        // "Try again" asks for the widgets of the period shown, not those of the other one
+        const before = views().length;
         await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-        await waitFor(() => expect(views()).toHaveLength(2));
-        expect(views().every((url) => url.includes('period[option]=30d'))).toBe(true);
+        await waitFor(() => expect(views().length).toBeGreaterThan(before));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+        const again = views().slice(before);
+        expect(again).toHaveLength(1);
+        expect(again[0]).toContain('period[option]=30d');
+    });
+
+    it('retries other errors of a widget as the host’s query client does, here never', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/1');
+        const requests: string[] = [];
+        renderApp(contents(), {
+            widgets: {
+                views: () =>
+                    new Response(JSON.stringify({ title: 'Server error', status: 500 }), {
+                        status: 500,
+                        headers: { 'Content-Type': 'application/problem+json' },
+                    }),
+                sources: { value: 3 },
+            },
+            requests,
+        });
+        // The error of the widget, without the retries of the app (1 s, then 2 s, then 4 s)
+        await waitFor(
+            () => expect(within(widget('views') as HTMLElement).getByRole('button')).toBeVisible(),
+            { timeout: 500 },
+        );
+        expect(requests.filter((url) => url.includes('/widgets/views'))).toHaveLength(1);
     });
 
     it('leaves out widgets with data of their own when the adapter can’t get them', async () => {
@@ -389,7 +422,7 @@ describe('the page of an item (decision 0123)', () => {
             return scroll;
         }
 
-        it('moves the focus to its title and starts at the top, and the list gets its scroll back', async () => {
+        it('moves the focus to its title and starts at the top; back, the list gets its scroll and the item’s link its focus', async () => {
             window.history.replaceState(null, '', '/panneau/resources/contents?period=7d');
             renderApp();
             const scroll = trackScroll();
@@ -413,11 +446,9 @@ describe('the page of an item (decision 0123)', () => {
                 expect(window.location.pathname).toBe('/panneau/resources/contents'),
             );
             await waitFor(() => expect(scroll.top).toBe(480));
+            // On the link of the item, as when its panel closes
             await waitFor(
-                () =>
-                    expect(
-                        screen.getByRole('heading', { level: 1, name: 'Contents' }),
-                    ).toHaveFocus(),
+                () => expect(main().getByRole('link', { name: 'Spring photo' })).toHaveFocus(),
                 { timeout: 4000 },
             );
         }, 15_000);

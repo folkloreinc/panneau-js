@@ -27,6 +27,22 @@ export async function invalidateLists(client: QueryClient, resource: string): Pr
 }
 
 /**
+ * Invalidates what is cached under an item, but the item: its header and the data of the widgets
+ * of its page (decision 0123), after a save that cached the item itself.
+ */
+export async function invalidateItemParts(
+    client: QueryClient,
+    resource: string,
+    id: string,
+): Promise<void> {
+    const itemKey = queryKeys.item(resource, id);
+    await client.invalidateQueries({
+        queryKey: itemKey,
+        predicate: ({ queryKey }) => queryKey.length > itemKey.length,
+    });
+}
+
+/**
  * Invalidates the cached data that an action result asks to refresh:
  *
  * - `none`: nothing;

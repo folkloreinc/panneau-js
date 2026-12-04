@@ -398,6 +398,33 @@ describe('query hooks', () => {
         expect(client.getQueryData(queryKeys.item('pages', '2'))).toMatchObject({ version: '2' });
     });
 
+    it('refresh the header and the widgets of an updated item, cached under it (decision 0123)', async () => {
+        const { wrapper, client } = setup();
+        const widgetKey = queryKeys.itemWidget('pages', '2', 'views');
+        client.setQueryData(widgetKey, { value: 1 });
+        const { result } = renderHook(
+            () => ({
+                header: useItemHeader('pages', '2'),
+                update: useUpdateItem('pages'),
+            }),
+            { wrapper },
+        );
+        await waitFor(() =>
+            expect(result.current.header.data?.title).toEqual({ en: 'About', fr: 'À propos' }),
+        );
+        await act(() =>
+            result.current.update.mutateAsync({
+                id: '2',
+                values: { title: { en: 'Team', fr: 'Équipe' } },
+            }),
+        );
+        // Fresh for 30 seconds, but read again after the save
+        await waitFor(() =>
+            expect(result.current.header.data?.title).toEqual({ en: 'Team', fr: 'Équipe' }),
+        );
+        expect(client.getQueryState(widgetKey)?.isInvalidated).toBe(true);
+    });
+
     it('put an updated item in the cached lists that show it, before they are refetched', async () => {
         const { wrapper, client } = setup();
         const { result } = renderHook(
@@ -470,6 +497,28 @@ describe('query hooks', () => {
 
         const listed = (data: { data: { id: string }[] } | undefined) =>
             data?.data.find((item) => item.id === '2');
+
+        it('refresh the header and the widgets of the item once its edits are saved', async () => {
+            const { wrapper, client, release } = setupGated();
+            const headerKey = queryKeys.itemHeader('pages', '2');
+            const widgetKey = queryKeys.itemWidget('pages', '2', 'views');
+            client.setQueryData(headerKey, { id: '2', version: '1', abilities: {} });
+            client.setQueryData(widgetKey, { value: 1 });
+            const { result } = renderPages(wrapper);
+            await waitFor(() => expect(result.current.item.isSuccess).toBe(true));
+            let saved: Promise<unknown> = Promise.resolve();
+            act(() => {
+                saved = result.current.update.mutateAsync({
+                    id: '2',
+                    values: { status: 'published' },
+                    version: result.current.item.data?.version ?? null,
+                });
+            });
+            await release();
+            await act(() => saved);
+            await waitFor(() => expect(client.getQueryState(widgetKey)?.isInvalidated).toBe(true));
+            expect(client.getQueryState(headerKey)?.isInvalidated).toBe(true);
+        });
 
         it('show the values at once in the item and the lists, with the old version', async () => {
             const { wrapper, release } = setupGated();

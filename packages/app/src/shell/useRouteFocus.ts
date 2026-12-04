@@ -27,6 +27,16 @@ function isSameList(a: AppRoute, b: AppRoute, definition: Pick<Definition, 'reso
     return resource === undefined || getOpenMode(resource) !== 'show';
 }
 
+/** The link to an item in a page, with or without a query string. */
+function findItemLink(main: HTMLElement, href: string): HTMLAnchorElement | null {
+    return (
+        [...main.querySelectorAll<HTMLAnchorElement>('a[href]')].find((candidate) => {
+            const value = candidate.getAttribute('href') ?? '';
+            return value === href || value.startsWith(`${href}?`);
+        }) ?? null
+    );
+}
+
 /** How many frames a page has to grow tall enough for the scroll it is restored to. */
 const RESTORE_FRAMES = 30;
 
@@ -55,8 +65,9 @@ function restoreScroll(main: HTMLElement, position: ScrollPosition): () => void 
 
 /**
  * Where focus goes when the route changes, so that screen readers announce the new page: its
- * title, or the page itself without one. Closing the panel of an item goes back to the item's
- * link in the list; opening it is left to the panel. A new page starts at the top; one the browser
+ * title, or the page itself without one. Closing the panel of an item, or going back from the page
+ * of an item to its list, goes back to the item's link in the list when it shows it; opening the
+ * panel is left to the panel. A new page starts at the top; one the browser
  * goes back or forward to gets its scroll back (decision 0102). Returns a function that stops
  * restoring it.
  */
@@ -67,24 +78,24 @@ function focusPage(
     basePath: string,
     definition: Pick<Definition, 'resources'>,
 ): (() => void) | undefined {
+    // Back from an item to its list: its link in the list, when the list still shows it
+    const itemLink =
+        previous.name === 'resource.show' &&
+        route.name === 'resource.index' &&
+        previous.resource === route.resource
+            ? findItemLink(main, routePath(previous, basePath))
+            : null;
     if (isSameList(previous, route, definition)) {
-        if (previous.name === 'resource.show' && route.name === 'resource.index') {
-            const href = routePath(previous, basePath);
-            const link = [...main.querySelectorAll<HTMLAnchorElement>('a[href]')].find(
-                (candidate) => {
-                    const value = candidate.getAttribute('href') ?? '';
-                    return value === href || value.startsWith(`${href}?`);
-                },
-            );
-            link?.focus();
-        }
+        // Closing the panel of an item
+        itemLink?.focus();
         return undefined;
     }
     const heading = main.querySelector<HTMLElement>('h1');
     if (heading !== null && !heading.hasAttribute('tabindex')) {
         heading.tabIndex = -1;
     }
-    (heading ?? main).focus({ preventScroll: true });
+    // Back from the page of an item (decision 0123): its link, as when its panel closes
+    (itemLink ?? heading ?? main).focus({ preventScroll: true });
     const restored = getRestoredScroll();
     if (restored !== null) {
         return restoreScroll(main, restored);

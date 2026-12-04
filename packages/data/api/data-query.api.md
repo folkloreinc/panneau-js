@@ -218,7 +218,9 @@ export function useItemWidgetData(resource: string, id: string, widget: string, 
 export function useOptionalDataAdapter(): DataAdapter | null;
 
 // @public
-export function usePrefetchItem(resource: string): (id: string) => void;
+export function usePrefetchItem(resource: string, input?: {
+    header?: boolean;
+}): (id: string) => void;
 
 // @public
 export function useResourceAggregate(resource: string, request?: AggregateRequest, options?: QueryHookOptions<unknown, ReturnType<typeof queryKeys.aggregate>>): UseQueryResult<unknown>;
