@@ -596,6 +596,12 @@ export const ResourceFeatures: z.ZodType<ResourceFeatures>;
 export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
 
 // @public (undocumented)
+export const ResourceShow: z.ZodType<ResourceShow>;
+
+// @public (undocumented)
+export type ResourceShow = z.infer<typeof ResourceShowSchema>;
+
+// @public (undocumented)
 export const ResourceSummary: z.ZodType<ResourceSummary>;
 
 // @public (undocumented)

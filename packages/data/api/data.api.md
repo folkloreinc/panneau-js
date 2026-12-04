@@ -36,6 +36,7 @@ import type { User } from '@panneau/protocol';
 import type { ValidationIssue } from '@panneau/protocol';
 import type { WebAuthnOptions } from '@panneau/protocol';
 import type { WidgetDataRequest } from '@panneau/protocol';
+import type { WidgetPeriod } from '@panneau/protocol';
 
 // @public
 export interface AccountValues {
@@ -107,6 +108,7 @@ export interface DataAdapter {
         params?: Readonly<Record<string, string>>;
     }): Promise<DashboardPageResponse>;
     getDefinition(options?: RequestOptions): Promise<Definition>;
+    getItemWidgetData?(resource: string, id: string, widget: string, options?: ItemWidgetDataOptions): Promise<unknown>;
     getResourceAggregate?(resource: string, request: AggregateRequest, options?: RequestOptions): Promise<unknown>;
     getSession(options?: RequestOptions): Promise<Session>;
     getTwoFactor?(options?: RequestOptions): Promise<TwoFactorStatus>;
@@ -155,6 +157,11 @@ export class InvalidResponseError extends Error {
 
 // @public
 export function isApiError(error: unknown): error is ApiError;
+
+// @public
+export interface ItemWidgetDataOptions extends RequestOptions {
+    period?: WidgetPeriod;
+}
 
 // @public
 export type LoginCredentials = PasswordCredentials | TokenCredentials;

@@ -78,6 +78,11 @@ export function isRunFinished(run: ActionRun): boolean;
 export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, id: string, values?: Values): DataQueryOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>;
 
 // @public
+export function itemWidgetDataQueryOptions(adapter: DataAdapter, resource: string, id: string, widget: string, input?: {
+    period?: WidgetPeriod | undefined;
+}): DataQueryOptions<unknown, ReturnType<typeof queryKeys.itemWidget>>;
+
+// @public
 export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<UseQueryOptions<TData, Error, TData, TKey>, 'queryKey' | 'queryFn'>;
 
 // @public
@@ -91,6 +96,11 @@ export const queryKeys: {
     aggregate: (resource: string, request?: AggregateRequest) => readonly ["panneau", "resources", string, "aggregate", AggregateRequest];
     items: (resource: string) => readonly ["panneau", "resources", string, "item"];
     item: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string];
+    itemWidget: (resource: string, id: string, widget: string, input?: {
+        period?: WidgetPeriod | undefined;
+    }) => readonly ["panneau", "resources", string, "item", string, "widgets", string, {
+        readonly period?: WidgetPeriod | undefined;
+    }];
     itemPreview: (resource: string, id: string, values?: Record<string, unknown>) => readonly ["panneau", "resources", string, "item", string, "preview", Record<string, unknown>];
     search: (q: string, options?: SearchKeyOptions) => readonly ["panneau", "search", string, SearchKeyOptions];
     account: () => readonly ["panneau", "account"];
@@ -191,6 +201,11 @@ export function useDuplicateItem(resource: string): UseMutationResult<Item, Erro
 
 // @public
 export function useItemPreview(resource: string, id: string, values?: Values, options?: QueryHookOptions<PreviewResponse, ReturnType<typeof queryKeys.itemPreview>>): UseQueryResult<PreviewResponse>;
+
+// @public
+export function useItemWidgetData(resource: string, id: string, widget: string, input?: QueryHookOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> & {
+    period?: WidgetPeriod | undefined;
+}): UseQueryResult<unknown>;
 
 // @public
 export function useOptionalDataAdapter(): DataAdapter | null;

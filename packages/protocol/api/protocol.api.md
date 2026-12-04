@@ -1016,6 +1016,14 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readItemWidgetDataQuery(params: URLSearchParams): {
+    period: WidgetPeriod | null;
+    errors?: undefined;
+} | {
+    errors: Record<string, string[]>;
+};
+
+// @public
 export function readPageParams(query: URLSearchParams): Record<string, string> | null;
 
 // @public
@@ -1100,6 +1108,9 @@ export type ResourceFeatures = z.infer<typeof ResourceFeaturesSchema>;
 
 // @public
 export type ResourceInput = z.input<typeof ResourceSchema>;
+
+// @public (undocumented)
+export type ResourceShow = z.infer<typeof ResourceShowSchema>;
 
 // @public (undocumented)
 export type ResourceSummary = z.infer<typeof ResourceSummarySchema>;

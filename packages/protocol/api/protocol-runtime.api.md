@@ -675,6 +675,14 @@ export type ReadAggregateQueryResult = {
 };
 
 // @public
+export function readItemWidgetDataQuery(params: URLSearchParams): {
+    period: WidgetPeriod | null;
+    errors?: undefined;
+} | {
+    errors: Record<string, string[]>;
+};
+
+// @public
 export function readPageParams(query: URLSearchParams): Record<string, string> | null;
 
 // @public

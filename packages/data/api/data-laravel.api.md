@@ -35,6 +35,7 @@ import type { UploadSignRequest } from '@panneau/protocol';
 import type { User } from '@panneau/protocol';
 import type { WebAuthnOptions } from '@panneau/protocol';
 import type { WidgetDataRequest } from '@panneau/protocol';
+import type { WidgetPeriod } from '@panneau/protocol';
 
 // @public
 export function createLaravelAdapter(input: LaravelAdapterOptions): DataAdapter;
