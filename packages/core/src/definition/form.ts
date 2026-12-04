@@ -138,18 +138,33 @@ function resolveFieldRules(field: Field, mode: FormMode): Field {
 }
 
 /**
- * The fields that a `publication` panel of the layout sets with its button, which it doesn't need
- * to show (decision 0075): `published`, or the status (its `published` and `status` props). A
- * panel that doesn't list them has no checkbox next to its button: they aren't appended to the
- * layout. They stay fields of the form, and their values are submitted.
+ * The field that the button of a `publication` panel sets, which the panel doesn't need to show
+ * (decision 0075): `published` when the form has it, or else the status when one of its options is
+ * the published status (the `published`, `status` and `publishedStatus` props of the panel).
+ * Without either, the panel has no button and leaves nothing out. A panel that doesn't list the
+ * field has no checkbox next to its button: it isn't appended to the layout. It stays a field of
+ * the form, and its value is submitted.
  */
-function publicationNames(layout: readonly LayoutNode[]): Set<string> {
+function publicationNames(
+    layout: readonly LayoutNode[],
+    fieldsByName: ReadonlyMap<string, Field>,
+): Set<string> {
     const names = new Set<string>();
     for (const node of layout) {
         if (node.type === 'sidebar' && node.panel === 'publication') {
-            const { published, status } = node.props ?? {};
-            names.add(typeof published === 'string' ? published : 'published');
-            names.add(typeof status === 'string' ? status : 'status');
+            const { published, status, publishedStatus } = node.props ?? {};
+            const flag = typeof published === 'string' ? published : 'published';
+            const statusName = typeof status === 'string' ? status : 'status';
+            const statusValue = typeof publishedStatus === 'string' ? publishedStatus : 'published';
+            if (fieldsByName.has(flag)) {
+                names.add(flag);
+            } else if (
+                fieldsByName
+                    .get(statusName)
+                    ?.options?.some((option) => String(option.value) === statusValue) === true
+            ) {
+                names.add(statusName);
+            }
         }
     }
     return names;
@@ -161,8 +176,8 @@ function publicationNames(layout: readonly LayoutNode[]): Set<string> {
  * are read-only (decision 0046). Fields that only items give (`notInForm`) are left out too, even
  * when the layout names them (decision 0071). A field inside layout nodes with `visibleWhen` gets
  * their conditions in its own (decision 0098): forms hide it and don't validate it when one of
- * them is false. Fields that no node references are appended, except those that a `publication`
- * panel sets. The definition itself doesn't change.
+ * them is false. Fields that no node references are appended, except the one that the button of
+ * a `publication` panel sets. The definition itself doesn't change.
  */
 export function resolveFields(
     fields: readonly Field[],
@@ -191,7 +206,7 @@ export function resolveFields(
     const placed = resolved.map((field) => withNodeConditions(field, places));
     const fieldsByName = new Map(placed.map((field) => [field.name, field]));
     const referenced = referencedNames(pruned);
-    const published = publicationNames(pruned);
+    const published = publicationNames(pruned, fieldsByName);
     const appended: LayoutNode[] = placed
         .filter((field) => !referenced.has(field.name) && !published.has(field.name))
         .map((field) => ({ type: 'field', name: field.name }));
