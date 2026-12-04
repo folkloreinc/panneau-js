@@ -1,5 +1,21 @@
 # @panneau/actions
 
+## 5.0.0-alpha.61
+
+### Patch Changes
+
+- 9ec5e10: An action with both `confirm` and parameters asks for its parameters first (#634). Lists and the header of an item no longer confirm a `server` action that has `fields` (`asksConfirmation()` gives `false`): the dialog of its parameters is its confirmation, headed by the `title` and `message` of its `confirm` (ICU messages with `{count}` and `{action}`), with its `confirmLabel` and `cancelLabel` on its buttons. A selection with items that don't allow the action still says so first.
+- 26f4a85: The message of an action result keeps its line breaks (#634), in its toast and in its details: the title and description of toasts keep the `\n` of their text.
+- Updated dependencies [9ec5e10]
+- Updated dependencies [26f4a85]
+- Updated dependencies [091b2fb]
+  - @panneau/core@5.0.0-alpha.61
+  - @panneau/ui@5.0.0-alpha.61
+  - @panneau/protocol@5.0.0-alpha.61
+  - @panneau/data@5.0.0-alpha.61
+  - @panneau/forms@5.0.0-alpha.61
+  - @panneau/intl@5.0.0-alpha.61
+
 ## 5.0.0-alpha.60
 
 ### Patch Changes
