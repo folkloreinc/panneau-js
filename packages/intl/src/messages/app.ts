@@ -214,6 +214,19 @@ export const appMessages = {
         id: 'panneau.app.removePasskeyNamed',
         defaultMessage: 'Remove the passkey {name}',
     }),
+    passkeySuggestionTitle: defineMessage({
+        id: 'panneau.app.passkeySuggestionTitle',
+        defaultMessage: 'Log in faster with a passkey',
+    }),
+    passkeySuggestionLater: defineMessage({
+        id: 'panneau.app.passkeySuggestionLater',
+        defaultMessage: 'You can also add one later, on your account page.',
+    }),
+    passkeySuggestionAdded: defineMessage({
+        id: 'panneau.app.passkeySuggestionAdded',
+        defaultMessage: 'Passkey added. Next time, log in with it.',
+    }),
+    notNow: defineMessage({ id: 'panneau.app.notNow', defaultMessage: 'Not now' }),
     connections: defineMessage({
         id: 'panneau.app.connections',
         defaultMessage: 'Connections',

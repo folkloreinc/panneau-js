@@ -75,6 +75,12 @@ export const appFr: Record<string, string> = {
     'panneau.app.passkeyAdded': 'ajoutée le {date}',
     'panneau.app.passkeyUsed': 'dernière utilisation le {date}',
     'panneau.app.removePasskeyNamed': 'Retirer la clé d’accès {name}',
+    'panneau.app.passkeySuggestionTitle': 'Connectez-vous plus vite avec une clé d’accès',
+    'panneau.app.passkeySuggestionLater':
+        'Vous pourrez aussi en ajouter une plus tard, sur la page de votre compte.',
+    'panneau.app.passkeySuggestionAdded':
+        'Clé d’accès ajoutée. La prochaine fois, connectez-vous avec elle.',
+    'panneau.app.notNow': 'Pas maintenant',
     'panneau.app.connections': 'Connexions',
     'panneau.app.connectionsHelp':
         'Les agents d’IA se connectent à ce panneau par son serveur MCP, et y travaillent en votre nom, avec vos permissions. Chaque connexion ci-dessous en laisse entrer un.',

@@ -3,6 +3,7 @@ import { type ComponentProps, Suspense, lazy } from 'react';
 import { AuthSkeleton } from './auth/AuthLayout';
 import type { InvitationPage as InvitationPageComponent } from './auth/InvitationPage';
 import type { LoginPage as LoginPageComponent } from './auth/LoginPage';
+import type { PasskeySuggestion as PasskeySuggestionComponent } from './auth/PasskeySuggestion';
 import type { ResetPasswordPage as ResetPasswordPageComponent } from './auth/ResetPasswordPage';
 import type { TwoFactorRequiredPage as TwoFactorRequiredPageComponent } from './auth/TwoFactorRequiredPage';
 import type {
@@ -47,6 +48,9 @@ const LazyDashboardGrid = lazy(async () => ({
 }));
 const LazyAccountPage = lazy(async () => ({
     default: (await import('./pages/AccountPage')).AccountPage,
+}));
+const LazyPasskeySuggestion = lazy(async () => ({
+    default: (await import('./auth/PasskeySuggestion')).PasskeySuggestion,
 }));
 
 export function LoginPage(props: ComponentProps<typeof LoginPageComponent>) {
@@ -105,6 +109,15 @@ export function AccountPage(props: ComponentProps<typeof AccountPageComponent>) 
     return (
         <Suspense fallback={<PageSkeleton width="narrow" />}>
             <LazyAccountPage {...props} />
+        </Suspense>
+    );
+}
+
+/** The suggestion of a passkey after a login (decision 0125): nothing shows while its code loads. */
+export function PasskeySuggestion(props: ComponentProps<typeof PasskeySuggestionComponent>) {
+    return (
+        <Suspense fallback={null}>
+            <LazyPasskeySuggestion {...props} />
         </Suspense>
     );
 }

@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { useIntl } from 'react-intl';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type PageProps, type PanneauPlugin, definePlugin } from '@panneau/core';
 import {
@@ -717,7 +717,12 @@ describe('Panneau', () => {
         function renderWithBackend(
             auth: Auth,
             users: MockUser[],
-            options: { loggedIn?: string | null; mails?: MockMail[] } = {},
+            options: {
+                loggedIn?: string | null;
+                mails?: MockMail[];
+                /** Changes the adapter of the mock backend, to watch or replace its methods. */
+                adapter?: (adapter: DataAdapter) => DataAdapter;
+            } = {},
         ) {
             const backend = createMockBackend({
                 definition: createDefinition({ auth }),
@@ -727,7 +732,8 @@ describe('Panneau', () => {
                     onMail: (mail) => options.mails?.push(mail),
                 },
             });
-            const adapter = createRestAdapter({ baseUrl: '/panneau/api', fetch: backend.fetch });
+            const rest = createRestAdapter({ baseUrl: '/panneau/api', fetch: backend.fetch });
+            const adapter = options.adapter?.(rest) ?? rest;
             const renderAt = (path: string) => {
                 window.history.replaceState(null, '', path);
                 return renderPanneau({
@@ -1062,6 +1068,185 @@ describe('Panneau', () => {
                 vi.unstubAllGlobals();
                 Reflect.deleteProperty(navigator, 'credentials');
             }
+        });
+
+        describe('the suggestion of a passkey (decision 0125)', () => {
+            const SUGGESTION = 'Log in faster with a passkey';
+
+            /** The browser's WebAuthn, with credentials that have `toJSON()`. */
+            function stubWebAuthn() {
+                class FakeCredential {
+                    constructor(readonly id: string) {}
+                    toJSON() {
+                        return { id: this.id, rawId: this.id, type: 'public-key', response: {} };
+                    }
+                }
+                const credentials = {
+                    create: vi.fn(() => Promise.resolve(new FakeCredential('cred-1'))),
+                    get: vi.fn(() => Promise.resolve(new FakeCredential('cred-1'))),
+                };
+                vi.stubGlobal('PublicKeyCredential', FakeCredential);
+                Object.defineProperty(navigator, 'credentials', {
+                    value: credentials,
+                    configurable: true,
+                });
+                return credentials;
+            }
+
+            /** The adapter of the mock backend, with `listPasskeys()` watched. */
+            function watchPasskeys(list?: () => Promise<never[]>) {
+                const listPasskeys = vi.fn<NonNullable<DataAdapter['listPasskeys']>>();
+                const wrap = (adapter: DataAdapter): DataAdapter => {
+                    listPasskeys.mockImplementation(
+                        (options) =>
+                            list?.() ?? adapter.listPasskeys?.(options) ?? Promise.resolve([]),
+                    );
+                    return { ...adapter, listPasskeys };
+                };
+                return { listPasskeys, wrap };
+            }
+
+            async function logInWithPassword(user: ReturnType<typeof userEvent.setup>) {
+                await user.type(await screen.findByLabelText(/^Email/), 'ada@example.com');
+                await user.type(screen.getByLabelText(/^Password/), 'secret');
+                await user.click(screen.getByRole('button', { name: 'Log in' }));
+            }
+
+            beforeEach(() => {
+                window.localStorage.clear();
+            });
+
+            afterEach(() => {
+                vi.unstubAllGlobals();
+                Reflect.deleteProperty(navigator, 'credentials');
+            });
+
+            it('adds the passkey it suggests after a login with the password, without asking for the password again', async () => {
+                const credentials = stubWebAuthn();
+                const user = userEvent.setup();
+                const { renderAt } = renderWithBackend(
+                    { mode: 'panneau', account: true, passkeys: true },
+                    [ada],
+                    { loggedIn: null },
+                );
+                renderAt('/panneau');
+                await logInWithPassword(user);
+                const dialog = await screen.findByRole('dialog', { name: SUGGESTION });
+                expect(
+                    within(dialog).getByText('You can also add one later, on your account page.'),
+                ).toBeInTheDocument();
+                await user.click(within(dialog).getByRole('button', { name: 'Add a passkey' }));
+                expect(
+                    await screen.findByText('Passkey added. Next time, log in with it.'),
+                ).toBeInTheDocument();
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+                expect(credentials.create).toHaveBeenCalledTimes(1);
+                expect(screen.getByRole('heading', { name: 'Test site' })).toBeInTheDocument();
+
+                // The passkey is on the account page
+                await user.click((await openUserMenu(user)).getByRole('link', { name: /^Ada/ }));
+                const list = await screen.findByRole('list', { name: 'Passkeys' });
+                expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+            });
+
+            it('remembers "Not now" for the user, in this browser', async () => {
+                stubWebAuthn();
+                const user = userEvent.setup();
+                const passkeys = watchPasskeys();
+                const { renderAt } = renderWithBackend(
+                    { mode: 'panneau', account: true, passkeys: true },
+                    [ada],
+                    { loggedIn: null, adapter: passkeys.wrap },
+                );
+                renderAt('/panneau');
+                await logInWithPassword(user);
+                const dialog = await screen.findByRole('dialog', { name: SUGGESTION });
+                await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
+                await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+                await user.click(
+                    (await openUserMenu(user)).getByRole('menuitem', { name: 'Log out' }),
+                );
+                passkeys.listPasskeys.mockClear();
+                await logInWithPassword(user);
+                expect(
+                    await screen.findByRole('heading', { name: 'Test site' }),
+                ).toBeInTheDocument();
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+                expect(passkeys.listPasskeys).not.toHaveBeenCalled();
+            });
+
+            it('suggests nothing after a login with a passkey', async () => {
+                stubWebAuthn();
+                const user = userEvent.setup();
+                // A passkey the list doesn't show: the user would have none
+                const passkeys = watchPasskeys(() => Promise.resolve([]));
+                const { renderAt } = renderWithBackend(
+                    { mode: 'panneau', account: true, passkeys: true },
+                    [ada],
+                    { adapter: passkeys.wrap },
+                );
+                renderAt('/panneau/account');
+                await user.click(await screen.findByRole('button', { name: 'Add a passkey' }));
+                await waitFor(() =>
+                    expect(screen.getByRole('button', { name: 'Add a passkey' })).toBeEnabled(),
+                );
+                await user.click(
+                    (await openUserMenu(user)).getByRole('menuitem', { name: 'Log out' }),
+                );
+                passkeys.listPasskeys.mockClear();
+                await user.click(
+                    await screen.findByRole('button', { name: 'Log in with a passkey' }),
+                );
+                expect(
+                    await screen.findByRole('heading', { level: 1, name: 'Your account' }),
+                ).toBeInTheDocument();
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+                // Only the account page lists them
+                await waitFor(() => expect(passkeys.listPasskeys).toHaveBeenCalledTimes(1));
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            });
+
+            it('suggests nothing without passkeys in the definition', async () => {
+                stubWebAuthn();
+                const user = userEvent.setup();
+                const passkeys = watchPasskeys();
+                const { renderAt } = renderWithBackend({ mode: 'panneau', account: true }, [ada], {
+                    loggedIn: null,
+                    adapter: passkeys.wrap,
+                });
+                renderAt('/panneau');
+                await logInWithPassword(user);
+                expect(
+                    await screen.findByRole('heading', { name: 'Test site' }),
+                ).toBeInTheDocument();
+                expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+                expect(passkeys.listPasskeys).not.toHaveBeenCalled();
+            });
+
+            it('suggests a passkey after an accepted invitation', async () => {
+                stubWebAuthn();
+                const user = userEvent.setup();
+                const mails: MockMail[] = [];
+                const { renderAt } = renderWithBackend(
+                    { mode: 'panneau', passkeys: true, invitations: true },
+                    [grace],
+                    { loggedIn: null, mails },
+                );
+                renderAt(`/panneau/${mails[0]?.path ?? ''}`);
+                await user.type(await screen.findByLabelText(/^Password/), 'new password');
+                await user.type(screen.getByLabelText(/^Confirm the password/), 'new password');
+                await user.click(
+                    screen.getByRole('button', { name: 'Set the password and continue' }),
+                );
+                const dialog = await screen.findByRole('dialog', { name: SUGGESTION });
+                // Without the account page, nothing says where to add one later
+                expect(within(dialog).queryByText(/on your account page/)).not.toBeInTheDocument();
+                // Over the home page, as the invited user
+                expect(
+                    screen.getByRole('heading', { name: 'Test site', hidden: true }),
+                ).toBeInTheDocument();
+            });
         });
 
         it('says why a login with a provider failed, and comes back to the page with next', async () => {
