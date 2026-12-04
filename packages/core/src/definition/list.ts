@@ -101,8 +101,14 @@ function columnsFromFields(resource: Resource): Column[] {
  * Whether running an action asks first (decisions 0017 and 0063): its `confirm`, when it sets one;
  * otherwise, for an `undoable` action, only above `UNDO_LIMIT` items or for a queued one, which
  * can't be undone. `count` is the number of items, from the selection or a dry run.
+ *
+ * A `server` action with parameters doesn't: its parameters come first, in a dialog whose submit
+ * button confirms it, with the title and message of its `confirm` (#634).
  */
 export function asksConfirmation(action: Action, count = 1): boolean {
+    if ((action.kind ?? 'server') === 'server' && (action.fields ?? []).length > 0) {
+        return false;
+    }
     if (action.confirm !== undefined) {
         return action.confirm !== false;
     }

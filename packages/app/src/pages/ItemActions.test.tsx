@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ActionRunnerProvider } from '@panneau/actions';
+import { type ActionAdapter, ActionRunnerProvider } from '@panneau/actions';
 import { PanneauProvider } from '@panneau/core';
 import { selectItemActions } from '@panneau/core/internal';
 import { type Action, Definition, type Item } from '@panneau/protocol';
@@ -41,7 +41,7 @@ const remove: Action = {
 };
 const archive: Action = { id: 'archive', label: 'Archive', kind: 'server', scope: ['item'] };
 
-function renderActions(actions: Action[], runAction: () => Promise<never>) {
+function renderActions(actions: Action[], runAction: ActionAdapter['runAction']) {
     return render(
         <PanneauRoot>
             <PanneauProvider definition={definition}>
@@ -87,5 +87,33 @@ describe('ItemActions names the item (#411)', () => {
             await screen.findByText('“Archive” failed for “Spring contest”.'),
         ).toBeInTheDocument();
         expect(runAction).toHaveBeenCalledOnce();
+    });
+});
+
+describe('ItemActions with parameters (#634)', () => {
+    it('asks for them first, in a dialog whose submit button confirms', async () => {
+        const user = userEvent.setup();
+        const runAction = vi.fn(() => Promise.resolve({ result: { message: 'Archived.' } }));
+        renderActions(
+            [
+                {
+                    ...archive,
+                    confirm: { message: 'Archive this contest?', confirmLabel: 'Archive it' },
+                    fields: [{ name: 'reason', type: 'text', label: 'Reason' }],
+                },
+            ],
+            runAction,
+        );
+        await user.click(screen.getByRole('button', { name: 'Archive' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Archive' });
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+        expect(dialog).toHaveTextContent('Archive this contest?');
+        await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Over');
+        await user.click(within(dialog).getByRole('button', { name: 'Archive it' }));
+        expect(await screen.findByText('Archived.')).toBeInTheDocument();
+        expect(runAction).toHaveBeenCalledWith('contests', 'archive', {
+            selection: { ids: ['7'] },
+            values: { reason: 'Over' },
+        });
     });
 });

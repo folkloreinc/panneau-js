@@ -517,6 +517,21 @@ describe('asksConfirmation', () => {
         expect(asksConfirmation({ ...undoable, queued: true })).toBe(true);
     });
 
+    it('leaves the confirmation of a server action with parameters to their dialog (#634)', () => {
+        const notify: Action = {
+            ...archive,
+            confirm: { confirmLabel: 'Send' },
+            fields: [{ name: 'note', type: 'text' }],
+        };
+        expect(asksConfirmation(notify)).toBe(false);
+        expect(asksConfirmation({ ...notify, confirm: undefined, undoable: true }, 101)).toBe(
+            false,
+        );
+        // Without a field, or handled by a plugin, it still asks first
+        expect(asksConfirmation({ ...notify, fields: [] })).toBe(true);
+        expect(asksConfirmation({ ...notify, kind: 'client', component: 'notify' })).toBe(true);
+    });
+
     it('drops the confirmation of the built-in delete when the declared one is undoable', () => {
         const resource = getResource('authors');
         const remove = (actions: Action[]) =>

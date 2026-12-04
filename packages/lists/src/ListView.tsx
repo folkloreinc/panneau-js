@@ -593,7 +593,6 @@ export function ListView({
         ) {
             // Every item matching a query: only the backend knows how many it would skip.
             const current = ++confirmation.current;
-            const asks = action.confirm !== undefined && action.confirm !== false;
             setConfirming(event);
             setPreview({ status: 'loading' });
             previewAction(event).then(
@@ -606,7 +605,6 @@ export function ListView({
                     // items it skips (decision 0063).
                     if (
                         skipped === 0 &&
-                        !asks &&
                         !asksConfirmation(action, Math.max(0, event.count - skipped))
                     ) {
                         void execute(event);
