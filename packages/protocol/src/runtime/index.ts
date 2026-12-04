@@ -42,6 +42,7 @@ export {
     type MediaLibrariesDefinition,
     getImageUrl,
     getItemImageField,
+    getItemImageValue,
     getMediaLibraries,
 } from '../libraries';
 export {

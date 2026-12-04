@@ -85,3 +85,33 @@ export function getImageUrl(value: unknown): string | null {
     const url = source.thumbnailUrl ?? (isImageSource(source) ? source.url : null);
     return typeof url === 'string' && url !== '' ? url : null;
 }
+
+/**
+ * Whether a value is an image value itself rather than an image per locale: a media reference,
+ * a media or a file (it has a `media`, a `type` or a `mime`), or anything `getImageUrl()` reads.
+ */
+function isImageValue(value: Record<string, unknown>): boolean {
+    const source = isRecord(value.media) ? value.media : value;
+    return (
+        getImageUrl(value) !== null ||
+        typeof source.type === 'string' ||
+        (typeof source.mime === 'string' && source.mime !== '')
+    );
+}
+
+/**
+ * The image of an item, from the value of its `itemImage` field (decision 0061), to give to
+ * `getImageUrl()`: the value itself, or for a localized field (an object of images by locale) the
+ * image of `locale`, else of the first locale that has one, or `null`. Without `locale`, the first
+ * locale that has one. Any other value, such as a list or a URL, is returned as it is.
+ */
+export function getItemImageValue(value: unknown, locale?: string): unknown {
+    if (!isRecord(value) || isImageValue(value)) {
+        return value;
+    }
+    // An image is an object, or a list of them: a reference without its media (an id and a label)
+    // has none.
+    const isImage = (entry: unknown) => typeof entry === 'object' && entry !== null;
+    const own = locale !== undefined ? value[locale] : undefined;
+    return isImage(own) ? own : (Object.values(value).find(isImage) ?? null);
+}

@@ -7,6 +7,7 @@ import {
     getCreatableTypes,
     getImageUrl,
     getItemImageField,
+    getItemImageValue,
     hasResourceTypes,
 } from '@panneau/protocol/runtime';
 
@@ -327,7 +328,9 @@ export function createRelationSource(
         const imageField =
             definitionResource !== undefined ? getItemImageField(definitionResource) : undefined;
         const description = subtitleField !== undefined ? labelOf(item[subtitleField]) : null;
-        const imageUrl = imageField !== undefined ? getImageUrl(item[imageField]) : null;
+        // Without the locale of the interface, the image of the first locale that has one
+        const imageUrl =
+            imageField !== undefined ? getImageUrl(getItemImageValue(item[imageField])) : null;
         const status = definitionResource !== undefined ? statusOf(definitionResource, item) : null;
         return {
             id: item.id,

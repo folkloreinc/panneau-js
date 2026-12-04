@@ -36,6 +36,7 @@ import {
     getCreatableTypes,
     getImageUrl,
     getItemImageField,
+    getItemImageValue,
     hasResourceTypes,
     toSearchParams,
 } from '@panneau/protocol/runtime';
@@ -102,10 +103,16 @@ function navIcon(link: NavLink): IconComponent {
     }
 }
 
-/** The URL of an item's image (`itemImage`, or the `media` of a library), or none. */
-function imageOf(item: Item, resource: Resource): string | undefined {
+/**
+ * The URL of an item's image (`itemImage`, or the `media` of a library), in the locale of the
+ * interface when the field is localized, or none.
+ */
+function imageOf(item: Item, resource: Resource, locale: string): string | undefined {
     const field = getItemImageField(resource);
-    return (field !== undefined ? getImageUrl(item[field]) : null) ?? undefined;
+    return (
+        (field !== undefined ? getImageUrl(getItemImageValue(item[field], locale)) : null) ??
+        undefined
+    );
 }
 
 /**
@@ -359,7 +366,7 @@ export function GoTo({
                                   subtitle !== undefined
                                       ? toText(item[subtitle], locale) || undefined
                                       : undefined,
-                              imageUrl: imageOf(item, resource),
+                              imageUrl: imageOf(item, resource, locale),
                               icon,
                               href: getItemPath(resource, item, basePath, '', definition),
                           })),

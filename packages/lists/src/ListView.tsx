@@ -16,7 +16,7 @@ import { useFormatRuleFailure } from '@panneau/fields';
 import { getFileKind } from '@panneau/fields/internal';
 import { getActionLabel } from '@panneau/intl/internal';
 import type { Action, Field, Filter, RuleFailure } from '@panneau/protocol';
-import { getImageUrl } from '@panneau/protocol/runtime';
+import { getImageUrl, getItemImageValue } from '@panneau/protocol/runtime';
 import {
     Alert,
     Button,
@@ -142,28 +142,6 @@ function isLinkAction(
         'href' in action &&
         'label' in action
     );
-}
-
-/**
- * The image of an item, from the value of its `itemImage` field: the image itself, or for a
- * localized field (an image per locale) the one of the interface's locale, else the first one.
- */
-function imageValue(value: unknown, locale: string): unknown {
-    if (
-        typeof value !== 'object' ||
-        value === null ||
-        Array.isArray(value) ||
-        getImageUrl(value) !== null ||
-        getFileKind(value) !== null
-    ) {
-        return value;
-    }
-    // An image is an object: a reference without its media (an id and a label) is not localized.
-    const isImage = (entry: unknown) => typeof entry === 'object' && entry !== null;
-    const byLocale = value as Record<string, unknown>;
-    return isImage(byLocale[locale])
-        ? byLocale[locale]
-        : (Object.values(byLocale).find(isImage) ?? null);
 }
 
 /**
@@ -802,12 +780,12 @@ export function ListView({
                 onItemIntent={onItemIntent}
                 getItemImage={
                     itemImage !== undefined
-                        ? (item) => getImageUrl(imageValue(item[itemImage], intl.locale))
+                        ? (item) => getImageUrl(getItemImageValue(item[itemImage], intl.locale))
                         : undefined
                 }
                 getItemFileKind={
                     itemImage !== undefined
-                        ? (item) => getFileKind(imageValue(item[itemImage], intl.locale))
+                        ? (item) => getFileKind(getItemImageValue(item[itemImage], intl.locale))
                         : undefined
                 }
                 getItemStatus={
