@@ -14,7 +14,7 @@ import {
     followsPeriod,
     getTypeFields,
 } from '@panneau/protocol/runtime';
-import { Alert, Button, Card, LoadingRegion, usePanneauIntl } from '@panneau/ui';
+import { Alert, Button, Card, usePanneauIntl } from '@panneau/ui';
 
 import { usePublishPage } from '../currentPage';
 import { PeriodControl } from '../dashboard/PeriodControl';
@@ -203,8 +203,9 @@ export function ResourceShowPage({
     );
     return (
         <PageLayout>
-            {/* While the item loads, the skeleton of its title, in a region that says it loads */}
-            {item === undefined ? <LoadingRegion>{header}</LoadingRegion> : header}
+            {/* While the item loads, the skeleton of its title, in its heading, which says it loads:
+                the heading stays mounted, so that the focus of a new route stays on it */}
+            {header}
             {unavailable.size > 0 ? (
                 <Alert tone="warning">
                     <p>{intl.formatMessage(appMessages.widgetsUnavailable)}</p>

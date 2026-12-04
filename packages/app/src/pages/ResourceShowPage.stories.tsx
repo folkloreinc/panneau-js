@@ -204,13 +204,15 @@ export const Page: Story = {
 export const Loading: Story = {
     args: { pending: true },
     play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        // The title says it loads, in its heading, which stays as the page loads
+        await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('Loading…');
         const busy = canvasElement.querySelectorAll('[aria-busy="true"]');
-        // The header, each widget, and the fields
-        await expect(busy).toHaveLength(SHOW.widgets.length + 2);
-        // One status message for each region: the title's, each widget's, the fields'
-        const statuses = within(canvasElement).getAllByRole('status');
+        // Each widget, and the fields
+        await expect(busy).toHaveLength(SHOW.widgets.length + 1);
+        // One status message for each region: each widget's, the fields'
+        const statuses = canvas.getAllByRole('status');
         await expect(statuses).toHaveLength(busy.length);
-        await expect(statuses[0]).toHaveTextContent('Loading…');
         await expect(statuses.map((status) => status.textContent)).toContain('Loading Views…');
     },
 };

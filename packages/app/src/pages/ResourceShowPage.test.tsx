@@ -87,12 +87,15 @@ function renderApp(
         requests = [],
         defaultRetry = false,
         adapter: wrap = (adapter) => adapter,
+        delay = () => 0,
     }: {
         widgets?: Record<string, MockWidget>;
         requests?: string[];
         /** The query client of the app, which retries server errors, rather than none. */
         defaultRetry?: boolean;
         adapter?: (adapter: DataAdapter) => DataAdapter;
+        /** How long the backend takes to answer a request, in milliseconds. */
+        delay?: (url: string) => number;
     } = {},
 ) {
     const definition: DefinitionInput = createDefinition({
@@ -110,8 +113,13 @@ function renderApp(
             adapter={wrap(
                 createRestAdapter({
                     baseUrl: '/panneau/api',
-                    fetch: (input, init) => {
-                        requests.push(decodeURIComponent(String(input)));
+                    fetch: async (input, init) => {
+                        const url = decodeURIComponent(String(input));
+                        requests.push(url);
+                        const ms = delay(url);
+                        if (ms > 0) {
+                            await new Promise((resolve) => setTimeout(resolve, ms));
+                        }
                         return backend.fetch(input, init);
                     },
                 }),
@@ -416,7 +424,10 @@ describe('the page of an item (decision 0123)', () => {
 
         it('moves the focus to the title of the next item, at the top', async () => {
             window.history.replaceState(null, '', '/panneau/resources/contents/1');
-            renderApp();
+            // The next item answers after the focus of the new route: its heading stays focused
+            renderApp(contents(), {
+                delay: (url) => (url.endsWith('/resources/contents/3') ? 200 : 0),
+            });
             const scroll = trackScroll();
             await screen.findByRole(
                 'heading',
