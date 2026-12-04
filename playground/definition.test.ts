@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { Definition, getMediaLibraries } from '@panneau/protocol';
+import { getMediaLibraries } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';
+import { DefinitionSchema } from '@panneau/protocol/schemas';
 
 import { createPlaygroundDefinition, createPlaygroundItems } from './definition';
 
@@ -24,7 +25,7 @@ function labelsOf(node: unknown): string[] {
 
 describe('the playground definition', () => {
     it('is a valid definition', () => {
-        expect(Definition.safeParse(definition).error).toBeUndefined();
+        expect(DefinitionSchema.safeParse(definition).error).toBeUndefined();
     });
 
     it('shows its pages in English, with a label on every field', () => {
