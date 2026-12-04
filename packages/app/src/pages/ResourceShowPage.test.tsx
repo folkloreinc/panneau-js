@@ -389,7 +389,9 @@ describe('the page of an item (decision 0123)', () => {
             scroll.top = 480;
             await userEvent.click(title);
             await waitFor(() =>
-                expect(screen.getByRole('heading', { level: 1, name: 'Spring photo' })).toHaveFocus(),
+                expect(
+                    screen.getByRole('heading', { level: 1, name: 'Spring photo' }),
+                ).toHaveFocus(),
             );
             expect(scroll.top).toBe(0);
             window.history.back();
