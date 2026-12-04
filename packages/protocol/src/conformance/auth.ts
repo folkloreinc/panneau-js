@@ -14,7 +14,7 @@ const AccountResponse = z.looseObject({ data: UserSchema });
 const PasskeysResponse = z.looseObject({ data: z.array(PasskeySchema) });
 
 /**
- * Authentication: password reset and email verification, the account, OAuth providers, passkeys and
+ * Authentication: password reset, invitations and email verification, the account, OAuth providers, passkeys and
  * two-factor authentication (decisions 0048 to 0052), and the connections of the account (0113).
  */
 export async function checkAuth(ctx: ConformanceRun): Promise<void> {
@@ -73,6 +73,37 @@ export async function checkAuth(ctx: ConformanceRun): Promise<void> {
                 }),
                 422,
             );
+        },
+    );
+
+    // Invitations (decision 0124): a token that doesn't exist is refused as the token of a reset,
+    // without creating or logging in anyone.
+    await run(
+        'auth.invitation',
+        'POST /auth/invitation refuses a token that does not exist',
+        async (check) => {
+            if (auth()?.invitations !== true) {
+                check.skip('The definition has no `auth.invitations`.');
+                return;
+            }
+            const invalid = check.expectProblem(
+                await request('/auth/invitation', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        token: UNKNOWN,
+                        email: NOBODY,
+                        password: 'Conformance-Password-1',
+                    }),
+                }),
+                422,
+            );
+            if (invalid !== null) {
+                check.expect(
+                    (invalid.errors?.token?.length ?? 0) > 0 ||
+                        (invalid.errors?.email?.length ?? 0) > 0,
+                    'Expected a message in `errors.token` or `errors.email`.',
+                );
+            }
         },
     );
 

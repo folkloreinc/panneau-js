@@ -142,6 +142,14 @@ export const appMessages: {
     resetPassword: PanneauMessage<Record<never, never>>;
     resetPasswordError: PanneauMessage<Record<never, never>>;
     resetLinkIncomplete: PanneauMessage<Record<never, never>>;
+    invitationTitle: PanneauMessage<Record<never, never>>;
+    invitationHelp: PanneauMessage<Record<never, never>>;
+    confirmTheChosenPassword: PanneauMessage<Record<never, never>>;
+    acceptInvitation: PanneauMessage<Record<never, never>>;
+    acceptInvitationError: PanneauMessage<Record<never, never>>;
+    invitationExpired: PanneauMessage<Record<never, never>>;
+    invitationIncomplete: PanneauMessage<Record<never, never>>;
+    goToLogIn: PanneauMessage<Record<never, never>>;
     passwordWasReset: PanneauMessage<Record<never, never>>;
     verifyEmailTitle: PanneauMessage<Record<never, never>>;
     verifyEmailHelp: PanneauMessage<Record<never, never>>;

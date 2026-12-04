@@ -1048,6 +1048,75 @@ describe('the auth of the mock backend', () => {
         expect(login.status).toBe(200);
     });
 
+    it('lets an invited user choose their password through the link of the invitation', async () => {
+        const mails: MockMail[] = [];
+        const definition = createDefinition();
+        definition.auth = { mode: 'panneau', invitations: true };
+        const backend = createMockBackend({
+            definition,
+            auth: {
+                users: [
+                    { email: 'ada@example.com', password: 'secret' },
+                    { email: 'grace@example.com', password: 'unusable', invited: true },
+                ],
+                loggedIn: null,
+                onMail: (mail) => mails.push(mail),
+            },
+        });
+        const post = (path: string, body: unknown) =>
+            backend.fetch(`/panneau/api/${path}`, json(body, { method: 'POST' }));
+
+        const [mail] = mails;
+        expect(mails).toHaveLength(1);
+        expect(mail).toMatchObject({ kind: 'invitation', to: 'grace@example.com' });
+        expect(mail?.path).toBe(
+            `auth/invitation?token=${mail?.token ?? ''}&email=grace%40example.com`,
+        );
+        // No usable password before the invitation is accepted
+        expect(
+            (await post('auth/login', { email: 'grace@example.com', password: 'unusable' })).status,
+        ).toBe(422);
+
+        const accept = { token: mail?.token, email: 'grace@example.com', password: 'new password' };
+        const wrong = await post('auth/invitation', { ...accept, token: 'wrong' });
+        expect(wrong.status).toBe(422);
+        expect(Object.keys(((await wrong.json()) as { errors: object }).errors)).toEqual(['email']);
+        expect(
+            (await post('auth/invitation', { ...accept, email: 'ada@example.com' })).status,
+        ).toBe(422);
+        const short = await post('auth/invitation', { ...accept, password: 'short' });
+        expect(Object.keys(((await short.json()) as { errors: object }).errors)).toEqual([
+            'password',
+        ]);
+        // Accepted: the user is logged in, and the link is used
+        expect((await post('auth/invitation', accept)).status).toBe(204);
+        expect((await backend.fetch('/panneau/api/auth/session')).status).toBe(200);
+        expect((await post('auth/invitation', accept)).status).toBe(422);
+    });
+
+    it('has no invitations without auth.invitations', async () => {
+        const mails: MockMail[] = [];
+        const definition = createDefinition();
+        definition.auth = { mode: 'panneau' };
+        const backend = createMockBackend({
+            definition,
+            auth: {
+                users: [{ email: 'grace@example.com', password: 'x', invited: true }],
+                loggedIn: null,
+                onMail: (mail) => mails.push(mail),
+            },
+        });
+        expect(mails).toEqual([]);
+        const answer = await backend.fetch(
+            '/panneau/api/auth/invitation',
+            json(
+                { token: 't', email: 'grace@example.com', password: 'new password' },
+                { method: 'POST' },
+            ),
+        );
+        expect(answer.status).toBe(404);
+    });
+
     it('refuses users whose address is not verified until they verify it', async () => {
         const mails: MockMail[] = [];
         const backend = createAuthBackend((mail) => mails.push(mail));

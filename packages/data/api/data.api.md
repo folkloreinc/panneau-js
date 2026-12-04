@@ -85,6 +85,7 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter;
 
 // @public
 export interface DataAdapter {
+    acceptInvitation?(acceptance: InvitationAcceptance, options?: RequestOptions): Promise<void>;
     addPasskey?(passkey: NewPasskey, options?: RequestOptions): Promise<Passkey>;
     cancelActionRun(id: string, options?: RequestOptions): Promise<void>;
     checkField?(resource: string, field: string, request: FieldCheckRequest, options?: RequestOptions): Promise<FieldCheckResponse>;
@@ -154,6 +155,16 @@ export class InvalidResponseError extends Error {
     readonly issues: ValidationIssue[];
     // (undocumented)
     readonly name: string;
+}
+
+// @public
+export interface InvitationAcceptance {
+    // (undocumented)
+    email: string;
+    // (undocumented)
+    password: string;
+    // (undocumented)
+    token: string;
 }
 
 // @public

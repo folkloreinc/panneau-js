@@ -625,6 +625,25 @@ describe('createRestAdapter', () => {
         expect(await requests[0]?.json()).toEqual({ token: 's3cret' });
     });
 
+    it('accepts an invitation with the token and the email of its link', async () => {
+        const { fetch, requests } = createStubFetch(() => new Response(null, { status: 204 }));
+        const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch });
+
+        await adapter.acceptInvitation?.({
+            token: 't1',
+            email: 'grace@example.com',
+            password: 'correct horse',
+        });
+
+        expect(requests[0]?.method).toBe('POST');
+        expect(new URL(requests[0]?.url ?? '').pathname).toBe('/panneau/api/auth/invitation');
+        expect(await requests[0]?.json()).toEqual({
+            token: 't1',
+            email: 'grace@example.com',
+            password: 'correct horse',
+        });
+    });
+
     it('resets a password and verifies an email address', async () => {
         const { fetch, requests } = createStubFetch(() => new Response(null, { status: 204 }));
         const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch });

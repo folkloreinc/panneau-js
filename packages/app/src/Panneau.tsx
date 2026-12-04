@@ -50,6 +50,7 @@ import {
 } from './currentContext';
 import {
     EmailVerificationLinkPage,
+    InvitationPage,
     LoginPage,
     ResetPasswordPage,
     TwoFactorRequiredPage,
@@ -190,11 +191,13 @@ function Content({
     const pathname = usePathname();
     const [names, setNames] = useState(() => getContextNames(config.definition));
     const url = matchContext(pathname, config.basePath, names);
-    // The pages that the links of the backend's emails open, outside the context (decision 0048)
+    // The pages that the links of the backend's emails open, outside the context (decision 0048).
+    // The invitation page only exists with `auth.invitations` (decision 0124).
+    const bootAuth = getAuth(config.definition, config);
+    const matchedAuthPage =
+        bootAuth?.mode === 'panneau' ? matchAuthPage(pathname, config.basePath) : null;
     const authPage =
-        getAuth(config.definition, config)?.mode === 'panneau'
-            ? matchAuthPage(pathname, config.basePath)
-            : null;
+        matchedAuthPage === 'invitation' && bootAuth?.invitations !== true ? null : matchedAuthPage;
     const contextKey = formatContextHeader(url.values, names);
     // One adapter per context, kept from render to render: hooks and sources depend on it.
     const [bound, setBound] = useState(() => ({
@@ -439,6 +442,20 @@ function Content({
                     onReset={(reset) => adapter.resetPassword?.(reset) ?? Promise.resolve()}
                     onDone={(email) => leaveAuthPage({ notice: 'password-reset', email })}
                     onBack={() => navigate(home, { replace: true })}
+                />
+            ) : authPage === 'invitation' && adapter.acceptInvitation !== undefined ? (
+                <InvitationPage
+                    token={search.get('token')}
+                    email={search.get('email')}
+                    onAccept={(acceptance) =>
+                        adapter.acceptInvitation?.(acceptance) ?? Promise.resolve()
+                    }
+                    // The backend logged the user in (decision 0124): the home page, as them
+                    onDone={() => {
+                        loggedIn();
+                        navigate(home, { replace: true });
+                    }}
+                    onLogIn={() => navigate(home, { replace: true })}
                 />
             ) : authPage === 'verifyEmail' && adapter.verifyEmail !== undefined ? (
                 <EmailVerificationLinkPage

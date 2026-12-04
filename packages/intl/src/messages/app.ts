@@ -85,6 +85,37 @@ export const appMessages = {
         id: 'panneau.app.resetLinkIncomplete',
         defaultMessage: 'This link is incomplete. Ask for a new one from the login page.',
     }),
+    invitationTitle: defineMessage({
+        id: 'panneau.app.invitationTitle',
+        defaultMessage: 'Choose your password',
+    }),
+    invitationHelp: defineMessage({
+        id: 'panneau.app.invitationHelp',
+        defaultMessage: 'You were invited. Choose the password you will log in with.',
+    }),
+    confirmTheChosenPassword: defineMessage({
+        id: 'panneau.app.confirmTheChosenPassword',
+        defaultMessage: 'Confirm the password',
+    }),
+    acceptInvitation: defineMessage({
+        id: 'panneau.app.acceptInvitation',
+        defaultMessage: 'Set the password and continue',
+    }),
+    acceptInvitationError: defineMessage({
+        id: 'panneau.app.acceptInvitationError',
+        defaultMessage: 'The password could not be set. Try again.',
+    }),
+    invitationExpired: defineMessage({
+        id: 'panneau.app.invitationExpired',
+        defaultMessage:
+            'This invitation link has expired or was already used. If you already chose your password, log in. Otherwise, ask the person who invited you for a new invitation.',
+    }),
+    invitationIncomplete: defineMessage({
+        id: 'panneau.app.invitationIncomplete',
+        defaultMessage:
+            'This link is incomplete. Open the link of the invitation email again, or ask the person who invited you for a new invitation.',
+    }),
+    goToLogIn: defineMessage({ id: 'panneau.app.goToLogIn', defaultMessage: 'Go to login' }),
     passwordWasReset: defineMessage({
         id: 'panneau.app.passwordWasReset',
         defaultMessage: 'Your password was changed. Log in with your new password.',

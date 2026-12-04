@@ -807,6 +807,77 @@ describe('Panneau', () => {
             );
         });
 
+        const grace = {
+            email: 'grace@example.com',
+            password: 'unusable',
+            name: 'Grace',
+            invited: true,
+        };
+
+        it('lets an invited user choose their password, and logs them in', async () => {
+            const user = userEvent.setup();
+            const mails: MockMail[] = [];
+            const { renderAt } = renderWithBackend(
+                { mode: 'panneau', invitations: true },
+                [ada, grace],
+                { loggedIn: null, mails },
+            );
+            const [mail] = mails;
+            expect(mail).toMatchObject({ kind: 'invitation', to: 'grace@example.com' });
+
+            // The link of the email
+            renderAt(`/panneau/${mail?.path ?? ''}`);
+            expect(
+                await screen.findByRole('heading', { name: 'Choose your password' }),
+            ).toBeInTheDocument();
+            expect(screen.getByLabelText(/^Email/)).toHaveValue('grace@example.com');
+            expect(screen.getByLabelText(/^Email/)).toHaveAttribute('readonly');
+            await user.type(screen.getByLabelText(/^Password/), 'new password');
+            await user.type(screen.getByLabelText(/^Confirm the password/), 'other password');
+            await user.click(screen.getByRole('button', { name: 'Set the password and continue' }));
+            expect(screen.getByLabelText(/^Confirm the password/)).toHaveAccessibleDescription(
+                'The two passwords are different.',
+            );
+            await user.clear(screen.getByLabelText(/^Confirm the password/));
+            await user.type(screen.getByLabelText(/^Confirm the password/), 'new password');
+            await user.click(screen.getByRole('button', { name: 'Set the password and continue' }));
+
+            // Logged in, on the home page
+            expect(await screen.findByRole('heading', { name: 'Test site' })).toBeInTheDocument();
+            expect(window.location.pathname).toBe('/panneau');
+            expect(window.location.search).toBe('');
+        });
+
+        it('says that a used invitation link no longer works, with a way to the login', async () => {
+            const user = userEvent.setup();
+            const { renderAt } = renderWithBackend(
+                { mode: 'panneau', invitations: true },
+                [ada, grace],
+                { loggedIn: null },
+            );
+            renderAt('/panneau/auth/invitation?token=used&email=grace%40example.com');
+            await user.type(await screen.findByLabelText(/^Password/), 'new password');
+            await user.type(screen.getByLabelText(/^Confirm the password/), 'new password');
+            await user.click(screen.getByRole('button', { name: 'Set the password and continue' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent(
+                'This invitation link has expired or was already used.',
+            );
+            await user.click(screen.getByRole('button', { name: 'Go to login' }));
+            expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+            expect(window.location.pathname).toBe('/panneau');
+        });
+
+        it('has no invitation page without auth.invitations', async () => {
+            const { renderAt } = renderWithBackend({ mode: 'panneau' }, [ada, grace], {
+                loggedIn: null,
+            });
+            renderAt('/panneau/auth/invitation?token=t&email=grace%40example.com');
+            expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+            expect(
+                screen.queryByRole('heading', { name: 'Choose your password' }),
+            ).not.toBeInTheDocument();
+        });
+
         it('has no "Forgot your password?" link without auth.passwordReset', async () => {
             const { renderAt } = renderWithBackend({ mode: 'panneau' }, [ada], { loggedIn: null });
             renderAt('/panneau');

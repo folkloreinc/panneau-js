@@ -38,11 +38,12 @@ if (density !== undefined) {
 
 const definition = {
     ...createPlaygroundDefinition(),
-    // Panneau's own login, with its password reset, email verification (decision 0048) and
-    // two-factor authentication (decision 0049)
+    // Panneau's own login, with its password reset, email verification (decision 0048),
+    // two-factor authentication (decision 0049) and invitations (decision 0124)
     auth: {
         mode: 'panneau' as const,
         passwordReset: true,
+        invitations: true,
         emailVerification: true,
         twoFactor: true,
         account: true,
@@ -58,23 +59,32 @@ const definition = {
         : {}),
 };
 
+/** Opens the link of an email of the mock backend in place: a reload would forget its token. */
+function openLink(path: string) {
+    window.history.pushState(null, '', `${basePath.replace(/\/$/, '')}/${path}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
 /**
- * Opens the link of an email of the mock backend in place, a moment after it is "sent": its tokens
- * live in memory, and a reload would forget them.
+ * Opens the link of an email of the mock backend, a moment after it is "sent": its tokens live in
+ * memory. The invitations, sent as the backend starts, wait for `openInvitation()` in the console.
  */
 function openMail({ kind, to, path }: MockMail) {
     console.info(`[playground] The ${kind} email to ${to} links to ${path}`);
-    window.setTimeout(() => {
-        window.history.pushState(null, '', `${basePath.replace(/\/$/, '')}/${path}`);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-    }, 2000);
+    if (kind === 'invitation') {
+        (window as Window & { openInvitation?: () => void }).openInvitation = () => openLink(path);
+        console.info('[playground] Run openInvitation() to open it.');
+        return;
+    }
+    window.setTimeout(() => openLink(path), 2000);
 }
 
 const backend = createMockBackend({
     definition,
     // Logged in as Ada. Log out to see the login page: every password is "panneau". Sam hasn't
     // verified their address yet, Grace logs in with two-factor authentication (code 123456,
-    // or the recovery code grace-recovery), and Alan must set it up.
+    // or the recovery code grace-recovery), and Alan must set it up. Hedy was invited: run
+    // openInvitation() in the console to open the link of the invitation.
     auth: {
         users: [
             { email: 'ada@example.com', password: 'panneau', name: 'Ada Lovelace' },
@@ -92,6 +102,7 @@ const backend = createMockBackend({
                 name: 'Alan Turing',
                 twoFactorRequired: true,
             },
+            { email: 'hedy@example.com', password: 'panneau', name: 'Hedy Lamarr', invited: true },
         ],
         onMail: openMail,
     },

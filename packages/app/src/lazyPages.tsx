@@ -1,6 +1,7 @@
 import { type ComponentProps, Suspense, lazy } from 'react';
 
 import { AuthSkeleton } from './auth/AuthLayout';
+import type { InvitationPage as InvitationPageComponent } from './auth/InvitationPage';
 import type { LoginPage as LoginPageComponent } from './auth/LoginPage';
 import type { ResetPasswordPage as ResetPasswordPageComponent } from './auth/ResetPasswordPage';
 import type { TwoFactorRequiredPage as TwoFactorRequiredPageComponent } from './auth/TwoFactorRequiredPage';
@@ -25,6 +26,9 @@ const LazyLoginPage = lazy(async () => ({
 }));
 const LazyResetPasswordPage = lazy(async () => ({
     default: (await import('./auth/ResetPasswordPage')).ResetPasswordPage,
+}));
+const LazyInvitationPage = lazy(async () => ({
+    default: (await import('./auth/InvitationPage')).InvitationPage,
 }));
 const LazyTwoFactorRequiredPage = lazy(async () => ({
     default: (await import('./auth/TwoFactorRequiredPage')).TwoFactorRequiredPage,
@@ -57,6 +61,14 @@ export function ResetPasswordPage(props: ComponentProps<typeof ResetPasswordPage
     return (
         <Suspense fallback={<AuthSkeleton />}>
             <LazyResetPasswordPage {...props} />
+        </Suspense>
+    );
+}
+
+export function InvitationPage(props: ComponentProps<typeof InvitationPageComponent>) {
+    return (
+        <Suspense fallback={<AuthSkeleton />}>
+            <LazyInvitationPage {...props} />
         </Suspense>
     );
 }

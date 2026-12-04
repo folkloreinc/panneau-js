@@ -2,6 +2,7 @@ export type {
     AccountValues,
     ActionResponse,
     DataAdapter,
+    InvitationAcceptance,
     ItemWidgetDataOptions,
     LoginCredentials,
     LoginResult,
