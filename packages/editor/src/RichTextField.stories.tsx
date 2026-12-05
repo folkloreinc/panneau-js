@@ -95,6 +95,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
+ * Moves the focus to `element` from the keyboard, as a keyboard user does: Tab, then the arrow
+ * keys once inside its group (a toolbar, radios). Its tooltip opens at once on keyboard focus,
+ * while on hover it waits for a warm-up timer that every tooltip of the page shares, and that
+ * another tooltip opening or closing cancels, such as those of the stories run before in the page.
+ */
+async function focusFromKeyboard(element: HTMLElement) {
+    const group = element.closest('[role="radiogroup"], [role="toolbar"]');
+    for (let keys = 0; keys < 20 && !element.matches(':focus'); keys += 1) {
+        const inGroup = group !== null && group.contains(element.ownerDocument.activeElement);
+        await userEvent.keyboard(inGroup ? '{ArrowRight}' : '{Tab}');
+    }
+    await expect(element).toHaveFocus();
+}
+
+/**
  * HTML written by CKEditor 5, with the toolbar of a v4 project: text styles, a block style, marks,
  * links and lists. Embeds are kept as they were written, and shown by what they point to.
  */
@@ -215,15 +230,10 @@ export const Shortcuts: Story = {
             'aria-keyshortcuts',
             isApplePlatform() ? 'Meta+B' : 'Control+B',
         );
-        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
-        // hover only once a pointer event told it the pointer is in use, and entering the button
-        // tells it too late, so the tooltip would depend on the stories run before
-        await userEvent.hover(canvasElement);
-        await userEvent.hover(bold);
+        await focusFromKeyboard(bold);
         await expect(await body.findByRole('tooltip')).toHaveTextContent(
             isApplePlatform() ? 'Bold⌘B' : 'BoldCtrl+B',
         );
-        await userEvent.unhover(bold);
         await selectBlock(canvas.getByRole('textbox', { name: 'Body' }), 'Read the documentation.');
         await userEvent.keyboard(modKey('k'));
         const dialog = await body.findByRole('dialog', { name: 'Link' });
