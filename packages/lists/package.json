@@ -47,7 +47,7 @@
         "@panneau/intl": "5.0.0-alpha.64",
         "@panneau/protocol": "5.0.0-alpha.64",
         "@panneau/ui": "5.0.0-alpha.64",
-        "dompurify": "^3.4.18",
+        "dompurify": "^3.5.1",
         "lucide-react": "^1.57.0"
     },
     "devDependencies": {
