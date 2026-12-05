@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getItemImageField, getMediaLibraries } from './libraries';
+import { getImageUrl, getItemImageField, getItemImageValue, getMediaLibraries } from './libraries';
 
 const definition = {
     resources: [
@@ -44,5 +44,32 @@ describe('getItemImageField', () => {
     it('is undefined for other resources without one', () => {
         expect(getItemImageField({})).toBeUndefined();
         expect(getItemImageField({ kind: 'other' })).toBeUndefined();
+    });
+});
+
+describe('getItemImageValue', () => {
+    const french = { id: '1', label: 'Couverture', media: { thumbnailUrl: '/fr.jpg' } };
+    const english = { id: '2', label: 'Cover', media: { thumbnailUrl: '/en.jpg' } };
+
+    it('gives the image of the locale of a localized value', () => {
+        expect(getItemImageValue({ fr: french, en: english }, 'en')).toBe(english);
+        expect(getImageUrl(getItemImageValue({ fr: french, en: english }, 'fr'))).toBe('/fr.jpg');
+    });
+
+    it('gives the first locale that has an image, without one in the locale or without a locale', () => {
+        expect(getItemImageValue({ fr: french, en: null }, 'en')).toBe(french);
+        expect(getItemImageValue({ fr: null, en: english })).toBe(english);
+        expect(getItemImageValue({ fr: null, en: null }, 'fr')).toBeNull();
+    });
+
+    it('leaves an image value that is not localized as it is', () => {
+        const media = { id: '3', type: 'document', url: '/file.pdf' };
+        const file = { name: 'photo.heic', mime: 'image/heic', url: '/photo.heic' };
+        expect(getItemImageValue(french, 'fr')).toBe(french);
+        expect(getItemImageValue(media, 'fr')).toBe(media);
+        expect(getItemImageValue(file, 'fr')).toBe(file);
+        expect(getItemImageValue('/image.jpg', 'fr')).toBe('/image.jpg');
+        expect(getItemImageValue([french], 'fr')).toEqual([french]);
+        expect(getItemImageValue(null, 'fr')).toBeNull();
     });
 });

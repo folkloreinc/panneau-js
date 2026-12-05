@@ -96,6 +96,46 @@ describe('createRelationSource', () => {
         expect(source.getItemHref?.('authors', '1')).toBe('/authors/1');
     });
 
+    it('takes the image of the first locale that has one when the itemImage is localized', async () => {
+        const list = vi.fn(async () => ({
+            data: [
+                {
+                    id: '1',
+                    version: null,
+                    abilities: {},
+                    name: 'Atlas',
+                    cover: {
+                        fr: null,
+                        en: {
+                            id: 'm1',
+                            label: 'Atlas',
+                            media: { thumbnailUrl: 'https://x/1.jpg' },
+                        },
+                    },
+                },
+            ],
+        }));
+        const source = createRelationSource(
+            { list },
+            {
+                definition: {
+                    resources: [
+                        {
+                            id: 'projects',
+                            label: { singular: 'project', plural: 'projects' },
+                            fields: [],
+                            itemTitle: 'name',
+                            itemImage: 'cover',
+                        },
+                    ],
+                },
+            },
+        );
+        await expect(
+            source.search('projects', '', { signal: new AbortController().signal }),
+        ).resolves.toEqual([{ id: '1', label: 'Atlas', imageUrl: 'https://x/1.jpg' }]);
+    });
+
     it('labels items with getLabel', async () => {
         const source = createRelationSource(
             {

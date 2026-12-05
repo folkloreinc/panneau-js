@@ -23,11 +23,13 @@ function renderApp(
         wrapFetch = (fetch) => fetch,
         types,
         open,
+        itemImage,
     }: {
         pages?: Record<string, unknown>[];
         wrapFetch?: (fetch: Fetch) => Fetch;
         types?: ResourceInput['types'];
         open?: ResourceInput['open'];
+        itemImage?: ResourceInput['itemImage'];
     } = {},
 ) {
     const definition = createDefinition({
@@ -44,6 +46,7 @@ function renderApp(
                 list: { search: true },
                 ...(types !== undefined ? { types } : {}),
                 ...(open !== undefined ? { open } : {}),
+                ...(itemImage !== undefined ? { itemImage } : {}),
             },
             {
                 id: 'authors',
@@ -146,6 +149,26 @@ describe('the "Go to…" palette', () => {
         );
         await user.keyboard('{Control>}k{/Control}');
         expect(palette().getByRole('group', { name: 'Recent' })).toHaveTextContent('Contact');
+    });
+
+    it('shows the image of the interface locale when the itemImage of a result is localized', async () => {
+        const user = userEvent.setup();
+        const image = (url: string) => ({ id: url, label: 'Cover', media: { thumbnailUrl: url } });
+        renderApp([], {
+            itemImage: 'cover',
+            pages: [
+                {
+                    id: '1',
+                    title: 'About us',
+                    status: 'Published',
+                    cover: { fr: image('/fr.jpg'), en: image('/en.jpg') },
+                },
+            ],
+        });
+        await user.click(goToButton());
+        await user.type(palette().getByRole('searchbox'), 'about');
+        const result = await palette().findByRole('menuitem', { name: /About us/ });
+        expect(result.querySelector('img')).toHaveAttribute('src', '/en.jpg');
     });
 
     it('opens a result in the panel when its resource opens items there (decision 0082)', async () => {

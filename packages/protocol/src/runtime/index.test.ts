@@ -171,6 +171,7 @@ describe('@panneau/protocol/runtime', () => {
             'getImageUrl',
             'getItemHeaderKeys',
             'getItemImageField',
+            'getItemImageValue',
             'getItemType',
             'getLanguage',
             'getLinkNewTab',

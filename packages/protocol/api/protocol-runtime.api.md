@@ -335,6 +335,9 @@ export function getItemHeaderKeys(resource: Pick<ResourceInput, 'itemTitle' | 'a
 export function getItemImageField(resource: ItemImageResource): string | undefined;
 
 // @public
+export function getItemImageValue(value: unknown, locale?: string): unknown;
+
+// @public
 export function getItemType<T extends {
     id: string;
 }>(resource: {
