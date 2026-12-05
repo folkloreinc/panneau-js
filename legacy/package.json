@@ -63,7 +63,7 @@
         "@storybook/addon-styling-webpack": "^3.0.0",
         "@storybook/addon-webpack5-compiler-swc": "^4.0.2",
         "@storybook/react": "^10.2.15",
-        "@storybook/react-webpack5": "^10.2.1",
+        "@storybook/react-webpack5": "^11.0.1",
         "@swc/cli": "^0.8.0",
         "@swc/core": "^1.15.18",
         "@trivago/prettier-plugin-sort-imports": "^6.0.2",
