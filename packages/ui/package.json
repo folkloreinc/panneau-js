@@ -1,6 +1,6 @@
 {
     "name": "@panneau/ui",
-    "version": "5.0.0-alpha.64",
+    "version": "5.0.0-alpha.65",
     "description": "Design tokens, themes and accessible primitives of Panneau, built on React Aria Components.",
     "type": "module",
     "license": "MIT",
@@ -58,10 +58,10 @@
     },
     "dependencies": {
         "@internationalized/date": "^3.12.4",
-        "@panneau/intl": "5.0.0-alpha.64",
+        "@panneau/intl": "5.0.0-alpha.65",
         "lucide-react": "^1.57.0"
     },
     "devDependencies": {
-        "@panneau/protocol": "5.0.0-alpha.64"
+        "@panneau/protocol": "5.0.0-alpha.65"
     }
 }
