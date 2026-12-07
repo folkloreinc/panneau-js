@@ -331,6 +331,69 @@ export const PageWithParams: Story = {
     },
 };
 
+/**
+ * A widget refused for the entry of the page (a `404` of its data, decision 0120) is hidden; the
+ * others stay.
+ */
+export const PageWithParamsRefusedWidget: Story = {
+    args: {
+        page: 'entry-stats',
+        params: { entry: '12' },
+        definition: entryPage,
+        pages: { 'entry-stats': ({ params }) => ({ title: `Stats: entry ${params.entry}` }) },
+        data: {
+            views: ({ params }) => ({ value: Number(params.entry) * 100 }),
+            readers: () =>
+                new Response(JSON.stringify({ title: 'Not found', status: 404 }), {
+                    status: 404,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        await expect(
+            await within(canvasElement).findByRole('heading', {
+                level: 1,
+                name: 'Stats: entry 12',
+            }),
+        ).toBeVisible();
+        await expect(await widgetOf(canvasElement, 'views').findByText('1,200')).toBeVisible();
+        await waitFor(() =>
+            expect(canvasElement.querySelector('[data-widget="readers"]')).toBeNull(),
+        );
+    },
+};
+
+/** Every widget refused for the entry of the page: the page says it has nothing to show. */
+export const PageWithParamsAllRefused: Story = {
+    args: {
+        page: 'entry-stats',
+        params: { entry: '12' },
+        definition: entryPage,
+        pages: { 'entry-stats': ({ params }) => ({ title: `Stats: entry ${params.entry}` }) },
+        data: {
+            views: () =>
+                new Response(JSON.stringify({ title: 'Not found', status: 404 }), {
+                    status: 404,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                }),
+            readers: () =>
+                new Response(JSON.stringify({ title: 'Forbidden', status: 403 }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(
+            await canvas.findByRole('heading', { level: 1, name: 'Stats: entry 12' }),
+        ).toBeVisible();
+        await expect(await canvas.findByText('There’s nothing to show here.')).toBeVisible();
+        await expect(canvasElement.querySelector('[data-widget]')).toBeNull();
+    },
+};
+
 /** While the backend resolves the params of a page: a skeleton of its title. */
 export const PageWithParamsLoading: Story = {
     args: { page: 'entry-stats', params: { entry: '12' }, definition: entryPage, pending: true },

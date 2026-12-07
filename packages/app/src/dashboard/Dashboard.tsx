@@ -2,9 +2,11 @@ import {
     type CSSProperties,
     Component,
     type ReactNode,
+    createContext,
     createElement,
     use,
     useEffect,
+    useState,
 } from 'react';
 
 import { type WidgetProps, getEntries, resolveEntry, usePanneau, usePlugins } from '@panneau/core';
@@ -151,6 +153,11 @@ function WidgetSkeleton({ widget }: { widget: Widget }) {
     );
 }
 
+/** Where the widgets of a grid say whether they are hidden, for the grid to say when all are. */
+const HiddenWidgetsContext = createContext<{
+    report: (widget: string, hidden: boolean) => void;
+} | null>(null);
+
 function WidgetBody({
     widget,
     content,
@@ -206,6 +213,7 @@ function DashboardWidget({
     const intl = usePanneauIntl();
     const plugins = usePlugins();
     const availability = use(WidgetAvailabilityContext);
+    const hiddenWidgets = use(HiddenWidgetsContext);
     const drawn = getEntries(plugins, 'widgets', { builtIn: builtInWidgets }).has(widget.type);
     const content = useWidgetContent({
         widget,
@@ -235,6 +243,12 @@ function DashboardWidget({
         availability?.report(widget.id, unavailable);
         return () => availability?.report(widget.id, false);
     }, [availability, widget.id, unavailable]);
+    const hidden = drawn && content.status === 'hidden';
+    // The grid says it when every one of its widgets is hidden
+    useEffect(() => {
+        hiddenWidgets?.report(widget.id, hidden);
+        return () => hiddenWidgets?.report(widget.id, false);
+    }, [hiddenWidgets, widget.id, hidden]);
     if (drawn && (content.status === 'hidden' || unavailable)) {
         return null;
     }
@@ -303,22 +317,54 @@ export function DashboardGrid({
     definition,
     basePath,
 }: DashboardGridProps) {
+    const intl = usePanneauIntl();
+    // The widgets hidden right now: refused, or that the user can't see
+    const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
+    const [hiddenWidgets] = useState(() => ({
+        report: (widget: string, isHidden: boolean) =>
+            setHidden((current) => {
+                if (current.has(widget) === isHidden) {
+                    return current;
+                }
+                const next = new Set(current);
+                if (isHidden) {
+                    next.add(widget);
+                } else {
+                    next.delete(widget);
+                }
+                return next;
+            }),
+    }));
+    // About one item (the page of an item, or a dashboard page with params), a page whose widgets
+    // are all hidden says so, rather than showing its title alone. A widget is hidden only once it
+    // has answered: while any loads, the page says nothing.
+    const aboutOneItem =
+        item !== undefined || (params !== undefined && Object.keys(params).length > 0);
+    const allHidden =
+        aboutOneItem && widgets.length > 0 && widgets.every((widget) => hidden.has(widget.id));
     return (
-        <div className={styles.grid}>
-            {widgets.map((widget) => (
-                <DashboardWidget
-                    key={widget.id}
-                    widget={widget}
-                    page={page}
-                    params={params}
-                    summary={summary}
-                    item={item}
-                    period={period}
-                    definition={definition}
-                    basePath={basePath}
-                />
-            ))}
-        </div>
+        <HiddenWidgetsContext value={hiddenWidgets}>
+            {allHidden ? (
+                <p className={pageStyles.intro}>
+                    {intl.formatMessage(appMessages.widgetsAllHidden)}
+                </p>
+            ) : null}
+            <div className={styles.grid}>
+                {widgets.map((widget) => (
+                    <DashboardWidget
+                        key={widget.id}
+                        widget={widget}
+                        page={page}
+                        params={params}
+                        summary={summary}
+                        item={item}
+                        period={period}
+                        definition={definition}
+                        basePath={basePath}
+                    />
+                ))}
+            </div>
+        </HiddenWidgetsContext>
     );
 }
 

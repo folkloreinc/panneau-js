@@ -217,6 +217,22 @@ describe('the page of an item (decision 0123)', () => {
         expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
     });
 
+    it('says it has nothing to show once every widget is refused, not while one loads', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/contents/3');
+        renderApp(contents(), {
+            widgets: { ...WIDGETS, views: () => new Response(null, { status: 404 }) },
+            // `sources` answers last
+            delay: (url) => (url.includes('/widgets/sources') ? 200 : 0),
+        });
+        expect(await screen.findByRole('heading', { level: 1, name: 'Read only' })).toBeVisible();
+        await waitFor(() => expect(widget('views')).toBeNull());
+        expect(screen.queryByText('There’s nothing to show here.')).toBeNull();
+        expect(await screen.findByText('There’s nothing to show here.')).toBeVisible();
+        expect(widget('sources')).toBeNull();
+        // The item's fields stay
+        expect(screen.getByText('Mary Shelley')).toBeVisible();
+    });
+
     it('says once that the numbers are unavailable when a source fails, and tries again', async () => {
         window.history.replaceState(null, '', '/panneau/resources/contents/1');
         let down = true;

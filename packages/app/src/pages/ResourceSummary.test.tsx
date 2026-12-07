@@ -145,6 +145,8 @@ describe('the summary above a list (decision 0084)', () => {
     });
 
     it('draws the skeleton, then the error, of each widget on its own', async () => {
+        // `broken` has no data in the mock backend: a 404, which is an error in a summary, about
+        // no item (decision 0120 hides it only on a page with params)
         renderList({
             widgets: [...SUMMARY_WIDGETS, { id: 'broken', type: 'stat', label: 'Broken' }],
         });

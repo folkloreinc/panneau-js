@@ -246,6 +246,21 @@ export const RefusedWidget: Story = {
     },
 };
 
+/** Every widget refused for this item, without its fields: the page says it has nothing to show. */
+export const AllRefused: Story = {
+    args: {
+        show: { ...SHOW, fields: false },
+        data: Object.fromEntries(
+            SHOW.widgets.map(({ id }) => [id, () => problem(404, 'Not found')]),
+        ),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('There’s nothing to show here.')).toBeVisible();
+        await expect(canvasElement.querySelector('[data-widget]')).toBeNull();
+    },
+};
+
 /** Sources that fail (a `503`): the page says once that the numbers are unavailable. */
 export const Unavailable: Story = {
     args: {
