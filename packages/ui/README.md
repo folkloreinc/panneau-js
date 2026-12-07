@@ -266,7 +266,7 @@ Each default categorical color reaches 3:1 against the surface (WCAG non-text co
 - With `series` instead of `points`, `LineChart` draws a line per series on the categorical colors or the color of a `tone`, stacked as areas with `stacked`, without values written on them, and its table has a column per line ([decision 0089](../../docs/decisions/0089-combined-widgets.md)). `ChartLegend` lists their names, totals and help beside it.
 - `Stat` with `value={null}` has no data: a dash, read "No data" by assistive technologies, with its help, and no meter. 0 is a number like the others.
 - `Stat` takes a `change` from a previous value: its direction, drawn as an arrow and said to assistive technologies, what it is (`12% from the previous 30 days`), and a `tone` only when the change is good or bad news.
-- `Sparkline` draws a small line of values without a scale or labels, from the lowest to the highest: the trend beside a number, in a card or a row of a table. With a `label`, it is an image; without one, it is decorative.
+- `Sparkline` draws a small line of values without a scale or labels, from the lowest to the highest: the trend beside a number, in a card or a row of a table. Values that move by less than 5% of their size (the largest absolute value) stay close to flat, in the middle, so that the line agrees with a number that barely changed: 197,000 that moved by 400 is almost flat, 10 to 40 fills the height. With a `label`, it is an image; without one, it is decorative.
 - They draw a skeleton of their shape while their `value`, `points` or `values` are `undefined`.
 
 ### Checking a theme

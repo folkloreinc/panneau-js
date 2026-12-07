@@ -49,6 +49,47 @@ export const Colors: Story = {
     },
 };
 
+/**
+ * A tiny change beside a large one. About 197,000 that moved by 400 stays close to flat, in the
+ * middle: a change of less than 5% of the values doesn't fill the height. From 10 to 40, it does.
+ */
+export const SmallAndLargeChange: Story = {
+    render: () => (
+        <div style={{ display: 'flex', gap: '1rem', maxWidth: '25rem' }}>
+            <div style={{ flex: 1 }}>
+                <Card>
+                    <Sparkline
+                        values={[196_900, 197_050, 196_800, 197_000, 197_150, 197_200]}
+                        label="Subscribers, up from 196,900 to 197,200"
+                    />
+                </Card>
+            </div>
+            <div style={{ flex: 1 }}>
+                <Card>
+                    <Sparkline
+                        values={[10, 14, 12, 22, 31, 40]}
+                        label="Signups, up from 10 to 40"
+                        color={1}
+                    />
+                </Card>
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const [small, large] = [
+            canvas.getByRole('img', { name: 'Subscribers, up from 196,900 to 197,200' }),
+            canvas.getByRole('img', { name: 'Signups, up from 10 to 40' }),
+        ];
+        // The dot on the last value: near the middle for the tiny change, at the top for the large one
+        const top = (image: HTMLElement) =>
+            Number.parseFloat(image.querySelector<HTMLElement>('span')?.style.top ?? '');
+        await expect(top(small)).toBeGreaterThan(45);
+        await expect(top(small)).toBeLessThan(55);
+        await expect(top(large)).toBe(0);
+    },
+};
+
 /** While its values load: a skeleton of its size. */
 export const Loading: Story = {
     args: { values: undefined },

@@ -7,6 +7,7 @@ import { toneClass } from '../theme/toneClass';
 import type { Tone } from '../theme/tones';
 import { cx } from '../utils/cx';
 import styles from './Sparkline.module.css';
+import { sparklinePoints } from './geometry';
 
 export interface SparklineProps {
     /** The values, in order: a day, a week, a month each. Left `undefined` while they load. */
@@ -26,8 +27,10 @@ export interface SparklineProps {
 /**
  * A small line of values, without a scale or labels: the trend beside a number, in a card or a
  * row of a table. From its lowest value to its highest, so that the trend shows whatever the size
- * of the numbers (the number beside it says how large they are), with a dot on the last one. Equal
- * values are a flat line: at the bottom at 0, in the middle otherwise.
+ * of the numbers (the number beside it says how large they are), with a dot on the last one. Values
+ * that move by less than 5% of their size stay close to flat, in the middle: the line doesn't climb
+ * from the floor to the ceiling for a change the number calls tiny. Equal values are a flat line: at
+ * the bottom at 0, in the middle otherwise.
  */
 export function Sparkline({ values, label, color = 0, tone, className }: SparklineProps) {
     const style = { '--_panneau-sparkline-color': chartColors.categorical(color) } as CSSProperties;
@@ -45,14 +48,7 @@ export function Sparkline({ values, label, color = 0, tone, className }: Sparkli
             </div>
         );
     }
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const range = high - low;
-    const flat = values.every((value) => value === 0) ? 100 : 50;
-    const points = values.map((value, index) => ({
-        x: values.length === 1 ? 100 : (index / (values.length - 1)) * 100,
-        y: range > 0 ? 100 - ((value - low) / range) * 100 : flat,
-    }));
+    const points = sparklinePoints(values);
     const first = points[0];
     const last = points.at(-1);
     const line =
