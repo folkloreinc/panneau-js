@@ -376,6 +376,24 @@ describe('Dashboard', () => {
             expect(requests.some((url) => url.includes('/dashboard/widgets/'))).toBe(false);
         });
 
+        it('shows the error of a widget that answers a 404, which is about no item here', async () => {
+            renderDashboard({
+                page: 'activity',
+                widgets: {
+                    ...DASHBOARD_DATA,
+                    signups: () =>
+                        new Response(JSON.stringify({ title: 'Not found', status: 404 }), {
+                            status: 404,
+                            headers: { 'Content-Type': 'application/problem+json' },
+                        }),
+                },
+            });
+            expect(
+                await widget('signups').findByText('This widget couldn’t load.'),
+            ).toBeInTheDocument();
+            expect(await widget('accepted').findByRole('link')).toBeVisible();
+        });
+
         it('says it has no widgets, without the cards of the resources', () => {
             renderDashboard({
                 definition: createDashboardDefinition(undefined, []),
@@ -472,6 +490,44 @@ describe('Dashboard', () => {
                 widgets,
             });
             expect(await screen.findByRole('heading', { level: 1, name: /access/i })).toBeVisible();
+        });
+
+        it('hides a widget refused for the item it is about, with a 404 or a 403, and keeps the others', async () => {
+            const definition = withEntryPage();
+            const page = definition.pages?.['entry-stats'];
+            if (page !== undefined && 'widgets' in page) {
+                page.widgets = [
+                    { id: 'views', type: 'stat', label: 'Views' },
+                    { id: 'sources', type: 'stat', label: 'Sources' },
+                    { id: 'shares', type: 'stat', label: 'Shares' },
+                ];
+            }
+            const refused = (status: number) =>
+                new Response(JSON.stringify({ title: 'Refused', status }), {
+                    status,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                });
+            renderDashboard({
+                definition,
+                page: 'entry-stats',
+                params: { entry: '1' },
+                pages,
+                widgets: {
+                    ...widgets,
+                    // Refused for this entry (decision 0120)
+                    sources: () => refused(404),
+                    shares: () => refused(403),
+                },
+            });
+            await screen.findByRole('heading', { level: 1, name: 'Stats: Spring photo' });
+            expect(await widget('views').findByText('10')).toBeInTheDocument();
+            await waitFor(() =>
+                expect(document.querySelector('[data-widget="sources"]')).toBeNull(),
+            );
+            await waitFor(() =>
+                expect(document.querySelector('[data-widget="shares"]')).toBeNull(),
+            );
+            expect(screen.queryByText('This widget couldn’t load.')).toBeNull();
         });
     });
 

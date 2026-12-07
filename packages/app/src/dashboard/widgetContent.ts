@@ -245,6 +245,11 @@ const dayOf = (days: unknown, end: 'from' | 'to'): unknown =>
  * skeleton, then its error if the next query fails, never the data of another period. `days` are
  * those of the next query, and `daysOf` reads them from the key of the previous one.
  */
+/** Whether a record has a key. */
+function hasKeys(record: Readonly<Record<string, string>>): boolean {
+    return Object.keys(record).length > 0;
+}
+
 function keepWithinPeriod<TData>(days: unknown, daysOf: (key: readonly unknown[]) => unknown) {
     return (
         previous: TData | undefined,
@@ -426,13 +431,16 @@ function useContent({
     if (query.error instanceof ForbiddenError) {
         return { status: 'hidden' };
     }
-    // On the page of an item, a widget refused for that item (a `404`) is hidden, and a source
-    // that fails (a `503`) is unavailable (decision 0123)
-    if (item !== undefined && read === null && query.data === undefined) {
+    // About one item, a widget refused for that item (a `404`) is hidden: on the page of an item
+    // (decision 0123), and on a dashboard page with params, whose params the backend resolved
+    // before its widgets were asked for (decision 0120). Elsewhere, a `404` stays an error. On the
+    // page of an item, a source that fails (a `503`) is unavailable.
+    const aboutOneItem = item !== undefined || (params !== undefined && hasKeys(params));
+    if (aboutOneItem && read === null && query.data === undefined) {
         if (query.error instanceof NotFoundError) {
             return { status: 'hidden' };
         }
-        if (isApiError(query.error) && query.error.status === 503) {
+        if (item !== undefined && isApiError(query.error) && query.error.status === 503) {
             return { status: 'unavailable' };
         }
     }
