@@ -143,6 +143,24 @@ describe('Select', () => {
         expect(option).toHaveTextContent('🇫🇷');
     });
 
+    it('marks the selected option with a check at its end, with nothing before the labels', async () => {
+        render(
+            <PanneauRoot>
+                <Select label="Status" options={OPTIONS} value="published" />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /Status/ }));
+        const selected = await screen.findByRole('option', { name: /Published/ });
+        const draft = screen.getByRole('option', { name: /Draft/ });
+        const empty = screen.getByRole('option', { name: 'Select…' });
+        // The label comes first, the check last: an option not chosen keeps no gutter before it
+        expect(selected.firstElementChild).toHaveTextContent('Published');
+        expect(selected.lastElementChild?.querySelector('svg')).not.toBeNull();
+        expect(draft.firstElementChild).toHaveTextContent('Draft');
+        expect(draft.querySelector('svg')).toBeNull();
+        expect(empty.firstElementChild).toHaveTextContent('Select…');
+    });
+
     it('shows its errors', () => {
         render(<Select label="Status" options={OPTIONS} errors={['Pick a status.']} />);
         expect(screen.getByText('Pick a status.')).toBeInTheDocument();

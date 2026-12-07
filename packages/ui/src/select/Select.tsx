@@ -254,7 +254,6 @@ export function Select(props: SelectProps) {
                 <ListBox className={styles.listBox}>
                     {withEmpty ? (
                         <ListBoxItem id={EMPTY_KEY} textValue={placeholder} className={styles.item}>
-                            <span className={styles.check} />
                             <span className={styles.placeholder}>{placeholder}</span>
                         </ListBoxItem>
                     ) : null}
@@ -267,9 +266,6 @@ export function Select(props: SelectProps) {
                         >
                             {({ isSelected }) => (
                                 <>
-                                    <span className={styles.check}>
-                                        {isSelected ? <Icon icon={Check} size="sm" /> : null}
-                                    </span>
                                     {item.prefix !== undefined ? (
                                         <span className={styles.prefix} aria-hidden="true">
                                             {item.prefix}
@@ -291,6 +287,9 @@ export function Select(props: SelectProps) {
                                                 {item.description}
                                             </Text>
                                         ) : null}
+                                    </span>
+                                    <span className={styles.check}>
+                                        {isSelected ? <Icon icon={Check} size="sm" /> : null}
                                     </span>
                                 </>
                             )}
