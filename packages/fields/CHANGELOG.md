@@ -1,5 +1,15 @@
 # @panneau/fields
 
+## 5.0.0-alpha.67
+
+### Patch Changes
+
+- 1e49394: The card of a selected relation shows the status of its item when the stored reference already has its description. A reference was only completed from the source when it had none of the description, the image and the status of its resource: one stored with its description never got its status or its image. Each of them now counts on its own.
+- Updated dependencies [191e0e2]
+  - @panneau/ui@5.0.0-alpha.67
+  - @panneau/intl@5.0.0-alpha.67
+  - @panneau/protocol@5.0.0-alpha.67
+
 ## 5.0.0-alpha.66
 
 ### Patch Changes
