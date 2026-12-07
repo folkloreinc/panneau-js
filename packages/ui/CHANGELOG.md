@@ -1,5 +1,12 @@
 # @panneau/ui
 
+## 5.0.0-alpha.67
+
+### Patch Changes
+
+- 191e0e2: The options of `Select` and `ComboBox` show the check of the selected option at their end, as the items of `Menu` do. It was in a column before the labels, which every option kept empty: the labels were pushed away from the edge of the list and no longer lined up with the text of the trigger.
+- @panneau/intl@5.0.0-alpha.67
+
 ## 5.0.0-alpha.66
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @panneau/forms
 
+## 5.0.0-alpha.67
+
+### Patch Changes
+
+- Updated dependencies [191e0e2]
+- Updated dependencies [1e49394]
+  - @panneau/ui@5.0.0-alpha.67
+  - @panneau/fields@5.0.0-alpha.67
+  - @panneau/core@5.0.0-alpha.67
+  - @panneau/intl@5.0.0-alpha.67
+  - @panneau/protocol@5.0.0-alpha.67
+
 ## 5.0.0-alpha.66
 
 ### Patch Changes
