@@ -41,6 +41,21 @@ describe('sparklinePoints', () => {
         expect(ys([0, 0, 3])).toEqual([100, 100, 0]);
     });
 
+    it('keeps a tiny change around 0 close to flat', () => {
+        // Values of opposite signs, sized by the largest: 0.02 is 200% of 0.01, so it fills the height
+        expect(ys([-0.01, 0.01])).toEqual([100, 0]);
+        expect(amplitude([-1000, -999.5, 1000])).toBeCloseTo(100);
+        expect(amplitude([999.9, 1000, 1000.1])).toBeLessThan(1);
+    });
+
+    it('draws a spike on a flat series at full height', () => {
+        expect(ys([100, 100, 120, 100])).toEqual([100, 100, 0, 100]);
+        // A spike of 0.5%: close to flat, the rest of the line below the middle
+        const points = ys([1000, 1000, 1005, 1000]);
+        expect(amplitude([1000, 1000, 1005, 1000])).toBeCloseTo(10, 0);
+        expect(points[0]).toBeCloseTo(55, 0);
+    });
+
     it('works with negative values, by their size', () => {
         expect(ys([-40, -10])).toEqual([100, 0]);
         expect(amplitude([-197_000, -197_400])).toBeLessThan(5);
