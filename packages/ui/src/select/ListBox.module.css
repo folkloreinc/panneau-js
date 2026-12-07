@@ -80,8 +80,12 @@
     line-height: 1;
 }
 
+/* The check of a selected option, at its end, as in a menu: the labels start at the padding of
+   the options, and an option's column at its end keeps a long label from running under the check. */
 .check {
+    display: inline-flex;
     flex: 0 0 auto;
+    justify-content: flex-end;
     width: 1rem;
     color: var(--panneau-color-text);
 }

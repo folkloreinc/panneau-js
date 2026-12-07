@@ -41,6 +41,30 @@ describe('ComboBox', () => {
         expect(onChange).toHaveBeenCalledWith('2');
     });
 
+    it('marks the selected item with a check at its end, after its badge', async () => {
+        render(
+            <PanneauRoot>
+                <ComboBox
+                    label="Author"
+                    items={[
+                        ...AUTHORS,
+                        { id: '3', label: 'Alan Turing', badge: { label: 'Draft' } },
+                    ]}
+                    value="3"
+                />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /Show options/ }));
+        const selected = await screen.findByRole('option', { name: 'Alan Turing' });
+        const other = screen.getByRole('option', { name: 'Ada Lovelace' });
+        // The label comes first, the check last: an item not chosen keeps no gutter before it
+        expect(selected.firstElementChild).toHaveTextContent('Alan Turing');
+        expect(selected.lastElementChild?.querySelector('svg')).not.toBeNull();
+        expect(selected.lastElementChild?.previousElementSibling).toHaveTextContent('Draft');
+        expect(other.firstElementChild).toHaveTextContent('Ada Lovelace');
+        expect(other.querySelector('svg')).toBeNull();
+    });
+
     it('says when nothing matches', async () => {
         render(
             <PanneauRoot>

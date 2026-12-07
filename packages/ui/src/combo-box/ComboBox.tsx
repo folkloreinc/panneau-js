@@ -244,9 +244,6 @@ export function ComboBox({
                             >
                                 {({ isSelected }) => (
                                     <>
-                                        <span className={listStyles.check}>
-                                            {isSelected ? <Icon icon={Check} size="sm" /> : null}
-                                        </span>
                                         {item.prefix !== undefined ? (
                                             <span className={listStyles.prefix} aria-hidden="true">
                                                 {item.prefix}
@@ -282,6 +279,9 @@ export function ComboBox({
                                                 </Badge>
                                             </span>
                                         ) : null}
+                                        <span className={listStyles.check}>
+                                            {isSelected ? <Icon icon={Check} size="sm" /> : null}
+                                        </span>
                                     </>
                                 )}
                             </ListBoxItem>
