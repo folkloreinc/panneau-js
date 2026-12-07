@@ -157,6 +157,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Moves the focus to `element` from the keyboard, as a keyboard user does: Tab, then the arrow
+ * keys once inside its group (a toolbar, radios). Its tooltip opens at once on keyboard focus,
+ * while on hover it waits for a warm-up timer that every tooltip of the page shares, and that
+ * another tooltip opening or closing cancels, such as those of the stories run before in the page.
+ */
+async function focusFromKeyboard(element: HTMLElement) {
+    const group = element.closest('[role="radiogroup"], [role="toolbar"]');
+    for (let keys = 0; keys < 20 && !element.matches(':focus'); keys += 1) {
+        const inGroup = group !== null && group.contains(element.ownerDocument.activeElement);
+        await userEvent.keyboard(inGroup ? '{ArrowRight}' : '{Tab}');
+    }
+    await expect(element).toHaveFocus();
+}
+
 export const Default: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -235,9 +250,8 @@ export const UserMenu: Story = {
         // Who is logged in opens their profile, named by its tooltip
         const profile = popover.getByRole('link', { name: /^Ada Lovelace/ });
         await expect(profile).toHaveAttribute('href', '/admin/resources/users/1/edit');
-        await userEvent.hover(profile);
+        await focusFromKeyboard(profile);
         await expect(await body.findByRole('tooltip')).toHaveTextContent('Profile');
-        await userEvent.unhover(profile);
         // The preferences are closed at first, between who is logged in and the actions
         const summary = popover.getByText('Preferences');
         await expect(popover.getByRole('radiogroup', { name: 'Appearance' })).not.toBeVisible();
@@ -265,7 +279,8 @@ export const UserMenu: Story = {
         // Each icon is named by its tooltip
         const dark = appearance.getByRole('radio', { name: 'Dark' });
         await expect(dark).toHaveTextContent('');
-        await userEvent.hover(dark);
+        // From the keyboard, which also chooses it
+        await focusFromKeyboard(dark);
         await expect(await body.findByRole('tooltip')).toHaveTextContent('Dark');
         await userEvent.click(dark);
         await expect(dark).toHaveAttribute('aria-checked', 'true');
