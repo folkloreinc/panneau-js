@@ -1,5 +1,28 @@
 # @panneau/app
 
+## 5.0.0-alpha.65
+
+### Patch Changes
+
+- 4b58c09: Hide a widget that answers `404` on a dashboard page with params, as the page of an item does: its params name one item, and the widget is refused for it (decision 0120). On a page without params and in a list's summary, a `404` stays an error.
+  
+  When every widget of such a page, or of the page of an item, is hidden once they have all answered, the page says "There’s nothing to show here." rather than showing its title alone (new message `panneau.app.widgetsAllHidden`, in English and French).
+- 5ebc0ae: The results of "Go to…" and the cards of relation fields show the image of items whose `itemImage` names a localized field (an image per locale), as lists already did: the image of the interface's locale in "Go to…", or else of the first locale that has one. The cards of relations, which don't know the locale of the interface, take the first locale that has one.
+  
+  - `@panneau/protocol`: `getItemImageValue(value, locale?)`, in `@panneau/protocol/runtime`, gives the image of an `itemImage` value to read with `getImageUrl()`: the value itself, or for a localized field the image of the locale, else of the first locale that has one.
+  - `@panneau/lists`: `ListView` uses it in place of its own helper.
+- Updated dependencies [4b58c09]
+- Updated dependencies [5ebc0ae]
+  - @panneau/intl@5.0.0-alpha.65
+  - @panneau/protocol@5.0.0-alpha.65
+  - @panneau/lists@5.0.0-alpha.65
+  - @panneau/fields@5.0.0-alpha.65
+  - @panneau/actions@5.0.0-alpha.65
+  - @panneau/forms@5.0.0-alpha.65
+  - @panneau/ui@5.0.0-alpha.65
+  - @panneau/core@5.0.0-alpha.65
+  - @panneau/data@5.0.0-alpha.65
+
 ## 5.0.0-alpha.64
 
 ### Patch Changes
