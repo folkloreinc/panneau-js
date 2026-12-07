@@ -575,16 +575,16 @@ export function toReferences(value: unknown): RelationReference[] {
 
 /**
  * Whether a reference needs `resolve()`: a plain id (its label is its id), or a reference without
- * the description, the image or the status that the items of its resource have (decisions 0067
- * and 0103).
+ * a description, an image or a status that the items of its resource have (decisions 0067 and
+ * 0103). Each one counts on its own: a reference stored with its description still lacks its
+ * status.
  */
-function needsResolving(reference: RelationReference, detailed: boolean): boolean {
+function needsResolving(reference: RelationReference, info: RelationResourceInfo | null): boolean {
     return (
         reference.label === reference.id ||
-        (detailed &&
-            reference.description === undefined &&
-            reference.imageUrl === undefined &&
-            reference.status === undefined)
+        (info?.description === true && reference.description === undefined) ||
+        (info?.image === true && reference.imageUrl === undefined) ||
+        (info?.status === true && reference.status === undefined)
     );
 }
 
@@ -617,7 +617,6 @@ export function useRelationReferences(
     }>({ source, references: {} });
     const found = resolved.source === source ? resolved.references : {};
     const info = source?.describe?.(resource) ?? null;
-    const detailed = info?.image === true || info?.description === true || info?.status === true;
     const knownOf = (id: string): RelationReference | null | undefined => {
         const key = keyOf(resource, id);
         return key in found ? found[key] : source?.peek?.(resource, id);
@@ -625,7 +624,7 @@ export function useRelationReferences(
     const missing =
         source?.resolve !== undefined
             ? references
-                  .filter((reference) => resolveAll || needsResolving(reference, detailed))
+                  .filter((reference) => resolveAll || needsResolving(reference, info))
                   .map((reference) => reference.id)
                   .filter((id, index, ids) => ids.indexOf(id) === index)
                   .filter((id) => knownOf(id) === undefined)
@@ -665,7 +664,7 @@ export function useRelationReferences(
     }, [source, resource, missingKey]);
 
     return references.map((reference) => {
-        if (!needsResolving(reference, detailed)) {
+        if (!needsResolving(reference, info)) {
             return reference;
         }
         const known = knownOf(reference.id);
