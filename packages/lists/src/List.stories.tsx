@@ -197,6 +197,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Moves the focus to `element` from the keyboard, as a keyboard user does: Tab, then the arrow
+ * keys once inside its group (a toolbar, radios). Its tooltip opens at once on keyboard focus,
+ * while on hover it waits for a warm-up timer that every tooltip of the page shares, and that
+ * another tooltip opening or closing cancels, such as those of the stories run before in the page.
+ */
+async function focusFromKeyboard(element: HTMLElement) {
+    const group = element.closest('[role="radiogroup"], [role="toolbar"]');
+    for (let keys = 0; keys < 20 && !element.matches(':focus'); keys += 1) {
+        const inGroup = group !== null && group.contains(element.ownerDocument.activeElement);
+        await userEvent.keyboard(inGroup ? '{ArrowRight}' : '{Tab}');
+    }
+    await expect(element).toHaveFocus();
+}
+
 export const Default: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -710,13 +725,8 @@ export const ToolbarInPlace: Story = {
         };
         const start = place();
         const columnsButton = canvas.getByRole('button', { name: 'Columns' });
-        // The pointer moves over the story first, as a mouse does: react-aria opens a tooltip on
-        // hover only once a pointer event told it the pointer is in use, and entering the button
-        // tells it too late, so the tooltip would depend on the stories run before
-        await userEvent.hover(canvasElement);
-        await userEvent.hover(columnsButton);
+        await focusFromKeyboard(columnsButton);
         await expect(await body.findByRole('tooltip')).toHaveTextContent('Columns');
-        await userEvent.unhover(columnsButton);
 
         await userEvent.click(canvas.getByRole('radio', { name: 'Cards' }));
         await expect(place()).toEqual(start);
