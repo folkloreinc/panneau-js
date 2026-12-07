@@ -394,6 +394,26 @@ describe('Dashboard', () => {
             expect(await widget('accepted').findByRole('link')).toBeVisible();
         });
 
+        it('doesn’t say it has nothing to show when every widget is hidden, about no item here', async () => {
+            const forbidden = () =>
+                new Response(JSON.stringify({ title: 'Forbidden', status: 403 }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                });
+            renderDashboard({
+                definition: createDashboardDefinition(undefined, [
+                    { id: 'signups', type: 'stat', label: 'Signups' },
+                ]),
+                page: 'activity',
+                widgets: { ...DASHBOARD_DATA, signups: forbidden },
+            });
+            expect(
+                await screen.findByRole('heading', { level: 1, name: 'Activity' }),
+            ).toBeVisible();
+            await waitFor(() => expect(document.querySelector('[data-widget]')).toBeNull());
+            expect(screen.queryByText('There’s nothing to show here.')).toBeNull();
+        });
+
         it('says it has no widgets, without the cards of the resources', () => {
             renderDashboard({
                 definition: createDashboardDefinition(undefined, []),
@@ -528,6 +548,27 @@ describe('Dashboard', () => {
                 expect(document.querySelector('[data-widget="shares"]')).toBeNull(),
             );
             expect(screen.queryByText('This widget couldn’t load.')).toBeNull();
+            // Others are shown: the page doesn't say it has nothing to show
+            expect(screen.queryByText('There’s nothing to show here.')).toBeNull();
+        });
+
+        it('says it has nothing to show once every widget is refused for the item', async () => {
+            const refused = (status: number) => () =>
+                new Response(JSON.stringify({ title: 'Refused', status }), {
+                    status,
+                    headers: { 'Content-Type': 'application/problem+json' },
+                });
+            renderDashboard({
+                definition: withEntryPage(),
+                page: 'entry-stats',
+                params: { entry: '1' },
+                pages,
+                widgets: { ...widgets, views: refused(404), readers: refused(403) },
+            });
+            await screen.findByRole('heading', { level: 1, name: 'Stats: Spring photo' });
+            expect(await screen.findByText('There’s nothing to show here.')).toBeVisible();
+            expect(document.querySelector('[data-widget]')).toBeNull();
+            expect(screen.queryByText('This dashboard has no widgets yet.')).toBeNull();
         });
     });
 

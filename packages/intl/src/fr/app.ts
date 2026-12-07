@@ -259,6 +259,7 @@ export const appFr: Record<string, string> = {
     'panneau.app.missingWidget': 'Aucun plugin ne fournit le widget « {type} ».',
     'panneau.app.widgetLoading': 'Chargement de {label}…',
     'panneau.app.widgetError': 'Ce widget n’a pas pu se charger.',
+    'panneau.app.widgetsAllHidden': 'Il n’y a rien à afficher ici.',
     'panneau.app.widgetsUnavailable': 'Les chiffres sont indisponibles pour le moment.',
     'panneau.app.widgetEmpty': 'Rien pour l’instant.',
     'panneau.app.widgetSeeAll': 'Tout voir',
