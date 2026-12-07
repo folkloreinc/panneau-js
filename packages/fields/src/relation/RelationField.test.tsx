@@ -236,6 +236,35 @@ describe('RelationField', () => {
         expect(resolve).toHaveBeenCalledTimes(1);
     });
 
+    it('shows the status of a reference stored with its description only', async () => {
+        const { source } = createSource();
+        const resolve = vi.fn(async (_resource: string, ids: readonly string[]) =>
+            ids.map((id) => ({
+                id,
+                label: `Page ${id}`,
+                description: '/agency',
+                status: { label: 'France', tone: 'info' },
+            })),
+        );
+        renderField(
+            <RelationField
+                label="Page"
+                resource="pages"
+                // As a stored relation: its label and its description, without its status
+                value={{ id: '1', label: 'Agency', description: '/agency' }}
+            />,
+            {
+                relationSource: {
+                    ...source,
+                    resolve,
+                    describe: () => ({ description: true, status: true }),
+                },
+            },
+        );
+        expect(await screen.findByText('France')).toBeInTheDocument();
+        expect(resolve).toHaveBeenCalledTimes(1);
+    });
+
     it('adds and removes references with multiple', async () => {
         const { source } = createSource();
         const onChange = vi.fn();
