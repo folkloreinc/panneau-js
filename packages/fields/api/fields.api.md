@@ -464,6 +464,7 @@ export interface RelationReference {
     // (undocumented)
     label: string;
     status?: RelationStatus;
+    statuses?: RelationStatus[];
 }
 
 // @public (undocumented)

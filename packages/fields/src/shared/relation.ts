@@ -24,9 +24,14 @@ export interface RelationReference {
     imageUrl?: string;
     /**
      * Its state (Draft, Archived), shown as a badge in its tone: the related resource's
-     * `itemStatus` (decision 0103).
+     * `itemStatus` (decision 0103). Its first state, when it has several.
      */
     status?: RelationStatus;
+    /**
+     * All its states, when its `itemStatus` has several values (a `select` with `multiple`): a
+     * badge each. Left out for one state, which is `status`.
+     */
+    statuses?: RelationStatus[];
 }
 
 /** The state of a related item: the label of its `itemStatus`, and the tone of its option. */
@@ -225,28 +230,33 @@ function fieldOf(resource: Resource, name: string): Field | undefined {
 }
 
 /**
- * The status of an item, from the value of its resource's `itemStatus` field (decision 0103): the
- * label and the tone of its option for a `select` (its first value when it has several), or the
+ * The statuses of an item, from the value of its resource's `itemStatus` field (decision 0103):
+ * the label and the tone of its option for a `select`, one per value when it has several, or the
  * value as text.
  */
-function statusOf(resource: Resource, item: Item): RelationStatus | null {
+function statusesOf(resource: Resource, item: Item): RelationStatus[] {
     const name = resource.itemStatus;
     if (name === undefined) {
-        return null;
+        return [];
     }
     const raw: unknown = item[name];
-    const value: unknown = Array.isArray(raw) ? raw[0] : raw;
-    if (value === null || value === undefined || value === '') {
-        return null;
-    }
-    const option = fieldOf(resource, name)?.options?.find(
-        (candidate) => String(candidate.value) === String(value),
-    );
-    if (option !== undefined) {
-        return { label: option.label, ...(option.tone !== undefined ? { tone: option.tone } : {}) };
-    }
-    const label = labelOf(value);
-    return label !== null && label !== '' ? { label } : null;
+    const options = fieldOf(resource, name)?.options;
+    return (Array.isArray(raw) ? raw : [raw]).flatMap((value: unknown): RelationStatus[] => {
+        if (value === null || value === undefined || value === '') {
+            return [];
+        }
+        const option = options?.find((candidate) => String(candidate.value) === String(value));
+        if (option !== undefined) {
+            return [
+                {
+                    label: option.label,
+                    ...(option.tone !== undefined ? { tone: option.tone } : {}),
+                },
+            ];
+        }
+        const label = labelOf(value);
+        return label !== null && label !== '' ? [{ label }] : [];
+    });
 }
 
 /** Reads the `next` of a page: a page number (`p:2`) or a cursor (`c:…`). */
@@ -331,7 +341,8 @@ export function createRelationSource(
         // Without the locale of the interface, the image of the first locale that has one
         const imageUrl =
             imageField !== undefined ? getImageUrl(getItemImageValue(item[imageField])) : null;
-        const status = definitionResource !== undefined ? statusOf(definitionResource, item) : null;
+        const statuses =
+            definitionResource !== undefined ? statusesOf(definitionResource, item) : [];
         return {
             id: item.id,
             label:
@@ -340,7 +351,8 @@ export function createRelationSource(
                 item.id,
             ...(description !== null && description !== '' ? { description } : {}),
             ...(imageUrl !== null ? { imageUrl } : {}),
-            ...(status !== null ? { status } : {}),
+            ...(statuses[0] !== undefined ? { status: statuses[0] } : {}),
+            ...(statuses.length > 1 ? { statuses } : {}),
         };
     };
     const valuesOf = (text: string, resource: string): Record<string, unknown> | null => {
@@ -527,6 +539,17 @@ export function createRelationSource(
     return source;
 }
 
+/** Reads the status of a stored reference: a label, and a tone. */
+function toStatus(value: unknown): RelationStatus | null {
+    if (value === null || typeof value !== 'object') {
+        return null;
+    }
+    const { label, tone } = value as { label?: unknown; tone?: unknown };
+    return typeof label === 'string'
+        ? { label, ...(typeof tone === 'string' ? { tone } : {}) }
+        : null;
+}
+
 /** Reads relation values: references, ids, or lists of them. */
 export function toReferences(value: unknown): RelationReference[] {
     const list = Array.isArray(value)
@@ -539,17 +562,21 @@ export function toReferences(value: unknown): RelationReference[] {
             return [{ id: String(entry), label: String(entry) }];
         }
         if (entry !== null && typeof entry === 'object' && 'id' in entry) {
-            const { id, label, description, imageUrl, status } = entry as {
+            const { id, label, description, imageUrl, status, statuses } = entry as {
                 id: unknown;
                 label?: unknown;
                 description?: unknown;
                 imageUrl?: unknown;
                 status?: unknown;
+                statuses?: unknown;
             };
-            const { label: statusLabel, tone } =
-                status !== null && typeof status === 'object'
-                    ? (status as { label?: unknown; tone?: unknown })
-                    : {};
+            const first = toStatus(status);
+            const all = Array.isArray(statuses)
+                ? statuses.flatMap((entry: unknown) => {
+                      const value = toStatus(entry);
+                      return value !== null ? [value] : [];
+                  })
+                : [];
             if (typeof id === 'string' || typeof id === 'number') {
                 return [
                     {
@@ -557,14 +584,8 @@ export function toReferences(value: unknown): RelationReference[] {
                         label: typeof label === 'string' ? label : String(id),
                         ...(typeof description === 'string' ? { description } : {}),
                         ...(typeof imageUrl === 'string' ? { imageUrl } : {}),
-                        ...(typeof statusLabel === 'string'
-                            ? {
-                                  status: {
-                                      label: statusLabel,
-                                      ...(typeof tone === 'string' ? { tone } : {}),
-                                  },
-                              }
-                            : {}),
+                        ...(first !== null ? { status: first } : {}),
+                        ...(all.length > 1 ? { statuses: all } : {}),
                     },
                 ];
             }

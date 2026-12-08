@@ -138,6 +138,36 @@ describe('ComboBox', () => {
         expect(badge?.parentElement).toHaveAttribute('aria-hidden', 'true');
     });
 
+    it('shows a badge for each of the badges of an item, in their order', async () => {
+        render(
+            <PanneauRoot>
+                <ComboBox
+                    label="Page"
+                    items={[
+                        {
+                            id: '1',
+                            label: 'About',
+                            description: 'Company',
+                            badges: [
+                                { label: 'Montreal', tone: 'info' },
+                                { label: 'Paris', tone: 'success' },
+                            ],
+                        },
+                    ]}
+                />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /Show options/ }));
+        const about = await screen.findByRole('option', { name: 'About' });
+        expect(about).toHaveAccessibleDescription('Company, Montreal, Paris');
+        const badges = about.querySelectorAll('.panneau-badge');
+        expect(badges).toHaveLength(2);
+        expect(badges[0]).toHaveTextContent('Montreal');
+        expect(badges[0]).toHaveClass('panneau-tone-info');
+        expect(badges[1]).toHaveTextContent('Paris');
+        expect(badges[1]).toHaveClass('panneau-tone-success');
+    });
+
     it('shows a footer under its items', async () => {
         render(
             <PanneauRoot>

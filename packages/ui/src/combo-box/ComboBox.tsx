@@ -46,6 +46,13 @@ export interface ComboBoxItem {
      * technologies read it with the description.
      */
     badge?: { label: string; tone?: Tone | undefined } | undefined;
+    /** Several states, a badge each, in their order: in place of `badge`. */
+    badges?: readonly { label: string; tone?: Tone | undefined }[] | undefined;
+}
+
+/** The badges of an item: its `badges`, or its one `badge`. */
+function badgesOf(item: ComboBoxItem) {
+    return item.badges ?? (item.badge !== undefined ? [item.badge] : []);
 }
 
 export interface ComboBoxProps
@@ -254,31 +261,38 @@ export function ComboBox({
                                                 {item.label}
                                             </Text>
                                             {item.description !== undefined ||
-                                            item.badge !== undefined ? (
+                                            badgesOf(item).length > 0 ? (
                                                 <Text
                                                     slot="description"
                                                     className={listStyles.itemDescription}
                                                 >
                                                     {item.description}
-                                                    {item.badge !== undefined ? (
-                                                        // The badge shows at the end of the row
+                                                    {badgesOf(item).length > 0 ? (
+                                                        // The badges show at the end of the row
                                                         <span className={styles.hidden}>
                                                             {item.description !== undefined
                                                                 ? ', '
                                                                 : null}
-                                                            {item.badge.label}
+                                                            {badgesOf(item)
+                                                                .map((badge) => badge.label)
+                                                                .join(', ')}
                                                         </span>
                                                     ) : null}
                                                 </Text>
                                             ) : null}
                                         </span>
-                                        {item.badge !== undefined ? (
-                                            <span className={styles.badge} aria-hidden="true">
-                                                <Badge tone={item.badge.tone ?? 'neutral'}>
-                                                    {item.badge.label}
+                                        {badgesOf(item).map((badge, index) => (
+                                            // Two values can have the same label
+                                            <span
+                                                key={index}
+                                                className={styles.badge}
+                                                aria-hidden="true"
+                                            >
+                                                <Badge tone={badge.tone ?? 'neutral'}>
+                                                    {badge.label}
                                                 </Badge>
                                             </span>
-                                        ) : null}
+                                        ))}
                                         <span className={listStyles.check}>
                                             {isSelected ? <Icon icon={Check} size="sm" /> : null}
                                         </span>

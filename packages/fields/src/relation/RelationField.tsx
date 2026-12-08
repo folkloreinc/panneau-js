@@ -31,6 +31,7 @@ import {
     type RelationReference,
     type RelationResourceInfo,
     type RelationSource,
+    type RelationStatus,
     toReferences,
     useRelationReferences,
 } from '../shared/relation';
@@ -285,14 +286,19 @@ function References({
     );
 }
 
-/** The state of an item, as a badge in its tone (decision 0103). */
-function StatusBadge({ reference }: { reference: RelationReference }) {
-    if (reference.status === undefined) {
-        return null;
-    }
-    return (
-        <Badge tone={(reference.status.tone ?? 'neutral') as Tone}>{reference.status.label}</Badge>
-    );
+/** The states of an item: all of them when it has several, or its one status. */
+function statusesOf(reference: RelationReference): RelationStatus[] {
+    return reference.statuses ?? (reference.status !== undefined ? [reference.status] : []);
+}
+
+/** The states of an item, as badges in their tones (decision 0103). */
+function StatusBadges({ reference }: { reference: RelationReference }) {
+    return statusesOf(reference).map((status, index) => (
+        // Two values can have the same label
+        <Badge key={index} tone={(status.tone ?? 'neutral') as Tone}>
+            {status.label}
+        </Badge>
+    ));
 }
 
 /** The icon of an item without an image: a broken image when its resource has images. */
@@ -398,7 +404,7 @@ function CardActions({
     const collapses = count > 1 && !fit.inline;
     return (
         <>
-            <StatusBadge reference={reference} />
+            <StatusBadges reference={reference} />
             {count > 0 ? (
                 <span
                     ref={count > 1 ? fit.ref : undefined}
@@ -539,7 +545,7 @@ function RelationCards({
                             editable ||
                             onRemove !== undefined ||
                             onMove !== undefined ||
-                            reference.status !== undefined ? (
+                            statusesOf(reference).length > 0 ? (
                                 <CardActions
                                     reference={reference}
                                     onChange={
@@ -819,12 +825,12 @@ export function RelationField(props: RelationFieldProps) {
                           prefix: <Thumbnail reference={item} info={info} />,
                       }
                     : {}),
-                ...(item.status !== undefined
+                ...(statusesOf(item).length > 0
                     ? {
-                          badge: {
-                              label: item.status.label,
-                              tone: (item.status.tone ?? 'neutral') as Tone,
-                          },
+                          badges: statusesOf(item).map((status) => ({
+                              label: status.label,
+                              tone: (status.tone ?? 'neutral') as Tone,
+                          })),
                       }
                     : {}),
             })),

@@ -1065,6 +1065,38 @@ describe('RelationField: results and statuses', () => {
         );
         expect(screen.getByText('Archived')).toHaveClass('panneau-tone-muted');
     });
+
+    it('shows a badge for each status of an item that has several', async () => {
+        const statuses = [
+            { label: 'Montreal', tone: 'info' },
+            { label: 'Paris', tone: 'success' },
+        ];
+        const about: RelationReference = {
+            id: '1',
+            label: 'About',
+            status: { label: 'Montreal', tone: 'info' },
+            statuses,
+        };
+        const pages = [about, { ...about, id: '2', label: 'Contact' }];
+        const source: RelationSource = {
+            search: async () => pages,
+            resolve: async (_resource, ids) => pages.filter((page) => ids.includes(page.id)),
+            describe: () => ({ status: true }),
+        };
+        renderField(<RelationField label="Pages" resource="pages" multiple value={[about]} />, {
+            relationSource: source,
+        });
+        const card = screen.getByRole('listitem');
+        expect(within(card).getByText('Montreal')).toHaveClass('panneau-tone-info');
+        expect(within(card).getByText('Paris')).toHaveClass('panneau-tone-success');
+        await userEvent.click(screen.getByRole('combobox', { name: 'Pages' }));
+        const option = await screen.findByRole('option', { name: 'Contact' });
+        expect(option).toHaveAccessibleDescription('Montreal, Paris');
+        const badges = option.querySelectorAll('.panneau-badge');
+        expect(badges).toHaveLength(2);
+        expect(badges[0]).toHaveClass('panneau-tone-info');
+        expect(badges[1]).toHaveClass('panneau-tone-success');
+    });
 });
 
 describe('RelationField: reorder', () => {
