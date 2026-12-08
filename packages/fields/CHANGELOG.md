@@ -1,5 +1,16 @@
 # @panneau/fields
 
+## 5.0.0-alpha.68
+
+### Patch Changes
+
+- 3aa090e: Relation pickers and cards show a badge for each status of an item whose `itemStatus` has several values, each in the tone of its option (#659, decision 0126). They showed the first value only, so an item that belonged to two sites read as if it belonged to the first one alone. `RelationReference` keeps `status`, its first state, and gets `statuses` when there are several. `ComboBox` items take `badges`, for several badges in place of `badge`.
+- Updated dependencies [22f72fa]
+- Updated dependencies [3aa090e]
+  - @panneau/protocol@5.0.0-alpha.68
+  - @panneau/ui@5.0.0-alpha.68
+  - @panneau/intl@5.0.0-alpha.68
+
 ## 5.0.0-alpha.67
 
 ### Patch Changes

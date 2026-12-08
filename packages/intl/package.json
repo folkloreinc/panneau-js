@@ -1,6 +1,6 @@
 {
     "name": "@panneau/intl",
-    "version": "5.0.0-alpha.67",
+    "version": "5.0.0-alpha.68",
     "description": "The UI messages of the Panneau packages, in English and French, with helpers to merge them with an app's messages.",
     "type": "module",
     "license": "MIT",
@@ -38,6 +38,6 @@
         "react-intl": "^12.0.0"
     },
     "dependencies": {
-        "@panneau/protocol": "5.0.0-alpha.67"
+        "@panneau/protocol": "5.0.0-alpha.68"
     }
 }

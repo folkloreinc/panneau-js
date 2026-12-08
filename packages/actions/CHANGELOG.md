@@ -1,5 +1,19 @@
 # @panneau/actions
 
+## 5.0.0-alpha.68
+
+### Patch Changes
+
+- 22f72fa: A `link` action with `"newTab": true` opens in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`), such as the page of an item on the site (#640). Its buttons and the items of the menus of rows and of the toolbar are links with that target, as are the links of actions to other sites, which buttons already opened in a new tab. Without a link (a `route` that the app doesn't resolve), `ActionRunnerProvider` opens it during the click: `onNavigate` gets `{ newTab: true }` as its second argument, and its default opens URLs with `window.open()`. The "Go to…" palette opens such an action of the current item in a new tab too.
+- Updated dependencies [22f72fa]
+- Updated dependencies [3aa090e]
+  - @panneau/protocol@5.0.0-alpha.68
+  - @panneau/ui@5.0.0-alpha.68
+  - @panneau/core@5.0.0-alpha.68
+  - @panneau/data@5.0.0-alpha.68
+  - @panneau/forms@5.0.0-alpha.68
+  - @panneau/intl@5.0.0-alpha.68
+
 ## 5.0.0-alpha.67
 
 ### Patch Changes
