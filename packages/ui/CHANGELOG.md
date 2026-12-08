@@ -1,5 +1,12 @@
 # @panneau/ui
 
+## 5.0.0-alpha.69
+
+### Patch Changes
+
+- 6674ada: `Sparkline` spans its values again, from the lowest to the highest, so that the progression from one point to the next shows even when the change is tiny next to the values.
+- @panneau/intl@5.0.0-alpha.69
+
 ## 5.0.0-alpha.68
 
 ### Patch Changes
