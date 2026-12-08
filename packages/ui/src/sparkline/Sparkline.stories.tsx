@@ -50,8 +50,8 @@ export const Colors: Story = {
 };
 
 /**
- * A tiny change beside a large one. About 197,000 that moved by 400 stays close to flat, in the
- * middle: a change of less than 5% of the values doesn't fill the height. From 10 to 40, it does.
+ * A tiny change beside a large one. Both fill the height, from the lowest value to the highest: about
+ * 197,000 that moved by 400 shows its progression from one point to the next as well as 10 to 40.
  */
 export const SmallAndLargeChange: Story = {
     render: () => (
@@ -81,12 +81,10 @@ export const SmallAndLargeChange: Story = {
             canvas.getByRole('img', { name: 'Subscribers, up from 196,900 to 197,200' }),
             canvas.getByRole('img', { name: 'Signups, up from 10 to 40' }),
         ];
-        // The dot on the last value: near the middle for the tiny change, at the top for the large one
-        const top = (image: HTMLElement) =>
-            Number.parseFloat(image.querySelector<HTMLElement>('span')?.style.top ?? '');
-        await expect(top(small)).toBeGreaterThan(45);
-        await expect(top(small)).toBeLessThan(55);
-        await expect(top(large)).toBe(0);
+        // The dot on the last value, the highest of both: at the top
+        const top = (image: HTMLElement) => image.querySelector<HTMLElement>('span')?.style.top;
+        await expect(top(small)).toBe('0%');
+        await expect(top(large)).toBe('0%');
     },
 };
 
