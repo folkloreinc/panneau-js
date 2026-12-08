@@ -217,6 +217,7 @@ describe('createRelationSource: pages and statuses', () => {
                 item('3', { state: 'unknown' }),
                 item('4', { state: null }),
                 item('5', { state: ['archived', 'draft'] }),
+                item('6', { state: ['draft'] }),
             ],
         }));
         const source = createRelationSource(
@@ -250,7 +251,15 @@ describe('createRelationSource: pages and statuses', () => {
             // A value without its option shows as text
             { id: '3', label: '3', status: { label: 'unknown' } },
             { id: '4', label: '4' },
-            { id: '5', label: '5', status: { label: 'Archived', tone: 'muted' } },
+            // Several values: a status each, in their order, and the first as `status`
+            {
+                id: '5',
+                label: '5',
+                status: { label: 'Archived', tone: 'muted' },
+                statuses: [{ label: 'Archived', tone: 'muted' }, { label: 'Draft' }],
+            },
+            // One value in a list: one status, as for a single value
+            { id: '6', label: '6', status: { label: 'Draft' } },
         ]);
     });
 
@@ -622,6 +631,24 @@ describe('toReferences', () => {
             { id: '1', label: 'Ada', status: { label: 'Draft', tone: 'neutral' } },
             { id: '2', label: 'Grace', status: { label: 'Archived' } },
             { id: '3', label: 'Hedy' },
+        ]);
+    });
+
+    it('keeps the statuses of references with several', () => {
+        expect(
+            toReferences({
+                id: '1',
+                label: 'Ada',
+                status: { label: 'Montreal', tone: 'info' },
+                statuses: [{ label: 'Montreal', tone: 'info' }, 'nope', { label: 'Paris' }],
+            }),
+        ).toEqual([
+            {
+                id: '1',
+                label: 'Ada',
+                status: { label: 'Montreal', tone: 'info' },
+                statuses: [{ label: 'Montreal', tone: 'info' }, { label: 'Paris' }],
+            },
         ]);
     });
 

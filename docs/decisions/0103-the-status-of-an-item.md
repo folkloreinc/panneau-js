@@ -1,6 +1,6 @@
 # 0103: The status of an item, in relation pickers and cards
 
-- Status: accepted
+- Status: accepted, amended by [0126](0126-several-statuses-of-an-item.md): a `select` with `multiple` shows a badge for each value
 - Date: 2026-11-23
 - Issue: [#436](https://github.com/folkloreinc/panneau-js/issues/436)
 - Extends: [0067](0067-relation-cards.md), and the `itemTitle`, `itemSubtitle` and `itemImage` of resources

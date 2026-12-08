@@ -439,6 +439,10 @@ export interface ComboBoxItem {
         label: string;
         tone?: Tone | undefined;
     } | undefined;
+    badges?: readonly {
+        label: string;
+        tone?: Tone | undefined;
+    }[] | undefined;
     // (undocumented)
     description?: string;
     // (undocumented)
