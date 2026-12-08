@@ -1,5 +1,12 @@
 # @panneau/intl
 
+## 5.0.0-alpha.68
+
+### Patch Changes
+
+- Updated dependencies [22f72fa]
+  - @panneau/protocol@5.0.0-alpha.68
+
 ## 5.0.0-alpha.67
 
 ### Patch Changes
