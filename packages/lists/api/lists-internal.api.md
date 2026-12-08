@@ -74,6 +74,9 @@ export function getPagingProps(meta: ListResponse['meta'] | undefined): {
 };
 
 // @public
+export function opensInNewTab(action: Action, href: string): boolean;
+
+// @public
 export function toText(value: unknown, locale: string): string;
 
 // @public

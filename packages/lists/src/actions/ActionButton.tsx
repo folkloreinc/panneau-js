@@ -2,11 +2,11 @@ import { ExternalLink } from 'lucide-react';
 
 import { getActionLabel } from '@panneau/intl/internal';
 import type { Action } from '@panneau/protocol';
-import { isExternalUrl } from '@panneau/protocol/runtime';
 import { Button, LinkButton, Tooltip, usePanneauIntl } from '@panneau/ui';
 
 import styles from './Actions.module.css';
 import { type ActionIcons, getActionIcon, getActionTone } from './icons';
+import { opensInNewTab } from './links';
 
 export interface ActionButtonProps {
     action: Action;
@@ -26,8 +26,8 @@ export interface ActionButtonProps {
     iconOnly?: boolean;
     /**
      * In the header of an item (decision 0091): the color of the action, outlined, as one that
-     * destroys is in the danger color (decision 0088). A link that leaves the admin shows the icon
-     * of an external link.
+     * destroys is in the danger color (decision 0088). A link that leaves the admin, or opens in a
+     * new tab (`newTab`), shows the icon of an external link.
      */
     inHeader?: boolean;
     /** Accessible label, when the label alone isn't enough (`Edit Ada Lovelace`). */
@@ -48,7 +48,7 @@ export function ActionButton({
     'aria-label': ariaLabel,
 }: ActionButtonProps) {
     const intl = usePanneauIntl();
-    const external = href !== null && isExternalUrl(href);
+    const external = href !== null && opensInNewTab(action, href);
     const icon = inHeader && external ? ExternalLink : getActionIcon(action, icons);
     const label = getActionLabel(action, intl);
     const destructive = action.destructive === true;

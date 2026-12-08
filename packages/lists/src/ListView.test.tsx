@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PanneauProvider, createList, createMemoryRouter, definePlugin } from '@panneau/core';
 import { fr } from '@panneau/intl';
-import type { Field } from '@panneau/protocol';
+import type { Action, Field } from '@panneau/protocol';
 import { PanneauRoot } from '@panneau/ui';
 import { lucideIconLoader } from '@panneau/ui/named-icons';
 
@@ -984,6 +984,50 @@ describe('ListView toolbar controls', () => {
         await user.click(within(dialog).getByRole('checkbox', { name: 'Status' }));
         expect(router.getSearch()).toContain('columns=title%2Cpublished_on');
     }, 15_000);
+    it('opens a link action with `newTab` in a new tab, in the toolbar and its menu', async () => {
+        const user = userEvent.setup();
+        const site: Action = {
+            id: 'site',
+            label: 'Site',
+            kind: 'link',
+            scope: ['resource'],
+            url: '/blog',
+            newTab: true,
+        };
+        const { unmount } = renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{ available: [site] }}
+            />,
+        );
+        const link = screen.getByRole('link', { name: 'Site' });
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        unmount();
+
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+            DOMRect.fromRect({ width: 360, height: 600 }),
+        );
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{ available: [site] }}
+            />,
+        );
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
+                'aria-haspopup',
+            ),
+        );
+        await user.click(screen.getByRole('button', { name: 'More options' }));
+        const item = await screen.findByRole('menuitem', { name: 'Site' });
+        expect(item).toHaveAttribute('target', '_blank');
+        expect(item).toHaveAttribute('rel', 'noopener noreferrer');
+    });
 });
 
 describe('ListView layouts', () => {

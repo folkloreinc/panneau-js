@@ -64,7 +64,7 @@ export interface ActionRunnerProviderProps {
     clientActions?: Readonly<Record<string, ClientActionHandler>>;
     locales?: readonly string[];
     onDownload?: (download: ActionDownload) => void;
-    onNavigate?: (to: string | RouteReference) => void;
+    onNavigate?: (to: string | RouteReference, options?: NavigateOptions) => void;
     onResult?: (result: ActionResult, context: ActionResultContext) => unknown;
     onShowItems?: (resource: string, ids: readonly string[]) => void;
     pollInterval?: number;
@@ -140,6 +140,11 @@ export function getResultCounts(result: ActionResult): {
     failed: number;
     skipped: number;
 };
+
+// @public
+export interface NavigateOptions {
+    newTab?: boolean;
+}
 
 // @public
 export function ParametersDialog(input: ParametersDialogProps): JSX.Element;

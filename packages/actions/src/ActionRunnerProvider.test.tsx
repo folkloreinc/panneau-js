@@ -752,6 +752,48 @@ describe('ActionRunnerProvider', () => {
         expect(adapter.runAction).not.toHaveBeenCalled();
     });
 
+    it('opens a link action with `newTab` in a new tab, during the click', async () => {
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        const site: Action = {
+            id: 'site',
+            label: 'View on site',
+            kind: 'link',
+            url: '/posts/{id}',
+            newTab: true,
+            scope: ['item'],
+        };
+        const { outcomes, run } = renderRunner(
+            { action: site, scope: 'item', item: { id: '7' } },
+            { adapter: createAdapter() },
+        );
+        await run();
+        // Not after a promise: a browser blocks a new tab opened once the click is over
+        expect(open).toHaveBeenCalledWith('/posts/7', '_blank', 'noopener,noreferrer');
+        await waitFor(() => expect(outcomes).toEqual([{ status: 'navigated', to: '/posts/7' }]));
+        open.mockRestore();
+    });
+
+    it('asks onNavigate for a new tab for a link action with `newTab`', async () => {
+        const onNavigate = vi.fn();
+        const site: Action = {
+            id: 'site',
+            label: 'View on site',
+            kind: 'link',
+            route: 'site',
+            newTab: true,
+            scope: ['item'],
+        };
+        const { run } = renderRunner(
+            { action: site, scope: 'item', item: { id: '7' } },
+            { adapter: createAdapter(), onNavigate },
+        );
+        await run();
+        expect(onNavigate).toHaveBeenCalledWith(
+            { route: 'site', params: { id: '7' } },
+            { newTab: true },
+        );
+    });
+
     it('renders the handler of a client action, from the plugins or the props', async () => {
         const user = userEvent.setup();
         function Share({ action, target, onDone, onCancel }: ClientActionProps) {

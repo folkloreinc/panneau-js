@@ -454,7 +454,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
 
 - **`kind`:**
     - `server` actions call the action endpoint;
-    - `link` actions have a `url` template (`/pages/{id}/edit`) or a `route` name from `routes`;
+    - `link` actions have a `url` template (`/pages/{id}/edit`) or a `route` name from `routes`. With `"newTab": true`, they open in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`), such as the page of the item on the site;
     - `client` actions name a plugin handler in `component`.
 - **`scope`:**
     - `item`: one item, from a row or a form;

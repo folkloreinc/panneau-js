@@ -1,4 +1,8 @@
-export { ActionRunnerProvider, type ActionRunnerProviderProps } from './ActionRunnerProvider';
+export {
+    ActionRunnerProvider,
+    type ActionRunnerProviderProps,
+    type NavigateOptions,
+} from './ActionRunnerProvider';
 export { ActionRuns, type ActionRunsProps } from './ActionRuns';
 export { ParametersDialog, type ParametersDialogProps } from './ParametersDialog';
 export { ResultsDialog, type ResultsDialogProps } from './ResultsDialog';

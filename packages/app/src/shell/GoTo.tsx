@@ -28,7 +28,7 @@ import {
 import { isApiError } from '@panneau/data';
 import { useSearch } from '@panneau/data/query';
 import { appMessages, getActionLabel, uiMessages } from '@panneau/intl/internal';
-import { getActionIcon, toText } from '@panneau/lists/internal';
+import { getActionIcon, opensInNewTab, toText } from '@panneau/lists/internal';
 import type { Definition, Item, Resource } from '@panneau/protocol';
 import {
     SEARCH_MAX_LIMIT,
@@ -255,7 +255,12 @@ export function GoTo({
             id: `action-${action.id}`,
             label: getActionLabel(action, intl),
             icon: getActionIcon(action) ?? Zap,
-            ...(href !== null ? { href } : { onAction: run }),
+            // The palette's links go through the router: one that opens in a new tab opens it
+            ...(href !== null && opensInNewTab(action, href)
+                ? { onAction: () => window.open(href, '_blank', 'noopener,noreferrer') }
+                : href !== null
+                  ? { href }
+                  : { onAction: run }),
         }),
     );
     // The other commands of plugins, in their own groups or in "Commands".

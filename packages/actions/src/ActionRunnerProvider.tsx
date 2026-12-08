@@ -39,9 +39,11 @@ export interface ActionRunnerProviderProps {
     onResult?: (result: ActionResult, context: ActionResultContext) => unknown;
     /**
      * Goes to the `redirect` of a result, or to the URL or route of a `link` action. Defaults to
-     * `window.location.assign()` for URLs; routes need it.
+     * `window.location.assign()` for URLs, or to `window.open()` in a new tab with `newTab` (a
+     * `link` action with `newTab`); routes need it. It is called during the click, so that a new
+     * tab isn't blocked: open it before anything that waits.
      */
-    onNavigate?: (to: string | RouteReference) => void;
+    onNavigate?: (to: string | RouteReference, options?: NavigateOptions) => void;
     /**
      * Opens the list of a resource filtered on the items a run changed (`filter[ids]`, decision
      * 0069). With it, the toast of a run offers "Show" when it has nothing more to say: no "Undo",
@@ -58,6 +60,12 @@ export interface ActionRunnerProviderProps {
     locales?: readonly string[];
 }
 
+/** How `onNavigate` goes somewhere. */
+export interface NavigateOptions {
+    /** In a new tab, without access to the admin: a `link` action with `newTab`. */
+    newTab?: boolean;
+}
+
 interface Pending {
     resource: string;
     target: ActionTarget;
@@ -68,8 +76,10 @@ interface ClientPending extends Pending {
     Handler: ClientActionHandler;
 }
 
-function navigateTo(to: string | RouteReference) {
-    if (typeof to === 'string') {
+function navigateTo(to: string | RouteReference, { newTab = false }: NavigateOptions = {}) {
+    if (typeof to === 'string' && newTab) {
+        window.open(to, '_blank', 'noopener,noreferrer');
+    } else if (typeof to === 'string') {
         window.location.assign(to);
     } else {
         console.warn(
@@ -376,7 +386,11 @@ export function ActionRunnerProvider({
             if (to === null) {
                 return Promise.reject(new Error(`The action "${action.id}" has no URL or route.`));
             }
-            onNavigate(to);
+            if (action.newTab === true) {
+                onNavigate(to, { newTab: true });
+            } else {
+                onNavigate(to);
+            }
             return Promise.resolve({ status: 'navigated', to });
         }
         if (action.kind === 'client') {

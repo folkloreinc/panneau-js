@@ -360,10 +360,13 @@ export function Shell({
                             go(`${path}?${search}`);
                         }
                     }}
-                    onNavigate={(to) => {
+                    onNavigate={(to, { newTab = false } = {}) => {
                         const path =
                             typeof to === 'string' ? to : resolveRoute(definition, basePath, to);
-                        if (path !== null) {
+                        if (path !== null && newTab) {
+                            // In the click: a new tab leaves this page, and its changes, as they are
+                            window.open(path, '_blank', 'noopener,noreferrer');
+                        } else if (path !== null) {
                             go(path);
                         }
                     }}

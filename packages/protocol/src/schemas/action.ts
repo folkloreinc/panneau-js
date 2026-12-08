@@ -72,6 +72,10 @@ export const ActionSchema = z
             .string()
             .optional()
             .meta({ description: '`link`: name of a route in the definition.' }),
+        newTab: z.boolean().optional().meta({
+            description:
+                '`link`: opens in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`), such as the page of the item on the site.',
+        }),
         component: z.string().optional().meta({ description: '`client`: the plugin handler.' }),
         abilities: AbilitiesSchema.optional().meta({
             description: '`run`: whether the current user can run the action on the resource.',

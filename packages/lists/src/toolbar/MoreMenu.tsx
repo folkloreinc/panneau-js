@@ -6,6 +6,7 @@ import type { Action } from '@panneau/protocol';
 import { Dialog, Menu, MenuItem, MenuSection, MenuTrigger, usePanneauIntl } from '@panneau/ui';
 
 import { type ActionIcons, getActionIcon } from '../actions/icons';
+import { getActionLinkProps } from '../actions/links';
 import { messages } from '../messages';
 import { ColumnChooser, type ColumnMenuProps } from './ColumnMenu';
 import { type SortMenuProps, toSort, useSortOptions } from './SortMenu';
@@ -69,7 +70,7 @@ export function MoreMenu({ sort, columns, actions, onAction, icons }: MoreMenuPr
                                         id={action.id}
                                         isDanger={action.destructive === true}
                                         {...(icon !== undefined ? { icon } : {})}
-                                        {...(href !== null ? { href } : {})}
+                                        {...getActionLinkProps(action, href)}
                                     >
                                         {getActionLabel(action, intl)}
                                     </MenuItem>

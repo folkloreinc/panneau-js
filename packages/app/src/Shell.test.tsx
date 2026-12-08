@@ -1453,6 +1453,36 @@ describe('the app shell', () => {
         expect(within(panel).queryByRole('link', { name: 'Edit' })).toBeNull();
     });
 
+    it('opens the route of a link action with `newTab` in a new tab', async () => {
+        const user = userEvent.setup();
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        window.history.replaceState(null, '', '/panneau/resources/pages');
+        renderApp({
+            routes: { blog: '/blog' },
+            resources: [
+                {
+                    id: 'pages',
+                    label: { singular: 'page', plural: 'pages' },
+                    fields: [{ name: 'title', type: 'text' }],
+                    actions: [
+                        {
+                            id: 'blog',
+                            label: 'Blog',
+                            kind: 'link',
+                            route: 'blog',
+                            newTab: true,
+                            scope: ['resource'],
+                        },
+                    ],
+                },
+            ],
+        });
+        await user.click(await screen.findByRole('button', { name: 'Blog' }));
+        expect(open).toHaveBeenCalledWith('/blog', '_blank', 'noopener,noreferrer');
+        expect(window.location.pathname).toBe('/panneau/resources/pages');
+        open.mockRestore();
+    });
+
     it('goes to the route of a declared `edit` from the panel, as its rows do', async () => {
         window.history.replaceState(null, '', '/panneau/resources/pages/1');
         renderApp({
