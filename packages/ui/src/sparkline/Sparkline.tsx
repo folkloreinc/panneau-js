@@ -26,12 +26,10 @@ export interface SparklineProps {
 
 /**
  * A small line of values, without a scale or labels: the trend beside a number, in a card or a
- * row of a table, with a dot on the last value. Its scale spans the values, and at least 5% of the
- * largest absolute value, centered on them: a change of 5% or more fills the height whatever the
- * size of the numbers (the number beside it says how large they are), and a change under about 1%
- * stays close to flat, in the middle, rather than climbing from the floor to the ceiling for a
- * change the number calls tiny. Equal values are a flat line: at
- * the bottom at 0, in the middle otherwise.
+ * row of a table, with a dot on the last value. From its lowest value to its highest, so that the
+ * progression from one point to the next shows whatever the size of the numbers, even a change that
+ * is tiny next to them (the number beside it says how large they are). Equal values are a flat
+ * line: at the bottom at 0, in the middle otherwise.
  */
 export function Sparkline({ values, label, color = 0, tone, className }: SparklineProps) {
     const style = { '--_panneau-sparkline-color': chartColors.categorical(color) } as CSSProperties;

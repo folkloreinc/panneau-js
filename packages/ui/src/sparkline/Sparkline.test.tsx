@@ -23,13 +23,9 @@ describe('Sparkline', () => {
         expect(container.querySelectorAll('path')).toHaveLength(2);
     });
 
-    it('keeps a tiny change close to flat, in the middle', () => {
+    it('shows a tiny change from the lowest value to the highest', () => {
         const { container } = render(<Sparkline values={[196_800, 197_000, 197_200]} />);
-        const top = Number.parseFloat(
-            container.querySelector<HTMLElement>('span')?.style.top ?? '',
-        );
-        expect(top).toBeGreaterThan(45);
-        expect(top).toBeLessThan(50);
+        expect(container.querySelector<HTMLElement>('span')?.style.top).toBe('0%');
     });
 
     it('draws a single value, and equal values, as a flat line: at the bottom at 0', () => {
