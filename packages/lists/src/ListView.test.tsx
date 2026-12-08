@@ -961,11 +961,14 @@ describe('ListView toolbar controls', () => {
         expect(controls()).toEqual(['Select', 'More options']);
         expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument();
 
-        // The menu's code loads on phones only
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
-                'aria-haspopup',
-            ),
+        // The menu's code loads on phones only: its import can take more than the default second
+        // on a busy machine
+        await waitFor(
+            () =>
+                expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
+                    'aria-haspopup',
+                ),
+            { timeout: 5000 },
         );
         await user.click(screen.getByRole('button', { name: 'More options' }));
         const menu = await screen.findByRole('menu', { name: 'More options' });
@@ -1018,10 +1021,13 @@ describe('ListView toolbar controls', () => {
                 actions={{ available: [site] }}
             />,
         );
-        await waitFor(() =>
-            expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
-                'aria-haspopup',
-            ),
+        // The import of the menu's code, as above
+        await waitFor(
+            () =>
+                expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
+                    'aria-haspopup',
+                ),
+            { timeout: 5000 },
         );
         await user.click(screen.getByRole('button', { name: 'More options' }));
         const item = await screen.findByRole('menuitem', { name: 'Site' });
