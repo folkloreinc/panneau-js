@@ -223,6 +223,54 @@ export interface FilterChipsProps extends FilterContext {
     onClear: () => void;
 }
 
+/** An active filter, as its chip says it: its label, and its value unless the label says it all. */
+export interface ActiveFilter {
+    id: string;
+    label: string;
+    text: string | null;
+    /** "Label: value", or the label alone. */
+    name: string;
+    /** The column of the list it filters (`column` of the filter, or its id). */
+    column: string;
+}
+
+/** The filters that have a value, with the texts of their chips. */
+export function describeActiveFilters(
+    filters: readonly Filter[],
+    values: Readonly<Record<string, FilterValue>>,
+    { columns, fields, labels }: FilterContext,
+    intl: ReturnType<typeof usePanneauIntl>,
+): ActiveFilter[] {
+    return Object.entries(values).map(([id, value]) => {
+        // The filter of every list on ids (decision 0069): the count of its items, set by a link.
+        if (id === IDS_FILTER) {
+            const count = (Array.isArray(value) ? value : [value]).length;
+            const label = intl.formatMessage(messages.idsChip, { count });
+            return { id, label, text: null, name: label, column: id };
+        }
+        const filter: Filter = filters.find((candidate) => candidate.id === id) ?? {
+            id,
+            type: 'text',
+        };
+        const label = getFilterLabel(filter, columns, fields);
+        const text =
+            filter.type === 'toggle'
+                ? null
+                : formatFilterValue(filter, value, {
+                      intl,
+                      options: getFilterOptions(filter, columns, fields),
+                      getValueLabel: (entry) => labels[id]?.[entry] ?? null,
+                  });
+        return {
+            id,
+            label,
+            text,
+            name: text !== null ? `${label}: ${text}` : label,
+            column: filter.column ?? id,
+        };
+    });
+}
+
 /** The active filters and the search, as chips that remove them, and a button to clear them all. */
 export function FilterChips({
     filters,
@@ -236,24 +284,7 @@ export function FilterChips({
     labels,
 }: FilterChipsProps) {
     const intl = usePanneauIntl();
-    const chips = Object.entries(values).map(([id, value]) => {
-        // The filter of every list on ids (decision 0069): the count of its items, set by a link.
-        if (id === IDS_FILTER) {
-            const count = (Array.isArray(value) ? value : [value]).length;
-            return { id, label: intl.formatMessage(messages.idsChip, { count }), text: null };
-        }
-        const filter = filters.find((candidate) => candidate.id === id) ?? { id, type: 'text' };
-        const label = getFilterLabel(filter, columns, fields);
-        const text =
-            filter.type === 'toggle'
-                ? null
-                : formatFilterValue(filter, value, {
-                      intl,
-                      options: getFilterOptions(filter, columns, fields),
-                      getValueLabel: (entry) => labels[id]?.[entry] ?? null,
-                  });
-        return { id, label, text };
-    });
+    const chips = describeActiveFilters(filters, values, { columns, fields, labels }, intl);
     const search = q !== undefined && q !== '' ? q : null;
     if (chips.length === 0 && search === null) {
         return null;
@@ -277,8 +308,7 @@ export function FilterChips({
                         />
                     </li>
                 ) : null}
-                {chips.map(({ id, label, text }) => {
-                    const name = text !== null ? `${label}: ${text}` : label;
+                {chips.map(({ id, label, text, name }) => {
                     return (
                         <li key={id} className={styles.chip}>
                             <span className={styles.chipText}>

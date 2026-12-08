@@ -898,6 +898,11 @@ export const listsMessages: {
     clearFilter: PanneauMessage<    {
     filter: string;
     }>;
+    columnFiltered: PanneauMessage<    {
+    filters: string;
+    }>;
+    filtered: PanneauMessage<Record<never, never>>;
+    clearActiveFilters: PanneauMessage<Record<never, never>>;
     filtersDone: PanneauMessage<Record<never, never>>;
     rangeFrom: PanneauMessage<    {
     start: string;

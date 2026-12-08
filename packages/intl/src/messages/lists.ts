@@ -51,6 +51,15 @@ export const listsMessages = {
         id: 'panneau.lists.clearFilter',
         defaultMessage: 'Clear the filter {filter}',
     }),
+    columnFiltered: defineMessage<{ filters: string }>({
+        id: 'panneau.lists.columnFiltered',
+        defaultMessage: 'Filtered by {filters}',
+    }),
+    filtered: defineMessage({ id: 'panneau.lists.filtered', defaultMessage: 'Filtered' }),
+    clearActiveFilters: defineMessage({
+        id: 'panneau.lists.clearActiveFilters',
+        defaultMessage: 'Clear filters',
+    }),
     filtersDone: defineMessage({ id: 'panneau.lists.filtersDone', defaultMessage: 'Done' }),
     rangeFrom: defineMessage<{ start: string }>({
         id: 'panneau.lists.rangeFrom',

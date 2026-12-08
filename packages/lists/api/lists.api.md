@@ -51,6 +51,7 @@ export function CursorPagination(input: CursorPaginationProps): JSX.Element;
 export interface CursorPaginationProps {
     hasNext: boolean;
     hasPrevious: boolean;
+    note?: ReactNode;
     // (undocumented)
     onNext: () => void;
     // (undocumented)
@@ -218,6 +219,16 @@ export interface ListColumn {
 }
 
 // @public
+export interface ListColumnFilter {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    onClear: () => void;
+}
+
+// @public
 export interface ListInlineEditEvent {
     field: Field;
     item: ListItem;
@@ -247,11 +258,12 @@ export interface ListItemStatus {
 // @public
 export type ListLayoutEntry = ComponentType<ListLayoutProps>;
 
-// @public
+// @public (undocumented)
 export interface ListLayoutProps {
     calendar?: ListCalendarProps | undefined;
     // (undocumented)
     columns: readonly ListColumn[];
+    getColumnFilters?: ((column: ListColumn) => readonly ListColumnFilter[]) | undefined;
     getItemFileKind?: ((item: ListItem) => FileKind | null) | undefined;
     getItemHref?: ((item: ListItem) => string | null) | undefined;
     getItemImage?: ((item: ListItem) => string | null) | undefined;
@@ -391,6 +403,7 @@ export function Pagination(input: PaginationProps): JSX.Element;
 
 // @public (undocumented)
 export interface PaginationProps {
+    note?: ReactNode;
     // (undocumented)
     onPageChange: (page: number) => void;
     // (undocumented)

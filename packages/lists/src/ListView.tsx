@@ -38,7 +38,7 @@ import type { ActionIcons } from './actions/icons';
 import { getShownColumns } from './columns';
 import { cx } from './cx';
 import { FilterBar } from './filters/FilterBar';
-import { FilterChips, useFilterLabels } from './filters/Filters';
+import { FilterChips, describeActiveFilters, useFilterLabels } from './filters/Filters';
 import { moveFocusFromLeaving } from './focus';
 import { InlineCell } from './inline/InlineCell';
 import { getInlineField } from './inline/editable';
@@ -713,6 +713,35 @@ export function ListView({
         }
     }
 
+    const activeFilters = describeActiveFilters(
+        filters,
+        filterValues,
+        { columns: allColumns, fields, labels: filterLabels.labels },
+        intl,
+    );
+    // What says the list is filtered, where its count is (decision 0127): the search isn't one
+    const filteredNote =
+        activeFilters.length > 0 ? (
+            <span className={styles.filtered}>
+                <span className={styles.filteredMark}>{intl.formatMessage(messages.filtered)}</span>
+                <Button
+                    appearance="ghost"
+                    size="sm"
+                    onPress={() => activeFilters.forEach(({ id }) => list.setFilter(id, undefined))}
+                >
+                    {intl.formatMessage(messages.clearActiveFilters)}
+                </Button>
+            </span>
+        ) : null;
+    // A list without a pagination (no total, a calendar) says it on a line of its own
+    const filteredFooter =
+        filteredNote !== null &&
+        error === null &&
+        items !== undefined &&
+        (inCalendar || pageItems.length > 0) ? (
+            <div className={styles.footer}>{filteredNote}</div>
+        ) : null;
+
     const body = (() => {
         if (error !== null) {
             return (
@@ -830,6 +859,15 @@ export function ListView({
                 onToggle={(item) => list.toggle(item.id)}
                 renderActions={renderActions}
                 sort={sort}
+                getColumnFilters={(column) =>
+                    activeFilters
+                        .filter((filter) => filter.column === column.id)
+                        .map(({ id, name }) => ({
+                            id,
+                            name,
+                            onClear: () => list.setFilter(id, undefined),
+                        }))
+                }
                 onSort={(column) => list.toggleSort(column.id)}
                 label={label}
                 pageSelection={pageCheckbox}
@@ -1034,7 +1072,9 @@ export function ListView({
             >
                 {body}
             </div>
-            {inCalendar ? null : cursors !== undefined && error === null ? (
+            {inCalendar ? (
+                filteredFooter
+            ) : cursors !== undefined && error === null ? (
                 <CursorPagination
                     perPage={query.perPage ?? pageItems.length}
                     hasPrevious={query.cursor !== undefined}
@@ -1047,6 +1087,7 @@ export function ListView({
                     }}
                     perPageOptions={perPageOptions}
                     onPerPageChange={(perPage) => list.setPerPage(perPage)}
+                    note={filteredNote}
                 />
             ) : total !== undefined && error === null && total > 0 ? (
                 <Pagination
@@ -1056,8 +1097,11 @@ export function ListView({
                     onPageChange={(page) => list.setPage(page)}
                     perPageOptions={perPageOptions}
                     onPerPageChange={(perPage) => list.setPerPage(perPage)}
+                    note={filteredNote}
                 />
-            ) : null}
+            ) : (
+                filteredFooter
+            )}
             <ConfirmDialog
                 event={confirming}
                 preview={preview}

@@ -12,6 +12,88 @@ const columns = [{ id: 'title', label: 'Title' }];
 const items = [{ id: '1', title: 'One' }];
 
 describe('filters', () => {
+    it('marks the header of the column a filter filters, and clears it from there', async () => {
+        const user = userEvent.setup();
+        const list = createList({
+            query: { filter: { site_id: 'quebec', title: 'One', city: 'Montréal' } },
+        });
+        renderList(
+            <ListView
+                list={list}
+                columns={[
+                    { id: 'title', label: 'Title' },
+                    { id: 'sites', label: 'Sites' },
+                ]}
+                items={[{ id: '1', title: 'One', sites: 'Québec' }]}
+                total={1}
+                filters={[
+                    {
+                        id: 'site_id',
+                        type: 'select',
+                        label: 'Site',
+                        column: 'sites',
+                        options: [{ value: 'quebec', label: 'Québec' }],
+                    },
+                    // Without `column`: the column with its id
+                    { id: 'title', type: 'text', label: 'Title' },
+                    // No column of the list: only "Filtered" says it
+                    { id: 'city', type: 'text', label: 'City' },
+                ]}
+            />,
+        );
+        const sites = within(screen.getByRole('columnheader', { name: /Sites/ }));
+        const title = within(screen.getByRole('columnheader', { name: /Title/ }));
+        expect(title.getByRole('button', { name: 'Filtered by Title: One' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: /^Filtered by/ })).toHaveLength(2);
+
+        await user.click(sites.getByRole('button', { name: 'Filtered by Site: Québec' }));
+        await user.click(
+            await screen.findByRole('menuitem', { name: 'Clear the filter Site: Québec' }),
+        );
+        await waitFor(() =>
+            expect(list.getState().query.filter).toEqual({ title: 'One', city: 'Montréal' }),
+        );
+        expect(sites.queryByRole('button', { name: /^Filtered by/ })).toBeNull();
+    });
+
+    it('says the list is filtered next to its count, and clears the filters, not the search', async () => {
+        const user = userEvent.setup();
+        const list = createList({ query: { q: 'one', filter: { city: 'Montréal' } } });
+        renderList(
+            <ListView
+                list={list}
+                columns={columns}
+                items={items}
+                total={1}
+                filters={[{ id: 'city', type: 'text', label: 'City' }]}
+            />,
+        );
+        const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }));
+        expect(pagination.getByText('Filtered')).toBeInTheDocument();
+        await user.click(pagination.getByRole('button', { name: 'Clear filters' }));
+        await waitFor(() => expect(list.getState().query.filter).toBeUndefined());
+        expect(list.getState().query.q).toBe('one');
+        expect(pagination.queryByText('Filtered')).toBeNull();
+    });
+
+    it('says a list without a pagination is filtered, and nothing for a search alone', () => {
+        const filtered = createList({ query: { filter: { city: 'Montréal' } } });
+        const { unmount } = renderList(
+            <ListView
+                list={filtered}
+                columns={columns}
+                items={items}
+                filters={[{ id: 'city', type: 'text', label: 'City' }]}
+            />,
+        );
+        expect(screen.getByText('Filtered')).toBeInTheDocument();
+        unmount();
+        renderList(
+            <ListView list={createList({ query: { q: 'one' } })} columns={columns} items={items} />,
+        );
+        expect(screen.queryByText('Filtered')).toBeNull();
+    });
+
     it('sets a text filter once the user stops typing', async () => {
         const user = userEvent.setup();
         const list = createList();
