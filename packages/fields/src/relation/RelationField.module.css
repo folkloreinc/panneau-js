@@ -22,6 +22,7 @@
     flex-flow: row wrap;
     align-items: center;
     column-gap: var(--panneau-space-2);
+    row-gap: var(--panneau-space-1);
 }
 
 .withBadges > :global(.panneau-tile-content) > :first-child {
@@ -37,7 +38,7 @@
 
 .withBadges > :global(.panneau-tile-content) > :last-child {
     flex: 0 1 auto;
-    margin: 0 0 0 auto;
+    margin: 0;
     order: 1;
 }
 
@@ -45,7 +46,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--panneau-space-1);
-    justify-content: flex-end;
 }
 
 /* The buttons of a card: change, edit, reorder, remove. */
