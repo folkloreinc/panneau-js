@@ -291,14 +291,21 @@ function statusesOf(reference: RelationReference): RelationStatus[] {
     return reference.statuses ?? (reference.status !== undefined ? [reference.status] : []);
 }
 
-/** The states of an item, as badges in their tones (decision 0103). */
+/**
+ * The states of an item, as badges in their tones (decision 0103). They are the content of its
+ * card, which puts them next to the title, or under it when they don't fit there.
+ */
 function StatusBadges({ reference }: { reference: RelationReference }) {
-    return statusesOf(reference).map((status, index) => (
-        // Two values can have the same label
-        <Badge key={index} tone={(status.tone ?? 'neutral') as Tone}>
-            {status.label}
-        </Badge>
-    ));
+    return (
+        <span className={styles.badges}>
+            {statusesOf(reference).map((status, index) => (
+                // Two values can have the same label
+                <Badge key={index} tone={(status.tone ?? 'neutral') as Tone}>
+                    {status.label}
+                </Badge>
+            ))}
+        </span>
+    );
 }
 
 /** The icon of an item without an image: a broken image when its resource has images. */
@@ -404,7 +411,6 @@ function CardActions({
     const collapses = count > 1 && !fit.inline;
     return (
         <>
-            <StatusBadges reference={reference} />
             {count > 0 ? (
                 <span
                     ref={count > 1 ? fit.ref : undefined}
@@ -536,7 +542,10 @@ function RelationCards({
                         // Through React Aria: an app's `RouterProvider` opens it with its router
                         href={getHref(reference) ?? undefined}
                         external={external}
-                        className={styles.card}
+                        className={cx(
+                            styles.card,
+                            statusesOf(reference).length > 0 && styles.withBadges,
+                        )}
                         {...(reference.imageUrl !== undefined
                             ? { media: <img src={reference.imageUrl} alt="" loading="lazy" /> }
                             : { icon: placeholderIcon(info) })}
@@ -544,8 +553,7 @@ function RelationCards({
                             onChange !== undefined ||
                             editable ||
                             onRemove !== undefined ||
-                            onMove !== undefined ||
-                            statusesOf(reference).length > 0 ? (
+                            onMove !== undefined ? (
                                 <CardActions
                                     reference={reference}
                                     onChange={
@@ -564,7 +572,11 @@ function RelationCards({
                                 />
                             ) : undefined
                         }
-                    />
+                    >
+                        {statusesOf(reference).length > 0 ? (
+                            <StatusBadges reference={reference} />
+                        ) : null}
+                    </Tile>
                 );
             })}
         </TileGroup>
