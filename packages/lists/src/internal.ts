@@ -7,6 +7,7 @@ export {
     type ConfirmPreview,
 } from './actions/ConfirmDialog';
 export { getActionIcon } from './actions/icons';
+export { opensInNewTab } from './actions/links';
 export { getPagingProps } from './toolbar/Pagination';
 export { useListState } from './useListState';
 export { toText } from './values';

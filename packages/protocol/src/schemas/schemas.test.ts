@@ -346,6 +346,14 @@ describe('Action', () => {
         );
     });
 
+    it('opens a link in a new tab with `newTab`, a boolean', () => {
+        const link = { id: 'site', label: 'View on site', kind: 'link', scope: ['item'] };
+        expect(ActionSchema.parse({ ...link, url: '/posts/{id}', newTab: true }).newTab).toBe(true);
+        expect(ActionSchema.safeParse({ ...link, route: 'site', newTab: 'yes' }).success).toBe(
+            false,
+        );
+    });
+
     it('needs a url or a route for a link, and a component for a client action', () => {
         expect(
             ActionSchema.safeParse({ id: 'open', label: 'Open', kind: 'link', scope: ['item'] })

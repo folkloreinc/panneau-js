@@ -107,6 +107,44 @@ describe('RowActions', () => {
         expect(screen.getByRole('link', { name: 'Edit: Contact' })).not.toHaveAttribute('target');
     });
 
+    it('opens a link action with `newTab` in a new tab, as a button and in the menu', async () => {
+        const user = userEvent.setup();
+        const site: ItemAction = {
+            action: {
+                id: 'site',
+                label: 'View on site',
+                kind: 'link',
+                scope: ['item'],
+                url: '/posts/{id}',
+                newTab: true,
+            },
+            href: '/posts/2',
+        };
+        const { unmount } = renderList(
+            <RowActions
+                itemLabel="Contact"
+                actions={[site, edit]}
+                menu={[]}
+                pending={null}
+                onRun={vi.fn()}
+                primary={null}
+            />,
+        );
+        const link = screen.getByRole('link', { name: 'View on site: Contact' });
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        unmount();
+
+        renderActions(2, [site, duplicate]);
+        await user.click(screen.getByRole('button', { name: 'Actions for Contact' }));
+        const item = within(await screen.findByRole('menu')).getByRole('menuitem', {
+            name: 'View on site',
+        });
+        expect(item).toHaveAttribute('href', '/posts/2');
+        expect(item).toHaveAttribute('target', '_blank');
+        expect(item).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
     it('shows every action as an icon without a main one', () => {
         renderActions(0, [duplicate, remove], null);
         expect(screen.getByRole('link', { name: 'View: Contact' })).toHaveTextContent('');

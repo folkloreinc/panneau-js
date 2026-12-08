@@ -11,6 +11,7 @@ import { ActionButton } from './ActionButton';
 import styles from './Actions.module.css';
 import { RowActionsFit } from './fit';
 import { type ActionIcons, getActionIcon } from './icons';
+import { getActionLinkProps } from './links';
 
 export interface RowActionsProps {
     /** The label of the item, for the accessible names of its actions. */
@@ -140,7 +141,7 @@ export function RowActions({
                                     id={action.id}
                                     isDanger={action.destructive === true}
                                     {...(icon !== undefined ? { icon } : {})}
-                                    {...(href !== null ? { href } : {})}
+                                    {...getActionLinkProps(action, href)}
                                 >
                                     {getActionLabel(action, intl)}
                                 </MenuItem>

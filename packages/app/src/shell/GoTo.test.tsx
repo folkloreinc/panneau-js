@@ -24,12 +24,14 @@ function renderApp(
         types,
         open,
         itemImage,
+        actions,
     }: {
         pages?: Record<string, unknown>[];
         wrapFetch?: (fetch: Fetch) => Fetch;
         types?: ResourceInput['types'];
         open?: ResourceInput['open'];
         itemImage?: ResourceInput['itemImage'];
+        actions?: ResourceInput['actions'];
     } = {},
 ) {
     const definition = createDefinition({
@@ -47,6 +49,7 @@ function renderApp(
                 ...(types !== undefined ? { types } : {}),
                 ...(open !== undefined ? { open } : {}),
                 ...(itemImage !== undefined ? { itemImage } : {}),
+                ...(actions !== undefined ? { actions } : {}),
             },
             {
                 id: 'authors',
@@ -314,6 +317,32 @@ describe('the "Go to…" palette', () => {
         await user.click(goToButton());
         await user.click(palette().getByRole('menuitem', { name: 'Delete' }));
         expect(await screen.findByRole('alertdialog')).toHaveTextContent('About us');
+    });
+
+    it('opens an action of the item with `newTab` in a new tab', async () => {
+        const user = userEvent.setup();
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        renderApp([], {
+            actions: [
+                {
+                    id: 'site',
+                    label: 'View on site',
+                    kind: 'link',
+                    url: '/blog/{id}',
+                    newTab: true,
+                    scope: ['item'],
+                },
+            ],
+        });
+        window.history.pushState(null, '', '/panneau/resources/pages/1/edit');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        await screen.findByRole('heading', { name: 'About us' });
+        await user.click(goToButton());
+        const group = within(palette().getByRole('group', { name: 'On this page' }));
+        await user.click(group.getByRole('menuitem', { name: 'View on site' }));
+        expect(open).toHaveBeenCalledWith('/blog/1', '_blank', 'noopener,noreferrer');
+        expect(window.location.pathname).toBe('/panneau/resources/pages/1/edit');
+        open.mockRestore();
     });
 
     it('links to the list of a resource with more results', async () => {
