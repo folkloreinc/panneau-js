@@ -20,6 +20,11 @@ export interface FormPage {
 interface FormPageContextValue extends FormPage {
     /** The actions of the item, as its page header shows them. */
     actions: ReactNode;
+    /**
+     * Links to other items open in a new tab: in the panel over a page (decision 0110), which they
+     * would otherwise leave.
+     */
+    linksInNewTab?: boolean;
 }
 
 export const FormPageContext = createContext<FormPageContextValue | null>(null);

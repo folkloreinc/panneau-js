@@ -79,7 +79,10 @@ export function PickerToolbar({
     lockedFilters,
 }: PickerToolbarProps) {
     const intl = usePanneauIntl();
-    const shown = filters.filter((filter) => SHOWN.has(filter.type) && !(filter.id in locked));
+    // Not those without a control (`"control": false`, decision 0129), set by a link only
+    const shown = filters.filter(
+        (filter) => SHOWN.has(filter.type) && filter.control !== false && !(filter.id in locked),
+    );
     const active = shown.filter((filter) => isSet(query.filter[filter.id])).length;
     const lockedEntries = Object.entries(locked);
     const [open, setOpen] = useState(active > 0 || lockedEntries.length > 0);

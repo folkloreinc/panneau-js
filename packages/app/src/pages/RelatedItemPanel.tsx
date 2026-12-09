@@ -20,12 +20,13 @@ import { Alert, Aside, Button, Icon, getNamedIcon, usePanneauIntl } from '@panne
 import { usePortalContainer } from '@panneau/ui/internal';
 
 import styles from './RelatedItemPanel.module.css';
+import { UsagesPanel } from './UsagesPanel';
 import { ActionsPanel, FormPageContext } from './formPage';
 import { getItemTitle } from './itemTitle';
 import pageStyles from './pages.module.css';
 
 /** The panels of the app, for the sidebars of its forms (decision 0075). */
-const PANELS = { actions: ActionsPanel };
+const PANELS = { actions: ActionsPanel, usages: UsagesPanel };
 
 /**
  * The relation source of the fields of the panel, one level deep (decision 0110): they pick
@@ -212,6 +213,7 @@ export function RelatedItemPanel({
                             // Not its actions, such as "Delete": the panel edits its item, and
                             // the field would keep a card of an item that is gone
                             actions: undefined,
+                            linksInNewTab: true,
                         }}
                     >
                         <Form

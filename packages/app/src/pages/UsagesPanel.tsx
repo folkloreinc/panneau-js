@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { useId } from 'react';
+import { use, useId } from 'react';
 import { Link } from 'react-aria-components';
 
 import { can, usePanneau } from '@panneau/core';
@@ -23,7 +23,7 @@ import {
 
 import { listHref } from '../dashboard/widgetHelpers';
 import styles from './UsagesPanel.module.css';
-import { useFormPage } from './formPage';
+import { FormPageContext, useFormPage } from './formPage';
 import { getItemPath } from './itemLinks';
 import { getItemTitle } from './itemTitle';
 
@@ -102,6 +102,7 @@ interface UsagesPanelProps extends FormPanelProps {
 export function UsagesPanel({ form, sources }: UsagesPanelProps) {
     const intl = usePanneauIntl();
     const page = useFormPage();
+    const newTab = use(FormPageContext)?.linksInNewTab === true;
     const { definition } = usePanneau();
     const shown = useAsidePanelShown();
     const adapter = useDataAdapter();
@@ -177,6 +178,7 @@ export function UsagesPanel({ form, sources }: UsagesPanelProps) {
                         basePath={page.basePath}
                         locale={page.locale}
                         definition={definition ?? undefined}
+                        newTab={newTab}
                     />
                 );
             })}
@@ -200,6 +202,8 @@ interface UsageSourceBlockProps {
     basePath: string;
     locale: string;
     definition: Definition | undefined;
+    /** Links open in a new tab: in the panel over a page (decision 0110). */
+    newTab: boolean;
 }
 
 /** One source: its label and count, its first items, and "See all" to its filtered list. */
@@ -214,6 +218,7 @@ function UsageSourceBlock({
     basePath,
     locale,
     definition,
+    newTab,
 }: UsageSourceBlockProps) {
     const intl = usePanneauIntl();
     const headingId = useId();
@@ -274,11 +279,16 @@ function UsageSourceBlock({
                             intl.formatMessage(appMessages.widgetUntitled, { id: item.id })
                         }
                         href={getItemPath(source.resource, item, basePath, '', definition)}
+                        external={newTab}
                     />
                 ))}
             </TileGroup>
             {more ? (
-                <Link href={href} className={styles.seeAll}>
+                <Link
+                    href={href}
+                    className={styles.seeAll}
+                    {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
                     {total !== undefined
                         ? intl.formatMessage(appMessages.usagesSeeAll, {
                               count: total,

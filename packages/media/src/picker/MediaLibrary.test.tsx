@@ -73,6 +73,24 @@ describe('MediaLibrary', () => {
         );
     });
 
+    it('has no control for a filter with `control: false` (decision 0129)', async () => {
+        const media = createMemorySource({
+            id: 'media',
+            label: 'Media',
+            items: libraryMedia,
+            filters: [
+                { id: 'credit', type: 'text', label: 'Credit' },
+                { id: 'album', type: 'text', label: 'Album', control: false },
+            ],
+        });
+        show({ sources: [media] });
+
+        await card('autumn forest');
+        await userEvent.click(within(library()).getByRole('button', { name: 'Filters' }));
+        expect(within(library()).getByRole('textbox', { name: 'Credit' })).toBeInTheDocument();
+        expect(within(library()).queryByRole('textbox', { name: 'Album' })).toBeNull();
+    });
+
     it('opens the details of the media chosen, which edit its fields', async () => {
         const { media } = show();
         const update = vi.spyOn(media, 'update');

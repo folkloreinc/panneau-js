@@ -95,6 +95,24 @@ const input: DefinitionInput = {
     ],
 };
 
+/** The same, with the panel expanded at first. */
+const expandedInput: DefinitionInput = {
+    ...input,
+    resources: input.resources.map((resource) =>
+        resource.id === 'people' && resource.form?.layout !== undefined
+            ? {
+                  ...resource,
+                  form: {
+                      ...resource.form,
+                      layout: resource.form.layout.map((node) =>
+                          node.panel === 'usages' ? { ...node, collapsed: false } : node,
+                      ),
+                  },
+              }
+            : resource,
+    ),
+};
+
 const items = {
     people: [
         { id: '1', name: 'Ada Lovelace', bio: 'Wrote the first program.' },
@@ -125,15 +143,20 @@ interface UsagesStoryProps {
     failing?: string;
     /** Called with the path and query of each list request. */
     onList?: (url: string) => void;
+    /** The panel starts expanded, unless the user collapsed it. */
+    expanded?: boolean;
 }
 
-function UsagesStory({ id, pending = false, failing, onList }: UsagesStoryProps) {
+function UsagesStory({ id, pending = false, failing, onList, expanded = false }: UsagesStoryProps) {
     const [state] = useState(() => {
-        const parsed = validateDefinition(input);
+        const parsed = validateDefinition(expanded ? expandedInput : input);
         if (!parsed.success) {
             throw new Error('Invalid definition.');
         }
-        const backend = createMockBackend({ definition: input, items });
+        const backend = createMockBackend({
+            definition: expanded ? expandedInput : input,
+            items,
+        });
         const fetch: typeof backend.fetch = (request, init) => {
             const url = new URL(String(request), window.location.origin);
             const resource = /^\/panneau\/api\/resources\/([^/]+)$/.exec(url.pathname)?.[1];
@@ -297,5 +320,37 @@ export const NotCreated: Story = {
             await canvas.findByText('Where it is used shows once it is created.'),
         ).toBeVisible();
         await expect(args.onList).not.toHaveBeenCalled();
+    },
+};
+
+/**
+ * On a phone, the sidebar is a disclosure before the form, collapsed: the panel, expanded inside
+ * it, asks for nothing until the user opens the sidebar.
+ */
+export const OnAPhone: Story = {
+    args: { expanded: true },
+    parameters: {
+        viewport: {
+            options: {
+                iphone: {
+                    name: 'iPhone',
+                    styles: { width: '375px', height: '812px' },
+                    type: 'mobile',
+                },
+            },
+        },
+    },
+    globals: { viewport: { value: 'iphone', isRotated: false } },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('textbox', { name: 'Name' })).toBeVisible();
+        const toggle = canvas.getByRole('button', { name: 'Used in' });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        // Long enough for a request that would leave on the first render
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await expect(args.onList).not.toHaveBeenCalled();
+        await userEvent.click(toggle);
+        await expect(await canvas.findByRole('region', { name: 'Articles' })).toBeVisible();
+        await expect(args.onList).toHaveBeenCalledTimes(2);
     },
 };

@@ -32,7 +32,7 @@ const articles: ResourceInput = {
     itemTitle: 'title',
     fields: [
         { name: 'title', type: 'text', label: 'Title' },
-        { name: 'author_id', type: 'text', label: 'Author' },
+        { name: 'author_id', type: 'relation', resource: 'people', label: 'Author' },
     ],
     list: {
         columns: [{ field: 'title' }],
@@ -275,5 +275,21 @@ describe('the usages panel', () => {
         await user.click(await screen.findByRole('button', { name: 'Used in' }));
         expect(await screen.findByText('Where it is used shows once it is created.')).toBeVisible();
         expect(requests.filter(isList)).toEqual([]);
+    });
+
+    it('shows in the panel over a page, with its links in a new tab', async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, '', '/panneau/resources/articles/1/edit');
+        renderApp();
+        await user.click(await screen.findByRole('button', { name: 'Edit Ada Lovelace' }));
+        const dialog = within(await screen.findByRole('dialog', { name: 'Edit the person' }));
+        await user.click(await dialog.findByRole('button', { name: 'Used in' }));
+        const panel = within(await dialog.findByRole('region', { name: 'Articles' }));
+        // Not the page under the panel, which it would leave
+        expect(panel.getByRole('link', { name: 'Article 1' })).toHaveAttribute('target', '_blank');
+        expect(panel.getByRole('link', { name: 'See all 7 articles' })).toHaveAttribute(
+            'target',
+            '_blank',
+        );
     });
 });

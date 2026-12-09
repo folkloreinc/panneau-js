@@ -1,6 +1,5 @@
 import { ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import {
-    Fragment,
     type KeyboardEvent,
     type ReactNode,
     type Ref,
@@ -57,8 +56,8 @@ const ShownContext = createContext(true);
 /**
  * Whether the content of the aside panel, or aside, that renders a component shows: `false` while
  * the panel is collapsed, or while the aside is collapsed before the content of a narrow layout,
- * where its content stays rendered, hidden. `true` outside an aside. A panel that loads content
- * waits until it shows.
+ * where its content stays rendered, hidden, and until the layout knows where its aside goes.
+ * `true` outside an aside. A panel that loads content waits until it shows.
  */
 export function useAsidePanelShown(): boolean {
     return use(ShownContext);
@@ -147,11 +146,25 @@ export function AsideLayout({
     const hasAside = aside !== undefined && aside !== null && aside !== false;
     const [ref, isBeside] = useIsBeside(hasAside && !isOverlay && narrow === 'before');
     const isBefore = hasAside && !isOverlay && narrow === 'before' && isBeside === false;
+    // Until it is measured, an aside that may go before the content is not known to show: the
+    // panels that load content wait (decision 0130). Where nothing measures (no
+    // `ResizeObserver`), it stays beside.
+    const isMeasuring =
+        hasAside &&
+        !isOverlay &&
+        narrow === 'before' &&
+        isBeside === null &&
+        typeof ResizeObserver !== 'undefined';
+    const isShownAround = use(ShownContext);
     const reportBefore = useEffectEvent((value: boolean) => onBeforeChange?.(value));
     useEffect(() => reportBefore(isBefore), [isBefore]);
     // Keyed, the aside and the content move rather than mount again when the aside changes place:
     // fields keep their state.
-    const placed = <Fragment key="aside">{aside}</Fragment>;
+    const placed = (
+        <ShownContext key="aside" value={isShownAround && !isMeasuring}>
+            {aside}
+        </ShownContext>
+    );
     return (
         <div ref={ref} className={cx('panneau-aside-layout', styles.layout, className)}>
             <div
