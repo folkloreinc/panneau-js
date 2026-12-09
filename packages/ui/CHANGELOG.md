@@ -1,5 +1,11 @@
 # @panneau/ui
 
+## 5.0.0-alpha.71
+
+### Patch Changes
+
+- @panneau/intl@5.0.0-alpha.71
+
 ## 5.0.0-alpha.70
 
 ### Patch Changes

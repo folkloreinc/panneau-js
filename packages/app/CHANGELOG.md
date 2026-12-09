@@ -1,5 +1,27 @@
 # @panneau/app
 
+## 5.0.0-alpha.71
+
+### Minor Changes
+
+- 957772b: Set the row limit of a dashboard `table` widget with `settings.maxRows` (decision 0128): a positive integer, or `null` for no limit. Without it, a table keeps its 8 rows (`WIDGET_TABLE_MAX_ROWS`), so existing definitions are unchanged. It applies to the data of a table and to its `settings.rows` on resources: the schema of a widget refuses more `rows` than the limit, `getWidgetSources()` cuts them at it, `checkWidgetData()` takes it as a third argument (`{ maxRows }`, 8 without it), `getTableMaxRows(widget)` reads it, and lint, the mock backend and conformance check it. The OpenAPI document and the JSON Schemas no longer have `maxItems: 8` on `settings.rows` and `TableWidgetData.rows`: their descriptions say the rule, which JSON Schema can't express.
+  
+  **Older clients don't cut at 8, they fail:** a client before this release refuses a whole definition with a `table` of more than 8 `settings.rows` (the admin doesn't load), and draws the error of a table widget whose data has more than 8 rows. A backend should send more than 8 rows only once its clients are on this release.
+
+### Patch Changes
+
+- 3f7123a: A `table` widget draws the help of a number after it, on its line, in an element of its own (`panneau-dashboard-cell-help`): smaller (`--panneau-font-size-xs`), in the tone of the number when it has one, as in the alert column of a combined table, and muted (`--panneau-color-text-muted`) without one. The number keeps its size and its tone. A screen reader still reads the number, a space, then its help. The order "number, then help" no longer comes from the message `panneau.app.widgetAlert` in a table; `SeriesWidget` still uses it.
+- Updated dependencies [957772b]
+  - @panneau/protocol@5.0.0-alpha.71
+  - @panneau/actions@5.0.0-alpha.71
+  - @panneau/core@5.0.0-alpha.71
+  - @panneau/data@5.0.0-alpha.71
+  - @panneau/fields@5.0.0-alpha.71
+  - @panneau/forms@5.0.0-alpha.71
+  - @panneau/intl@5.0.0-alpha.71
+  - @panneau/lists@5.0.0-alpha.71
+  - @panneau/ui@5.0.0-alpha.71
+
 ## 5.0.0-alpha.70
 
 ### Patch Changes
