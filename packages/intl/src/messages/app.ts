@@ -843,4 +843,37 @@ export const appMessages = {
         defaultMessage:
             '{count, plural, =0 {Show the list} one {Show # {singular}} other {Show the # {plural}}}',
     }),
+    usagesNotCreated: defineMessage({
+        id: 'panneau.app.usagesNotCreated',
+        defaultMessage: 'Where it is used shows once it is created.',
+    }),
+    usagesNone: defineMessage({
+        id: 'panneau.app.usagesNone',
+        defaultMessage: 'Not used anywhere',
+    }),
+    usagesLoading: defineMessage({
+        id: 'panneau.app.usagesLoading',
+        defaultMessage: 'Loading where it is used…',
+    }),
+    usagesSourceWithFilter: defineMessage<{ resource: string; filter: string }>({
+        id: 'panneau.app.usagesSourceWithFilter',
+        defaultMessage: '{resource} ({filter})',
+    }),
+    usagesCount: defineMessage<{ count: number; singular: string; plural: string }>({
+        id: 'panneau.app.usagesCount',
+        defaultMessage: '{count, plural, one {# {singular}} other {# {plural}}}',
+    }),
+    usagesSeeAll: defineMessage<{ count: number; source: string }>({
+        id: 'panneau.app.usagesSeeAll',
+        defaultMessage: 'See all {count} {source}',
+    }),
+    usagesSeeAllUncounted: defineMessage<{ source: string }>({
+        id: 'panneau.app.usagesSeeAllUncounted',
+        defaultMessage: 'See all {source}',
+    }),
+    usagesFailed: defineMessage<{ source: string }>({
+        id: 'panneau.app.usagesFailed',
+        defaultMessage: '{source} couldn’t be loaded.',
+    }),
+    usagesRetry: defineMessage({ id: 'panneau.app.usagesRetry', defaultMessage: 'Retry' }),
 };

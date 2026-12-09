@@ -1,0 +1,48 @@
+/* The `usages` panel of a form's sidebar: where its item is used, one block per source. */
+.sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-4);
+}
+
+.source {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-2);
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    gap: var(--panneau-space-2);
+    margin: 0;
+    font-size: var(--panneau-font-size-sm);
+    font-weight: var(--panneau-font-weight-medium);
+    color: var(--panneau-color-text);
+}
+
+.items {
+    margin: 0 calc(var(--panneau-space-2) * -1);
+}
+
+.seeAll {
+    align-self: flex-start;
+    font-size: var(--panneau-font-size-sm);
+    font-weight: var(--panneau-font-weight-medium);
+    color: var(
+        --panneau-color-link,
+        var(--panneau-color-accent-strong, var(--panneau-color-accent))
+    );
+}
+
+.seeAll[data-focus-visible] {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+    border-radius: var(--panneau-radius-sm);
+}
+
+.note {
+    margin: 0;
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-text-muted);
+}

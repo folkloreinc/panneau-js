@@ -22,6 +22,7 @@ import { ItemActions } from './ItemActions';
 import { MediaSummary } from './MediaSummary';
 import { PageHeader, PageLayout } from './PageHeader';
 import styles from './ResourceFormPage.module.css';
+import { UsagesPanel } from './UsagesPanel';
 import { setCreatedItem } from './createdItem';
 import { ActionsPanel, FormPageContext } from './formPage';
 import { useItemActionRunner } from './itemActionRunner';
@@ -29,7 +30,7 @@ import { createLinkResolver, getItemPath } from './itemLinks';
 import { getItemTitle } from './itemTitle';
 
 /** The panels of the app, for the sidebars of its forms (decision 0075). */
-const PANELS = { actions: ActionsPanel };
+const PANELS = { actions: ActionsPanel, usages: UsagesPanel };
 
 export interface ResourceFormPageProps {
     definition: Definition;

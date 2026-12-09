@@ -48,6 +48,22 @@ const BeforeContext = createContext(false);
  */
 const ShownTitleContext = createContext<string | null>(null);
 
+/**
+ * Whether the content around shows: `false` in a collapsed panel, or in an aside collapsed before
+ * the content of a narrow layout, whose content stays rendered, hidden.
+ */
+const ShownContext = createContext(true);
+
+/**
+ * Whether the content of the aside panel, or aside, that renders a component shows: `false` while
+ * the panel is collapsed, or while the aside is collapsed before the content of a narrow layout,
+ * where its content stays rendered, hidden. `true` outside an aside. A panel that loads content
+ * waits until it shows.
+ */
+export function useAsidePanelShown(): boolean {
+    return use(ShownContext);
+}
+
 /** The width from which the aside goes beside the content, as in `Aside.module.css`. */
 const BESIDE_WIDTH_REM = 56;
 
@@ -229,6 +245,7 @@ export function Aside({
 }: AsideProps) {
     const intl = usePanneauIntl();
     const isBefore = use(BeforeContext);
+    const isShownAround = use(ShownContext);
     const bodyId = useId();
     const [ownExpanded, setOwnExpanded] = useState(false);
     const expanded = isExpanded ?? ownExpanded;
@@ -322,7 +339,11 @@ export function Aside({
                 <ShownTitleContext
                     value={isBefore && typeof toggleText === 'string' ? toggleText : null}
                 >
-                    <StorageKeyContext value={storageKey ?? null}>{children}</StorageKeyContext>
+                    <StorageKeyContext value={storageKey ?? null}>
+                        <ShownContext value={isShownAround && !(isBefore && !expanded)}>
+                            {children}
+                        </ShownContext>
+                    </StorageKeyContext>
                 </ShownTitleContext>
             </div>
         </section>
@@ -383,6 +404,7 @@ export function AsidePanel({
     // alone there: it doesn't repeat its title, nor collapse a second time. Its heading stays, hidden,
     // to name its content, and its elements stay the same, so its fields keep their state (#503).
     const isTitleShown = title === use(ShownTitleContext);
+    const isShown = use(ShownContext);
     if (!hasTitle) {
         return (
             <div
@@ -435,7 +457,9 @@ export function AsidePanel({
                     <Icon icon={ChevronRight} className={styles.chevron} />
                 </AriaButton>
             </AriaHeading>
-            <DisclosurePanel className={styles.panelContent}>{children}</DisclosurePanel>
+            <DisclosurePanel className={styles.panelContent}>
+                <ShownContext value={isShown && expanded}>{children}</ShownContext>
+            </DisclosurePanel>
         </AriaDisclosure>
     );
 }

@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Aside, AsideLayout, AsidePanel } from './Aside';
+import { Aside, AsideLayout, AsidePanel, useAsidePanelShown } from './Aside';
 
 afterEach(() => {
     window.localStorage.clear();
@@ -293,5 +293,29 @@ describe('AsideLayout', () => {
             expect(screen.getByRole('textbox', { name: 'Date' })).toBe(date);
             expect(screen.queryByRole('button', { name: 'Publication · Files' })).toBeNull();
         });
+    });
+});
+
+describe('useAsidePanelShown', () => {
+    function Probe() {
+        return <span data-testid="probe">{useAsidePanelShown() ? 'shown' : 'hidden'}</span>;
+    }
+
+    it('says whether the content of a panel shows, and that it does outside an aside', async () => {
+        const user = userEvent.setup();
+        const { unmount } = render(<Probe />);
+        expect(screen.getByTestId('probe')).toHaveTextContent('shown');
+        unmount();
+        render(
+            <Aside label="Sidebar">
+                <AsidePanel title="Usages" defaultCollapsed>
+                    <Probe />
+                </AsidePanel>
+            </Aside>,
+        );
+        // Collapsed, its content stays rendered, hidden
+        expect(screen.getByTestId('probe')).toHaveTextContent('hidden');
+        await user.click(screen.getByRole('button', { name: 'Usages' }));
+        expect(screen.getByTestId('probe')).toHaveTextContent('shown');
     });
 });
