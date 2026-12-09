@@ -287,4 +287,13 @@ export const appFr: Record<string, string> = {
     'panneau.app.showList': 'Afficher la liste',
     'panneau.app.showListItems':
         '{count, plural, =0 {Afficher la liste} one {Afficher # {singular}} other {Afficher les # {plural}}}',
+    'panneau.app.usagesNotCreated': 'Où il est utilisé s’affichera une fois créé.',
+    'panneau.app.usagesNone': 'Utilisé nulle part',
+    'panneau.app.usagesLoading': 'Chargement des utilisations…',
+    'panneau.app.usagesSourceWithFilter': '{resource} ({filter})',
+    'panneau.app.usagesCount': '{count, plural, one {# {singular}} other {# {plural}}}',
+    'panneau.app.usagesSeeAll': 'Voir les {count} {source}',
+    'panneau.app.usagesSeeAllUncounted': 'Voir les {source}',
+    'panneau.app.usagesFailed': 'Impossible de charger {source}.',
+    'panneau.app.usagesRetry': 'Réessayer',
 };

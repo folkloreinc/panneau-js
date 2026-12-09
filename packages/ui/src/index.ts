@@ -6,6 +6,7 @@ export {
     AsidePanel,
     type AsidePanelProps,
     type AsideProps,
+    useAsidePanelShown,
 } from './aside/Aside';
 export { Avatar, type AvatarProps, type AvatarSize } from './avatar/Avatar';
 export { AvatarGroup, type AvatarGroupPerson, type AvatarGroupProps } from './avatar/AvatarGroup';

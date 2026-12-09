@@ -1843,6 +1843,9 @@ export interface TooltipProps {
 }
 
 // @public
+export function useAsidePanelShown(): boolean;
+
+// @public
 export function useCommandShortcut(onToggle: () => void, input?: {
     isOpen?: boolean;
     enabled?: boolean;

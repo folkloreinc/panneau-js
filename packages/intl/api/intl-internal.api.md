@@ -460,6 +460,29 @@ export const appMessages: {
     singular: string;
     plural: string;
     }>;
+    usagesNotCreated: PanneauMessage<Record<never, never>>;
+    usagesNone: PanneauMessage<Record<never, never>>;
+    usagesLoading: PanneauMessage<Record<never, never>>;
+    usagesSourceWithFilter: PanneauMessage<    {
+    resource: string;
+    filter: string;
+    }>;
+    usagesCount: PanneauMessage<    {
+    count: number;
+    singular: string;
+    plural: string;
+    }>;
+    usagesSeeAll: PanneauMessage<    {
+    count: number;
+    source: string;
+    }>;
+    usagesSeeAllUncounted: PanneauMessage<    {
+    source: string;
+    }>;
+    usagesFailed: PanneauMessage<    {
+    source: string;
+    }>;
+    usagesRetry: PanneauMessage<Record<never, never>>;
 };
 
 // @public

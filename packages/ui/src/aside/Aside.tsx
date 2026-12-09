@@ -1,6 +1,5 @@
 import { ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import {
-    Fragment,
     type KeyboardEvent,
     type ReactNode,
     type Ref,
@@ -47,6 +46,22 @@ const BeforeContext = createContext(false);
  * doesn't repeat it (#503).
  */
 const ShownTitleContext = createContext<string | null>(null);
+
+/**
+ * Whether the content around shows: `false` in a collapsed panel, or in an aside collapsed before
+ * the content of a narrow layout, whose content stays rendered, hidden.
+ */
+const ShownContext = createContext(true);
+
+/**
+ * Whether the content of the aside panel, or aside, that renders a component shows: `false` while
+ * the panel is collapsed, or while the aside is collapsed before the content of a narrow layout,
+ * where its content stays rendered, hidden, and until the layout knows where its aside goes.
+ * `true` outside an aside. A panel that loads content waits until it shows.
+ */
+export function useAsidePanelShown(): boolean {
+    return use(ShownContext);
+}
 
 /** The width from which the aside goes beside the content, as in `Aside.module.css`. */
 const BESIDE_WIDTH_REM = 56;
@@ -131,11 +146,25 @@ export function AsideLayout({
     const hasAside = aside !== undefined && aside !== null && aside !== false;
     const [ref, isBeside] = useIsBeside(hasAside && !isOverlay && narrow === 'before');
     const isBefore = hasAside && !isOverlay && narrow === 'before' && isBeside === false;
+    // Until it is measured, an aside that may go before the content is not known to show: the
+    // panels that load content wait (decision 0130). Where nothing measures (no
+    // `ResizeObserver`), it stays beside.
+    const isMeasuring =
+        hasAside &&
+        !isOverlay &&
+        narrow === 'before' &&
+        isBeside === null &&
+        typeof ResizeObserver !== 'undefined';
+    const isShownAround = use(ShownContext);
     const reportBefore = useEffectEvent((value: boolean) => onBeforeChange?.(value));
     useEffect(() => reportBefore(isBefore), [isBefore]);
     // Keyed, the aside and the content move rather than mount again when the aside changes place:
     // fields keep their state.
-    const placed = <Fragment key="aside">{aside}</Fragment>;
+    const placed = (
+        <ShownContext key="aside" value={isShownAround && !isMeasuring}>
+            {aside}
+        </ShownContext>
+    );
     return (
         <div ref={ref} className={cx('panneau-aside-layout', styles.layout, className)}>
             <div
@@ -229,6 +258,7 @@ export function Aside({
 }: AsideProps) {
     const intl = usePanneauIntl();
     const isBefore = use(BeforeContext);
+    const isShownAround = use(ShownContext);
     const bodyId = useId();
     const [ownExpanded, setOwnExpanded] = useState(false);
     const expanded = isExpanded ?? ownExpanded;
@@ -322,7 +352,11 @@ export function Aside({
                 <ShownTitleContext
                     value={isBefore && typeof toggleText === 'string' ? toggleText : null}
                 >
-                    <StorageKeyContext value={storageKey ?? null}>{children}</StorageKeyContext>
+                    <StorageKeyContext value={storageKey ?? null}>
+                        <ShownContext value={isShownAround && !(isBefore && !expanded)}>
+                            {children}
+                        </ShownContext>
+                    </StorageKeyContext>
                 </ShownTitleContext>
             </div>
         </section>
@@ -383,6 +417,7 @@ export function AsidePanel({
     // alone there: it doesn't repeat its title, nor collapse a second time. Its heading stays, hidden,
     // to name its content, and its elements stay the same, so its fields keep their state (#503).
     const isTitleShown = title === use(ShownTitleContext);
+    const isShown = use(ShownContext);
     if (!hasTitle) {
         return (
             <div
@@ -435,7 +470,9 @@ export function AsidePanel({
                     <Icon icon={ChevronRight} className={styles.chevron} />
                 </AriaButton>
             </AriaHeading>
-            <DisclosurePanel className={styles.panelContent}>{children}</DisclosurePanel>
+            <DisclosurePanel className={styles.panelContent}>
+                <ShownContext value={isShown && expanded}>{children}</ShownContext>
+            </DisclosurePanel>
         </AriaDisclosure>
     );
 }
