@@ -477,6 +477,55 @@ export const EveryFilterType: Story = {
 };
 
 /**
+ * A filter without a control (`"control": false`): nothing in the toolbar nor behind "More
+ * filters", but a link that sets it filters the list, with its chip, which removes it, and
+ * "Filtered" next to the count.
+ */
+export const WithoutControl: Story = {
+    args: {
+        router: createMemoryRouter('filter[author]=7'),
+        // The ids of their authors, which the list filters
+        items: items.map((item, index) => ({ ...item, author: index % 2 === 0 ? '7' : '8' })),
+        filters: [
+            ...filters.slice(0, 4),
+            {
+                id: 'author',
+                type: 'relation',
+                resource: 'authors',
+                label: 'Author',
+                control: false,
+            },
+        ],
+    },
+    decorators: [
+        (Story) => (
+            <FieldsProvider relationSource={relationSource}>
+                <Story />
+            </FieldsProvider>
+        ),
+    ],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const chips = canvas.getByRole('list', { name: 'Active filters' });
+        await waitFor(() => expect(chips).toHaveTextContent('Author: Ada Lovelace'));
+        await expect(canvas.getByText('Filtered')).toBeVisible();
+        await expect(canvas.queryByRole('combobox', { name: 'Author' })).not.toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'More filters' }));
+        const more = await body.findByRole('group', { name: 'More filters' });
+        await expect(within(more).queryByText('Author')).not.toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await userEvent.click(
+            within(chips).getByRole('button', { name: 'Remove the filter Author: Ada Lovelace' }),
+        );
+        await waitFor(() =>
+            expect(canvas.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument(),
+        );
+        await expect(canvas.queryByText('Filtered')).not.toBeInTheDocument();
+    },
+};
+
+/**
  * A list far down a page: the first press on a filter opens it, on its select or on its label, and
  * the page doesn't move.
  */

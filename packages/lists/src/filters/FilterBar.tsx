@@ -14,6 +14,7 @@ import {
 import { messages } from '../messages';
 import { FilterControls, type FilterControlsProps, isFilterActive } from './Filters';
 import styles from './Filters.module.css';
+import { RelationFilterLabels } from './controls';
 
 /** How many filters show first, when none of them says it does (`primary`). */
 export const DEFAULT_PRIMARY_FILTERS = 3;
@@ -34,6 +35,38 @@ export function splitFilters(filters: readonly Filter[]): {
         (isPrimary ? primary : secondary).push(filter);
     }
     return { primary, secondary };
+}
+
+/**
+ * Whether a filter has a control in the toolbar. One with `"control": false` has none: its value,
+ * set by a link, only shows as a chip.
+ */
+export function hasFilterControl(filter: Filter): boolean {
+    return filter.control !== false;
+}
+
+/**
+ * The labels of the related ids of filters without a control, which no control asks the relation
+ * source for, for their chips. It renders nothing.
+ */
+export function HiddenFilterLabels({
+    filters,
+    values,
+    labels,
+    onLabel,
+}: Pick<FilterControlsProps, 'filters' | 'values' | 'labels' | 'onLabel'>) {
+    return filters
+        .filter((filter) => !hasFilterControl(filter) && filter.type === 'relation')
+        .filter((filter) => isFilterActive(values, filter))
+        .map((filter) => (
+            <RelationFilterLabels
+                key={filter.id}
+                filter={filter}
+                value={values[filter.id]}
+                onLabel={(value, label) => onLabel(filter.id, value, label)}
+                getValueLabel={(value) => labels[filter.id]?.[value] ?? null}
+            />
+        ));
 }
 
 /** A button label with the count of the active filters behind it. */
@@ -67,7 +100,11 @@ export type FilterBarProps = Omit<FilterControlsProps, 'stacked' | 'aria-label'>
  */
 export function FilterBar(props: FilterBarProps) {
     const intl = usePanneauIntl();
-    const { filters, values, onChange } = props;
+    const { values, onChange } = props;
+    const filters = props.filters.filter(hasFilterControl);
+    if (filters.length === 0) {
+        return null;
+    }
     const { primary, secondary } = splitFilters(filters);
     const activeCount = filters.filter((filter) => isFilterActive(values, filter)).length;
     const secondaryCount = secondary.filter((filter) => isFilterActive(values, filter)).length;

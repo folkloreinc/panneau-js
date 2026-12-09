@@ -160,6 +160,43 @@ export function DateRangeFilter({ label, value, onChange }: FilterControlProps) 
     );
 }
 
+type RelationLabelsProps = Pick<
+    FilterControlProps,
+    'filter' | 'value' | 'onLabel' | 'getValueLabel'
+>;
+
+/**
+ * The references of the ids of a relation filter. Ids from the URL have no label: the relation
+ * source resolves them, for the picker and the chips, and their labels are remembered.
+ */
+function useRelationFilterReferences({
+    filter,
+    value,
+    onLabel,
+    getValueLabel,
+}: RelationLabelsProps) {
+    const references = useRelationReferences(
+        useFieldsContext().relationSource,
+        filter.resource ?? filter.id,
+        asStrings(value).map((id) => ({ id, label: getValueLabel(id) ?? id })),
+    );
+    useEffect(() => {
+        references
+            .filter((reference) => reference.label !== reference.id)
+            .forEach((reference) => onLabel(reference.id, reference.label));
+    }, [references, onLabel]);
+    return references;
+}
+
+/**
+ * Resolves the labels of the ids of a relation filter that has no control (`"control": false`),
+ * for its chip. It renders nothing.
+ */
+export function RelationFilterLabels(props: RelationLabelsProps) {
+    useRelationFilterReferences(props);
+    return null;
+}
+
 /**
  * An item of another resource (`resource`), or several with `multiple`, picked with the relation
  * source of the fields context. The filter keeps their ids; their labels are remembered for the
@@ -174,19 +211,9 @@ export function RelationFilter({
     getValueLabel,
 }: FilterControlProps) {
     const resource = filter.resource ?? filter.id;
-    // Ids from the URL have no label: the relation source resolves them, for the picker and chips.
-    const references = useRelationReferences(
-        useFieldsContext().relationSource,
-        resource,
-        asStrings(value).map((id) => ({ id, label: getValueLabel(id) ?? id })),
-    );
+    const references = useRelationFilterReferences({ filter, value, onLabel, getValueLabel });
     const remember = (next: readonly { id: string; label: string }[]) =>
         next.forEach((reference) => onLabel(reference.id, reference.label));
-    useEffect(() => {
-        references
-            .filter((reference) => reference.label !== reference.id)
-            .forEach((reference) => onLabel(reference.id, reference.label));
-    }, [references, onLabel]);
     if (filter.multiple === true) {
         return (
             <RelationField
