@@ -792,12 +792,14 @@ describe('Dashboard', () => {
                 'href',
                 '/panneau/resources/entries?filter%5Bsubmitted_at%5D%5Bfrom%5D=2026-10-03&filter%5Bsubmitted_at%5D%5Bto%5D=2026-10-09',
             );
-            // The number in its tone, its help after it in an element of its own, a space between
+            // The number, then its help in an element of its own, both in the tone, a space between
             const help = within(table).getByText('refused');
             expect(help.closest('td')?.textContent).toBe('1 refused');
             expect(help.previousElementSibling?.textContent).toBe('1');
             expect(help.previousElementSibling).toHaveClass('panneau-tone-danger');
-            expect(help).not.toHaveClass('panneau-tone-danger');
+            // `panneau-dashboard-cell-help` once built, the class of the CSS Module here
+            expect(help.className).toMatch(/cellHelp/);
+            expect(help).toHaveClass('panneau-tone-danger');
             expect(within(table).getAllByText('+100%')[0]).toHaveClass('panneau-tone-success');
         });
 
@@ -823,7 +825,10 @@ describe('Dashboard', () => {
                     .getAllByRole('row')
                     .map((row) => row.querySelector('td')?.textContent),
             ).toEqual(['', '114,385 Dec 7', '9,204', '— Nov 27']);
-            expect(within(table).getByText('Dec 7').tagName).toBe('SPAN');
+            // Without a tone, muted by its class
+            const help = within(table).getByText('Dec 7');
+            expect(help.className).toMatch(/cellHelp/);
+            expect(help).not.toHaveAttribute('data-toned');
             expect(within(table).getByText('9,204').nextSibling).toBeNull();
         });
 

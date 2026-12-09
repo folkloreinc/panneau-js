@@ -1,6 +1,6 @@
 /**
- * The help of a number in a `table` widget: after the number, on its line, smaller and muted. A
- * panel of statistics whose sends are followed by the date of the send, in French.
+ * The help of a number in a `table` widget: after the number, on its line, smaller, in the tone of
+ * the number or muted without one. Sends followed by their date, with numbers grouped as in French.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,16 +17,16 @@ import { Dashboard } from './Dashboard';
 
 const SENDS: MockWidget = {
     columns: [
-        { key: 'sent', label: 'Envois' },
-        { key: 'opened', label: 'Ouvertures', format: { style: 'percent' } },
+        { key: 'sent', label: 'Sent' },
+        { key: 'opened', label: 'Opened', format: { style: 'percent' } },
     ],
     rows: [
         {
-            label: 'Infolettre du matin',
+            label: 'Weekly digest',
             url: '/panneau/resources/entries',
             cells: {
-                sent: { value: 114385, help: 'le 7 déc.' },
-                opened: { value: 0.412, help: 'le 7 déc.', tone: 'success' },
+                sent: { value: 114385, help: 'Dec 7' },
+                opened: { value: 0.412, help: 'Dec 7', tone: 'success' },
             },
             points: [
                 { date: '2026-11-30', value: 0.38 },
@@ -34,24 +34,24 @@ const SENDS: MockWidget = {
             ],
         },
         {
-            label: 'Infolettre de la fin de semaine',
+            label: 'Product updates',
             cells: {
-                sent: { value: 9204, help: 'le 27 nov.' },
-                opened: { value: 0.087, help: 'le 27 nov.', tone: 'danger' },
+                sent: { value: 9204, help: 'Nov 27' },
+                opened: { value: 0.087, help: 'Nov 27', tone: 'danger' },
             },
         },
         {
-            label: 'Infolettre des archives',
-            cells: { sent: { value: 1204871, help: 'le 7 nov. 2025' }, opened: 0.3 },
+            label: 'Archive',
+            cells: { sent: { value: 1204871, help: 'Nov 7, 2025' }, opened: 0.3 },
         },
-        // No number: no help, as before (a missing cell is empty)
-        { label: 'Infolettre à venir', cells: { opened: null } },
+        // No number, a help: a dash and its help, as before
+        { label: 'Drafts', cells: { sent: { value: null, help: 'Not sent' }, opened: 0.1 } },
     ],
 };
 
 function TableStory({ width }: { width: number }) {
     const [state] = useState(() => {
-        const widgets: Widget[] = [{ id: 'sends', type: 'table', label: 'Envois', width }];
+        const widgets: Widget[] = [{ id: 'sends', type: 'table', label: 'Sends', width }];
         const definition = createDashboardDefinition(widgets, []);
         const backend = createMockBackend({
             definition,
@@ -96,21 +96,27 @@ function tokenColor(element: HTMLElement, token: string): string {
     return color;
 }
 
+function cellParts(table: HTMLElement, help: string, index = 0) {
+    const element = within(table).getAllByText(help)[index];
+    const cell = element?.closest('td');
+    const value = element?.parentElement?.firstElementChild;
+    if (element === undefined || cell === null || cell === undefined) {
+        throw new Error(`No help ${help}.`);
+    }
+    if (!(value instanceof HTMLElement)) {
+        throw new Error('No value.');
+    }
+    return { element, cell, value };
+}
+
 async function checkHelps(canvasElement: HTMLElement) {
     const canvas = within(canvasElement);
-    const table = await canvas.findByRole('table', { name: 'Envois' });
-    for (const help of ['le 7 nov. 2025', 'le 27 nov.']) {
-        const element = within(table).getAllByText(help)[0];
-        if (element === undefined) {
-            throw new Error(`No help ${help}.`);
-        }
-        const cell = element.closest('td');
-        const value = element.parentElement?.firstElementChild;
-        if (cell === null || !(value instanceof HTMLElement)) {
-            throw new Error('No cell.');
-        }
+    const table = await canvas.findByRole('table', { name: 'Sends' });
+    for (const help of ['Nov 7, 2025', 'Nov 27']) {
+        const { element, cell, value } = cellParts(table, help);
         // The number, a space, then its help: what a screen reader reads
         await expect(cell.textContent).toMatch(new RegExp(`^[\\d\\s\\u202f]+ ${help}$`));
+        await expect(element).toHaveClass('panneau-dashboard-cell-help');
         // Smaller and muted, on the line of the number
         await expect(parseFloat(getComputedStyle(element).fontSize)).toBeLessThan(
             parseFloat(getComputedStyle(value).fontSize),
@@ -127,8 +133,16 @@ async function checkHelps(canvasElement: HTMLElement) {
             parseFloat(getComputedStyle(cell).paddingRight) + 1,
         );
     }
-    // A cell without a number has no help
-    await expect(within(table).getAllByText(/^le 7 déc\.$/)).toHaveLength(2);
+    // A number with a tone: its help keeps the tone
+    for (const help of ['Dec 7', 'Nov 27']) {
+        const { element, value } = cellParts(table, help, 1);
+        await expect(getComputedStyle(element).color).toBe(getComputedStyle(value).color);
+        await expect(getComputedStyle(element).color).not.toBe(
+            tokenColor(element, '--panneau-color-text-muted'),
+        );
+    }
+    // No number: a dash, then its help
+    await expect(cellParts(table, 'Not sent').cell.textContent).toBe('— Not sent');
 }
 
 /** Numbers and helps of different lengths, in a column at the end. */

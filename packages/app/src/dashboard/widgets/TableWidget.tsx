@@ -136,14 +136,22 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                                                 <Text as="span" size="sm" tone={cell.tone}>
                                                     {text}
                                                 </Text>
-                                                {/* Its help after the number, smaller and muted, a
-                                                    space between them for a screen reader */}
+                                                {/* Its help after the number, smaller, in its
+                                                    tone or muted, a space between them for a
+                                                    screen reader */}
                                                 {cell.help !== undefined && text !== '' ? (
                                                     <>
                                                         {' '}
-                                                        <span className={styles.cellHelp}>
+                                                        <Text
+                                                            as="span"
+                                                            tone={cell.tone}
+                                                            className={styles.cellHelp}
+                                                            data-toned={
+                                                                cell.tone !== undefined || undefined
+                                                            }
+                                                        >
                                                             {cell.help}
-                                                        </span>
+                                                        </Text>
                                                     </>
                                                 ) : null}
                                             </td>

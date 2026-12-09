@@ -150,9 +150,13 @@ a.itemTitle[data-hovered] {
     font-variant-numeric: var(--panneau-font-numeric);
 }
 
-/* The help of a number of a table, after it on its line: smaller and muted, as the help of a stat. */
+/* The help of a number of a table, after it on its line: smaller, in the tone of its number, or
+   muted without one. */
 .cellHelp {
     font-size: var(--panneau-font-size-xs);
+}
+
+.cellHelp:not([data-toned]) {
     color: var(--panneau-color-text-muted);
 }
 
