@@ -193,6 +193,13 @@ export interface ListItemStatus {
 }
 
 /** Props of a list layout: renders the items of the current page. */
+/** An active filter of a column: what it says ("Site: Québec"), and what clears it. */
+export interface ListColumnFilter {
+    id: string;
+    name: string;
+    onClear: () => void;
+}
+
 export interface ListLayoutProps {
     items: readonly ListItem[];
     columns: readonly ListColumn[];
@@ -231,6 +238,11 @@ export interface ListLayoutProps {
     /** The current sort, as `sort` query values (`['-published_at']`). */
     sort: readonly string[];
     onSort: (column: ListColumn) => void;
+    /**
+     * The active filters of the list that filter a column (`column` of a filter, or its id), with
+     * what clears each: the table says so in the header of the column (decision 0127).
+     */
+    getColumnFilters?: ((column: ListColumn) => readonly ListColumnFilter[]) | undefined;
     /** Accessible name of the list. */
     label: string;
     /** The checkbox that selects the page, for layouts that show it in a header. */

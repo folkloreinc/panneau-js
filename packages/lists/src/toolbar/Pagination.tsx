@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { ListResponse } from '@panneau/protocol';
 import { isCursorPage } from '@panneau/protocol/runtime';
@@ -17,6 +17,8 @@ export interface PaginationProps {
     /** Page sizes to choose from. Without them, the page size can't be changed. */
     perPageOptions?: readonly number[] | undefined;
     onPerPageChange?: (perPage: number) => void;
+    /** Shown after the range of items, such as that the list is filtered (decision 0127). */
+    note?: ReactNode;
 }
 
 /** The page typed in "Go to page", within the pages, or `null` when it isn't a number. */
@@ -126,6 +128,7 @@ export function Pagination({
     onPageChange,
     perPageOptions = [],
     onPerPageChange,
+    note,
 }: PaginationProps) {
     const intl = usePanneauIntl();
     const lastPage = Math.max(1, Math.ceil(total / perPage));
@@ -134,7 +137,10 @@ export function Pagination({
     const sizes = [...new Set([...perPageOptions, perPage])].sort((a, b) => a - b);
     return (
         <nav aria-label={intl.formatMessage(messages.pagination)} className={styles.pagination}>
-            <span>{intl.formatMessage(messages.range, { start, end, total })}</span>
+            <span className={styles.range}>
+                {intl.formatMessage(messages.range, { start, end, total })}
+                {note}
+            </span>
             <div className={styles.pages}>
                 {perPageOptions.length > 0 && onPerPageChange !== undefined ? (
                     <Select
@@ -192,6 +198,8 @@ export interface CursorPaginationProps {
     /** Page sizes to choose from. Without them, the page size can't be changed. */
     perPageOptions?: readonly number[] | undefined;
     onPerPageChange?: (perPage: number) => void;
+    /** Shown where a numbered pagination has its range of items, such as that the list is filtered (decision 0127). */
+    note?: ReactNode;
 }
 
 /**
@@ -206,12 +214,13 @@ export function CursorPagination({
     onNext,
     perPageOptions = [],
     onPerPageChange,
+    note,
 }: CursorPaginationProps) {
     const intl = usePanneauIntl();
     const sizes = [...new Set([...perPageOptions, perPage])].sort((a, b) => a - b);
     return (
         <nav aria-label={intl.formatMessage(messages.pagination)} className={styles.pagination}>
-            <span />
+            <span className={styles.range}>{note}</span>
             <div className={styles.pages}>
                 {perPageOptions.length > 0 && onPerPageChange !== undefined ? (
                     <Select

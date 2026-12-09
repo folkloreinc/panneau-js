@@ -315,6 +315,42 @@ export const FiltersOnOneLine: Story = {
     },
 };
 
+/**
+ * A list that is filtered says so where it is read (decision 0127): a funnel in the header of the
+ * column a filter filters (the one with its id, or its `column`), which clears it, and "Filtered"
+ * next to the count of the list.
+ */
+export const FilteredColumn: Story = {
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const pagination = canvas.getByRole('navigation', { name: 'Pagination' });
+        await expect(pagination).not.toHaveTextContent('Filtered');
+
+        await userEvent.click(canvas.getByRole('button', { name: /Role/ }));
+        await userEvent.click(await body.findByRole('option', { name: 'Owner' }));
+        await userEvent.click(canvas.getByRole('switch', { name: 'Active only' }));
+        const role = within(canvas.getByRole('columnheader', { name: /Role/ }));
+        const active = within(canvas.getByRole('columnheader', { name: /Active/ }));
+        await expect(
+            await active.findByRole('button', { name: 'Filtered by Active only' }),
+        ).toBeVisible();
+        await expect(within(pagination).getByText('Filtered')).toBeVisible();
+
+        // The funnel of a column clears its filter, not the others
+        await userEvent.click(role.getByRole('button', { name: 'Filtered by Role: Owner' }));
+        await userEvent.click(
+            await body.findByRole('menuitem', { name: 'Clear the filter Role: Owner' }),
+        );
+        await waitFor(() => expect(role.queryByRole('button', { name: /Filtered/ })).toBeNull());
+        await expect(active.getByRole('button', { name: /Filtered/ })).toBeVisible();
+
+        await userEvent.click(within(pagination).getByRole('button', { name: 'Clear filters' }));
+        await waitFor(() => expect(pagination).not.toHaveTextContent('Filtered'));
+        await expect(active.queryByRole('button', { name: /Filtered/ })).toBeNull();
+    },
+};
+
 export const Cards: Story = {
     args: { layouts: { available: ['cards', 'table'] } },
     play: async ({ canvasElement }) => {

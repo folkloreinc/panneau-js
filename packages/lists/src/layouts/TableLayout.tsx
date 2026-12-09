@@ -1,14 +1,22 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Funnel } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { type FileKind, FileThumbnail } from '@panneau/fields';
-import { Checkbox, Icon, usePanneauIntl } from '@panneau/ui';
+import {
+    Checkbox,
+    Icon,
+    IconButton,
+    Menu,
+    MenuItem,
+    MenuTrigger,
+    usePanneauIntl,
+} from '@panneau/ui';
 
 import { RowActionsFit, fitContent, useRowActionsFit } from '../actions/fit';
 import { getColumnLabel } from '../columns';
 import { cx } from '../cx';
 import { messages } from '../messages';
-import type { ListColumn, ListLayoutProps } from '../types';
+import type { ListColumn, ListColumnFilter, ListLayoutProps } from '../types';
 import { ItemTitle } from './ItemTitle';
 import styles from './TableLayout.module.css';
 import highlight from './highlight.module.css';
@@ -72,6 +80,35 @@ function useOverflows(): [overflows: boolean, ref: (table: HTMLElement | null) =
 }
 
 /**
+ * The mark of a column the list is filtered by (decision 0127): a funnel that is always shown,
+ * named after its filters ("Filtered by Site: Québec"), which opens a menu that clears them.
+ */
+function ColumnFilters({ filters }: { filters: readonly ListColumnFilter[] }) {
+    const intl = usePanneauIntl();
+    const label = intl.formatMessage(messages.columnFiltered, {
+        filters: intl.formatList(
+            filters.map((filter) => filter.name),
+            { type: 'conjunction' },
+        ),
+    });
+    return (
+        <MenuTrigger>
+            <IconButton icon={Funnel} size="sm" label={label} className={styles.filtered} />
+            <Menu
+                aria-label={label}
+                onAction={(id) => filters.find((filter) => filter.id === id)?.onClear()}
+            >
+                {filters.map((filter) => (
+                    <MenuItem key={filter.id} id={filter.id}>
+                        {intl.formatMessage(messages.clearFilter, { filter: filter.name })}
+                    </MenuItem>
+                ))}
+            </Menu>
+        </MenuTrigger>
+    );
+}
+
+/**
  * Items as a table, with sortable column headers. With the image of items (`getItemImage`), each
  * title starts with a thumbnail. On narrow lists (phones), each row turns into a block that shows
  * the label of each value. To keep the table light, the arrows of sortable columns and the
@@ -101,6 +138,7 @@ export function TableLayout({
     renderActions,
     sort,
     onSort,
+    getColumnFilters,
     label,
     pageSelection,
     renderCell,
@@ -129,6 +167,7 @@ export function TableLayout({
                             {selectable ? <th className={styles.check}>{pageSelection}</th> : null}
                             {columns.map((column) => {
                                 const direction = getSortDirection(sort, column);
+                                const columnFilters = getColumnFilters?.(column) ?? [];
                                 return (
                                     <th
                                         key={column.id}
@@ -171,6 +210,9 @@ export function TableLayout({
                                         ) : (
                                             getColumnLabel(column)
                                         )}
+                                        {columnFilters.length > 0 ? (
+                                            <ColumnFilters filters={columnFilters} />
+                                        ) : null}
                                     </th>
                                 );
                             })}

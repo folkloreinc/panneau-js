@@ -131,3 +131,34 @@
     outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
     outline-offset: calc(-1 * var(--panneau-focus-width));
 }
+
+/* "Filtered", where the list has its count (decision 0127): quiet, in the tone of what is
+ * selected, with what clears the filters. */
+.filtered {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--panneau-space-1);
+}
+
+.filteredMark {
+    font-weight: var(--panneau-font-weight-medium);
+    color: var(
+        --panneau-selected-strong,
+        var(--panneau-color-accent-strong, var(--panneau-color-accent))
+    );
+}
+
+.filteredMark::before {
+    margin-inline-end: var(--panneau-space-2);
+    color: var(--panneau-color-text-muted);
+    content: '·';
+}
+
+.footer {
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-text-muted);
+}
+
+.footer .filteredMark::before {
+    content: none;
+}

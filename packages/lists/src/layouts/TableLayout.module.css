@@ -329,3 +329,16 @@
         color: var(--panneau-color-text-muted);
     }
 }
+
+/* The funnel of a column the list is filtered by: always shown, in the tones of what is selected,
+ * as a filter with a value in the toolbar (decision 0127). */
+.filtered {
+    margin-block: calc(-1 * var(--panneau-space-1));
+    margin-inline-start: var(--panneau-space-2);
+    color: var(
+        --panneau-selected-strong,
+        var(--panneau-color-accent-strong, var(--panneau-color-accent))
+    );
+    vertical-align: middle;
+    background-color: var(--panneau-selected-subtle, var(--panneau-color-accent-subtle));
+}

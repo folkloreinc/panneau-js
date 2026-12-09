@@ -15,6 +15,13 @@
     color: var(--panneau-color-text-muted);
 }
 
+.range {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--panneau-space-2);
+}
+
 .pages {
     display: flex;
     flex-wrap: wrap;

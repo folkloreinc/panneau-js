@@ -77,5 +77,6 @@ export type {
     ListItem,
     ListItemStatus,
     ListLayoutEntry,
+    ListColumnFilter,
     ListLayoutProps,
 } from './types';

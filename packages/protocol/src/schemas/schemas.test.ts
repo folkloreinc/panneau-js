@@ -96,6 +96,15 @@ describe('Definition', () => {
         expect(ListDefinitionSchema.safeParse({ perPageOptions: [0] }).success).toBe(false);
     });
 
+    it('says which column a filter filters', () => {
+        expect(
+            FilterSchema.safeParse({ id: 'site_id', type: 'relation', column: 'sites' }).success,
+        ).toBe(true);
+        expect(
+            FilterSchema.safeParse({ id: 'site_id', type: 'relation', column: '' }).success,
+        ).toBe(false);
+    });
+
     it('refuses duplicate resource ids', () => {
         const definition = createDefinition();
         const first = definition.resources[0];
