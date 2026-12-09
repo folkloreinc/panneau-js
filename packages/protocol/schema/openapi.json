@@ -7011,7 +7011,7 @@
                         }
                     },
                     "maxRows": {
-                        "description": "A `table`: the most rows, of its data or of its `rows` (decision 0128). `null` for no limit; 8 when absent. Clients that don't know it cut at 8.",
+                        "description": "A `table`: the most rows, of its data or of its `rows` (decision 0128). `null` for no limit; 8 when absent. Clients older than `maxRows` refuse a definition with more than 8 `rows`, and draw an error for data with more than 8 rows: send more only to clients that know it.",
                         "anyOf": [
                             {
                                 "type": "integer",

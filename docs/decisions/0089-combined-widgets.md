@@ -49,12 +49,12 @@ Three built-in types that answer several questions in one card. Each is drawn fr
 
 **The cost of reading resources.** These are several calls to the aggregate endpoint, in parallel (`useResourceAggregates()` of `@panneau/data/query`), each cached as any aggregate and refetched when the items change. Per widget, at most:
 
-| Widget                | Reads                                                                          |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `metric`              | 4: the value, the trend, the parts, the value over the previous range          |
-| `series` with split   | 7: the total line, the breakdown, then a line for each of the 5 largest values |
-| `series` with sources | 10: a line and an alert per source, 5 sources                                  |
-| `table` with rows     | 32: per row, the value, the previous value, the trend and the alert, 8 rows    |
+| Widget                | Reads                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metric`              | 4: the value, the trend, the parts, the value over the previous range                                                                                 |
+| `series` with split   | 7: the total line, the breakdown, then a line for each of the 5 largest values                                                                        |
+| `series` with sources | 10: a line and an alert per source, 5 sources                                                                                                         |
+| `table` with rows     | 32: per row, the value, the previous value, the trend and the alert, 8 rows (4 per row up to its `maxRows`, [0128](0128-the-row-limit-of-a-table.md)) |
 
 A page that needs more, or a backend that computes them better in one query, gives the widget data of its own: the shapes are the same.
 

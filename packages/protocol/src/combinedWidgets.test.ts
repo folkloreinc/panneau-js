@@ -584,7 +584,7 @@ describe('combined widgets (decision 0089)', () => {
 });
 
 describe('the rows of a table (decision 0128)', () => {
-    const INVALID = [0, -1, 2.5, '10', true, {}];
+    const INVALID = [0, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY, '10', true, {}];
 
     /** A table on resources with `count` rows, and its settings. */
     const onRows = (count: number, settings: Widget['settings'] = {}): Widget => ({
@@ -682,19 +682,21 @@ describe('the rows of a table (decision 0128)', () => {
                 ]),
             ),
         ).toEqual([]);
+        // In the schema, as the `.max(8)` it replaces: a client that only parses the definition
+        // refuses more rows than the limit, instead of cutting them without a word
         expect(
-            messages(
-                withWidgets([
-                    onRows(9),
-                    { ...onRows(11, { maxRows: 10 }), id: 'eleven' },
-                    { id: 'metric', type: 'metric', settings: { maxRows: 10 } },
-                ]),
-            ),
+            messages(withWidgets([onRows(9), { ...onRows(11, { maxRows: 10 }), id: 'eleven' }])),
         ).toEqual([
             'pages.activity.widgets.0.settings.rows: A `table` has at most 8 rows: set `maxRows` for more, `null` for no limit.',
             'pages.activity.widgets.1.settings.rows: It has 11 rows, more than its `maxRows` (10).',
-            'pages.activity.widgets.2.settings.maxRows: Only a `table` has `maxRows`.',
         ]);
+        expect(WidgetSchema.safeParse(onRows(9)).success).toBe(false);
+        expect(WidgetSchema.safeParse(onRows(9, { maxRows: 9 })).success).toBe(true);
+        expect(WidgetSchema.safeParse(onRows(9, { maxRows: null })).success).toBe(true);
+        // Only a table has a limit of rows
+        expect(
+            messages(withWidgets([{ id: 'metric', type: 'metric', settings: { maxRows: 10 } }])),
+        ).toEqual(['pages.activity.widgets.0.settings.maxRows: Only a `table` has `maxRows`.']);
         INVALID.forEach((maxRows) => {
             const result = validateDefinition(withWidgets([ownData(maxRows)]));
             expect(result.success).toBe(false);
