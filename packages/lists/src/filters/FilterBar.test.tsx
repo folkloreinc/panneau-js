@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { createList } from '@panneau/core';
+import { FieldsProvider, type RelationSource } from '@panneau/fields';
 import type { Filter } from '@panneau/protocol';
 
 import { ListView } from '../ListView';
@@ -102,5 +103,82 @@ describe('FilterBar', () => {
             expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument(),
         );
         expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    });
+
+    describe('a filter without a control', () => {
+        const hidden: Filter[] = [
+            ...filters.slice(0, 4),
+            {
+                id: 'author',
+                type: 'relation',
+                resource: 'authors',
+                label: 'Author',
+                control: false,
+            },
+        ];
+
+        it('has no control, and applies its value as a chip that removes it', async () => {
+            const user = userEvent.setup();
+            const list = createList({ query: { filter: { author: '7' } } });
+            renderList(
+                <ListView list={list} columns={columns} items={items} total={1} filters={hidden} />,
+            );
+            expect(screen.queryByRole('group', { name: 'Author' })).toBeNull();
+            // Not behind "More filters" either, and not counted there
+            await user.click(screen.getByRole('button', { name: 'More filters' }));
+            const more = await screen.findByRole('group', { name: 'More filters' });
+            expect(within(more).queryByText('Author')).toBeNull();
+            await user.keyboard('{Escape}');
+
+            const chips = screen.getByRole('list', { name: 'Active filters' });
+            expect(chips).toHaveTextContent('Author: 7');
+            const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }));
+            expect(pagination.getByText('Filtered')).toBeInTheDocument();
+
+            await user.click(
+                within(chips).getByRole('button', { name: 'Remove the filter Author: 7' }),
+            );
+            await waitFor(() => expect(list.getState().query.filter).toBeUndefined());
+            expect(pagination.queryByText('Filtered')).toBeNull();
+        });
+
+        it('resolves the label of a related id for its chip', async () => {
+            const source: RelationSource = {
+                search: () => Promise.resolve([]),
+                resolve: (_resource, ids) =>
+                    Promise.resolve(ids.includes('7') ? [{ id: '7', label: 'Ada Lovelace' }] : []),
+            };
+            renderList(
+                <FieldsProvider relationSource={source}>
+                    <ListView
+                        list={createList({ query: { filter: { author: '7' } } })}
+                        columns={columns}
+                        items={items}
+                        filters={hidden}
+                    />
+                </FieldsProvider>,
+            );
+            await waitFor(() =>
+                expect(screen.getByRole('list', { name: 'Active filters' })).toHaveTextContent(
+                    'Author: Ada Lovelace',
+                ),
+            );
+        });
+
+        it('shows no toolbar when it is the only filter of the list', () => {
+            renderList(
+                <ListView
+                    list={createList({ query: { filter: { author: '7' } } })}
+                    columns={columns}
+                    items={items}
+                    filters={[hidden[4] as Filter]}
+                />,
+            );
+            expect(screen.queryByRole('group', { name: 'Filters' })).toBeNull();
+            expect(screen.queryByRole('button', { name: /Filters/ })).toBeNull();
+            expect(screen.getByRole('list', { name: 'Active filters' })).toHaveTextContent(
+                'Author: 7',
+            );
+        });
     });
 });

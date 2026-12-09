@@ -37,7 +37,7 @@ import { type ListActions, groupListActions, hasScope, isAllowedOn } from './act
 import type { ActionIcons } from './actions/icons';
 import { getShownColumns } from './columns';
 import { cx } from './cx';
-import { FilterBar } from './filters/FilterBar';
+import { FilterBar, HiddenFilterLabels, hasFilterControl } from './filters/FilterBar';
 import { FilterChips, describeActiveFilters, useFilterLabels } from './filters/Filters';
 import { moveFocusFromLeaving } from './focus';
 import { InlineCell } from './inline/InlineCell';
@@ -696,7 +696,7 @@ export function ListView({
     );
     const showToolbar =
         search ||
-        filters.length > 0 ||
+        filters.some(hasFilterControl) ||
         sortable ||
         choosesColumns ||
         switchLayouts.length > 1 ||
@@ -915,7 +915,7 @@ export function ListView({
                                 onChange={(q) => list.setSearch(q)}
                             />
                         ) : null}
-                        {filters.length > 0 ? (
+                        {filters.some(hasFilterControl) ? (
                             <FilterBar
                                 filters={filters}
                                 values={filterValues}
@@ -989,6 +989,12 @@ export function ListView({
                     </div>
                 </div>
             ) : null}
+            <HiddenFilterLabels
+                filters={filters}
+                values={filterValues}
+                labels={filterLabels.labels}
+                onLabel={filterLabels.remember}
+            />
             <FilterChips
                 filters={filters}
                 values={filterValues}

@@ -51,6 +51,10 @@ export const FilterSchema = z.looseObject({
         description:
             'Shown first, in the toolbar of the list. The others are behind "More filters". Without any filter that sets it, the first 3 are shown first. `false` always puts a filter behind "More filters". A filter with a value always shows it, as a chip.',
     }),
+    control: z.boolean().optional().meta({
+        description:
+            '`false`: no control in the toolbar of the list, nor behind "More filters". Its value still applies, set by a link or the URL, and shows as a chip that removes it (decision 0129). Defaults to `true`.',
+    }),
     column: z.string().min(1).optional().meta({
         description:
             'The id of the column of the list this filter filters: while the filter has a value, the header of that column says so (decision 0127). Defaults to the id of the filter.',
