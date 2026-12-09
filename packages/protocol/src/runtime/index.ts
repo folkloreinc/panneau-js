@@ -127,6 +127,7 @@ export {
 } from '../dashboards';
 export {
     type BuiltInWidgetType,
+    type CheckWidgetDataOptions,
     type WidgetAggregate,
     type WidgetAggregateRead,
     type WidgetAggregateRole,
@@ -163,6 +164,7 @@ export {
     followsList,
     followsPeriod,
     getChangeTone,
+    getTableMaxRows,
     getWidgetAggregates,
     getWidgetChange,
     getWidgetResource,

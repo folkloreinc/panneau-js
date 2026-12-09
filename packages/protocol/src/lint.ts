@@ -14,6 +14,8 @@ import {
     GROUPED_WIDGET_TYPES,
     RESOURCE_WIDGET_TYPES,
     WIDGET_RESERVED_QUERY_PARAMS,
+    WIDGET_TABLE_MAX_ROWS,
+    getTableMaxRows,
     getWidgetResource,
     getWidgetSources,
     isBuiltInWidgetType,
@@ -566,6 +568,7 @@ const TYPED_SETTINGS: Record<string, readonly string[]> = {
     sources: ['series'],
     stacked: ['series'],
     rows: ['table'],
+    maxRows: ['table'],
     wrap: ['list'],
 };
 
@@ -873,6 +876,39 @@ function checkAggregateSettings(
 }
 
 /**
+ * The limit of the rows of a `table` (decision 0128): `maxRows` a positive integer or `null`, and
+ * no more `rows` on resources than it, `WIDGET_TABLE_MAX_ROWS` without it.
+ */
+function checkTableRows(
+    settings: Record<string, unknown>,
+    path: string,
+    issues: ValidationIssue[],
+) {
+    const { maxRows, rows } = settings;
+    if (
+        maxRows !== undefined &&
+        maxRows !== null &&
+        !(typeof maxRows === 'number' && Number.isInteger(maxRows) && maxRows >= 1)
+    ) {
+        issues.push({
+            path: `${path}.settings.maxRows`,
+            message: '`maxRows` is a positive integer, or `null` for no limit.',
+        });
+        return;
+    }
+    const max = getTableMaxRows({ type: 'table', settings });
+    if (Array.isArray(rows) && max !== null && rows.length > max) {
+        issues.push({
+            path: `${path}.settings.rows`,
+            message:
+                maxRows === undefined
+                    ? `A \`table\` has at most ${WIDGET_TABLE_MAX_ROWS} rows: set \`maxRows\` for more, \`null\` for no limit.`
+                    : `It has ${rows.length} rows, more than its \`maxRows\` (${max}).`,
+        });
+    }
+}
+
+/**
  * The widgets of a dashboard or of the summary of a resource (decisions 0064 and 0084): unique ids,
  * and the built-in types on a resource that exists, with filters of its list and aggregates it
  * declares. A `stat` that counts reads the total of the list, so the list can't be paged with
@@ -931,6 +967,9 @@ function checkWidgets(
                 });
             }
         });
+        if (widget.type === 'table') {
+            checkTableRows(settings, path, issues);
+        }
         const sourcesKey = widget.type === 'series' ? 'sources' : 'rows';
         if (
             settings[sourcesKey] !== undefined &&

@@ -10,7 +10,7 @@ import {
 import type { DefinitionInput } from '../schemas';
 import type { Widget } from '../schemas';
 import type { Item } from '../schemas/api';
-import { checkWidgetData, readsResources } from '../widgets';
+import { checkWidgetData, getTableMaxRows, readsResources } from '../widgets';
 import { json, problem } from './http';
 import type { MockRoute } from './route';
 import type { MockState } from './state';
@@ -182,7 +182,7 @@ export function createMockWidgets(
         if (answer instanceof Response) {
             return answer;
         }
-        const wrong = checkWidgetData(widget.type, answer);
+        const wrong = checkWidgetData(widget.type, answer, { maxRows: getTableMaxRows(widget) });
         return wrong.length === 0
             ? json(200, answer)
             : problem(500, `The data of the widget doesn't have the shape of \`${widget.type}\`.`, {

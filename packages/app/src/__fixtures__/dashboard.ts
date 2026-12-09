@@ -516,3 +516,40 @@ export const TEXT_DATA: Record<string, MockWidget> = {
     },
     refunds: { value: 0, previous: 0, help: 'None this month' },
 };
+
+/** The data of a `table` with `count` rows: a region per row, and its visits. */
+export function createRegionRows(count: number) {
+    return {
+        columns: [{ key: 'visits', label: 'Visits' }],
+        rows: Array.from({ length: count }, (_, index) => ({
+            label: `Region ${index + 1}`,
+            cells: { visits: (count - index) * 120 },
+        })),
+    };
+}
+
+const ENTRY_STATUSES = ['to-judge', 'accepted', 'refused'];
+
+/**
+ * Tables with more rows than the default 8 (decision 0128): with data of their own, up to 12 rows
+ * or without a limit, and on the entries, 10 rows. And one without `maxRows`, still at 8.
+ */
+export const LONG_TABLE_WIDGETS: Widget[] = [
+    { id: 'regions', type: 'table', label: 'Visits by region', settings: { maxRows: 12 } },
+    { id: 'all-regions', type: 'table', label: 'All regions', settings: { maxRows: null } },
+    {
+        id: 'entries-table',
+        type: 'table',
+        label: 'Entries by status',
+        width: 12,
+        settings: {
+            maxRows: 10,
+            rows: Array.from({ length: 10 }, (_, index) => ({
+                resource: 'entries',
+                label: `Status ${index + 1}`,
+                query: { 'filter[status]': ENTRY_STATUSES[index % 3] ?? 'to-judge' },
+            })),
+        },
+    },
+    { id: 'default-regions', type: 'table', label: 'Top regions' },
+];

@@ -183,6 +183,8 @@ function createBackend() {
             },
             { id: 'storage', type: 'metric', settings: { hideEmpty: true } },
             { id: 'costs', type: 'table' },
+            // A table with more rows than the default (decision 0128)
+            { id: 'all-costs', type: 'table', settings: { maxRows: 10 } },
         ],
     };
     // A dashboard page of its own (decision 0084).
@@ -217,6 +219,13 @@ function createBackend() {
             costs: {
                 columns: [{ key: 'cost', label: 'Cost' }],
                 rows: [{ label: 'Summaries', cells: { cost: 9.08 } }],
+            },
+            'all-costs': {
+                columns: [{ key: 'cost', label: 'Cost' }],
+                rows: Array.from({ length: 10 }, (_, index) => ({
+                    label: `Row ${index + 1}`,
+                    cells: { cost: index },
+                })),
             },
             health: ({ query }) => ({ value: query.q !== undefined ? 0 : 1 }),
             // A widget of the page of a message (decision 0123), with the item it is about
@@ -338,6 +347,41 @@ describe('runConformance', () => {
         const check = report.checks.find(({ id }) => id === 'dashboard.widgets');
         expect(check?.status).toBe('failed');
         expect(check?.issues.join('\n')).toContain('The data of the series "visits"');
+    });
+
+    it('fails a table with more rows than its `maxRows`, 8 without it (decision 0128)', async () => {
+        const backend = createBackend();
+        const rows = (count: number) =>
+            Promise.resolve(
+                new Response(
+                    JSON.stringify({
+                        columns: [{ key: 'cost', label: 'Cost' }],
+                        rows: Array.from({ length: count }, (_, index) => ({
+                            label: `Row ${index + 1}`,
+                            cells: { cost: index },
+                        })),
+                    }),
+                    { headers: { 'Content-Type': 'application/json' } },
+                ),
+            );
+        const report = await runConformance({
+            baseUrl: 'http://panneau.test/panneau/api',
+            fetch: (input, init) => {
+                if (input.endsWith('/dashboard/widgets/costs')) {
+                    return rows(9);
+                }
+                if (input.endsWith('/dashboard/widgets/all-costs')) {
+                    return rows(11);
+                }
+                return backend.fetch(input, init);
+            },
+        });
+        const check = report.checks.find(({ id }) => id === 'dashboard.widgets');
+        expect(check?.status).toBe('failed');
+        expect(check?.issues).toEqual([
+            'The data of the table "costs" has 9 rows, more than the 8 of its `maxRows` (the default).',
+            'The data of the table "all-costs" has 11 rows, more than the 10 of its `maxRows`.',
+        ]);
     });
 
     it('fails aggregates that skip empty periods, ignore the range, or accept what is not declared', async () => {

@@ -30,6 +30,7 @@ import {
     checkWidgetData,
     followsList,
     fromMinorUnits,
+    getTableMaxRows,
     getWidgetResource,
     isBuiltInWidgetType,
     isCombinedWidget,
@@ -462,7 +463,10 @@ function useContent({
         return data !== null ? { status: 'ready', data } : { status: 'error', retry };
     }
     // Data in the wrong shape draws the error, not a broken widget
-    if (isBuiltInWidgetType(widget.type) && checkWidgetData(widget.type, data.data).length > 0) {
+    if (
+        isBuiltInWidgetType(widget.type) &&
+        checkWidgetData(widget.type, data.data, { maxRows: getTableMaxRows(widget) }).length > 0
+    ) {
         return { status: 'error', retry };
     }
     return { status: 'ready', data: data.data };

@@ -4,13 +4,14 @@ import { createDefinition } from './__fixtures__/definition';
 import { createMockBackend } from './mock';
 import { getPreviousRange } from './periods';
 import type { DefinitionInput, ResourceInput, Widget } from './schemas';
-import { WidgetNumberFormatSchema, widgetDataSchemas } from './schemas';
+import { WidgetNumberFormatSchema, WidgetSchema, widgetDataSchemas } from './schemas';
 import { validateDefinition } from './validate';
 import {
     checkWidgetData,
     followsList,
     followsPeriod,
     getChangeTone,
+    getTableMaxRows,
     getWidgetAggregates,
     getWidgetChange,
     getWidgetSources,
@@ -579,5 +580,150 @@ describe('combined widgets (decision 0089)', () => {
             backend.fetch(`/panneau/api/dashboard/widgets/${id}?page=activity`);
         expect((await get('messages')).status).toBe(404);
         expect((await get('own')).status).toBe(200);
+    });
+});
+
+describe('the rows of a table (decision 0128)', () => {
+    const INVALID = [0, -1, 2.5, '10', true, {}];
+
+    /** A table on resources with `count` rows, and its settings. */
+    const onRows = (count: number, settings: Widget['settings'] = {}): Widget => ({
+        id: 'logs',
+        type: 'table',
+        settings: {
+            ...settings,
+            rows: Array.from({ length: count }, (_, index) => ({
+                resource: index % 2 === 0 ? 'emails' : 'texts',
+                label: `Row ${index + 1}`,
+            })),
+        },
+    });
+
+    /** The data of a table with `count` rows. */
+    const tableData = (count: number) => ({
+        columns: [{ key: 'cost', label: 'Cost' }],
+        rows: Array.from({ length: count }, (_, index) => ({
+            label: `Row ${index + 1}`,
+            cells: { cost: index },
+        })),
+    });
+
+    it('is `settings.maxRows`, a positive integer, or none with `null`, and 8 otherwise', () => {
+        expect(getTableMaxRows({ type: 'table' })).toBe(8);
+        expect(getTableMaxRows({ type: 'table', settings: { maxRows: 12 } })).toBe(12);
+        expect(getTableMaxRows({ type: 'table', settings: { maxRows: 1 } })).toBe(1);
+        expect(getTableMaxRows({ type: 'table', settings: { maxRows: null } })).toBeNull();
+        INVALID.forEach((maxRows) => {
+            expect(getTableMaxRows({ type: 'table', settings: { maxRows } })).toBe(8);
+        });
+    });
+
+    it('cuts the rows of a table on resources at its limit', () => {
+        expect(getWidgetSources(onRows(9))).toHaveLength(8);
+        expect(getWidgetSources(onRows(10, { maxRows: 10 }))).toHaveLength(10);
+        expect(getWidgetSources(onRows(12, { maxRows: 10 }))).toHaveLength(10);
+        expect(getWidgetSources(onRows(3, { maxRows: 2 })).map(({ label }) => label)).toEqual([
+            'Row 1',
+            'Row 2',
+        ]);
+        expect(getWidgetSources(onRows(30, { maxRows: null }))).toHaveLength(30);
+        INVALID.forEach((maxRows) => {
+            expect(getWidgetSources(onRows(9, { maxRows } as never))).toHaveLength(8);
+        });
+        // The lines of a series keep their own cap
+        const series: Widget = {
+            id: 'lines',
+            type: 'series',
+            settings: {
+                maxRows: null,
+                sources: Array.from({ length: 7 }, () => ({ resource: 'emails', label: 'E' })),
+            },
+        };
+        expect(getWidgetSources(series)).toHaveLength(5);
+    });
+
+    it('refuses the data of a table with more rows than its limit', () => {
+        expect(checkWidgetData('table', tableData(8))).toEqual([]);
+        expect(checkWidgetData('table', tableData(9))).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(9), {})).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(9), { maxRows: undefined })).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(9), { maxRows: 8 })).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(10), { maxRows: 10 })).toEqual([]);
+        expect(checkWidgetData('table', tableData(11), { maxRows: 10 })).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(3), { maxRows: 2 })).toEqual(['rows']);
+        expect(checkWidgetData('table', tableData(40), { maxRows: null })).toEqual([]);
+        INVALID.forEach((maxRows) => {
+            expect(checkWidgetData('table', tableData(9), { maxRows } as never)).toEqual(['rows']);
+        });
+        // The limit only counts rows: a wrong row is still wrong
+        expect(
+            checkWidgetData(
+                'table',
+                { ...tableData(1), rows: [{ label: 3, cells: {} }] },
+                { maxRows: null },
+            ),
+        ).toEqual(['rows.0.label']);
+        // The schema can't read the settings: it leaves the count to the checks
+        expect(widgetDataSchemas.table.safeParse(tableData(40)).success).toBe(true);
+    });
+
+    it('takes `maxRows` on a table only, a positive integer or `null`, in the definition', () => {
+        const ownData = (maxRows: unknown): Widget =>
+            ({ id: 'own', type: 'table', settings: { maxRows } }) as Widget;
+        expect(
+            messages(
+                withWidgets([
+                    onRows(10, { maxRows: 10 }),
+                    { ...onRows(20, { maxRows: null }), id: 'all' },
+                    { ...onRows(8), id: 'eight' },
+                    // A table with data of its own: `maxRows` may be its only setting
+                    ownData(12),
+                    { ...ownData(null), id: 'unlimited' },
+                ]),
+            ),
+        ).toEqual([]);
+        expect(
+            messages(
+                withWidgets([
+                    onRows(9),
+                    { ...onRows(11, { maxRows: 10 }), id: 'eleven' },
+                    { id: 'metric', type: 'metric', settings: { maxRows: 10 } },
+                ]),
+            ),
+        ).toEqual([
+            'pages.activity.widgets.0.settings.rows: A `table` has at most 8 rows: set `maxRows` for more, `null` for no limit.',
+            'pages.activity.widgets.1.settings.rows: It has 11 rows, more than its `maxRows` (10).',
+            'pages.activity.widgets.2.settings.maxRows: Only a `table` has `maxRows`.',
+        ]);
+        INVALID.forEach((maxRows) => {
+            const result = validateDefinition(withWidgets([ownData(maxRows)]));
+            expect(result.success).toBe(false);
+            expect(result.success ? [] : result.issues.map(({ path }) => path)).toContain(
+                'pages.activity.widgets.0.settings.maxRows',
+            );
+        });
+        expect(WidgetSchema.safeParse(ownData(10)).success).toBe(true);
+        expect(WidgetSchema.safeParse(ownData(null)).success).toBe(true);
+        expect(WidgetSchema.safeParse({ id: 'own', type: 'table' }).success).toBe(true);
+    });
+
+    it('is the limit of the mock backend for the data of a table', async () => {
+        const backend = createMockBackend({
+            definition: withWidgets([
+                { id: 'default', type: 'table' },
+                { id: 'ten', type: 'table', settings: { maxRows: 10 } },
+                { id: 'all', type: 'table', settings: { maxRows: null } },
+            ]),
+            widgets: { default: tableData(9), ten: tableData(10), all: tableData(25) },
+        });
+        const get = (id: string) =>
+            backend.fetch(`/panneau/api/dashboard/widgets/${id}?page=activity`);
+        const refused = await get('default');
+        expect(refused.status).toBe(500);
+        expect(((await refused.json()) as { detail: string }).detail).toBe('Wrong keys: rows.');
+        expect((await get('ten')).status).toBe(200);
+        const all = await get('all');
+        expect(all.status).toBe(200);
+        expect(((await all.json()) as { rows: unknown[] }).rows).toHaveLength(25);
     });
 });

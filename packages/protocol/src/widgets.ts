@@ -41,7 +41,10 @@ export const WIDGET_SERIES_MAX_SERIES = 6;
  */
 export const WIDGET_SOURCES_MAX = 5;
 
-/** The most rows of a `table` widget, and of its `rows` on resources (decision 0089). */
+/**
+ * The most rows of a `table` widget, and of its `rows` on resources (decision 0089), when its
+ * `settings.maxRows` doesn't set another limit (decision 0128).
+ */
 export const WIDGET_TABLE_MAX_ROWS = 8;
 
 /**
@@ -239,12 +242,31 @@ export interface WidgetSource {
     alert: WidgetSourceAlert | null;
 }
 
+/**
+ * The most rows of a `table` (decision 0128): its `settings.maxRows`, a positive integer, or `null`
+ * for no limit. `WIDGET_TABLE_MAX_ROWS` when it is absent or isn't one of those.
+ */
+function readTableMaxRows(maxRows: unknown): number | null {
+    if (maxRows === null) {
+        return null;
+    }
+    return typeof maxRows === 'number' && Number.isInteger(maxRows) && maxRows >= 1
+        ? maxRows
+        : WIDGET_TABLE_MAX_ROWS;
+}
+
+/** The most rows of a widget of type `table`, from its settings (see `readTableMaxRows()`). */
+export function getTableMaxRows(widget: WidgetLike): number | null {
+    return readTableMaxRows(widget.settings?.maxRows);
+}
+
 const stringOr = <T>(value: unknown, fallback: T): string | T =>
     typeof value === 'string' && value !== '' ? value : fallback;
 
 /**
  * The sources of a widget on several resources (decision 0089): the `sources` of a `series`, at
- * most `WIDGET_SOURCES_MAX`, or the `rows` of a `table`, at most `WIDGET_TABLE_MAX_ROWS`. Each one
+ * most `WIDGET_SOURCES_MAX`, or the `rows` of a `table`, at most its `settings.maxRows`
+ * (`WIDGET_TABLE_MAX_ROWS` without it, all of them when it is `null`, decision 0128). Each one
  * takes the `group` (`points` for a row) and the `period` of the widget when it has none. Empty for
  * other widgets.
  */
@@ -258,39 +280,38 @@ export function getWidgetSources(widget: WidgetLike): WidgetSource[] {
     const entries = (isSeries ? settings.sources : settings.rows) as unknown[];
     const fallbackGroup = stringOr(isSeries ? settings.group : settings.points, null);
     const fallbackPeriod = settings.period === false ? false : stringOr(settings.period, null);
-    return entries
-        .slice(0, isSeries ? WIDGET_SOURCES_MAX : WIDGET_TABLE_MAX_ROWS)
-        .flatMap((entry) => {
-            if (!isRecord(entry) || typeof entry.resource !== 'string' || entry.resource === '') {
-                return [];
-            }
-            const params = paramsOf(entry.query);
-            const alert = isRecord(entry.alert) ? entry.alert : null;
-            const alertParams =
-                alert !== null ? paramsOf(alert.query, new URLSearchParams(params)) : null;
-            return [
-                {
-                    resource: entry.resource,
-                    label: stringOr(entry.label, entry.resource),
-                    params,
-                    query: fromSearchParams(params),
-                    measure: stringOr(entry.measure, 'count'),
-                    group: stringOr(isSeries ? entry.group : entry.points, fallbackGroup),
-                    period: entry.period === false ? false : stringOr(entry.period, fallbackPeriod),
-                    help: stringOr(entry.help, null),
-                    tone: stringOr(entry.tone, null),
-                    alert:
-                        alert !== null && alertParams !== null
-                            ? {
-                                  params: alertParams,
-                                  query: fromSearchParams(alertParams),
-                                  label: stringOr(alert.label, ''),
-                                  tone: stringOr(alert.tone, 'danger'),
-                              }
-                            : null,
-                },
-            ];
-        });
+    const max = isSeries ? WIDGET_SOURCES_MAX : getTableMaxRows(widget);
+    return (max !== null ? entries.slice(0, max) : entries).flatMap((entry) => {
+        if (!isRecord(entry) || typeof entry.resource !== 'string' || entry.resource === '') {
+            return [];
+        }
+        const params = paramsOf(entry.query);
+        const alert = isRecord(entry.alert) ? entry.alert : null;
+        const alertParams =
+            alert !== null ? paramsOf(alert.query, new URLSearchParams(params)) : null;
+        return [
+            {
+                resource: entry.resource,
+                label: stringOr(entry.label, entry.resource),
+                params,
+                query: fromSearchParams(params),
+                measure: stringOr(entry.measure, 'count'),
+                group: stringOr(isSeries ? entry.group : entry.points, fallbackGroup),
+                period: entry.period === false ? false : stringOr(entry.period, fallbackPeriod),
+                help: stringOr(entry.help, null),
+                tone: stringOr(entry.tone, null),
+                alert:
+                    alert !== null && alertParams !== null
+                        ? {
+                              params: alertParams,
+                              query: fromSearchParams(alertParams),
+                              label: stringOr(alert.label, ''),
+                              tone: stringOr(alert.tone, 'danger'),
+                          }
+                        : null,
+            },
+        ];
+    });
 }
 
 /**
@@ -790,7 +811,7 @@ const isCell = (cell: unknown): boolean =>
         optional(cell, 'help', isString) &&
         checkFormat(cell).length === 0);
 
-function checkTable(data: Record<string, unknown>): string[] {
+function checkTable(data: Record<string, unknown>, maxRows: number | null): string[] {
     const wrong: string[] = [];
     if (
         !Array.isArray(data.columns) ||
@@ -837,7 +858,7 @@ function checkTable(data: Record<string, unknown>): string[] {
             .filter((column: unknown) => isRecord(column) && column.type === 'text')
             .map((column: unknown) => (column as Record<string, unknown>).key),
     );
-    if (!Array.isArray(data.rows) || data.rows.length > WIDGET_TABLE_MAX_ROWS) {
+    if (!Array.isArray(data.rows) || (maxRows !== null && data.rows.length > maxRows)) {
         wrong.push('rows');
     } else {
         data.rows.forEach((row: unknown, index) => {
@@ -881,13 +902,27 @@ function checkTable(data: Record<string, unknown>): string[] {
     return [...wrong, ...checkFormat(data)];
 }
 
+/** What `checkWidgetData()` needs of the widget, past its type. */
+export interface CheckWidgetDataOptions {
+    /**
+     * The most rows of a `table`: its `settings.maxRows` (decision 0128), a positive integer, or
+     * `null` for no limit. `WIDGET_TABLE_MAX_ROWS` when it is absent or isn't one of those.
+     */
+    maxRows?: number | null | undefined;
+}
+
 /**
  * Checks the data of a widget against the shape of its type (decisions 0064, 0084 and 0089),
  * without the schemas: the paths of the wrong keys (`value`, `points.2.date`), empty when it is
  * right. The data of a widget of a plugin only has to be an object. The dates of a series must go
- * up, one point per period.
+ * up, one point per period. The rows of a `table` are at most `maxRows` (decision 0128): pass
+ * `{ maxRows: widget.settings?.maxRows }`, or the limit stays `WIDGET_TABLE_MAX_ROWS`.
  */
-export function checkWidgetData(type: string, data: unknown): string[] {
+export function checkWidgetData(
+    type: string,
+    data: unknown,
+    { maxRows }: CheckWidgetDataOptions = {},
+): string[] {
     if (!isRecord(data)) {
         return [''];
     }
@@ -903,7 +938,7 @@ export function checkWidgetData(type: string, data: unknown): string[] {
         case 'metric':
             return checkMetric(data);
         case 'table':
-            return checkTable(data);
+            return checkTable(data, readTableMaxRows(maxRows));
         default:
             return [];
     }

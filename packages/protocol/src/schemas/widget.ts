@@ -240,15 +240,23 @@ export const WidgetSettingsSchema = z
         rows: z
             .array(WidgetRowSourceSchema)
             .min(1)
-            .max(WIDGET_TABLE_MAX_ROWS)
             .optional()
             .meta({
-                description: `A \`table\` on resources: its rows, at most ${WIDGET_TABLE_MAX_ROWS}, each a count or a sum of a resource.`,
+                description: `A \`table\` on resources: its rows, each a count or a sum of a resource. At most \`maxRows\`, ${WIDGET_TABLE_MAX_ROWS} without it.`,
+            }),
+        maxRows: z
+            .number()
+            .int()
+            .min(1)
+            .nullable()
+            .optional()
+            .meta({
+                description: `A \`table\`: the most rows, of its data or of its \`rows\` (decision 0128). \`null\` for no limit; ${WIDGET_TABLE_MAX_ROWS} when absent. Clients that don't know it cut at ${WIDGET_TABLE_MAX_ROWS}.`,
             }),
     })
     .meta({
         description:
-            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
+            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `maxRows` for a `table`, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
     });
 
 export const OverviewPeriodSchema = z
@@ -588,10 +596,9 @@ export const TableWidgetDataSchema = z
             .meta({
                 description: `Its columns of numbers or of text, at most ${WIDGET_TABLE_MAX_COLUMNS}, after the column of the labels.`,
             }),
-        rows: z
-            .array(TableWidgetRowSchema)
-            .max(WIDGET_TABLE_MAX_ROWS)
-            .meta({ description: `Its rows, at most ${WIDGET_TABLE_MAX_ROWS}.` }),
+        rows: z.array(TableWidgetRowSchema).meta({
+            description: `Its rows: at most the \`maxRows\` of the settings of the widget, ${WIDGET_TABLE_MAX_ROWS} without it (decision 0128).`,
+        }),
         period: z.enum(WIDGET_SERIES_PERIODS).nullable().optional().meta({
             description: 'The period of the points of the rows.',
         }),
