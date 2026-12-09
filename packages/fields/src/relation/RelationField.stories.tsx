@@ -386,6 +386,67 @@ export const Statuses: Story = {
 };
 
 /**
+ * In a narrow column, the badges of an item with several statuses go under its title when they
+ * don't fit next to it: they are never cut, and the buttons of the card stay inside it.
+ */
+export const NarrowStatuses: Story = {
+    args: { source: pagedSource },
+    render: function Render(args) {
+        const [value, setValue] = useState<RelationReference[] | null>([
+            {
+                id: '1',
+                label: 'Montreal in the winter, a long title',
+                description: 'A description',
+                statuses: [
+                    { label: 'Quebec', tone: 'info' },
+                    { label: 'France', tone: 'success' },
+                ],
+            },
+            {
+                id: '2',
+                label: 'Short',
+                statuses: [{ label: 'Quebec', tone: 'info' }],
+            },
+        ]);
+        return (
+            <div style={{ width: '320px' }}>
+                <RelationField
+                    resource="articles"
+                    source={args.source ?? null}
+                    label="Related articles"
+                    multiple
+                    value={value}
+                    onChange={setValue}
+                />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const cards = canvas.getByRole('group', { name: 'Related articles' });
+        const tiles = [...cards.querySelectorAll('.panneau-tile')];
+        await expect(tiles).toHaveLength(2);
+        const inside = (element: Element, card: Element) => {
+            const box = element.getBoundingClientRect();
+            const bounds = card.getBoundingClientRect();
+            return box.left >= bounds.left && box.right <= bounds.right;
+        };
+        for (const tile of tiles) {
+            // Every button and every badge is whole, inside its card
+            for (const element of tile.querySelectorAll('button, .panneau-badge')) {
+                await expect(inside(element, tile)).toBe(true);
+            }
+        }
+        const badges = [...(tiles[0]?.querySelectorAll('.panneau-badge') ?? [])];
+        await expect(badges).toHaveLength(2);
+        // Not cut: they show their whole text
+        for (const badge of badges) {
+            await expect(badge.scrollWidth).toBeLessThanOrEqual(badge.clientWidth);
+        }
+    },
+};
+
+/**
  * In a row of two half columns, the empty field takes the width of its column, as its card does
  * once an item is picked: nothing moves (#410).
  */

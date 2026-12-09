@@ -12,6 +12,42 @@
     min-width: 6rem;
 }
 
+/*
+ * The badges of a card's statuses (decision 0126) show on the title's row, at its end, while they
+ * fit next to it, and under it, before the description, when they don't: the content of the card
+ * wraps, so its buttons keep their place and the badges are never cut. The title cuts first, down
+ * to the room it keeps.
+ */
+.withBadges > :global(.panneau-tile-content) {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--panneau-space-2);
+    row-gap: var(--panneau-space-1);
+}
+
+.withBadges > :global(.panneau-tile-content) > :first-child {
+    flex: 1 1 8rem;
+    min-width: 0;
+    order: 0;
+}
+
+.withBadges > :global(.panneau-tile-content) > :nth-child(2):not(:last-child) {
+    flex: 0 0 100%;
+    order: 2;
+}
+
+.withBadges > :global(.panneau-tile-content) > :last-child {
+    flex: 0 1 auto;
+    margin: 0;
+    order: 1;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--panneau-space-1);
+}
+
 /* The buttons of a card: change, edit, reorder, remove. */
 .tools {
     display: flex;
