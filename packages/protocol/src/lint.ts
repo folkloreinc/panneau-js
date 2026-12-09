@@ -566,6 +566,7 @@ const TYPED_SETTINGS: Record<string, readonly string[]> = {
     sources: ['series'],
     stacked: ['series'],
     rows: ['table'],
+    maxRows: ['table'],
     wrap: ['list'],
 };
 

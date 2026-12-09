@@ -16,14 +16,34 @@ import { ItemResponseSchema, ListResponseSchema } from '../schemas/api';
 import {
     WIDGET_LIST_MAX_ITEMS,
     followsPeriod,
+    getTableMaxRows,
     getWidgetAggregates,
     getWidgetResource,
     isBuiltInWidgetType,
     isCombinedWidget,
     readsResources,
 } from '../widgets';
-import { UNKNOWN } from './check';
+import { type Check, UNKNOWN } from './check';
 import { type ConformanceRun } from './run';
+
+/**
+ * The data of a built-in widget against the schema of its type, and the rows of a `table` against
+ * its `settings.maxRows` (decision 0128), which a schema can't check.
+ */
+function expectWidgetData(check: Check, widget: Widget, body: unknown, label: string) {
+    if (!isBuiltInWidgetType(widget.type)) {
+        return;
+    }
+    const data = check.expectSchema(widgetDataSchemas[widget.type], body, label);
+    const maxRows = getTableMaxRows(widget);
+    if (widget.type === 'table' && data !== null && maxRows !== null) {
+        const { rows } = data as { rows: unknown[] };
+        check.expect(
+            rows.length <= maxRows,
+            `${label} has ${rows.length} rows, more than the ${maxRows} of its \`maxRows\`${widget.settings?.maxRows === undefined ? ' (the default)' : ''}.`,
+        );
+    }
+}
 
 /** How many items of a list the widgets of the page of an item are asked for. */
 const ITEMS_TO_TRY = 5;
@@ -110,8 +130,9 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                     continue;
                 }
                 if (isBuiltInWidgetType(widget.type)) {
-                    check.expectSchema(
-                        widgetDataSchemas[widget.type],
+                    expectWidgetData(
+                        check,
+                        widget,
                         reply.body,
                         `The data of the ${widget.type} ${name}`,
                     );
@@ -278,8 +299,9 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                     ) &&
                     isBuiltInWidgetType(widget.type)
                 ) {
-                    check.expectSchema(
-                        widgetDataSchemas[widget.type],
+                    expectWidgetData(
+                        check,
+                        widget,
                         reply.body,
                         `The data of the ${widget.type} ${name} for the period ${period.option}`,
                     );
@@ -525,8 +547,9 @@ export async function checkDashboards(ctx: ConformanceRun): Promise<void> {
                             continue;
                         }
                         if (isBuiltInWidgetType(widget.type)) {
-                            check.expectSchema(
-                                widgetDataSchemas[widget.type],
+                            expectWidgetData(
+                                check,
+                                widget,
                                 reply.body,
                                 `The data of the ${widget.type} ${name}`,
                             );

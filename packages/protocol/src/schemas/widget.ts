@@ -18,6 +18,7 @@ import {
     WIDGET_TABLE_COLUMN_TYPES,
     WIDGET_TABLE_MAX_COLUMNS,
     WIDGET_TABLE_MAX_ROWS,
+    getTableMaxRows,
     isWidgetUnit,
 } from '../widgets';
 
@@ -240,15 +241,23 @@ export const WidgetSettingsSchema = z
         rows: z
             .array(WidgetRowSourceSchema)
             .min(1)
-            .max(WIDGET_TABLE_MAX_ROWS)
             .optional()
             .meta({
-                description: `A \`table\` on resources: its rows, at most ${WIDGET_TABLE_MAX_ROWS}, each a count or a sum of a resource.`,
+                description: `A \`table\` on resources: its rows, each a count or a sum of a resource. At most \`maxRows\`, ${WIDGET_TABLE_MAX_ROWS} without it.`,
+            }),
+        maxRows: z
+            .number()
+            .int()
+            .min(1)
+            .nullable()
+            .optional()
+            .meta({
+                description: `A \`table\`: the most rows, of its data or of its \`rows\` (decision 0128). \`null\` for no limit; ${WIDGET_TABLE_MAX_ROWS} when absent. Clients older than \`maxRows\` refuse a definition with more than ${WIDGET_TABLE_MAX_ROWS} \`rows\`, and draw an error for data with more than ${WIDGET_TABLE_MAX_ROWS} rows: send more only to clients that know it.`,
             }),
     })
     .meta({
         description:
-            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
+            'The settings of a widget: `resource`, `query`, `measure`, `group`, `target`, `points`, `by` and `split` for the built-in types on a resource, `sources` and `rows` for those on several, `maxRows` for a `table`, `period` in an overview with a period, `followsList` in a summary, `format`, `hideEmpty`, `goodWhen`, `stacked` and `wrap` for how they are drawn, anything else for widgets of plugins.',
     });
 
 export const OverviewPeriodSchema = z
@@ -267,22 +276,40 @@ export const OverviewPeriodSchema = z
             'One period for the widgets of a dashboard page or a summary, chosen in its header and kept in the URL (`?period=30d`, decision 0084).',
     });
 
-export const WidgetSchema = z.looseObject({
-    id: z
-        .string()
-        .min(1)
-        .meta({ description: 'Unique in its dashboard: the `{widget}` of its route.' }),
-    type: z.string().min(1).meta({
-        description:
-            'Built-in: `stat` (a number), `series` (lines over days, weeks or months), `list` (a few items), `breakdown` (the parts of a total), `metric` (a number with its change, its trend and its parts) and `table` (rows of numbers). Other types are widgets of plugins.',
-    }),
-    label: z.string().optional(),
-    width: z.number().int().min(1).max(12).optional().meta({
-        description:
-            'Columns of a grid of 12. Defaults to 3 for a `stat`, 6 for others. One column on a phone.',
-    }),
-    settings: WidgetSettingsSchema.optional(),
-});
+export const WidgetSchema = z
+    .looseObject({
+        id: z
+            .string()
+            .min(1)
+            .meta({ description: 'Unique in its dashboard: the `{widget}` of its route.' }),
+        type: z.string().min(1).meta({
+            description:
+                'Built-in: `stat` (a number), `series` (lines over days, weeks or months), `list` (a few items), `breakdown` (the parts of a total), `metric` (a number with its change, its trend and its parts) and `table` (rows of numbers). Other types are widgets of plugins.',
+        }),
+        label: z.string().optional(),
+        width: z.number().int().min(1).max(12).optional().meta({
+            description:
+                'Columns of a grid of 12. Defaults to 3 for a `stat`, 6 for others. One column on a phone.',
+        }),
+        settings: WidgetSettingsSchema.optional(),
+    })
+    // The rows of a table on resources, at most its limit (decision 0128): JSON Schema can't tie
+    // the length of `rows` to `maxRows`, so this check isn't in the OpenAPI document
+    .superRefine((widget, context) => {
+        const rows = widget.settings?.rows;
+        const max = getTableMaxRows(widget);
+        if (widget.type !== 'table' || rows === undefined || max === null || rows.length <= max) {
+            return;
+        }
+        context.addIssue({
+            code: 'custom',
+            path: ['settings', 'rows'],
+            message:
+                widget.settings?.maxRows === undefined
+                    ? `A \`table\` has at most ${WIDGET_TABLE_MAX_ROWS} rows: set \`maxRows\` for more, \`null\` for no limit.`
+                    : `It has ${rows.length} rows, more than its \`maxRows\` (${max}).`,
+        });
+    });
 
 export const WidgetBadgeSchema = z
     .looseObject({ label: z.string(), tone: ToneName.optional() })
@@ -588,10 +615,9 @@ export const TableWidgetDataSchema = z
             .meta({
                 description: `Its columns of numbers or of text, at most ${WIDGET_TABLE_MAX_COLUMNS}, after the column of the labels.`,
             }),
-        rows: z
-            .array(TableWidgetRowSchema)
-            .max(WIDGET_TABLE_MAX_ROWS)
-            .meta({ description: `Its rows, at most ${WIDGET_TABLE_MAX_ROWS}.` }),
+        rows: z.array(TableWidgetRowSchema).meta({
+            description: `Its rows: at most the \`maxRows\` of the settings of the widget, ${WIDGET_TABLE_MAX_ROWS} without it (decision 0128).`,
+        }),
         period: z.enum(WIDGET_SERIES_PERIODS).nullable().optional().meta({
             description: 'The period of the points of the rows.',
         }),

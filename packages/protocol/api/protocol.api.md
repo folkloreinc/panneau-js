@@ -318,7 +318,12 @@ export function checkRules(rules: Rule[], value: unknown, root?: Record<string, 
 export function checkValues(fields: Field[], values: Record<string, unknown>, options?: CheckOptions): Record<string, RuleFailure[]>;
 
 // @public
-export function checkWidgetData(type: string, data: unknown): string[];
+export function checkWidgetData(type: string, data: unknown, input?: CheckWidgetDataOptions): string[];
+
+// @public
+export interface CheckWidgetDataOptions {
+    maxRows?: number | null | undefined;
+}
 
 // @public (undocumented)
 export type Column = z.infer<typeof ColumnSchema>;
@@ -641,6 +646,9 @@ export function getSummaryResources(definition: SummariesOf): string[];
 
 // @public
 export function getSummaryWidgets(definition: SummariesOf, resource: string): Widget[];
+
+// @public
+export function getTableMaxRows(widget: WidgetLike): number | null;
 
 // @public
 export function getTypeFields<F>(resource: {

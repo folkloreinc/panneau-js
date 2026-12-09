@@ -22,12 +22,14 @@ import {
     DASHBOARD_DATA,
     DASHBOARD_ITEMS,
     DASHBOARD_WIDGETS,
+    LONG_TABLE_WIDGETS,
     PERIOD_DATA,
     TEXT_DATA,
     TEXT_WIDGETS,
     createDashboardDefinition,
     createPeriodDefinition,
     createRecentItems,
+    createRegionRows,
 } from '../__fixtures__/dashboard';
 import { Dashboard } from './Dashboard';
 
@@ -610,5 +612,43 @@ export const TextAndNoData: Story = {
         await expect(await revenue.findByText('No data')).toBeInTheDocument();
         await expect(revenue.getByText('Reported at the end of the month')).toBeVisible();
         await expect(await widgetOf(canvasElement, 'refunds').findByText('0')).toBeVisible();
+    },
+};
+
+/**
+ * Tables with more rows than the default 8 (decision 0128): 12 rows with `maxRows: 12`, 15 rows
+ * with `maxRows: null`, and 10 rows on the entries with `maxRows: 10`, each drawn whole. A table
+ * without `maxRows` that gets 9 rows still draws the error: its limit stays 8.
+ */
+export const LongTables: Story = {
+    args: {
+        widgets: LONG_TABLE_WIDGETS,
+        data: {
+            regions: createRegionRows(12),
+            'all-regions': createRegionRows(15),
+            // Past the mock backend's own check, for the client's
+            'default-regions': () =>
+                new Response(JSON.stringify(createRegionRows(9)), {
+                    headers: { 'Content-Type': 'application/json' },
+                }),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const rowsOf = async (id: string, name: string) =>
+            within(await widgetOf(canvasElement, id).findByRole('table', { name })).getAllByRole(
+                'row',
+            );
+        // A row of headers, then a row per region
+        await expect(await rowsOf('regions', 'Visits by region')).toHaveLength(13);
+        await expect(
+            widgetOf(canvasElement, 'regions').getByRole('rowheader', { name: 'Region 12' }),
+        ).toBeInTheDocument();
+        await expect(await rowsOf('all-regions', 'All regions')).toHaveLength(16);
+        await expect(await rowsOf('entries-table', 'Entries by status')).toHaveLength(11);
+        await expect(
+            await widgetOf(canvasElement, 'default-regions').findByText(
+                'This widget couldn’t load.',
+            ),
+        ).toBeVisible();
     },
 };

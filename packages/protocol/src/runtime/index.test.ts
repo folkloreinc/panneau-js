@@ -188,6 +188,7 @@ describe('@panneau/protocol/runtime', () => {
             'getSummaryPeriodFilter',
             'getSummaryResources',
             'getSummaryWidgets',
+            'getTableMaxRows',
             'getTypeFields',
             'getValue',
             'getWidgetAggregates',

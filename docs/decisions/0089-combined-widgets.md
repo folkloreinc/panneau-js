@@ -1,6 +1,6 @@
 # 0089: Combined widgets: a metric, several lines, a table of numbers
 
-- Status: accepted
+- Status: accepted, amended by [0128](0128-the-row-limit-of-a-table.md): the row limit of a `table`, set per table with `settings.maxRows`
 - Date: 2026-11-18
 - Builds on: [0064](0064-dashboard-widgets.md) (the widgets of the dashboard), [0084](0084-overviews.md) (overviews, aggregates, the period), [0085](0085-readable-line-charts.md) (readable line charts)
 - Decides: "comparing a period with the previous one", left open by 0084, and "the change against the previous period, a trend in a `stat`, several series with a legend", left open by 0085
@@ -49,12 +49,12 @@ Three built-in types that answer several questions in one card. Each is drawn fr
 
 **The cost of reading resources.** These are several calls to the aggregate endpoint, in parallel (`useResourceAggregates()` of `@panneau/data/query`), each cached as any aggregate and refetched when the items change. Per widget, at most:
 
-| Widget                | Reads                                                                          |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `metric`              | 4: the value, the trend, the parts, the value over the previous range          |
-| `series` with split   | 7: the total line, the breakdown, then a line for each of the 5 largest values |
-| `series` with sources | 10: a line and an alert per source, 5 sources                                  |
-| `table` with rows     | 32: per row, the value, the previous value, the trend and the alert, 8 rows    |
+| Widget                | Reads                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metric`              | 4: the value, the trend, the parts, the value over the previous range                                                                                 |
+| `series` with split   | 7: the total line, the breakdown, then a line for each of the 5 largest values                                                                        |
+| `series` with sources | 10: a line and an alert per source, 5 sources                                                                                                         |
+| `table` with rows     | 32: per row, the value, the previous value, the trend and the alert, 8 rows (4 per row up to its `maxRows`, [0128](0128-the-row-limit-of-a-table.md)) |
 
 A page that needs more, or a backend that computes them better in one query, gives the widget data of its own: the shapes are the same.
 
