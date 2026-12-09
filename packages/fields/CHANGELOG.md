@@ -1,5 +1,15 @@
 # @panneau/fields
 
+## 5.0.0-alpha.70
+
+### Patch Changes
+
+- 549249c: Wrap the status badges of a chosen item under its title in a narrow card, so that they are never cut and the card's buttons stay inside it
+- Updated dependencies [2fbb13f]
+  - @panneau/protocol@5.0.0-alpha.70
+  - @panneau/intl@5.0.0-alpha.70
+  - @panneau/ui@5.0.0-alpha.70
+
 ## 5.0.0-alpha.69
 
 ### Patch Changes
