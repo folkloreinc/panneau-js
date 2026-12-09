@@ -517,13 +517,18 @@ export const Reorder: Story = {
         const canvas = within(canvasElement);
         const body = within(canvasElement.ownerDocument.body);
         const handle = canvas.getByRole('button', { name: 'Move Katherine Johnson' });
-        // Above the link of the card, which covers the rest of it
-        const rect = handle.getBoundingClientRect();
-        await expect(
-            handle.contains(
-                document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2),
-            ),
-        ).toBe(true);
+        // Above the link of the card, which covers the rest of it, once the card is laid out
+        await waitFor(() => {
+            const rect = handle.getBoundingClientRect();
+            return expect(
+                handle.contains(
+                    document.elementFromPoint(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                    ),
+                ),
+            ).toBe(true);
+        });
 
         // The pointer: on the upper half of the first card
         const first = canvas.getAllByRole('listitem')[0] as HTMLElement;
