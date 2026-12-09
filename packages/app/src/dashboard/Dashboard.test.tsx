@@ -792,8 +792,39 @@ describe('Dashboard', () => {
                 'href',
                 '/panneau/resources/entries?filter%5Bsubmitted_at%5D%5Bfrom%5D=2026-10-03&filter%5Bsubmitted_at%5D%5Bto%5D=2026-10-09',
             );
-            expect(within(table).getByText('1 refused')).toHaveClass('panneau-tone-danger');
+            // The number in its tone, its help after it in an element of its own, a space between
+            const help = within(table).getByText('refused');
+            expect(help.closest('td')?.textContent).toBe('1 refused');
+            expect(help.previousElementSibling?.textContent).toBe('1');
+            expect(help.previousElementSibling).toHaveClass('panneau-tone-danger');
+            expect(help).not.toHaveClass('panneau-tone-danger');
             expect(within(table).getAllByText('+100%')[0]).toHaveClass('panneau-tone-success');
+        });
+
+        it('draws the help of a number only when there is a number', async () => {
+            renderDashboard({
+                definition: createDashboardDefinition([
+                    { id: 'sends', type: 'table', label: 'Sends' },
+                ]),
+                widgets: {
+                    sends: {
+                        columns: [{ key: 'sent', label: 'Sent' }],
+                        rows: [
+                            { label: 'Morning', cells: { sent: { value: 114385, help: 'Dec 7' } } },
+                            { label: 'Evening', cells: { sent: 9204 } },
+                            { label: 'Weekend', cells: { sent: { value: null, help: 'Nov 27' } } },
+                        ],
+                    },
+                },
+            });
+            const table = await widget('sends').findByRole('table', { name: 'Sends' });
+            expect(
+                within(table)
+                    .getAllByRole('row')
+                    .map((row) => row.querySelector('td')?.textContent),
+            ).toEqual(['', '114,385 Dec 7', '9,204', '— Nov 27']);
+            expect(within(table).getByText('Dec 7').tagName).toBe('SPAN');
+            expect(within(table).getByText('9,204').nextSibling).toBeNull();
         });
 
         it('wraps the descriptions of a list with `wrap`, and opens links to other sites in a new tab', async () => {

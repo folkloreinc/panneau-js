@@ -150,6 +150,12 @@ a.itemTitle[data-hovered] {
     font-variant-numeric: var(--panneau-font-numeric);
 }
 
+/* The help of a number of a table, after it on its line: smaller and muted, as the help of a stat. */
+.cellHelp {
+    font-size: var(--panneau-font-size-xs);
+    color: var(--panneau-color-text-muted);
+}
+
 .trend {
     width: 6rem;
     min-width: 4rem;

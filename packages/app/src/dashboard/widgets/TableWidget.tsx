@@ -134,13 +134,18 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                                         return (
                                             <td key={column.key} data-align={alignOf(column)}>
                                                 <Text as="span" size="sm" tone={cell.tone}>
-                                                    {cell.help !== undefined && text !== ''
-                                                        ? intl.formatMessage(
-                                                              appMessages.widgetAlert,
-                                                              { value: text, label: cell.help },
-                                                          )
-                                                        : text}
+                                                    {text}
                                                 </Text>
+                                                {/* Its help after the number, smaller and muted, a
+                                                    space between them for a screen reader */}
+                                                {cell.help !== undefined && text !== '' ? (
+                                                    <>
+                                                        {' '}
+                                                        <span className={styles.cellHelp}>
+                                                            {cell.help}
+                                                        </span>
+                                                    </>
+                                                ) : null}
                                             </td>
                                         );
                                     })}
