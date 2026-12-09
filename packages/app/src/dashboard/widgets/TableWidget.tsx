@@ -134,13 +134,26 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                                         return (
                                             <td key={column.key} data-align={alignOf(column)}>
                                                 <Text as="span" size="sm" tone={cell.tone}>
-                                                    {cell.help !== undefined && text !== ''
-                                                        ? intl.formatMessage(
-                                                              appMessages.widgetAlert,
-                                                              { value: text, label: cell.help },
-                                                          )
-                                                        : text}
+                                                    {text}
                                                 </Text>
+                                                {/* Its help after the number, smaller, in its
+                                                    tone or muted, a space between them for a
+                                                    screen reader */}
+                                                {cell.help !== undefined && text !== '' ? (
+                                                    <>
+                                                        {' '}
+                                                        <Text
+                                                            as="span"
+                                                            tone={cell.tone}
+                                                            className={styles.cellHelp}
+                                                            data-toned={
+                                                                cell.tone !== undefined || undefined
+                                                            }
+                                                        >
+                                                            {cell.help}
+                                                        </Text>
+                                                    </>
+                                                ) : null}
                                             </td>
                                         );
                                     })}
