@@ -1,8 +1,9 @@
 /**
  * A long `table` widget (decision 0128): 40 rows and six columns, under a bar that sticks to the top
- * of the window, as the app's on a small screen (`--panneau-frame-top`). Its header stays in view:
- * under the bar while the table scrolls with the page, or at the top of its own box when the table
- * is wider than its card and scrolls sideways, on a phone.
+ * of the window, as the app's on a small screen (`--panneau-frame-top`). The table scrolls with the
+ * page, and sideways in its wrapper when it is wider than its card. A copy of its header, hidden
+ * from screen readers, sticks under the bar once the header has gone under it, and follows the
+ * table sideways. At rest, the table is drawn as before.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -42,10 +43,11 @@ const PAGES: MockWidget = {
     })),
 };
 
-function TableStory() {
+/** A widget of 40 rows, as wide as the grid (12) or of the default width (6). */
+function TableStory({ width }: { width?: number }) {
     const [state] = useState(() => {
         const widgets: Widget[] = [
-            { id: 'pages', type: 'table', label: 'Pages', width: 12, settings: { maxRows: 40 } },
+            { id: 'pages', type: 'table', label: 'Pages', width, settings: { maxRows: 40 } },
         ];
         const definition = createDashboardDefinition(widgets, []);
         const backend = createMockBackend({
@@ -75,6 +77,7 @@ function TableStory() {
 const meta = {
     title: 'App/Dashboard/Table sticky header',
     component: TableStory,
+    args: { width: 12 },
     decorators: [
         (Story) => (
             <div style={{ '--panneau-frame-top': '3rem' } as CSSProperties}>
@@ -83,13 +86,13 @@ const meta = {
                     style={{
                         position: 'sticky',
                         top: 0,
-                        zIndex: 2,
+                        zIndex: 3,
                         height: '3rem',
                         background: 'var(--panneau-color-surface-sunken)',
                     }}
                 />
                 <Story />
-                <div style={{ height: '50vh' }} />
+                <div style={{ height: '100vh' }} />
             </div>
         ),
     ],
@@ -97,6 +100,18 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const PHONE = {
+    viewport: {
+        options: {
+            iphone: {
+                name: 'iPhone',
+                styles: { width: '375px', height: '812px' },
+                type: 'mobile',
+            },
+        },
+    },
+};
 
 /** The height of a token of length, as the element resolves it, in pixels. */
 function tokenPixels(element: Element, token: string): number {
@@ -109,97 +124,169 @@ function tokenPixels(element: Element, token: string): number {
     return height;
 }
 
+/** The left edges of the cells of the header of a table, rounded. */
+function lefts(table: HTMLTableElement): number[] {
+    return Array.from(table.tHead?.rows[0]?.cells ?? []).map((cell) =>
+        Math.round(cell.getBoundingClientRect().left),
+    );
+}
+
+/** Scrolls the page to `top`, and waits a frame for the copy of the header to follow. */
+async function scrollPage(canvasElement: HTMLElement, top: number) {
+    const scroller = canvasElement.ownerDocument.scrollingElement as HTMLElement;
+    scroller.scrollTop = top;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
+/**
+ * The table, its wrapper, and the copy of its header: one table for screen readers, its markup
+ * unchanged; the copy hidden at rest, lying over the header.
+ */
 async function findTable(canvasElement: HTMLElement) {
     const canvas = within(canvasElement);
-    const table = await canvas.findByRole('table', { name: 'Pages' });
+    const table = (await canvas.findByRole('table', { name: 'Pages' })) as HTMLTableElement;
     await expect(within(table).getAllByRole('row')).toHaveLength(41);
-    const header = within(table).getByRole('columnheader', { name: 'Views' });
-    await expect(getComputedStyle(header).position).toBe('sticky');
-    // Opaque, on the background of its card
-    let card = table.parentElement;
-    while (card !== null && getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)') {
+    await expect(canvas.getAllByRole('table')).toEqual([table]);
+    await expect(within(table).getByRole('columnheader', { name: 'Views' })).toHaveAttribute(
+        'scope',
+        'col',
+    );
+    const wrapper = table.parentElement as HTMLElement;
+    const copy = await waitFor(() => {
+        const element = wrapper.previousElementSibling;
+        if (!(element instanceof HTMLElement)) {
+            throw new Error('No copy of the header yet.');
+        }
+        return element;
+    });
+    const copyTable = copy.querySelector('table') as HTMLTableElement;
+    await expect(copy).toHaveAttribute('aria-hidden', 'true');
+    await expect(getComputedStyle(copy).visibility).toBe('hidden');
+    await expect(copyTable.tHead?.getBoundingClientRect().top).toBe(
+        table.tHead?.getBoundingClientRect().top,
+    );
+    return { table, wrapper, copy, copyTable };
+}
+
+/**
+ * Scrolls the page past the top of the card: the copy sticks under the bar, its columns on those of
+ * the table, opaque, on the card's background, and no row shows between it and the bar.
+ */
+async function checkStuck(canvasElement: HTMLElement) {
+    const { table, wrapper, copy, copyTable } = await findTable(canvasElement);
+    // The card: the first box with a background around the table
+    let card = table.parentElement as HTMLElement;
+    while (getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)' && card.parentElement) {
         card = card.parentElement;
     }
-    await expect(card).not.toBeNull();
-    await expect(getComputedStyle(header).backgroundColor).toBe(
-        getComputedStyle(card as HTMLElement).backgroundColor,
+    const scroller = canvasElement.ownerDocument.scrollingElement as HTMLElement;
+    const frameTop = tokenPixels(table, '--panneau-frame-top');
+    // The top of the card under the bar, and well into the rows
+    await scrollPage(
+        canvasElement,
+        scroller.scrollTop + card.getBoundingClientRect().top - frameTop + 600,
     );
-    return { table, header };
+    await expect(card.getBoundingClientRect().top).toBeLessThan(frameTop);
+    await waitFor(() => expect(copy).toHaveAttribute('data-shown'));
+    await expect(getComputedStyle(copy).visibility).toBe('visible');
+    await expect(Math.round(copy.getBoundingClientRect().top)).toBe(Math.round(frameTop));
+    await expect(lefts(copyTable)).toEqual(lefts(table));
+    await expect(getComputedStyle(copy).backgroundColor).toBe(
+        getComputedStyle(card).backgroundColor,
+    );
+    // Over the rows, and nothing of them between the bar and the header
+    const views = within(copyTable).getByText('Views');
+    const box = views.getBoundingClientRect();
+    await expect(
+        canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + 2),
+    ).toBe(views.closest('th'));
+    const band = canvasElement.ownerDocument.elementFromPoint(
+        box.left + box.width / 2,
+        frameTop + 1,
+    );
+    await expect(band?.closest('tbody')).toBeNull();
+    // The page carries the vertical scroll: the wrapper never scrolls down
+    await expect(wrapper.scrollHeight).toBe(wrapper.clientHeight);
+    return { table, wrapper, copy, copyTable, frameTop };
 }
 
-/** What shows at the middle of an element: the element itself, or what is over it. */
-function topmostAt(element: HTMLElement): Element | null {
-    const { left, top, width, height } = element.getBoundingClientRect();
-    return element.ownerDocument.elementFromPoint(left + width / 2, top + height / 2);
-}
-
-/**
- * At the width of a desk, the table fits its card and scrolls with the page: its header sticks
- * under the bar, opaque, over the rows that pass under it.
- */
+/** At the width of a desk, as wide as the grid: the table fits its card. */
 export const OnADesk: Story = {
     play: async ({ canvasElement }) => {
-        const { table, header } = await findTable(canvasElement);
-        await expect(table.parentElement).not.toHaveAttribute('data-overflows');
-        const scroller = canvasElement.ownerDocument.scrollingElement as HTMLElement;
-        const stuckAt =
-            tokenPixels(table, '--panneau-frame-top') + tokenPixels(table, '--panneau-space-2');
-        scroller.scrollTop += table.getBoundingClientRect().top + 600;
-        await waitFor(() =>
-            expect(Math.round(header.getBoundingClientRect().top)).toBe(Math.round(stuckAt)),
-        );
-        // The header shows over the rows, and no row shows between it and the bar
-        await expect(header.contains(topmostAt(header))).toBe(true);
-        const frame = within(canvasElement).getByTestId('frame-top');
-        const { bottom } = frame.getBoundingClientRect();
-        const gap = canvasElement.ownerDocument.elementFromPoint(
-            header.getBoundingClientRect().left + 10,
-            (bottom + header.getBoundingClientRect().top) / 2,
-        );
-        await expect(gap?.closest('tbody')).toBeNull();
-        scroller.scrollTop = 0;
+        const { wrapper } = await checkStuck(canvasElement);
+        await expect(wrapper).not.toHaveAttribute('role');
+        await scrollPage(canvasElement, 0);
     },
 };
 
 /**
- * On a phone, the six columns are wider than the card: the table scrolls sideways in its own box,
- * as high as the window at most, where its header sticks at the top while the rows scroll.
+ * At the width of a desk, at the default width of a widget (6): the copy follows the table sideways
+ * if it is wider than its card.
  */
-export const OnAPhone: Story = {
-    parameters: {
-        viewport: {
-            options: {
-                iphone: {
-                    name: 'iPhone',
-                    styles: { width: '375px', height: '812px' },
-                    type: 'mobile',
-                },
-            },
-        },
-    },
-    globals: { viewport: { value: 'iphone', isRotated: false } },
+export const HalfWidthOnADesk: Story = {
+    args: { width: undefined },
     play: async ({ canvasElement }) => {
-        const { table, header } = await findTable(canvasElement);
-        const box = table.parentElement as HTMLElement;
-        await waitFor(() => expect(box).toHaveAttribute('data-overflows'));
-        await expect(box.clientHeight).toBeLessThan(table.offsetHeight);
-        // Sideways, the table still scrolls
-        box.scrollLeft = 200;
-        await waitFor(() => expect(box.scrollLeft).toBeGreaterThan(0));
-        box.scrollLeft = 0;
-        // Down, its header stays at the top of the box, over the rows
-        box.scrollTop = 600;
-        await waitFor(() => expect(box.scrollTop).toBeGreaterThan(0));
-        await expect(
-            Math.round(header.getBoundingClientRect().top - box.getBoundingClientRect().top),
-        ).toBe(0);
-        await expect(header.contains(topmostAt(header))).toBe(true);
-        box.scrollTop = 0;
+        const { table, wrapper, copyTable } = await checkStuck(canvasElement);
+        if (wrapper.scrollWidth > wrapper.clientWidth) {
+            wrapper.scrollLeft = 80;
+            await waitFor(() => expect(lefts(copyTable)).toEqual(lefts(table)));
+            wrapper.scrollLeft = 0;
+        }
+        await scrollPage(canvasElement, 0);
     },
 };
 
-/** In the dark scheme, the header keeps the background of the card. */
+/**
+ * On a phone, the six columns are wider than the card: the wrapper scrolls sideways, and only
+ * sideways. With the page scrolled until the top of the card has gone under the bar, the copy of
+ * the header stays under the bar and follows the table sideways. The wrapper is a group with the
+ * name of the widget, which the keyboard can scroll.
+ */
+export const OnAPhone: Story = {
+    parameters: PHONE,
+    globals: { viewport: { value: 'iphone', isRotated: false } },
+    play: async ({ canvasElement }) => {
+        const { table, wrapper, copyTable } = await checkStuck(canvasElement);
+        await expect(wrapper.scrollWidth).toBeGreaterThan(wrapper.clientWidth);
+        await expect(wrapper).toHaveAttribute('role', 'group');
+        await expect(wrapper).toHaveAttribute('aria-label', 'Pages');
+        await expect(wrapper).toHaveAttribute('tabindex', '0');
+        wrapper.scrollLeft = 150;
+        await waitFor(() => expect(wrapper.scrollLeft).toBeGreaterThan(0));
+        await waitFor(() => expect(lefts(copyTable)).toEqual(lefts(table)));
+        wrapper.scrollLeft = 0;
+        await scrollPage(canvasElement, 0);
+    },
+};
+
+/** In the dark scheme, the copy keeps the background of the card. */
 export const OnAPhoneInTheDark: Story = {
     ...OnAPhone,
     globals: { ...OnAPhone.globals, colorScheme: 'dark' },
+};
+
+/** At the end of the table, the copy goes up with its last row rather than hang below it. */
+export const AtTheEnd: Story = {
+    parameters: PHONE,
+    globals: { viewport: { value: 'iphone', isRotated: false } },
+    play: async ({ canvasElement }) => {
+        const { table, copy } = await findTable(canvasElement);
+        const scroller = canvasElement.ownerDocument.scrollingElement as HTMLElement;
+        const frameTop = tokenPixels(table, '--panneau-frame-top');
+        await scrollPage(
+            canvasElement,
+            scroller.scrollTop + table.getBoundingClientRect().bottom - frameTop - 10,
+        );
+        await waitFor(() => expect(copy).toHaveAttribute('data-shown'));
+        await expect(copy.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+            table.getBoundingClientRect().bottom + 0.5,
+        );
+        // Under the bar, which stays over it
+        const frame = within(canvasElement).getByTestId('frame-top');
+        const { left, bottom } = frame.getBoundingClientRect();
+        await expect(canvasElement.ownerDocument.elementFromPoint(left + 40, bottom - 2)).toBe(
+            frame,
+        );
+        await scrollPage(canvasElement, 0);
+    },
 };

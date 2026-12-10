@@ -9,6 +9,5 @@ export {
 export { getActionIcon } from './actions/icons';
 export { opensInNewTab } from './actions/links';
 export { getPagingProps } from './toolbar/Pagination';
-export { useOverflows } from './layouts/useOverflows';
 export { useListState } from './useListState';
 export { toText } from './values';

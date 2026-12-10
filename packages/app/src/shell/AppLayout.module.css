@@ -14,10 +14,12 @@
     background: var(--panneau-shell-bg, var(--panneau-color-surface-sunken));
 }
 
+/* Above what sticks under it in the page: the header of a table (1), the selection bar of a list
+ * (2). */
 .topBar {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: var(--panneau-space-2);

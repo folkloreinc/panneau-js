@@ -100,16 +100,61 @@ a.itemTitle[data-hovered] {
     gap: var(--panneau-space-3);
 }
 
-/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. It scrolls
- * with the page, so that its header sticks under the top of the window, as that of a list. A table
- * wider than its card scrolls in its own box, as high as the window at most, where its header
- * sticks: a box that scrolls sideways is a scroll container, which a header can't stick out of. */
-.tableScroll[data-overflows] {
-    max-height: calc(
-        100dvh - var(--panneau-frame-top) - var(--panneau-frame-bottom) - var(--panneau-space-4)
-    );
-    overflow: auto;
-    overscroll-behavior-x: contain;
+/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. */
+.tableScroll {
+    overflow-x: auto;
+}
+
+/* Scrolled sideways from the keyboard, once it overflows. */
+.tableScroll:focus-visible {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+    border-radius: var(--panneau-radius-sm);
+}
+
+/* The copy of the header of a long table (`useStickyHead`): it sticks under the top of the window,
+ * where the table's own header can't follow, since the wrapper that scrolls sideways is a scroll
+ * container. It lies over the header, hidden until the header goes under the top of the window. A band of the card's background above it hides the rows passing there, and its
+ * line is a shadow. */
+/* Its own formatting context: the margin of the copy doesn't move the table. */
+.tableFrame {
+    display: flow-root;
+    min-width: 0;
+}
+
+.stickyHead {
+    position: sticky;
+    top: var(--panneau-frame-top);
+    z-index: 1;
+    height: calc(var(--_panneau-head-height) + var(--panneau-space-2));
+    margin-top: calc(-1 * var(--panneau-space-2));
+    padding-top: var(--panneau-space-2);
+    overflow: hidden;
+    visibility: hidden;
+    background-color: var(--panneau-card-bg, var(--panneau-color-surface));
+    box-shadow: 0 var(--panneau-border-width) 0 var(--panneau-color-border);
+}
+
+.stickyHead[data-shown] {
+    visibility: visible;
+}
+
+/* The table goes up under the copy, rather than the copy taking no room: a sticky element stays in
+ * its container by its margin box, so the copy stops at the last row. */
+.stickyHead + .tableScroll {
+    margin-top: calc(-1 * var(--_panneau-head-height));
+}
+
+@media print {
+    .stickyHead {
+        display: none;
+    }
+
+    .tableScroll,
+    .stickyHead + .tableScroll {
+        margin-top: 0;
+        overflow: visible;
+    }
 }
 
 .table {
@@ -141,36 +186,8 @@ a.itemTitle[data-hovered] {
     color: var(--panneau-color-text-muted);
 }
 
-/* The header sticks, on the background of the card, a little under the top of the window: a band
- * of that background above it hides the rows that pass there. Its line is a shadow, since the
- * border of a collapsed table stays with the rows. */
-.table thead :is(th, td) {
-    position: sticky;
-    top: calc(var(--panneau-frame-top) + var(--panneau-space-2));
-    z-index: 1;
-    background-color: var(--panneau-card-bg, var(--panneau-color-surface));
-    box-shadow: inset 0 calc(-1 * var(--panneau-border-width)) 0 var(--panneau-color-border);
-}
-
-.table thead :is(th, td)::before {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 100%;
-    height: var(--panneau-space-2);
-    content: '';
-    background-color: inherit;
-}
-
-.tableScroll[data-overflows] .table thead :is(th, td) {
-    top: 0;
-}
-
 .table tbody :is(th, td) {
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
-}
-
-.table tbody tr:first-child :is(th, td) {
-    border-top: 0;
 }
 
 .table tbody th {

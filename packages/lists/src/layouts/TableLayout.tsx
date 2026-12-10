@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Funnel } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { type FileKind, FileThumbnail } from '@panneau/fields';
 import {
@@ -20,7 +21,6 @@ import { ItemTitle } from './ItemTitle';
 import styles from './TableLayout.module.css';
 import highlight from './highlight.module.css';
 import { getRowClickProps } from './rowClick';
-import { useOverflows } from './useOverflows';
 
 /** The sort direction of a column, from the first `sort` value. */
 export function getSortDirection(
@@ -55,6 +55,28 @@ function Thumbnail({ url, kind }: { url: string | null; kind: FileKind | null })
             ) : null}
         </span>
     );
+}
+
+/**
+ * Whether the table is wider than its container, which then scrolls it sideways. Without
+ * ResizeObserver (jsdom), the table fits.
+ */
+function useOverflows(): [overflows: boolean, ref: (table: HTMLElement | null) => void] {
+    const [table, setTable] = useState<HTMLElement | null>(null);
+    const [overflows, setOverflows] = useState(false);
+    useEffect(() => {
+        const container = table?.parentElement;
+        if (table === null || container == null || typeof ResizeObserver === 'undefined') {
+            return undefined;
+        }
+        const observer = new ResizeObserver(() => {
+            setOverflows(table.offsetWidth > container.clientWidth + 1);
+        });
+        observer.observe(container);
+        observer.observe(table);
+        return () => observer.disconnect();
+    }, [table]);
+    return [overflows, setTable];
 }
 
 /**
