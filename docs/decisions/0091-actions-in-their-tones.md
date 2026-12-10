@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-18
+- Amended on 2026-12-10: `getActionTone()` isn't exported: it is internal to `@panneau/lists` (`packages/lists/src/actions/icons.ts`), and its `ActionButton` uses it
 - Extends: [0060](0060-row-actions-colored-icons.md) (the colored icons of rows), [0088](0088-destructive-actions-in-a-menu.md) (the actions that destroy, outlined last)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6), 5.x (the interface)
 

@@ -1,6 +1,6 @@
 # 0124: Invitations
 
-- Status: accepted
+- Status: accepted, extended by [0125](0125-passkey-suggestion.md): a passkey is suggested once the invitation is accepted
 - Date: 2026-12-04
 - Issues: [#647](https://github.com/folkloreinc/panneau-js/issues/647), [folkloreinc/laravel-panneau#411](https://github.com/folkloreinc/laravel-panneau/issues/411)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)

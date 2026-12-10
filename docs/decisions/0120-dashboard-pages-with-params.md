@@ -1,6 +1,6 @@
 # 0120: Dashboard pages with params, and items that open a page
 
-- Status: proposed
+- Status: accepted, extended by [0123](0123-the-show-page-of-an-item.md): the show page of an item, for a page that is the item's own
 - Date: 2026-12-02
 - Issue: [#590](https://github.com/folkloreinc/panneau-js/issues/590)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)

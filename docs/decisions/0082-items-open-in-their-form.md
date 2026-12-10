@@ -1,6 +1,6 @@
 # 0082: Items open in their form, and the panel is a choice of the resource
 
-- Status: accepted, amended by [0101](0101-the-show-route-keeps-its-list-while-the-item-loads.md): the show route shows its list and the panel's skeleton while the item loads
+- Status: accepted, amended by [0101](0101-the-show-route-keeps-its-list-while-the-item-loads.md): the show route shows its list and the panel's skeleton while the item loads; and by [0121](0121-internal-api-between-packages.md): `getOpenMode()` is now in `@panneau/core/internal`; extended by [0120](0120-dashboard-pages-with-params.md): `"open": "page:…"`, and by [0123](0123-the-show-page-of-an-item.md): `"open": "show"`
 - Date: 2026-11-17
 - Issue: [#306](https://github.com/folkloreinc/panneau-js/issues/306)
 - Supersedes: the default of `open` in [0040](0040-row-links-and-open-mode.md) (`"panel"`), and what titles link to in [0028](0028-item-panel.md)

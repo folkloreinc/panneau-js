@@ -1,6 +1,6 @@
 # 0068: Collapsed repeater items, permalink slugs, and controls shown when needed
 
-- Status: accepted, amended by [0070](0070-select-mode-in-lists.md): checkboxes show once "Select" is pressed, extended by [0109](0109-duplicate-add-in-between-and-titled-blocks.md): duplicate, add in between, titles from the definition
+- Status: accepted, amended by [0070](0070-select-mode-in-lists.md): checkboxes show once "Select" is pressed; and by [0114](0114-inline-actions-first-a-menu-as-fallback.md): the tools of an item go into one "⋯" menu when they don't fit; extended by [0109](0109-duplicate-add-in-between-and-titled-blocks.md): duplicate, add in between, titles from the definition
 - Date: 2026-11-05
 - Changes: the items of a `repeater` ([0065](0065-compound-fields.md) titles them), the slug's URL ([0032](0032-field-checks-and-slugs.md)), the checkboxes and sort arrows of the table, and the selection of the gallery and the media picker
 

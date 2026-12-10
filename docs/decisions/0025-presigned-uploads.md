@@ -27,6 +27,8 @@ Not every upload is a media: an import or a file field doesn't belong in the med
 - **The conformance kit** checks the signing routes (`uploads.sign`), and the mock backend answers them.
 - **Next, in another pull request:** the fields. The `file` field and the upload core (an upload list, a file picker, `useUploads()`) are in `@panneau/fields`, which gets an upload source from its context, like its relation source, and doesn't depend on `@panneau/data`. The upload source on Uppy 6 is in its own entry point, `@panneau/fields/uppy`, the only one that imports Uppy. The `media` field is in `@panneau/media`, in the data layer, since it calls the adapter. They show progress per file, pause, cancel and retries, and the status after ingest.
 
+    > Note (2026-12-10): `@panneau/media` and `@panneau/actions` are in the Features layer, above the data layer ([0117](0117-layers-as-the-packages-depend-on-each-other.md)). `DataAdapter.uploadMedia()` was removed by [0026](0026-media-libraries.md): a media is created through its library's resource.
+
 ## Consequences
 
 - `laravel-panneau` needs the two routes, the resolution of `{ upload }` in values and actions, and `POST /media` from an upload.

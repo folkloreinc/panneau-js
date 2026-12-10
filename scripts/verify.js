@@ -9,7 +9,9 @@
 //     node scripts/verify.js --decisions
 //
 // only checks that the table of docs/decisions/README.md and the `Status:` line of each record
-// agree: the same state, and the same decisions that amend, extend or supersede it.
+// agree: the same state, and the same decisions that amend, extend or supersede it. And that a
+// record a later one changes says so: its status names every record whose `Amends:`, `Changes:`,
+// `Extends:` or `Supersedes:` line names it.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -31,6 +33,9 @@ function checkDecisions() {
     const states = ['proposed', 'accepted', 'deprecated', 'superseded', 'rejected'];
     const problems = [];
     const records = readdirSync(dir).filter((file) => /^\d{4}-.+\.md$/.test(file));
+    // The records each one changes ("- Amends: [0082](…)"), and the records each status names.
+    const changes = [];
+    const named = new Map();
     const rows = new Map();
     const table = readFileSync(resolve(dir, 'README.md'), 'utf8');
     for (const line of table.split('\n')) {
@@ -62,6 +67,14 @@ function checkDecisions() {
             problems.push(`${number}: no "- Status:" line in ${file}`);
             continue;
         }
+        named.set(number, new Set([...line.matchAll(/\[(\d{4})\]\(/g)].map(([, ref]) => ref)));
+        for (const [, verb, targets] of text.matchAll(
+            /^- (Amends|Changes|Extends|Supersedes): (.+)$/gm,
+        )) {
+            for (const [, target] of targets.matchAll(/\[(\d{4})\]\(/g)) {
+                changes.push({ number, verb: verb.toLowerCase(), target });
+            }
+        }
         // The decisions that the status line links to, and the numbers in the table's cell.
         const record = parseStatus(
             line,
@@ -82,6 +95,11 @@ function checkDecisions() {
             );
         }
     }
+    for (const { number, verb, target } of changes) {
+        if (named.has(target) && !named.get(target).has(number)) {
+            problems.push(`${target}: ${number} ${verb} it, and its status doesn't name ${number}`);
+        }
+    }
     for (const [number, { file }] of rows) {
         if (!existsSync(resolve(dir, file))) {
             problems.push(`${number}: the table links to ${file}, which doesn't exist`);
@@ -97,8 +115,8 @@ if (process.argv.includes('--decisions')) {
     }
     console.log(
         problems.length > 0
-            ? `\nThe table of docs/decisions/README.md and the records disagree: ${problems.length} problems.`
-            : 'The table of docs/decisions/README.md agrees with the records.',
+            ? `\nThe decisions of docs/decisions disagree: ${problems.length} problems.`
+            : 'The table of docs/decisions/README.md agrees with the records, and each record names the ones that change it.',
     );
     process.exit(problems.length > 0 ? 1 : 0);
 }

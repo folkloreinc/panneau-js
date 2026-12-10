@@ -1,4 +1,6 @@
-# Current state (October 2026)
+# Audit of Panneau 4 (October 2026)
+
+For where Panneau 5 is now, see "Where we are" in [roadmap.md](roadmap.md#where-we-are).
 
 This audit describes Panneau before version 5. Sources:
 
@@ -121,7 +123,7 @@ Other users of `@panneau/*`:
 
 ## Niche
 
-Niche is URBANIA's upcoming content platform (Laravel 13, React 19). Its frontend has not started yet, and it plans to use `@panneau/*`.
+Niche is URBANIA's upcoming content platform (Laravel 13, React 19). Its frontend has not started yet, and it plans to use `@panneau/*`. (Note, 2026-12-10: its frontend has since started, on the 5.0 alphas; see [roadmap.md](roadmap.md#where-we-are).)
 
 Its stack:
 

@@ -1,6 +1,6 @@
 # 0099: The item panel goes over its list
 
-- Status: accepted
+- Status: accepted, amended by [0075](0075-panels-of-a-form-sidebar.md): below 56rem, the sidebar of a form comes before it, collapsed, not below it
 - Date: 2026-11-20
 - Amends: [0074](0074-asides-next-to-lists-and-forms.md) (where the item panel goes from 56rem of the layout)
 - Issue: [#366](https://github.com/folkloreinc/panneau-js/issues/366)

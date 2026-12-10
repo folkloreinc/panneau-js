@@ -1,6 +1,6 @@
 # 0040: Built-in item actions by abilities, and what opens an item
 
-- Status: accepted, superseded in part by [0082](0082-items-open-in-their-form.md): `edit` is the default of `open`, and a value clients don't know is `edit`; amended by [0060](0060-row-actions-colored-icons.md): row actions are colored icons, then a menu; and by [0088](0088-destructive-actions-in-a-menu.md): actions that destroy come last in the header of an item, outlined
+- Status: accepted, superseded in part by [0082](0082-items-open-in-their-form.md): `edit` is the default of `open`, and a value clients don't know is `edit`; amended by [0060](0060-row-actions-colored-icons.md): row actions are colored icons, then a menu; and by [0088](0088-destructive-actions-in-a-menu.md): actions that destroy come last in the header of an item, outlined; and by [0063](0063-undo-instead-of-a-confirmation.md): an undoable `delete` (a resource with a trash) runs without a confirmation, with "Undo"; and by [0101](0101-the-show-route-keeps-its-list-while-the-item-loads.md): while the item loads, the show route shows its list and the panel's skeleton; extended by [0046](0046-abilities-in-the-ui.md): the abilities of the built-in item actions (`abilities.run`), and the edit route of an item that can't be updated
 - Date: 2026-11-02
 - Changes: the built-in actions of [0017](0017-actions.md), and what titles link to in [0028](0028-item-panel.md)
 

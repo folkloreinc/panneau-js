@@ -8,7 +8,7 @@ The client half of decision 0034 of laravel-panneau, "One traversal of nested fi
 
 ## Context
 
-A value that holds fields is walked in three steps: a localized field has one value per locale; a `group` or a compound field (decision [0065](0065-compound-field-types.md)) has `fields`; a `repeater` has items, each with the `fields` of the repeater or of the block type of the item. Each purpose writes that walk again, and the copies differ. Read on `v5.x` at `8db56e15`:
+A value that holds fields is walked in three steps: a localized field has one value per locale; a `group` or a compound field (decision [0065](0065-compound-fields.md)) has `fields`; a `repeater` has items, each with the `fields` of the repeater or of the block type of the item. Each purpose writes that walk again, and the copies differ. Read on `v5.x` at `8db56e15`:
 
 | Walk                                                                                                | What it does                                             | Where it differs                                                                                                            |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

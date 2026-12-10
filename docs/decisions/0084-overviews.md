@@ -1,6 +1,6 @@
 # 0084: Overviews: dashboard pages, summaries above lists, and widgets that count a resource
 
-- Status: accepted
+- Status: accepted, extended by [0089](0089-combined-widgets.md): the comparison with the previous period, and by [0120](0120-dashboard-pages-with-params.md): dashboard pages with params
 - Date: 2026-11-17
 - Builds on: [0064](0064-dashboard-widgets.md) (the widgets of the dashboard), [0053](0053-date-ranges-and-money.md) (date ranges)
 - Changes: the "Stats and charts" item of the roadmap, which put the widgets of a resource next to its list

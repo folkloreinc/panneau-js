@@ -1,6 +1,6 @@
 # 0022: Lists render the list state of the engine
 
-- Status: accepted
+- Status: accepted, amended by [0042](0042-list-view-columns-and-remembered-view.md): the view of a list (layout and chosen columns), kept in the URL and remembered by the browser; and by [0044](0044-gallery-and-calendar.md): the gallery and calendar layouts, and the month of a calendar; and by [0097](0097-one-way-to-resolve-plugin-entries.md): display and layout entries typed through `PluginKinds`, with one order of resolution; and by [0127](0127-a-filtered-list-says-so.md): a filter names its column, which shows a funnel, and a filtered list says "Filtered"
 - Date: 2026-10-16
 - Changes: the dependencies of `@panneau/lists` in [0003](0003-layers-and-packages.md) and [packages.md](../packages.md)
 

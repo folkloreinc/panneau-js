@@ -1,6 +1,6 @@
 # 0012: Complete, optional auth that works next to a site's own auth
 
-- Status: accepted, amended by [0037](0037-login-page-token-and-logout.md): a login with a token, and the logout
+- Status: accepted, amended by [0037](0037-login-page-token-and-logout.md): a login with a token, and the logout; and by [0048](0048-password-reset-and-email-verification.md): the endpoints of password reset and email verification; and by [0049](0049-two-factor-authentication.md): two-factor authentication, its challenge at login, and password confirmation; and by [0050](0050-account-page.md): the account page and its endpoints; and by [0051](0051-passkeys.md): the endpoints of passkeys; and by [0052](0052-oauth-providers.md): OAuth providers on the login page
 - Date: 2026-10-14
 
 ## Context

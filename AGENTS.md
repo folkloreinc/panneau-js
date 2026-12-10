@@ -63,6 +63,7 @@ npm run api         # update the API reports (packages/*/api/), after a public A
 npm run api:check   # fail if an API report is out of date
 npm run format      # Prettier
 npm run storybook   # Storybook, on http://localhost:6006
+npm run playground  # the playground: the app on the mock backend, with Vite
 npm run test:storybook  # every story as a test in Chromium, play functions and axe checks, also in the dark scheme and touch density
 npm run test:smoke  # after a build: the packed packages in a webpack app (flklr), rendered in Chromium
 npm run test:types  # after a build: the packed packages' types in a NodeNext project, without skipLibCheck

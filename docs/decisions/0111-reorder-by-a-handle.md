@@ -1,6 +1,6 @@
 # 0111: Reorder the items of a list by dragging a handle
 
-- Status: accepted
+- Status: accepted, amended by [0114](0114-inline-actions-first-a-menu-as-fallback.md): the moves of a card are in its one menu when its buttons don't fit; and by [0121](0121-internal-api-between-packages.md): `isReorderDrag()` and `useReorderMoves()` are now in `@panneau/ui/internal`
 - Date: 2026-11-23
 - Issue: [#473](https://github.com/folkloreinc/panneau-js/issues/473)
 - Updated: 2026-11-24: lists inside items, a grid, a menu of moves, tiles, and the fields that use it; 2026-11-25: in a narrow relation field, the moves are in the one menu of each card ([#518](https://github.com/folkloreinc/panneau-js/issues/518)), which shows when its buttons don't fit ([0114](0114-inline-actions-first-a-menu-as-fallback.md))

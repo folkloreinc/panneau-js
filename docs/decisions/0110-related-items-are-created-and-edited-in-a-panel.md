@@ -1,6 +1,6 @@
 # 0110: Related items are created and edited in a panel, over the form
 
-- Status: accepted
+- Status: accepted, amended by [0114](0114-inline-actions-first-a-menu-as-fallback.md): "Edit" goes into the menu of the card only when its buttons don't fit, measured; and by [0075](0075-panels-of-a-form-sidebar.md): below 56rem, the sidebar of the form in the panel comes before it, collapsed, not below it
 - Date: 2026-11-23
 - Amends: [0067](0067-relation-cards.md) (the cards of a relation field have "Edit", and their links open in a new tab in the app's forms)
 - Issue: [#471](https://github.com/folkloreinc/panneau-js/issues/471)

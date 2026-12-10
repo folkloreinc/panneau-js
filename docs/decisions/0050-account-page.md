@@ -1,6 +1,6 @@
 # 0050: The account page
 
-- Status: accepted, amended by [0086](0086-one-user-menu.md): the user's name opens their menu, where "Profile" links to the account page; since [#487](https://github.com/folkloreinc/panneau-js/issues/487), the name and email at its top are that link
+- Status: accepted, amended by [0086](0086-one-user-menu.md): the user's name opens their menu, where "Profile" links to the account page; since [#487](https://github.com/folkloreinc/panneau-js/issues/487), the name and email at its top are that link; and by [0051](0051-passkeys.md): the account page lists and adds passkeys; and by [0090](0090-agents-work-through-tools-as-their-user.md): the account page lists the connections of agents
 - Date: 2026-11-03
 - Issues: [#204](https://github.com/folkloreinc/panneau-js/issues/204), [folkloreinc/laravel-panneau#161](https://github.com/folkloreinc/laravel-panneau/issues/161)
 - Changes: the link to the user's profile in the sidebar ([0012](0012-authentication.md) planned an account page with the security settings); `GET` and `PATCH /account` of `openapi.json`

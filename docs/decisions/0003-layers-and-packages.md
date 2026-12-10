@@ -1,6 +1,6 @@
 # 0003: Independent layers and about a dozen packages
 
-- Status: accepted, amended by [0117](0117-layers-as-the-packages-depend-on-each-other.md): the layers as the packages depend on each other, with forms and lists above the engine, checked in CI
+- Status: accepted, amended by [0117](0117-layers-as-the-packages-depend-on-each-other.md): the layers as the packages depend on each other, with forms and lists above the engine, checked in CI; and by [0021](0021-forms-render-core-state.md): `@panneau/forms` depends on `@panneau/core`; and by [0022](0022-lists-render-core-state.md): `@panneau/lists` depends on `@panneau/core`; and by [0023](0023-action-runner.md): a package of its own, `@panneau/actions`, runs actions
 - Date: 2026-10-14
 
 ## Context

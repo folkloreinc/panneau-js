@@ -1,6 +1,6 @@
 # 0044: Gallery and calendar layouts, and the query of a calendar
 
-- Status: accepted
+- Status: accepted, amended by [0053](0053-date-ranges-and-money.md): a calendar can take a `daterange` field; and by [0061](0061-item-images-in-lists.md): a media library offers the gallery without declaring `itemImage`
 - Date: 2026-11-03
 - Issue: [#178](https://github.com/folkloreinc/panneau-js/issues/178)
 - Changes: the layouts of a list in the protocol, and the list state of [0022](0022-lists-render-core-state.md) and [0042](0042-list-view-columns-and-remembered-view.md)

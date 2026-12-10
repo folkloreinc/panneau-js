@@ -1,6 +1,6 @@
 # 0085: Line charts that read without a pointer
 
-- Status: accepted
+- Status: accepted, extended by [0089](0089-combined-widgets.md): the change against the previous period, and several series with a legend
 - Date: 2026-11-17
 - Changes: the line of the `series` widget of [0064](0064-dashboard-widgets.md)
 

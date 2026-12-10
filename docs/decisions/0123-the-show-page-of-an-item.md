@@ -1,6 +1,6 @@
 # 0123: The show page of an item, with widgets: `"open": "show"`
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-04
 - Issue: [#638](https://github.com/folkloreinc/panneau-js/issues/638)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)

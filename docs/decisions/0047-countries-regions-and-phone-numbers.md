@@ -1,6 +1,6 @@
 # 0047: Countries, regions and phone numbers
 
-- Status: accepted, amended by [0057](0057-phone-extensions.md): `tel` values can have an extension; and by [0059](0059-flags-of-regions.md): the regions of Canada and the United States have flags
+- Status: accepted, amended by [0057](0057-phone-extensions.md): `tel` values can have an extension; and by [0059](0059-flags-of-regions.md): the regions of Canada and the United States have flags; and by [0058](0058-multiple-countries-embed-providers-color-palettes.md): `country` with `multiple`
 - Date: 2026-11-03
 - Changes: the `tel` values of [0033](0033-more-field-types.md)
 

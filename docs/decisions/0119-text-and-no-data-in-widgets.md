@@ -1,6 +1,6 @@
 # 0119: Text and no data in the built-in widgets
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-02
 - Issue: [#584](https://github.com/folkloreinc/panneau-js/issues/584)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)

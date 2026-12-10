@@ -1,6 +1,6 @@
 # 0060: Row actions are colored icons, and a menu last
 
-- Status: accepted
+- Status: accepted, extended by [0091](0091-actions-in-their-tones.md): every action has a tone, the color of its icon in rows and of its button in the header
 - Date: 2026-11-04
 - Changes: the menu of rows of [0040](0040-row-links-and-open-mode.md)
 
