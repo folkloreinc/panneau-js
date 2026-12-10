@@ -112,31 +112,45 @@ a.itemTitle[data-hovered] {
     border-radius: var(--panneau-radius-sm);
 }
 
-/* The copy of the header of a long table (`useStickyHead`): it sticks under the top of the window,
- * where the table's own header can't follow, since the wrapper that scrolls sideways is a scroll
- * container. It lies over the header, hidden until the header goes under the top of the window. A band of the card's background above it hides the rows passing there, and its
- * line is a shadow. */
-/* Its own formatting context: the margin of the copy doesn't move the table. */
+/* A table and the copy of its header (`useStickyHead`). Its own formatting context: the margin of
+ * the copy doesn't move the table. */
 .tableFrame {
     display: flow-root;
     min-width: 0;
 }
 
+/* The copy of the header sticks under the top of the window, where the table's own header can't
+ * follow it out of the wrapper that scrolls sideways. It lies on that header, drawn as it, on the
+ * background of the card, with a band of it above to hide the rows passing there and a line under
+ * it. It scrolls sideways with the table, its scrollbar hidden. */
 .stickyHead {
+    /* The band, never taller than the padding of the card above the table */
+    --_panneau-head-band: min(
+        var(--panneau-space-2),
+        var(--panneau-card-padding-y, var(--panneau-space-4))
+    );
+
     position: sticky;
     top: var(--panneau-frame-top);
     z-index: 1;
-    height: calc(var(--_panneau-head-height) + var(--panneau-space-2));
-    margin-top: calc(-1 * var(--panneau-space-2));
-    padding-top: var(--panneau-space-2);
+    box-sizing: border-box;
+    height: calc(var(--_panneau-head-height) + var(--_panneau-head-band));
+    margin-top: calc(-1 * var(--_panneau-head-band));
+    padding-top: var(--_panneau-head-band);
     overflow: hidden;
-    visibility: hidden;
+    scrollbar-width: none;
     background-color: var(--panneau-card-bg, var(--panneau-color-surface));
     box-shadow: 0 var(--panneau-border-width) 0 var(--panneau-color-border);
 }
 
-.stickyHead[data-shown] {
-    visibility: visible;
+/* A scroller only when the table scrolls sideways: drawn in the page otherwise, as the header. */
+.stickyHead[data-scrolls] {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+}
+
+.stickyHead::-webkit-scrollbar {
+    display: none;
 }
 
 /* The table goes up under the copy, rather than the copy taking no room: a sticky element stays in

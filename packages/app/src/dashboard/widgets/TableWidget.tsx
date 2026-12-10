@@ -55,15 +55,17 @@ const alignOf = (column: TableWidgetData['columns'][number]) =>
  * trend as a small line in a last column.
  *
  * Its header stays in view while a long table scrolls with the page: a copy of it, hidden from
- * screen readers, sticks under the top of the window (`--panneau-frame-top`) once the header has
- * gone under it, and follows the table when it scrolls sideways (`useStickyHead`).
+ * screen readers, lies on it and sticks under the top of the window (`--panneau-frame-top`), and
+ * scrolls sideways with the table (`useStickyHead`).
  */
 function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
     const intl = usePanneauIntl();
     const widgetFormat = formatOf(widget, data, undefined);
     const hasTrend = data.rows.some((row) => (row.points ?? []).length > 1);
     const url = data.url ?? undefined;
-    const { measureTable, measureCopy, layout } = useStickyHead();
+    const { measureTable, measureCopy, layout } = useStickyHead(
+        [...data.columns.map((column) => column.key), hasTrend ? 'trend' : ''].join(' '),
+    );
     const headRow = (
         <tr>
             <td />
@@ -108,7 +110,16 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                     }
                 >
                     {layout !== null ? (
-                        <div ref={measureCopy} className={styles.stickyHead} aria-hidden>
+                        <div
+                            ref={measureCopy}
+                            className={styles.stickyHead}
+                            // Hidden from screen readers, out of the tab order (a box that
+                            // scrolls can take the focus), and not inert: a tap on it stays on
+                            // it rather than reach the row under it, and a swipe scrolls it
+                            aria-hidden
+                            tabIndex={-1}
+                            data-scrolls={layout.scrolls || undefined}
+                        >
                             <table
                                 className={styles.table}
                                 style={{ width: layout.width, tableLayout: 'fixed' }}
@@ -124,7 +135,7 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                     ) : null}
                     <div
                         className={styles.tableScroll}
-                        {...(layout?.overflows === true
+                        {...(layout?.scrolls === true
                             ? { role: 'group', tabIndex: 0, 'aria-label': widget.label }
                             : {})}
                     >

@@ -8,8 +8,11 @@ export interface StickyHeadLayout {
     width: number;
     /** The height of the header. */
     height: number;
-    /** Whether the table is wider than its wrapper, which then scrolls it sideways. */
-    overflows: boolean;
+    /**
+     * Whether the wrapper scrolls the table sideways, or did and still has the focus: the keyboard
+     * can then scroll it.
+     */
+    scrolls: boolean;
 }
 
 function sameLayout(a: StickyHeadLayout | null, b: StickyHeadLayout): boolean {
@@ -17,22 +20,29 @@ function sameLayout(a: StickyHeadLayout | null, b: StickyHeadLayout): boolean {
         a !== null &&
         a.width === b.width &&
         a.height === b.height &&
-        a.overflows === b.overflows &&
+        a.scrolls === b.scrolls &&
         a.widths.length === b.widths.length &&
         a.widths.every((width, index) => width === b.widths[index])
     );
 }
 
+/** Scrolls a box sideways to `left`. */
+function scrollTo(box: HTMLElement, left: number) {
+    box.scrollLeft = left;
+}
+
 /**
  * A copy of the header of a table that sticks under the top of the window while the table scrolls
  * with the page. The table's wrapper keeps the sideways scroll (a scroll container, which the
- * table's own header could not stick out of), and the copy follows it. The copy shows only once the
- * header has gone under the top of the window, so a table at rest is drawn as it is.
+ * table's own header could not stick out of). The copy lies on the header, drawn as it, and scrolls
+ * sideways with the wrapper, both ways: a swipe on the stuck copy scrolls the table. The box the
+ * user scrolls leads, and the other follows.
  *
- * Returns refs for the table and for the copy, and the layout of the header, `null` until it is
- * measured (without ResizeObserver, as in jsdom, there is no copy).
+ * `columns` names the columns of the header: when it changes, the cells are observed again. Returns
+ * refs for the table and for the copy, and the layout of the header, `null` until it is measured
+ * (without ResizeObserver, as in jsdom, there is no copy).
  */
-export function useStickyHead(): {
+export function useStickyHead(columns: string): {
     measureTable: (table: HTMLTableElement | null) => void;
     measureCopy: (copy: HTMLElement | null) => void;
     layout: StickyHeadLayout | null;
@@ -41,7 +51,9 @@ export function useStickyHead(): {
     const [copy, setCopy] = useState<HTMLElement | null>(null);
     const [layout, setLayout] = useState<StickyHeadLayout | null>(null);
 
-    // The widths of the columns, the height of the header, and whether the table overflows
+    // The widths of the columns, the height of the header, and whether the wrapper scrolls. Every
+    // cell is observed: its columns can change widths without the table changing its own (a font
+    // that loads, the numbers of a refetch).
     useEffect(() => {
         const wrapper = table?.parentElement;
         const head = table?.tHead;
@@ -53,44 +65,72 @@ export function useStickyHead(): {
         ) {
             return undefined;
         }
-        const observer = new ResizeObserver(() => {
-            const cells = Array.from(head.rows[0]?.cells ?? []);
+        const cells = Array.from(head.rows[0]?.cells ?? []);
+        const measure = () => {
             const next: StickyHeadLayout = {
                 widths: cells.map((cell) => cell.getBoundingClientRect().width),
                 width: table.getBoundingClientRect().width,
                 height: head.getBoundingClientRect().height,
-                overflows: wrapper.scrollWidth > wrapper.clientWidth + 1,
+                scrolls:
+                    wrapper.scrollWidth > wrapper.clientWidth + 1 ||
+                    wrapper.ownerDocument.activeElement === wrapper,
             };
             setLayout((previous) => (sameLayout(previous, next) ? previous : next));
-        });
+        };
+        const observer = new ResizeObserver(measure);
         observer.observe(table);
         observer.observe(wrapper);
-        return () => observer.disconnect();
-    }, [table]);
+        for (const cell of cells) {
+            observer.observe(cell);
+        }
+        // A wrapper that stopped scrolling while it had the focus leaves the tab order on blur
+        wrapper.addEventListener('focusout', measure);
+        return () => {
+            observer.disconnect();
+            wrapper.removeEventListener('focusout', measure);
+        };
+    }, [table, columns]);
 
-    // The copy follows the sideways scroll of the wrapper, and shows once the header is under the
-    // top of the window: its row then sits lower than the header's
+    // The copy scrolls with the wrapper, and the wrapper with the copy. Only while the table is
+    // wider than its card: otherwise neither scrolls, and there is no listener.
+    const scrolls = layout?.scrolls === true;
     useEffect(() => {
         const wrapper = table?.parentElement;
-        const head = table?.tHead;
-        const copyTable = copy?.querySelector('table');
-        if (copy == null || wrapper == null || head == null || copyTable == null) {
+        if (copy == null || wrapper == null || !scrolls) {
             return undefined;
         }
-        const update = () => {
-            copyTable.style.transform = `translateX(${String(-wrapper.scrollLeft)}px)`;
-            const copyTop = copyTable.getBoundingClientRect().top;
-            copy.toggleAttribute('data-shown', copyTop > head.getBoundingClientRect().top + 0.5);
+        scrollTo(copy, wrapper.scrollLeft);
+        // Only the box the user scrolls leads, the wrapper by default: a scroll event comes a frame
+        // after its scroll, so following both ways would pull a fling back to where it was
+        const leader: { box: HTMLElement } = { box: wrapper };
+        const lead = (box: HTMLElement) => () => {
+            leader.box = box;
         };
-        update();
-        // In capture, to hear the scroll of the page, of a panel, and of the wrapper
-        window.addEventListener('scroll', update, { capture: true, passive: true });
-        window.addEventListener('resize', update, { passive: true });
+        const follow = (box: HTMLElement, other: HTMLElement) => () => {
+            if (box === leader.box && Math.abs(other.scrollLeft - box.scrollLeft) > 0.5) {
+                scrollTo(other, box.scrollLeft);
+            }
+        };
+        const intents = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'] as const;
+        const listeners = [wrapper, copy].map((box) => {
+            const other = box === wrapper ? copy : wrapper;
+            return { box, onIntent: lead(box), onScroll: follow(box, other) };
+        });
+        for (const { box, onIntent, onScroll } of listeners) {
+            for (const type of intents) {
+                box.addEventListener(type, onIntent, { passive: true, capture: true });
+            }
+            box.addEventListener('scroll', onScroll, { passive: true });
+        }
         return () => {
-            window.removeEventListener('scroll', update, { capture: true });
-            window.removeEventListener('resize', update);
+            for (const { box, onIntent, onScroll } of listeners) {
+                for (const type of intents) {
+                    box.removeEventListener(type, onIntent, { capture: true });
+                }
+                box.removeEventListener('scroll', onScroll);
+            }
         };
-    }, [table, copy, layout]);
+    }, [table, copy, scrolls]);
 
     return { measureTable: setTable, measureCopy: setCopy, layout };
 }
