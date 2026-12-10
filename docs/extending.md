@@ -144,4 +144,4 @@ const Map = useEntry('maps', settings.map, { builtIn: builtInMaps });
 
 ## A plugin with its backend
 
-A Laravel package can ship a PHP field and its JS plugin together: the PHP field gives its `type` in the definition, and the plugin gives the entry that draws it, under the same name. The `laravel-folklore` Pages, Blocks and PageSlug fields are the first case ([architecture](architecture.md#extension)).
+A Laravel package can ship a PHP field and its JS plugin together: the PHP field gives its `type` in the definition, and the plugin gives the entry that draws it, under the same name.

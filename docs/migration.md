@@ -16,11 +16,12 @@ These lines only get fixes and security patches. New features go to 5.x.
 ## Order
 
 1. **Niche**, during the alphas and betas: the pilot project. It starts directly on 5.x.
-2. **The contests platform**, during the betas: the pilot of phase 2 (app shell, auth, permissions, lists, actions). It moves from v1.3 and v4 one item at a time, and its heavily customized admin is the first test case of the migration tools.
-3. **Projects on `laravel-panneau` v1.4 and `panneau-js` v4**, after 5.0.0. They are the closest to 5.
-4. **Projects on v1.3 and v4.**
-5. **Projects on v1.3 with v3 or older (React 18).** These need React 19 as well. They migrate when a redesign or a major update happens, not on their own.
-6. **Heavily customized projects** last. Their custom fields and controllers are the best test of the migration tools, so they serve as test cases from the betas onward.
+2. **Early migrations**, on the alphas: urbania.media and Eclair try the guide, the codemods and the Rector rules before the betas (the `migration` and `eclair` labels, see the [roadmap](roadmap.md#phase-2-app-and-content-50-betas-in-progress)).
+3. **The contests platform**, during the betas: the pilot of phase 2 (app shell, auth, permissions, lists, actions). It moves from v1.3 and v4 one item at a time, and its heavily customized admin is the first test case of the migration tools.
+4. **Projects on `laravel-panneau` v1.4 and `panneau-js` v4**, after 5.0.0. They are the closest to 5.
+5. **Projects on v1.3 and v4.**
+6. **Projects on v1.3 with v3 or older (React 18).** These need React 19 as well. They migrate when a redesign or a major update happens, not on their own.
+7. **Heavily customized projects** last. Their custom fields and controllers are the best test of the migration tools, so they serve as test cases from the betas onward.
 
 `micromag-js` stays on v4. Micromag will eventually be replaced by Niche.
 
@@ -60,7 +61,7 @@ These steps can be done on the current lines and make the move smaller:
 | Generated `HomeController`, `AccountController`, `UploadController`, `PanneauPolicy`, views              | Provided by the package, installed by `panneau:install`                                                                                   |
 | `Panneau::resource()` gate on `Panneau::class`                                                           | Policies per item class (Entity contract or model), plus the `viewPanneau` gate                                                           |
 
-Rector rules will cover the mechanical parts: field class renames, `localized()`, and static properties to methods.
+Rector rules cover the mechanical parts: field class renames, `localized()`, and static properties to methods ([folkloreinc/laravel-panneau#115](https://github.com/folkloreinc/laravel-panneau/issues/115), and the [migration guide of `laravel-panneau`](https://github.com/folkloreinc/laravel-panneau/blob/v5.x/docs/migration.md)).
 
 **The `actions` column of lists.** In v4, the `show`, `edit` and `delete` buttons of a list's `actions` column are on every row. In 5, `show`, `edit`, `duplicate` and `delete` are built-in item actions of every resource ([decisions/0040](decisions/0040-row-links-and-open-mode.md)): the app shows each one on the items whose abilities allow it (`view`, `update`, `duplicate`, `delete`), without declaring them. A resource that shows fewer, or in another order, says so in `itemActions`, which the column of v4 becomes. Titles open the form of their item ([decisions/0082](decisions/0082-items-open-in-their-form.md)); for a resource whose items are read more than edited (orders, submissions), `"open": "panel"` makes them open its details in a panel next to the list.
 

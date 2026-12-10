@@ -1,6 +1,6 @@
 # 0109: Duplicate an item, add one in between, and blocks titled from the definition
 
-- Status: accepted
+- Status: accepted, amended by [0114](0114-inline-actions-first-a-menu-as-fallback.md): the tools of an item go into one "⋯" menu when they don't fit
 - Date: 2026-11-23
 - Extends: [0068](0068-collapsed-items-and-lighter-controls.md) (the items of a `repeater`)
 - Issue: [#463](https://github.com/folkloreinc/panneau-js/issues/463)

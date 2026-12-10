@@ -136,12 +136,6 @@ Anything not reachable from a package's `exports` map is internal. See [decision
 A definition is plain JSON that validates against the protocol schema. It can be written by:
 
 - **PHP builders in `laravel-panneau`:** `Resource` classes and field builders.
-- **TypeScript builders** in `@panneau/protocol`, for Node backends and for tests:
-
-    ```ts
-    defineResource({ id: 'pages', fields: [text('title').required()] });
-    ```
-
 - **Code that turns data into a definition.** Niche, for example, builds forms from field definitions stored in its database.
 
 The app loads the definition from an endpoint (`GET /definition`). A server can also inline it in the page for the first render. See [decisions/0004](decisions/0004-definitions-are-data.md).
@@ -152,14 +146,14 @@ A plugin is one object that bundles what a feature adds:
 
 ```ts
 export default definePlugin({
-    id: 'folklore-pages',
+    id: 'folklore.pages',
     fields: { 'page-slug': PageSlugField },
     displays: { 'page-slug': PageSlugDisplay },
     locales: { fr: () => import('./lang/fr.json') },
 });
 ```
 
-Plugins are passed to the app (`<Panneau plugins={[...]}>`) or to `PanneauProvider` when only the pieces are used. A Laravel package can ship a PHP field and its JS plugin together. The `laravel-folklore` Pages, Blocks and PageSlug fields are the first case.
+Plugins are passed to the app (`<Panneau plugins={[...]}>`) or to `PanneauProvider` when only the pieces are used. A Laravel package can ship a PHP field and its JS plugin together, under the same type name. [extending.md](extending.md) is the reference for plugins.
 
 - **Themes:** sets of design tokens (CSS variables), with light and dark schemes. A Bootstrap-compatible theme maps Panneau's tokens to Bootstrap's variables, for sites that use Bootstrap.
 - **Locales:** plugins can add locales or override messages. Resource names and field labels come from the definition, already translated by the backend.
@@ -183,7 +177,7 @@ Plugins are passed to the app (`<Panneau plugins={[...]}>`) or to `PanneauProvid
 - **Data and routing:**
     - TanStack Query v5 as a peer dependency, declared explicitly;
     - routing stays `wouter`, behind a small router interface, so the app can run inside a host router.
-- **Tests:** Vitest and Testing Library for units; Storybook 10 with interaction and a11y tests; Playwright against the Laravel reference app. See [decisions/0014](decisions/0014-testing.md).
+- **Tests:** Vitest and Testing Library for units; Storybook 10 with interaction and a11y tests; Playwright against the Laravel reference app, planned. See [decisions/0014](decisions/0014-testing.md).
 - **Build and tooling:**
     - TypeScript 6, until typescript-eslint supports TypeScript 7.
     - Vite in library mode (one file per module, ESM), with the React Compiler through Babel.

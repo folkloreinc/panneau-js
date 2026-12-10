@@ -1,6 +1,6 @@
 # 0023: An action runner in its own package
 
-- Status: accepted
+- Status: accepted, amended by [0117](0117-layers-as-the-packages-depend-on-each-other.md): `@panneau/actions` is in the Features layer, above the data layer
 - Date: 2026-10-16
 - Changes: the list of packages in [0003](0003-layers-and-packages.md) and [packages.md](../packages.md)
 

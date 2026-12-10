@@ -1,6 +1,6 @@
 # 0075: The panels of a form's sidebar, defined by the resource
 
-- Status: accepted
+- Status: accepted, extended by [0130](0130-where-an-item-is-used.md): the built-in `usages` panel
 - Date: 2026-11-09, amended 2026-11-24 for [#501](https://github.com/folkloreinc/panneau-js/issues/501) (the sidebar comes first on phones) and [#503](https://github.com/folkloreinc/panneau-js/issues/503) (a panel alone there doesn't repeat its title), and 2026-12-04 (a `publication` panel leaves out only the field its button sets)
 - Extends: [0074](0074-asides-next-to-lists-and-forms.md) (the `sidebar` nodes of form layouts), [0065](0065-compound-fields.md) (the `publication` component)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6), 5.x (Sidebars, a general principle)

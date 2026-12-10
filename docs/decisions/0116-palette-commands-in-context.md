@@ -1,6 +1,6 @@
 # 0116: Palette commands in the context of the current page
 
-- Status: accepted
+- Status: accepted, amended by [0121](0121-internal-api-between-packages.md): `getCommands()` is now in `@panneau/core/internal`
 - Date: 2026-11-26
 - Issue: [#531](https://github.com/folkloreinc/panneau-js/issues/531)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)

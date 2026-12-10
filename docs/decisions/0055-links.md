@@ -1,6 +1,6 @@
 # 0055: Links
 
-- Status: accepted
+- Status: accepted, extended by [0107](0107-links-to-items-in-rich-text.md) (proposed): `page` links in rich text
 - Date: 2026-11-04
 - Issue: [#202](https://github.com/folkloreinc/panneau-js/issues/202)
 

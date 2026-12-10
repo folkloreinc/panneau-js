@@ -1,6 +1,6 @@
 # 0010: Media through the protocol, non-destructive image editing
 
-- Status: accepted, amended by [0026](0026-media-libraries.md): media libraries are resources, and by [0031](0031-image-editor-and-image-field.md): the base of a transform for one use
+- Status: accepted, superseded in part by [0026](0026-media-libraries.md): media are items of resources of kind `media`, and the `/media` endpoints and the media methods of the data adapter are removed; amended by [0031](0031-image-editor-and-image-field.md): the base of a transform for one use; and by [0025](0025-presigned-uploads.md): the `presigned` upload mode, specified as direct uploads separate from media
 - Date: 2026-10-14
 
 ## Context

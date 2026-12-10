@@ -1,8 +1,8 @@
 # 0074: One aside, next to lists and forms
 
-- Status: accepted, amended by [0099](0099-the-item-panel-goes-over-its-list.md): on list pages, the item panel goes over the list at every width; amended by [0075](0075-panels-of-a-form-sidebar.md): below 56rem, the sidebar of a form comes before it, collapsed (`before`), not below it
+- Status: accepted, amended by [0099](0099-the-item-panel-goes-over-its-list.md): on list pages, the item panel goes over the list at every width; and by [0075](0075-panels-of-a-form-sidebar.md): below 56rem, the sidebar of a form comes before it, collapsed (`before`), not below it; and by [0121](0121-internal-api-between-packages.md): `usePreference` is now in `@panneau/ui/internal`
 - Date: 2026-11-09
-- Amends: [0028](0028-item-panel.md) (the layout of the item panel and its tokens), and the `sidebar` node of form layouts ([protocol](../protocol.md#form-layout))
+- Amends: [0028](0028-item-panel.md) (the layout of the item panel and its tokens), and the `sidebar` node of form layouts ([protocol](../protocol.md#layout))
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6), 5.x (Sidebars, a general principle)
 
 ## Context

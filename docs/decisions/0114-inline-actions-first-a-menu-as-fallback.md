@@ -1,8 +1,8 @@
 # 0114: Inline actions first, a menu as a fallback
 
-- Status: accepted
+- Status: accepted, amended by [0121](0121-internal-api-between-packages.md): `useActionsFit()` is now in `@panneau/ui/internal`
 - Date: 2026-11-25
-- Amends: [0110](0110-related-items-are-created-and-edited-in-a-panel.md) (where "Edit" is in a narrow field), [0111](0111-reorder-by-a-handle.md) (where the moves of a card are in a narrow field)
+- Amends: [0110](0110-related-items-are-created-and-edited-in-a-panel.md) (where "Edit" is in a narrow field), [0111](0111-reorder-by-a-handle.md) (where the moves of a card are in a narrow field), [0109](0109-duplicate-add-in-between-and-titled-blocks.md) and [0068](0068-collapsed-items-and-lighter-controls.md) (the tools of an item of a repeater go into a menu when they don't fit)
 - Uses: [0068](0068-collapsed-items-and-lighter-controls.md) (the tools of an item), [0072](0072-touch-targets-follow-the-density.md) (targets), [0095](0095-focus-and-announcements-in-lists.md) (focus)
 - Issues: [#501](https://github.com/folkloreinc/panneau-js/issues/501), [#518](https://github.com/folkloreinc/panneau-js/issues/518)
 

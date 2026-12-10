@@ -1,6 +1,6 @@
 # 0038: Pages with params
 
-- Status: accepted
+- Status: accepted, extended by [0120](0120-dashboard-pages-with-params.md): dashboard pages with params, and `open` that names a page
 - Date: 2026-10-30
 - Issue: [#151](https://github.com/folkloreinc/panneau-js/issues/151)
 - Changes: the client route of pages, `{basePath}/pages/{page}`, in [0019](0019-app-entry.md)

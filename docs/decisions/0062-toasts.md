@@ -1,6 +1,6 @@
 # 0062: Toasts at the bottom, one per thing, and only when the page doesn't say it
 
-- Status: accepted, amended by [0066](0066-a-create-goes-back-to-the-list.md): the toast after a create, and the list that shows the new item
+- Status: accepted, amended by [0066](0066-a-create-goes-back-to-the-list.md): the toast after a create, and the list that shows the new item; and by [0069](0069-show-the-items-an-action-changed.md): "Show" the items an action changed, as the action of its toast; and by [0081](0081-motion-tokens-and-leaving-items.md): a toast that closes fades out, and the others move into its place
 - Date: 2026-11-04
 - Issue: [#229](https://github.com/folkloreinc/panneau-js/issues/229)
 

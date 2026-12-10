@@ -1,6 +1,6 @@
 # 0032: Fields check their value with the backend, and a generic slug
 
-- Status: accepted
+- Status: accepted, amended by [0068](0068-collapsed-items-and-lighter-controls.md): the start of the slug's URL is an addon in front of the input, a permalink
 - Date: 2026-10-23
 - Issue: [#109](https://github.com/folkloreinc/panneau-js/issues/109)
 

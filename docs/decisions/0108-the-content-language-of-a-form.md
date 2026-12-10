@@ -1,7 +1,8 @@
 # 0108: The content language of a form
 
-- Status: accepted
+- Status: accepted, amended by [0121](0121-internal-api-between-packages.md): `ContentLocaleContext` is now in `@panneau/fields/internal`
 - Date: 2026-11-23
+- Amended on 2026-12-10: `useFieldLocale()` and `useContentLocale()` aren't exported from a public entry point of `@panneau/fields` today: the localized fields of plugins can't use them yet
 - Issue: [#464](https://github.com/folkloreinc/panneau-js/issues/464)
 - Builds on: [0021](0021-forms-render-core-state.md) (fields don't depend on forms), [0071](0071-fields-out-of-forms.md) (fields used outside a form)
 - Not to be confused with: [0083](0083-a-language-switcher-in-the-shell.md), the language of the interface

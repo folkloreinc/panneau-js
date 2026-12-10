@@ -1,6 +1,6 @@
 # 0112: One registry of keyboard shortcuts, and a "?" help
 
-- Status: accepted
+- Status: accepted, amended by [0121](0121-internal-api-between-packages.md): `useShortcutHelp()` and `useFormatShortcut()` are now in `@panneau/ui/internal`, and `getShortcuts()` in `@panneau/core/internal`; `useRegisteredShortcuts()`, `useShortcutLabel()`, `formatShortcut()`, `matchesKeys()`, `isSingleKey()` and `isTextInput()` aren't exported
 - Date: 2026-11-23
 - Issue: [#470](https://github.com/folkloreinc/panneau-js/issues/470)
 - Changes: how `useCommandShortcut()` of [0029](0029-go-to-palette.md) listens, and the save shortcuts of forms (#428), which move to the registry with the same behaviour

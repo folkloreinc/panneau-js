@@ -1,7 +1,8 @@
 # 0093: Breadcrumbs in the page header, from two parents
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-19
+- Amended on 2026-12-10: `back` of `PageHeader` was removed with the deprecated APIs ([#349](https://github.com/folkloreinc/panneau-js/issues/349)) rather than kept deprecated: pass `parents`
 - Issue: [#337](https://github.com/folkloreinc/panneau-js/issues/337)
 - Builds on: [0092](0092-empty-states-avatars-tiles-and-other-primitives.md) (`Breadcrumbs`), [0034](0034-skeletons-while-content-loads.md) (skeletons), [0038](0038-pages-with-params.md) (pages with params), [0082](0082-items-open-in-their-form.md) (the item panel), [0084](0084-overviews.md) (dashboard pages)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6), 5.x (the interface)

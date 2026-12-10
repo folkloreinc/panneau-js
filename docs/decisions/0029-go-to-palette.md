@@ -1,6 +1,6 @@
 # 0029: A "Go to…" command palette that products can use without the app
 
-- Status: accepted
+- Status: accepted, amended by [0112](0112-one-registry-of-keyboard-shortcuts.md): `useCommandShortcut()` listens through the registry of shortcuts of `PanneauRoot`; extended by [0116](0116-palette-commands-in-context.md): commands "On this page", with the current page in their context
 - Date: 2026-10-22
 - Issue: [#97](https://github.com/folkloreinc/panneau-js/issues/97)
 - Specifies: [0015](0015-dashboards-and-search.md), the global search
