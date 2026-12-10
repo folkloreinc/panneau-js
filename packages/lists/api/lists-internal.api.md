@@ -82,6 +82,9 @@ export function toText(value: unknown, locale: string): string;
 // @public
 export function useListState(list: List): ListState;
 
+// @public
+export function useOverflows(): [overflows: boolean, ref: (table: HTMLElement | null) => void];
+
 // (No @packageDocumentation comment for this package)
 
 ```

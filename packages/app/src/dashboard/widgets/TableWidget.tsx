@@ -3,6 +3,7 @@ import type { FormatNumberOptions } from 'react-intl';
 
 import type { WidgetProps } from '@panneau/core';
 import { appMessages } from '@panneau/intl/internal';
+import { useOverflows } from '@panneau/lists/internal';
 import type { TableWidgetData } from '@panneau/protocol';
 import { readWidgetFormat } from '@panneau/protocol/runtime';
 import { Card, EmptyState, Sparkline, Text, type Tone, usePanneauIntl } from '@panneau/ui';
@@ -51,12 +52,17 @@ const alignOf = (column: TableWidgetData['columns'][number]) =>
  * A `table` (decision 0089): a row per subject, its label linking to its list, its numbers in
  * columns, aligned to the end and formatted, its texts in columns of text, as they are, and its
  * trend as a small line in a last column.
+ *
+ * Its header sticks under the top of the window (`--panneau-frame-top`) while a long table scrolls
+ * with the page, as the header of a list does. A table wider than its card scrolls in its own box,
+ * as high as the window at most, where its header sticks.
  */
 function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
     const intl = usePanneauIntl();
     const widgetFormat = formatOf(widget, data, undefined);
     const hasTrend = data.rows.some((row) => (row.points ?? []).length > 1);
     const url = data.url ?? undefined;
+    const [overflows, measureOverflow] = useOverflows();
     return (
         <Card
             title={widget.label}
@@ -75,8 +81,8 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                     title={data.empty ?? intl.formatMessage(appMessages.widgetEmpty)}
                 />
             ) : (
-                <div className={styles.tableScroll}>
-                    <table className={styles.table}>
+                <div className={styles.tableScroll} data-overflows={overflows || undefined}>
+                    <table ref={measureOverflow} className={styles.table}>
                         {widget.label !== undefined ? (
                             <caption className={styles.visuallyHidden}>{widget.label}</caption>
                         ) : null}

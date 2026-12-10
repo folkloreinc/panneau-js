@@ -100,9 +100,16 @@ a.itemTitle[data-hovered] {
     gap: var(--panneau-space-3);
 }
 
-/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. */
-.tableScroll {
-    overflow-x: auto;
+/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. It scrolls
+ * with the page, so that its header sticks under the top of the window, as that of a list. A table
+ * wider than its card scrolls in its own box, as high as the window at most, where its header
+ * sticks: a box that scrolls sideways is a scroll container, which a header can't stick out of. */
+.tableScroll[data-overflows] {
+    max-height: calc(
+        100dvh - var(--panneau-frame-top) - var(--panneau-frame-bottom) - var(--panneau-space-4)
+    );
+    overflow: auto;
+    overscroll-behavior-x: contain;
 }
 
 .table {
@@ -134,8 +141,36 @@ a.itemTitle[data-hovered] {
     color: var(--panneau-color-text-muted);
 }
 
+/* The header sticks, on the background of the card, a little under the top of the window: a band
+ * of that background above it hides the rows that pass there. Its line is a shadow, since the
+ * border of a collapsed table stays with the rows. */
+.table thead :is(th, td) {
+    position: sticky;
+    top: calc(var(--panneau-frame-top) + var(--panneau-space-2));
+    z-index: 1;
+    background-color: var(--panneau-card-bg, var(--panneau-color-surface));
+    box-shadow: inset 0 calc(-1 * var(--panneau-border-width)) 0 var(--panneau-color-border);
+}
+
+.table thead :is(th, td)::before {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--panneau-space-2);
+    content: '';
+    background-color: inherit;
+}
+
+.tableScroll[data-overflows] .table thead :is(th, td) {
+    top: 0;
+}
+
 .table tbody :is(th, td) {
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+.table tbody tr:first-child :is(th, td) {
+    border-top: 0;
 }
 
 .table tbody th {
