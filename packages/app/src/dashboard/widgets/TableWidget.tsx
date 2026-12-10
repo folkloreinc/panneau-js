@@ -118,6 +118,9 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                             // it rather than reach the row under it, and a swipe scrolls it
                             aria-hidden
                             tabIndex={-1}
+                            // A click doesn't focus it: hidden from screen readers, it must not
+                            // take the focus. Wheels and touches still scroll it.
+                            onMouseDown={(event) => event.preventDefault()}
                             data-scrolls={layout.scrolls || undefined}
                         >
                             <table

@@ -105,16 +105,26 @@ a.itemTitle[data-hovered] {
     overflow-x: auto;
 }
 
-/* Scrolled sideways from the keyboard, once it overflows. */
+/* Scrolled sideways from the keyboard, once it overflows. Its ring goes around the table and the
+ * copy of its header, over the copy, which lies over the top of the wrapper. */
 .tableScroll:focus-visible {
-    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
-    outline-offset: var(--panneau-focus-offset);
+    outline: none;
+}
+
+.tableFrame:has(> .tableScroll:focus-visible)::after {
+    position: absolute;
+    inset: calc(-1 * var(--panneau-focus-offset) - var(--panneau-focus-width));
+    z-index: 2;
+    pointer-events: none;
+    content: '';
+    border: var(--panneau-focus-width) solid var(--panneau-color-focus);
     border-radius: var(--panneau-radius-sm);
 }
 
 /* A table and the copy of its header (`useStickyHead`). Its own formatting context: the margin of
  * the copy doesn't move the table. */
 .tableFrame {
+    position: relative;
     display: flow-root;
     min-width: 0;
 }

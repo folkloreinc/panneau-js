@@ -35,8 +35,8 @@ function scrollTo(box: HTMLElement, left: number) {
  * A copy of the header of a table that sticks under the top of the window while the table scrolls
  * with the page. The table's wrapper keeps the sideways scroll (a scroll container, which the
  * table's own header could not stick out of). The copy lies on the header, drawn as it, and scrolls
- * sideways with the wrapper, both ways: a swipe on the stuck copy scrolls the table. The box the
- * user scrolls leads, and the other follows.
+ * sideways with the wrapper, both ways: a swipe on the stuck copy scrolls the table. The box that
+ * something else than this sync scrolls leads, and the other follows.
  *
  * `columns` names the columns of the header: when it changes, the cells are observed again. Returns
  * refs for the table and for the copy, and the layout of the header, `null` until it is measured
@@ -72,7 +72,7 @@ export function useStickyHead(columns: string): {
                 width: table.getBoundingClientRect().width,
                 height: head.getBoundingClientRect().height,
                 scrolls:
-                    wrapper.scrollWidth > wrapper.clientWidth + 1 ||
+                    wrapper.scrollWidth > wrapper.clientWidth ||
                     wrapper.ownerDocument.activeElement === wrapper,
             };
             setLayout((previous) => (sameLayout(previous, next) ? previous : next));
@@ -88,6 +88,8 @@ export function useStickyHead(columns: string): {
         return () => {
             observer.disconnect();
             wrapper.removeEventListener('focusout', measure);
+            // Measured again for other columns, or gone with the table: no stale widths meanwhile
+            setLayout(null);
         };
     }, [table, columns]);
 
@@ -99,36 +101,31 @@ export function useStickyHead(columns: string): {
         if (copy == null || wrapper == null || !scrolls) {
             return undefined;
         }
+        // Where each box was last left, by the user or by this sync. A box found elsewhere on its
+        // scroll event was moved by something else (a swipe, the keyboard, find in page, a screen
+        // reader, `scrollIntoView`): it leads, and the other follows. A box found where the sync
+        // left it is only the echo of the sync, a frame late: following it would pull a fling back.
         scrollTo(copy, wrapper.scrollLeft);
-        // Only the box the user scrolls leads, the wrapper by default: a scroll event comes a frame
-        // after its scroll, so following both ways would pull a fling back to where it was
-        const leader: { box: HTMLElement } = { box: wrapper };
-        const lead = (box: HTMLElement) => () => {
-            leader.box = box;
-        };
+        const known = new Map<HTMLElement, number>([
+            [wrapper, wrapper.scrollLeft],
+            [copy, copy.scrollLeft],
+        ]);
         const follow = (box: HTMLElement, other: HTMLElement) => () => {
-            if (box === leader.box && Math.abs(other.scrollLeft - box.scrollLeft) > 0.5) {
-                scrollTo(other, box.scrollLeft);
+            if (Math.abs(box.scrollLeft - (known.get(box) ?? 0)) <= 0.5) {
+                return;
             }
+            known.set(box, box.scrollLeft);
+            scrollTo(other, box.scrollLeft);
+            // Read back: the position can be rounded or clamped
+            known.set(other, other.scrollLeft);
         };
-        const intents = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'] as const;
-        const listeners = [wrapper, copy].map((box) => {
-            const other = box === wrapper ? copy : wrapper;
-            return { box, onIntent: lead(box), onScroll: follow(box, other) };
-        });
-        for (const { box, onIntent, onScroll } of listeners) {
-            for (const type of intents) {
-                box.addEventListener(type, onIntent, { passive: true, capture: true });
-            }
-            box.addEventListener('scroll', onScroll, { passive: true });
-        }
+        const fromWrapper = follow(wrapper, copy);
+        const fromCopy = follow(copy, wrapper);
+        wrapper.addEventListener('scroll', fromWrapper, { passive: true });
+        copy.addEventListener('scroll', fromCopy, { passive: true });
         return () => {
-            for (const { box, onIntent, onScroll } of listeners) {
-                for (const type of intents) {
-                    box.removeEventListener(type, onIntent, { capture: true });
-                }
-                box.removeEventListener('scroll', onScroll);
-            }
+            wrapper.removeEventListener('scroll', fromWrapper);
+            copy.removeEventListener('scroll', fromCopy);
         };
     }, [table, copy, scrolls]);
 

@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type CSSProperties, useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { ActionRunnerProvider } from '@panneau/actions';
 import { createRestAdapter } from '@panneau/data';
@@ -250,8 +250,6 @@ async function fling(driven: HTMLElement, other: HTMLElement) {
     driven.scrollLeft = 0;
     other.scrollLeft = 0;
     await nextFrame();
-    // The user takes this box, as a swipe or a wheel does
-    driven.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
     // About 40 frames to the end, whatever the width to scroll
     const max = driven.scrollWidth - driven.clientWidth;
     const step = Math.max(1, Math.ceil(max / 40));
@@ -304,8 +302,9 @@ export const HalfWidthOnADesk: Story = {
 /**
  * On a phone, the six columns are wider than the card: the wrapper scrolls sideways, and only
  * sideways. With the page scrolled until the top of the card has gone under the bar, the copy of
- * the header stays under the bar, and a swipe on the table or on the copy scrolls both. The wrapper
- * is a group with the name of the widget, which the keyboard can scroll.
+ * the header stays under the bar, and a swipe on the table or on the copy scrolls both, whichever
+ * moved last leading. A click on the copy doesn't focus it. The wrapper is a group with the name of
+ * the widget, which the keyboard can focus and scroll, its ring drawn over the copy.
  */
 export const OnAPhone: Story = {
     ...PHONE,
@@ -320,8 +319,29 @@ export const OnAPhone: Story = {
         await expect(lefts(copyTable)).toEqual(lefts(table));
         await fling(copy, wrapper);
         await expect(lefts(copyTable)).toEqual(lefts(table));
+        // Right after the copy led, the wrapper scrolled without a touch or a wheel (find in page,
+        // a screen reader, `scrollIntoView`, a fling still gliding): the copy follows it
+        wrapper.scrollLeft = 30;
+        await waitFor(() => expect(Math.abs(copy.scrollLeft - 30)).toBeLessThan(1));
+        await expect(lefts(copyTable)).toEqual(lefts(table));
+        // A click on the stuck header doesn't focus it
+        const focused = canvasElement.ownerDocument.activeElement;
+        await userEvent.click(within(copyTable).getByText('Visitors'));
+        await expect(canvasElement.ownerDocument.activeElement).toBe(focused);
+        await expect(copy.contains(canvasElement.ownerDocument.activeElement)).toBe(false);
+        // From the keyboard, the wrapper takes the focus, its ring drawn over the copy
         wrapper.scrollLeft = 0;
         await scrollPage(canvasElement, 0);
+        for (let tabs = 0; tabs < 60 && !wrapper.matches(':focus'); tabs += 1) {
+            await userEvent.tab();
+        }
+        await expect(wrapper).toHaveFocus();
+        const frame = wrapper.parentElement as HTMLElement;
+        const ring = getComputedStyle(frame, '::after');
+        await expect(ring.borderTopStyle).toBe('solid');
+        await expect(Number(ring.zIndex)).toBeGreaterThan(Number(getComputedStyle(copy).zIndex));
+        await expect(ring.top.startsWith('-')).toBe(true);
+        wrapper.blur();
     },
 };
 
