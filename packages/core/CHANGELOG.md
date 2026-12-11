@@ -1,5 +1,11 @@
 # @panneau/core
 
+## 5.0.0-alpha.73
+
+### Patch Changes
+
+- @panneau/protocol@5.0.0-alpha.73
+
 ## 5.0.0-alpha.72
 
 ### Patch Changes

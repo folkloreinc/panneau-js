@@ -1,5 +1,17 @@
 # @panneau/fields
 
+## 5.0.0-alpha.73
+
+### Minor Changes
+
+- 7854a4c: `@panneau/fields` exports `useFieldLocale()` and `useContentLocale()` again, as decision 0108 promises: a localized field type of a plugin with its own locale switch follows the form's language switch with `useFieldLocale(locales)`, and moves it to the locale of an error it reveals (#682).
+
+### Patch Changes
+
+- @panneau/intl@5.0.0-alpha.73
+  - @panneau/protocol@5.0.0-alpha.73
+  - @panneau/ui@5.0.0-alpha.73
+
 ## 5.0.0-alpha.72
 
 ### Patch Changes

@@ -1,5 +1,9 @@
 # @panneau/codemods
 
+## 5.0.0-alpha.73
+
+No changes in this release.
+
 ## 5.0.0-alpha.72
 
 No changes in this release.
