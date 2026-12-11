@@ -7,7 +7,7 @@
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -20,10 +20,11 @@ import { type MockWidget, createMockBackend } from '@panneau/protocol/mock';
 import { DASHBOARD_ITEMS, createDashboardDefinition } from '../__fixtures__/dashboard';
 import { AppLayout } from '../shell/AppLayout';
 import { Dashboard } from './Dashboard';
+import { TableWidget } from './widgets/TableWidget';
 
 const SECTIONS = ['News', 'Culture', 'Food', 'Travel', 'Science'];
 
-const PAGES: MockWidget = {
+const PAGES = {
     columns: [
         { key: 'views', label: 'Views' },
         { key: 'visitors', label: 'Visitors' },
@@ -44,7 +45,7 @@ const PAGES: MockWidget = {
             section: SECTIONS[index % SECTIONS.length] ?? '',
         },
     })),
-};
+} satisfies MockWidget;
 
 /**
  * A widget of 40 rows, as wide as the grid (12) or of the default width (6): under a bar of the
@@ -345,6 +346,39 @@ export const OnAPhone: Story = {
     },
 };
 
+/**
+ * Under a host stylesheet that makes every scroll smooth (`* { scroll-behavior: smooth }`): the
+ * sync moves the other box at once, rather than start an animation it would take for a move of the
+ * user's, and both boxes end where the table was scrolled.
+ */
+export const UnderSmoothScrolling: Story = {
+    ...PHONE,
+    decorators: [
+        (Story) => (
+            <>
+                <style>{'* { scroll-behavior: smooth; }'}</style>
+                <Story />
+            </>
+        ),
+    ],
+    play: async ({ canvasElement }) => {
+        const { table, wrapper, copy, copyTable } = await findTable(canvasElement);
+        await expect(wrapper.scrollWidth).toBeGreaterThan(wrapper.clientWidth);
+        const target = Math.min(150, wrapper.scrollWidth - wrapper.clientWidth);
+        wrapper.scrollTo({ left: target, behavior: 'instant' });
+        // Long enough for a smooth scroll to end
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await expect(Math.abs(wrapper.scrollLeft - target)).toBeLessThan(1);
+        await expect(Math.abs(copy.scrollLeft - target)).toBeLessThan(1);
+        await expect(lefts(copyTable)).toEqual(lefts(table));
+        copy.scrollTo({ left: 20, behavior: 'instant' });
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await expect(Math.abs(copy.scrollLeft - 20)).toBeLessThan(1);
+        await expect(Math.abs(wrapper.scrollLeft - 20)).toBeLessThan(1);
+        wrapper.scrollTo({ left: 0, behavior: 'instant' });
+    },
+};
+
 /** In the dark scheme, the copy keeps the background of the card. */
 export const OnAPhoneInTheDark: Story = {
     ...OnAPhone,
@@ -402,5 +436,82 @@ export const AtTheEndInTheApp: Story = {
         const hit = canvasElement.ownerDocument.elementFromPoint(left + 200, bottom - 2);
         await expect(bar?.contains(hit)).toBe(true);
         await scrollPage(canvasElement, 0);
+    },
+};
+
+/** The event that adds a column to the table of `ColumnAddedWithTheFocus`. */
+const ADD_COLUMN = 'panneau-story-add-column';
+
+/** The table widget alone, which gets a seventh column on `ADD_COLUMN`. */
+function GrowingTable() {
+    const [definition] = useState(() => {
+        const parsed = validateDefinition(createDashboardDefinition([], []));
+        if (!parsed.success) {
+            throw new Error('Invalid definition.');
+        }
+        return parsed.data;
+    });
+    const [added, setAdded] = useState(false);
+    useEffect(() => {
+        const add = () => setAdded(true);
+        document.addEventListener(ADD_COLUMN, add);
+        return () => document.removeEventListener(ADD_COLUMN, add);
+    }, []);
+    const columns = [...PAGES.columns, ...(added ? [{ key: 'clicks', label: 'Clicks' }] : [])];
+    const rows = PAGES.rows.map((row) => ({
+        ...row,
+        cells: { ...row.cells, clicks: 12 },
+    }));
+    return (
+        <TableWidget
+            widget={{ id: 'pages', type: 'table', label: 'Pages', settings: { maxRows: 40 } }}
+            data={{ columns, rows }}
+            definition={definition}
+        />
+    );
+}
+
+/**
+ * A column added while the wrapper has the keyboard's focus (a refetch): the wrapper keeps the
+ * focus, its role and its tab stop while the new columns are measured, and the copy comes back
+ * with them.
+ */
+export const ColumnAddedWithTheFocus: StoryObj<typeof GrowingTable> = {
+    ...PHONE,
+    render: () => <GrowingTable />,
+    play: async ({ canvasElement }) => {
+        const { table, wrapper } = await findTable(canvasElement);
+        await waitFor(() => expect(wrapper).toHaveAttribute('tabindex', '0'));
+        for (let tabs = 0; tabs < 60 && !wrapper.matches(':focus'); tabs += 1) {
+            await userEvent.tab();
+        }
+        await expect(wrapper).toHaveFocus();
+        // Never, even for a render, without its tab stop or its role
+        const removed: string[] = [];
+        const watcher = new MutationObserver((records) => {
+            for (const record of records) {
+                if (record.attributeName !== null && !wrapper.hasAttribute(record.attributeName)) {
+                    removed.push(record.attributeName);
+                }
+            }
+        });
+        watcher.observe(wrapper, { attributes: true, attributeFilter: ['tabindex', 'role'] });
+        document.dispatchEvent(new Event(ADD_COLUMN));
+        await within(table).findByRole('columnheader', { name: 'Clicks' });
+        await expect(wrapper).toHaveFocus();
+        await expect(wrapper).toHaveAttribute('role', 'group');
+        // The copy, with the new column, on the table's
+        await waitFor(() => {
+            const copyTable = wrapper.previousElementSibling?.querySelector('table');
+            if (!(copyTable instanceof HTMLTableElement)) {
+                throw new Error('No copy yet.');
+            }
+            expect(lefts(copyTable)).toEqual(lefts(table));
+            expect(lefts(copyTable)).toHaveLength(8);
+        });
+        watcher.disconnect();
+        await expect(removed).toEqual([]);
+        await expect(wrapper).toHaveFocus();
+        wrapper.blur();
     },
 };

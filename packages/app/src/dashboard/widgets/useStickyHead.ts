@@ -15,9 +15,17 @@ export interface StickyHeadLayout {
     scrolls: boolean;
 }
 
-function sameLayout(a: StickyHeadLayout | null, b: StickyHeadLayout): boolean {
+/** A layout, with the table and the columns it was measured for. */
+interface Measured extends StickyHeadLayout {
+    table: HTMLTableElement;
+    columns: string;
+}
+
+function sameLayout(a: Measured | null, b: Measured): boolean {
     return (
         a !== null &&
+        a.table === b.table &&
+        a.columns === b.columns &&
         a.width === b.width &&
         a.height === b.height &&
         a.scrolls === b.scrolls &&
@@ -26,9 +34,12 @@ function sameLayout(a: StickyHeadLayout | null, b: StickyHeadLayout): boolean {
     );
 }
 
-/** Scrolls a box sideways to `left`. */
+/**
+ * Scrolls a box sideways to `left`, at once: under `scroll-behavior: smooth`, a plain write would
+ * start an animation, whose scroll events would look like a move of the user's.
+ */
 function scrollTo(box: HTMLElement, left: number) {
-    box.scrollLeft = left;
+    box.scrollTo({ left, behavior: 'instant' });
 }
 
 /**
@@ -39,17 +50,24 @@ function scrollTo(box: HTMLElement, left: number) {
  * something else than this sync scrolls leads, and the other follows.
  *
  * `columns` names the columns of the header: when it changes, the cells are observed again. Returns
- * refs for the table and for the copy, and the layout of the header, `null` until it is measured
- * (without ResizeObserver, as in jsdom, there is no copy).
+ * refs for the table and for the copy; the layout of the header, `null` until it is measured for
+ * this table and these columns (without ResizeObserver, as in jsdom, there is no copy); and whether
+ * the wrapper scrolls, which keeps its last value while new columns are measured, so that a wrapper
+ * with the focus keeps it.
  */
 export function useStickyHead(columns: string): {
     measureTable: (table: HTMLTableElement | null) => void;
     measureCopy: (copy: HTMLElement | null) => void;
     layout: StickyHeadLayout | null;
+    scrolls: boolean;
 } {
     const [table, setTable] = useState<HTMLTableElement | null>(null);
     const [copy, setCopy] = useState<HTMLElement | null>(null);
-    const [layout, setLayout] = useState<StickyHeadLayout | null>(null);
+    const [measured, setMeasured] = useState<Measured | null>(null);
+    // Stale widths are never drawn: only a layout of this table and these columns has a copy
+    const current = measured?.table === table ? measured : null;
+    const layout = current?.columns === columns ? current : null;
+    const scrolls = current?.scrolls === true;
 
     // The widths of the columns, the height of the header, and whether the wrapper scrolls. Every
     // cell is observed: its columns can change widths without the table changing its own (a font
@@ -67,7 +85,9 @@ export function useStickyHead(columns: string): {
         }
         const cells = Array.from(head.rows[0]?.cells ?? []);
         const measure = () => {
-            const next: StickyHeadLayout = {
+            const next: Measured = {
+                table,
+                columns,
                 widths: cells.map((cell) => cell.getBoundingClientRect().width),
                 width: table.getBoundingClientRect().width,
                 height: head.getBoundingClientRect().height,
@@ -75,7 +95,7 @@ export function useStickyHead(columns: string): {
                     wrapper.scrollWidth > wrapper.clientWidth ||
                     wrapper.ownerDocument.activeElement === wrapper,
             };
-            setLayout((previous) => (sameLayout(previous, next) ? previous : next));
+            setMeasured((previous) => (sameLayout(previous, next) ? previous : next));
         };
         const observer = new ResizeObserver(measure);
         observer.observe(table);
@@ -88,14 +108,11 @@ export function useStickyHead(columns: string): {
         return () => {
             observer.disconnect();
             wrapper.removeEventListener('focusout', measure);
-            // Measured again for other columns, or gone with the table: no stale widths meanwhile
-            setLayout(null);
         };
     }, [table, columns]);
 
     // The copy scrolls with the wrapper, and the wrapper with the copy. Only while the table is
     // wider than its card: otherwise neither scrolls, and there is no listener.
-    const scrolls = layout?.scrolls === true;
     useEffect(() => {
         const wrapper = table?.parentElement;
         if (copy == null || wrapper == null || !scrolls) {
@@ -129,5 +146,5 @@ export function useStickyHead(columns: string): {
         };
     }, [table, copy, scrolls]);
 
-    return { measureTable: setTable, measureCopy: setCopy, layout };
+    return { measureTable: setTable, measureCopy: setCopy, layout, scrolls };
 }

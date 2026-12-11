@@ -63,7 +63,7 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
     const widgetFormat = formatOf(widget, data, undefined);
     const hasTrend = data.rows.some((row) => (row.points ?? []).length > 1);
     const url = data.url ?? undefined;
-    const { measureTable, measureCopy, layout } = useStickyHead(
+    const { measureTable, measureCopy, layout, scrolls } = useStickyHead(
         [...data.columns.map((column) => column.key), hasTrend ? 'trend' : ''].join(' '),
     );
     const headRow = (
@@ -138,7 +138,7 @@ function TableBody({ widget, data }: BodyProps<TableWidgetData>) {
                     ) : null}
                     <div
                         className={styles.tableScroll}
-                        {...(layout?.scrolls === true
+                        {...(scrolls
                             ? { role: 'group', tabIndex: 0, 'aria-label': widget.label }
                             : {})}
                     >

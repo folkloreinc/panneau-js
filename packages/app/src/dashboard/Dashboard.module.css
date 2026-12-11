@@ -100,25 +100,30 @@ a.itemTitle[data-hovered] {
     gap: var(--panneau-space-3);
 }
 
-/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. */
+/* A table of numbers (decision 0089): compact, numbers at the end, scrolled on a phone. Its scrolls
+ * are instant, whatever the page's, so that the copy of its header keeps up with it. */
 .tableScroll {
     overflow-x: auto;
+    scroll-behavior: auto;
 }
 
-/* Scrolled sideways from the keyboard, once it overflows. Its ring goes around the table and the
- * copy of its header, over the copy, which lies over the top of the wrapper. */
-.tableScroll:focus-visible {
-    outline: none;
-}
+/* Scrolled sideways from the keyboard, once it overflows. Where `:has()` is known, its ring goes
+ * around the table and the copy of its header, over the copy, which lies over the top of the
+ * wrapper. Elsewhere, the wrapper keeps the browser's own ring. */
+@supports selector(:has(*)) {
+    .tableScroll:focus-visible {
+        outline: none;
+    }
 
-.tableFrame:has(> .tableScroll:focus-visible)::after {
-    position: absolute;
-    inset: calc(-1 * var(--panneau-focus-offset) - var(--panneau-focus-width));
-    z-index: 2;
-    pointer-events: none;
-    content: '';
-    border: var(--panneau-focus-width) solid var(--panneau-color-focus);
-    border-radius: var(--panneau-radius-sm);
+    .tableFrame:has(> .tableScroll:focus-visible)::after {
+        position: absolute;
+        inset: calc(-1 * var(--panneau-focus-offset) - var(--panneau-focus-width));
+        z-index: 2;
+        pointer-events: none;
+        content: '';
+        border: var(--panneau-focus-width) solid var(--panneau-color-focus);
+        border-radius: var(--panneau-radius-sm);
+    }
 }
 
 /* A table and the copy of its header (`useStickyHead`). Its own formatting context: the margin of
@@ -148,6 +153,7 @@ a.itemTitle[data-hovered] {
     margin-top: calc(-1 * var(--_panneau-head-band));
     padding-top: var(--_panneau-head-band);
     overflow: hidden;
+    scroll-behavior: auto;
     scrollbar-width: none;
     background-color: var(--panneau-card-bg, var(--panneau-color-surface));
     box-shadow: 0 var(--panneau-border-width) 0 var(--panneau-color-border);
