@@ -623,6 +623,16 @@ export interface UploadSource {
 }
 
 // @public
+export function useContentLocale(): ContentLocale | null;
+
+// @public
+export function useFieldLocale(locales: readonly string[]): {
+    locale: string | undefined;
+    select: (locale: string) => void;
+    reveal: (locale: string) => void;
+};
+
+// @public
 export function useFieldsContext(): FieldsContextValue;
 
 // @public

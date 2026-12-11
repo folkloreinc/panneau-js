@@ -43,7 +43,7 @@ Each kind is keyed by the name the definition uses. The kinds a project sees are
 
 ### Fields
 
-A field entry gets `FieldEntryProps`: the field of the definition, its value, `onChange`, its errors. It is controlled: it never keeps its value in its own state. A compound field (a type made of sub-fields, [0065](decisions/0065-compound-fields.md)) is made with `defineCompoundField()` of `@panneau/fields`, whose `summarize` gives one value as text, for titles, lists and details; see the README of `@panneau/fields`.
+A field entry gets `FieldEntryProps`: the field of the definition, its value, `onChange`, its errors. It is controlled: it never keeps its value in its own state. A compound field (a type made of sub-fields, [0065](decisions/0065-compound-fields.md)) is made with `defineCompoundField()` of `@panneau/fields`, whose `summarize` gives one value as text, for titles, lists and details; see the README of `@panneau/fields`. A localized field type with its own locale switch follows the form's language switch with `useFieldLocale()` of `@panneau/fields` ([0108](decisions/0108-the-content-language-of-a-form.md)).
 
 ```ts
 definePlugin({ id: 'folklore.pages', fields: { 'page-slug': PageSlugField } });
