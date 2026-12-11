@@ -234,6 +234,13 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
      */
     compact?: boolean;
     /**
+     * With `compact`, the field on one line, for a bar of controls such as the toolbar of a list:
+     * a multiple field is one picker named by its label, without a fieldset, which sums up its items
+     * (`Ada Lovelace and Grace Hopper`) in place of chips above it. Its results list the items first,
+     * marked as selected: a press on one removes it.
+     */
+    inline?: boolean;
+    /**
      * Whether the items of a multiple field have an order. Defaults to true: each card has a
      * handle and a menu of moves (decision 0111). `false` shows the same cards without them, for
      * items whose order doesn't matter.
@@ -613,6 +620,7 @@ export function RelationField(props: RelationFieldProps) {
         errorsClassName,
         controlClassName,
         compact = false,
+        inline = false,
         sortable = true,
     } = props;
     const placeholder =
@@ -868,7 +876,6 @@ export function RelationField(props: RelationFieldProps) {
                 want();
             }
         },
-        'aria-label': comboLabel,
         inputValue: query ?? '',
         onInputChange: setQuery,
         isLoading,
@@ -927,6 +934,61 @@ export function RelationField(props: RelationFieldProps) {
             const index = selected.indexOf(reference);
             offerUndo(reference, index, selected[index + 1]?.id);
         };
+        if (compact && inline) {
+            // The items, first among the results while they match the text, marked as selected
+            const typed = text.toLocaleLowerCase(intl.locale);
+            const chosen = selected
+                .filter((reference) =>
+                    reference.label.toLocaleLowerCase(intl.locale).includes(typed),
+                )
+                .map((reference) => ({
+                    id: reference.id,
+                    label: reference.label,
+                    badge: {
+                        label: intl.formatMessage(messages.relationSelected),
+                        tone: 'accent' as const,
+                    },
+                }));
+            return (
+                <div ref={container} className={styles.inline} onPointerEnter={want}>
+                    <ComboBox
+                        {...pickerProps}
+                        // Named by its label, which the bar can show inside its box
+                        label={label}
+                        description={description}
+                        errors={allErrors}
+                        className={className}
+                        labelClassName={labelClassName}
+                        descriptionClassName={descriptionClassName}
+                        errorsClassName={errorsClassName}
+                        {...(props['aria-label'] !== undefined
+                            ? { 'aria-label': props['aria-label'] }
+                            : {})}
+                        // The items in one line, as a select of several options shows them
+                        placeholder={
+                            selected.length > 0
+                                ? intl.formatList(
+                                      selected.map((reference) => reference.label),
+                                      { type: 'conjunction' },
+                                  )
+                                : placeholder
+                        }
+                        inputClassName={cx(styles.summary, selected.length > 0 && styles.chosen)}
+                        items={[...chosen, ...options(selected)]}
+                        value={null}
+                        onChange={(itemId) => {
+                            const reference = selected.find((entry) => entry.id === itemId);
+                            if (reference !== undefined) {
+                                remove(reference);
+                                setQuery(null);
+                                return;
+                            }
+                            pick(itemId, (added) => set([...selected, added]));
+                        }}
+                    />
+                </div>
+            );
+        }
         return (
             <Fieldset {...chrome} description={description}>
                 <div ref={container} className={styles.multiple} onPointerEnter={want}>
@@ -956,6 +1018,7 @@ export function RelationField(props: RelationFieldProps) {
                     ) : null}
                     <ComboBox
                         {...pickerProps}
+                        aria-label={comboLabel}
                         items={options(selected)}
                         value={null}
                         onChange={(itemId) =>
@@ -1071,6 +1134,7 @@ export function RelationField(props: RelationFieldProps) {
                     <div className={styles.picker}>
                         <ComboBox
                             {...pickerProps}
+                            aria-label={comboLabel}
                             className={styles.combo}
                             items={options(current !== null ? [current] : [])}
                             value={null}

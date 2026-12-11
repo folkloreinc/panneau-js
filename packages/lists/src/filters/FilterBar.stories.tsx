@@ -350,6 +350,7 @@ export const OnAPhone: Story = {
 const authors = [
     { id: '7', label: 'Ada Lovelace' },
     { id: '8', label: 'Grace Hopper' },
+    { id: '9', label: 'Katherine Johnson' },
 ];
 
 /** A relation source without a backend: it finds the authors whose name has the text. */
@@ -522,6 +523,97 @@ export const WithoutControl: Story = {
             expect(canvas.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument(),
         );
         await expect(canvas.queryByText('Filtered')).not.toBeInTheDocument();
+    },
+};
+
+/**
+ * Relation filters next to a select: one item (`Author`) and several (`Editors`). Each one is a
+ * picker with its label inside, on one line and as high as the other controls, as the select is:
+ * no fieldset whose legend sits above the picker. The picker of several items sums them up
+ * (`Ada Lovelace and Grace Hopper`), as a select of several options does, and lists them first
+ * among its results, as selected: a press on one removes it.
+ */
+export const RelationFilters: Story = {
+    args: {
+        filters: [
+            { id: 'status', type: 'select', label: 'Status', options: statuses, primary: true },
+            { id: 'author', type: 'relation', resource: 'authors', label: 'Author', primary: true },
+            {
+                id: 'editors',
+                type: 'relation',
+                resource: 'authors',
+                label: 'Editors',
+                multiple: true,
+                primary: true,
+            },
+        ],
+        router: createMemoryRouter(
+            'filter[status]=draft&filter[author]=7&filter[editors][]=7&filter[editors][]=8',
+        ),
+    },
+    decorators: [
+        (Story) => (
+            <FieldsProvider relationSource={relationSource}>
+                <Story />
+            </FieldsProvider>
+        ),
+    ],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const { search, control, chips } = toolbarParts(canvasElement);
+        const author = canvas.getByRole('combobox', { name: 'Author' });
+        const editors = canvas.getByRole('combobox', { name: 'Editors' });
+        await waitFor(() => expect(author).toHaveValue('Ada Lovelace'));
+        await waitFor(() =>
+            expect(editors).toHaveAttribute('placeholder', 'Ada Lovelace and Grace Hopper'),
+        );
+        await expect(canvas.queryByRole('group', { name: 'Editors' })).not.toBeInTheDocument();
+        const middle = (element: Element) => rect(element).top + rect(element).height / 2;
+        const shown = within(canvas.getByRole('group', { name: 'Filters' }));
+        const status = shown.getByRole('button', { name: /^(?!Clear).*Status/ });
+        await expect(chips).toHaveLength(3);
+        for (const [index, element] of [status, author, editors].entries()) {
+            const chip = chips[index] as Element;
+            await expect(chip).toContainElement(element);
+            await expect(chip.querySelector('legend')).toBeNull();
+            // On the line of the search, and as high as it
+            await expect(Math.round(rect(chip).height)).toBe(Math.round(rect(control).height));
+            await expect(Math.abs(middle(chip) - middle(search))).toBeLessThan(2);
+            await expect(Math.abs(middle(element) - middle(chip))).toBeLessThan(2);
+        }
+        // The label inside the box of each picker, before its text, on its line
+        for (const element of [author, editors]) {
+            const chip = element.closest('[data-toolbar-filter]') as Element;
+            const label = chip.querySelector('.panneau-field-label') as Element;
+            await expect(isInside(label, chip)).toBe(true);
+            await expect(rect(label).right).toBeLessThanOrEqual(rect(element).left + 1);
+            await expect(Math.abs(middle(label) - middle(element))).toBeLessThan(2);
+        }
+        // The items first among the results, as selected: a press on one removes it
+        await userEvent.click(editors);
+        const grace = await body.findByRole('option', { name: 'Grace Hopper' });
+        await expect(grace).toHaveAccessibleDescription('Selected');
+        await userEvent.click(grace);
+        await waitFor(() => expect(editors).toHaveAttribute('placeholder', 'Ada Lovelace'));
+        await userEvent.click(editors);
+        await userEvent.click(await body.findByRole('option', { name: 'Katherine Johnson' }));
+        await waitFor(() =>
+            expect(editors).toHaveAttribute('placeholder', 'Ada Lovelace and Katherine Johnson'),
+        );
+        // The results stay open, for the next item
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
+        // Still one line, as high as the search
+        const chip = editors.closest('[data-toolbar-filter]') as Element;
+        await expect(Math.round(rect(chip).height)).toBe(Math.round(rect(control).height));
+        // Cleared: the picker searches again
+        await userEvent.click(canvas.getByRole('button', { name: 'Clear the filter Editors' }));
+        await waitFor(() => expect(editors).toHaveAttribute('placeholder', 'Search…'));
+        await expect(editors).toHaveFocus();
+        // The focus opened the results: closed, for the checks that follow the story
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
     },
 };
 

@@ -200,7 +200,7 @@ export function RelationFilterLabels(props: RelationLabelsProps) {
 /**
  * An item of another resource (`resource`), or several with `multiple`, picked with the relation
  * source of the fields context. The filter keeps their ids; their labels are remembered for the
- * chips.
+ * chips. In the toolbar (`inline`), it is one picker with its label inside, as a select is.
  */
 export function RelationFilter({
     filter,
@@ -209,6 +209,7 @@ export function RelationFilter({
     onChange,
     onLabel,
     getValueLabel,
+    inline = false,
 }: FilterControlProps) {
     const resource = filter.resource ?? filter.id;
     const references = useRelationFilterReferences({ filter, value, onLabel, getValueLabel });
@@ -231,12 +232,14 @@ export function RelationFilter({
                 }}
                 className={styles.control}
                 compact
+                inline={inline}
             />
         );
     }
     return (
         <RelationField
             compact
+            inline={inline}
             label={label}
             resource={resource}
             value={references[0] ?? null}

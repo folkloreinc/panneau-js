@@ -127,3 +127,19 @@
     font-size: var(--panneau-font-size-md);
     color: var(--panneau-color-text-muted);
 }
+
+/* A field on one line (`inline`): the picker alone, in the box of its bar. */
+.inline {
+    display: contents;
+}
+
+/* The items it sums up, in place of the text to search: as long as the box lets them be, cut at its
+ * end. */
+.summary {
+    text-overflow: ellipsis;
+}
+
+.chosen::placeholder {
+    color: var(--panneau-color-text);
+    opacity: 1;
+}

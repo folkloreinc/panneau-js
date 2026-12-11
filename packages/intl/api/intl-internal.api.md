@@ -630,6 +630,7 @@ export const fieldsMessages: {
     search: PanneauMessage<Record<never, never>>;
     noRelation: PanneauMessage<Record<never, never>>;
     noResults: PanneauMessage<Record<never, never>>;
+    relationSelected: PanneauMessage<Record<never, never>>;
     relationResults: PanneauMessage<    {
     count: number;
     }>;
