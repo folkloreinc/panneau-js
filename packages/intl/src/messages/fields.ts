@@ -153,6 +153,11 @@ export const fieldsMessages = {
     search: defineMessage({ id: 'panneau.fields.search', defaultMessage: 'Search…' }),
     noRelation: defineMessage({ id: 'panneau.fields.noRelation', defaultMessage: 'None' }),
     noResults: defineMessage({ id: 'panneau.fields.noResults', defaultMessage: 'No results' }),
+    /** An item already chosen, among the results of a one-line relation picker: a press removes it. */
+    relationSelected: defineMessage({
+        id: 'panneau.fields.relationSelected',
+        defaultMessage: 'Selected',
+    }),
     relationResults: defineMessage<{ count: number }>({
         id: 'panneau.fields.relationResults',
         defaultMessage: '{count, plural, one {# result} other {# results}}',

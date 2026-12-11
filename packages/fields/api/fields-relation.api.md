@@ -31,6 +31,7 @@ export interface RelationFieldBaseProps extends Omit<FieldProps<never>, 'value' 
     compact?: boolean;
     // (undocumented)
     controlClassName?: string;
+    inline?: boolean;
     onCreate?: ((text: string) => Promise<RelationReference | null>) | null;
     // (undocumented)
     placeholder?: string;

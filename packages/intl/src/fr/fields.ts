@@ -55,6 +55,7 @@ export const fieldsFr: Record<string, string> = {
     'panneau.fields.search': 'Rechercher…',
     'panneau.fields.noRelation': 'Aucun',
     'panneau.fields.noResults': 'Aucun résultat',
+    'panneau.fields.relationSelected': 'Sélectionné',
     'panneau.fields.relationResults': '{count, plural, one {# résultat} other {# résultats}}',
     'panneau.fields.relationResultsShown':
         '{shown} sur {count, plural, one {# résultat} other {# résultats}}',

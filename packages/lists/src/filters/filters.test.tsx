@@ -188,6 +188,58 @@ describe('filters', () => {
         expect(within(chips).getByText('Ada Lovelace')).toBeInTheDocument();
     });
 
+    it('shows a relation filter of several items in the toolbar as one picker named by its label', async () => {
+        const user = userEvent.setup();
+        const authors = [
+            { id: '7', label: 'Ada Lovelace' },
+            { id: '8', label: 'Grace Hopper' },
+            { id: '9', label: 'Katherine Johnson' },
+        ];
+        const source: RelationSource = {
+            search: () => Promise.resolve(authors),
+            resolve: (_resource, ids) =>
+                Promise.resolve(authors.filter((author) => ids.includes(author.id))),
+        };
+        const list = createList({ query: { filter: { authors: ['7', '8'] } } });
+        renderList(
+            <FieldsProvider relationSource={source}>
+                <ListView
+                    list={list}
+                    columns={columns}
+                    items={items}
+                    filters={[
+                        {
+                            id: 'authors',
+                            type: 'relation',
+                            resource: 'authors',
+                            label: 'Authors',
+                            multiple: true,
+                        },
+                    ]}
+                />
+            </FieldsProvider>,
+        );
+        // No fieldset whose legend sits above the picker: the label names the picker itself
+        const picker = screen.getByRole('combobox', { name: 'Authors' });
+        expect(screen.queryByRole('group', { name: 'Authors' })).toBeNull();
+        // The items, summed up in the picker, as a select of several options shows them
+        await waitFor(() =>
+            expect(picker).toHaveAttribute('placeholder', 'Ada Lovelace and Grace Hopper'),
+        );
+        // They come first among the results, as selected: a press removes one
+        await user.click(picker);
+        const chosen = await screen.findByRole('option', { name: 'Grace Hopper' });
+        expect(chosen).toHaveAccessibleDescription('Selected');
+        await user.click(chosen);
+        expect(list.getState().query.filter).toEqual({ authors: ['7'] });
+        await user.click(picker);
+        await user.click(await screen.findByRole('option', { name: 'Katherine Johnson' }));
+        expect(list.getState().query.filter).toEqual({ authors: ['7', '9'] });
+        await waitFor(() =>
+            expect(picker).toHaveAttribute('placeholder', 'Ada Lovelace and Katherine Johnson'),
+        );
+    });
+
     it('says a relation filter can’t search without a relation source (#292)', () => {
         renderList(
             <ListView

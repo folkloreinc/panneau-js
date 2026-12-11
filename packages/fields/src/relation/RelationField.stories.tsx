@@ -204,6 +204,48 @@ export const WithoutOrder: Story = {
     },
 };
 
+/**
+ * On one line (`compact` and `inline`), for a bar of controls such as the toolbar of a list: one
+ * picker named by its label, without a fieldset. It sums up its items, as a select of several
+ * options does, and lists them first among its results, as selected: a press on one removes it.
+ */
+export const Inline: Story = {
+    render: function Render(args) {
+        const [value, setValue] = useState<RelationReference[] | null>([
+            { id: '1', label: 'Ada Lovelace' },
+            { id: '2', label: 'Grace Hopper' },
+        ]);
+        return (
+            <RelationField
+                resource="authors"
+                source={args.source ?? null}
+                label="Guests"
+                multiple
+                compact
+                inline
+                value={value}
+                onChange={setValue}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const picker = canvas.getByRole('combobox', { name: 'Guests' });
+        await expect(canvas.queryByRole('group', { name: 'Guests' })).not.toBeInTheDocument();
+        await expect(picker).toHaveAttribute('placeholder', 'Ada Lovelace and Grace Hopper');
+        await userEvent.click(picker);
+        const grace = await body.findByRole('option', { name: 'Grace Hopper' });
+        await expect(grace).toHaveAccessibleDescription('Selected');
+        await userEvent.click(grace);
+        await expect(picker).toHaveAttribute('placeholder', 'Ada Lovelace');
+        await userEvent.click(await body.findByRole('option', { name: 'Margaret Hamilton' }));
+        await expect(picker).toHaveAttribute('placeholder', 'Ada Lovelace and Margaret Hamilton');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
+    },
+};
+
 export const WithoutSource: Story = {
     args: { source: null },
     render: (args) => (
