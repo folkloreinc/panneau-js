@@ -347,8 +347,8 @@ export const OnAPhone: Story = {
 };
 
 /**
- * Under a host stylesheet that makes every scroll smooth (`* { scroll-behavior: smooth }`): the
- * sync moves the other box at once, rather than start an animation it would take for a move of the
+ * Under a host stylesheet that makes every scroll smooth (`* { scroll-behavior: smooth }`), and a
+ * smooth style on each box, over the component's stylesheet: the sync moves the other box at once, rather than start an animation it would take for a move of the
  * user's, and both boxes end where the table was scrolled.
  */
 export const UnderSmoothScrolling: Story = {
@@ -364,6 +364,10 @@ export const UnderSmoothScrolling: Story = {
     play: async ({ canvasElement }) => {
         const { table, wrapper, copy, copyTable } = await findTable(canvasElement);
         await expect(wrapper.scrollWidth).toBeGreaterThan(wrapper.clientWidth);
+        // Also as a style on each box, over the stylesheet of the component
+        for (const box of [wrapper, copy]) {
+            box.style.scrollBehavior = 'smooth';
+        }
         const target = Math.min(150, wrapper.scrollWidth - wrapper.clientWidth);
         wrapper.scrollTo({ left: target, behavior: 'instant' });
         // Long enough for a smooth scroll to end
@@ -375,6 +379,12 @@ export const UnderSmoothScrolling: Story = {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         await expect(Math.abs(copy.scrollLeft - 20)).toBeLessThan(1);
         await expect(Math.abs(wrapper.scrollLeft - 20)).toBeLessThan(1);
+        // The style of each box, as it was
+        await expect(wrapper.style.scrollBehavior).toBe('smooth');
+        await expect(copy.style.scrollBehavior).toBe('smooth');
+        for (const box of [wrapper, copy]) {
+            box.style.scrollBehavior = '';
+        }
         wrapper.scrollTo({ left: 0, behavior: 'instant' });
     },
 };

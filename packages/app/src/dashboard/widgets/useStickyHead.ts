@@ -35,11 +35,21 @@ function sameLayout(a: Measured | null, b: Measured): boolean {
 }
 
 /**
- * Scrolls a box sideways to `left`, at once: under `scroll-behavior: smooth`, a plain write would
- * start an animation, whose scroll events would look like a move of the user's.
+ * Scrolls a box sideways to `left`, at once: under `scroll-behavior: smooth` (a stylesheet of the
+ * host, or a style on the box), a plain write would start an animation, whose scroll events would
+ * look like a move of the user's. Without `behavior: 'instant'`, which older engines reject with a
+ * TypeError: the box's own style is `auto` for the write, then as it was.
  */
 function scrollTo(box: HTMLElement, left: number) {
-    box.scrollTo({ left, behavior: 'instant' });
+    const style = box.style.getPropertyValue('scroll-behavior');
+    const priority = box.style.getPropertyPriority('scroll-behavior');
+    box.style.setProperty('scroll-behavior', 'auto', 'important');
+    box.scrollLeft = left;
+    if (style === '') {
+        box.style.removeProperty('scroll-behavior');
+    } else {
+        box.style.setProperty('scroll-behavior', style, priority);
+    }
 }
 
 /**
