@@ -44,7 +44,7 @@ export {
     type CompoundSummaryContext,
     restParts,
 } from './compound/summary';
-export { type ContentLocale } from './shared/contentLocale';
+export { type ContentLocale, useContentLocale, useFieldLocale } from './shared/contentLocale';
 export { type Revealer } from './shared/reveal';
 export {
     type FileFieldBaseProps,
