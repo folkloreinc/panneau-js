@@ -832,6 +832,50 @@ describe('Dashboard', () => {
             expect(within(table).getByText('9,204').nextSibling).toBeNull();
         });
 
+        it('keeps one table for screen readers: the copy of its header that sticks is hidden', async () => {
+            // A ResizeObserver that measures once, so that the copy is drawn
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(private readonly callback: () => void) {}
+                    observe() {
+                        this.callback();
+                    }
+                    disconnect() {}
+                },
+            );
+            try {
+                renderDashboard({
+                    definition: createDashboardDefinition([
+                        { id: 'sends', type: 'table', label: 'Sends' },
+                    ]),
+                    widgets: {
+                        sends: {
+                            columns: [{ key: 'sent', label: 'Sent' }],
+                            rows: [{ label: 'Morning', cells: { sent: 12 } }],
+                        },
+                    },
+                });
+                const table = await widget('sends').findByRole('table', { name: 'Sends' });
+                // The header, and its copy
+                const labels = await waitFor(() => {
+                    const all = widget('sends').getAllByText('Sent');
+                    expect(all).toHaveLength(2);
+                    return all;
+                });
+                const copy = labels.find((label) => !table.contains(label));
+                expect(widget('sends').getAllByRole('table')).toEqual([table]);
+                expect(widget('sends').getAllByRole('columnheader')).toHaveLength(1);
+                expect(within(table).getByRole('columnheader', { name: 'Sent' })).toHaveAttribute(
+                    'scope',
+                    'col',
+                );
+                expect(copy?.closest('[aria-hidden="true"]')).toBeInstanceOf(HTMLElement);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
+
         it('wraps the descriptions of a list with `wrap`, and opens links to other sites in a new tab', async () => {
             renderDashboard({
                 definition: createDashboardDefinition(TEXT_WIDGETS),

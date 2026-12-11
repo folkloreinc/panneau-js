@@ -337,6 +337,13 @@ export const Phone: Story = {
         const open = canvas.queryByRole('button', { name: 'Open the menu' });
         // Only shown below the `lg` width of the root.
         if (open !== null && open.checkVisibility()) {
+            // The bar stays over what sticks under it in the page: the header of a table (1) and
+            // the selection bar of a list (2)
+            let bar: HTMLElement | null = open;
+            while (bar !== null && getComputedStyle(bar).position !== 'sticky') {
+                bar = bar.parentElement;
+            }
+            await expect(Number(getComputedStyle(bar as HTMLElement).zIndex)).toBeGreaterThan(2);
             await userEvent.click(open);
             const drawer = await body.findByRole('dialog', { name: 'Main navigation' });
             await expect(within(drawer).getByRole('link', { name: 'Articles' })).toHaveAttribute(
