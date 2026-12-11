@@ -174,6 +174,23 @@ export const Parameters: Story = {
 };
 
 /**
+ * Waits for a dialog that just opened to settle, as it does long before a person has typed and
+ * answered a question in it.
+ *
+ * When a dialog opens with nothing focused in it, react-aria's `useDialog` focuses the dialog
+ * itself, then focuses it again 500 ms later if the focus is still on it or on the page's body
+ * (for VoiceOver on iOS). When a question over the dialog closes, the focus is on the body for one
+ * frame before react-aria returns it to the button that asked: a story that closes the question
+ * right at those 500 ms gives the focus to the dialog instead, and react-aria then leaves it there
+ * (#685). Waiting until the dialog has the focus, then 500 ms, lets that timer pass first: it was
+ * set when the dialog took the focus, so it runs before a later one of the same delay.
+ */
+async function settleDialog(dialog: HTMLElement) {
+    await waitFor(() => expect(dialog).toHaveFocus());
+    await new Promise((resolve) => setTimeout(resolve, 500));
+}
+
+/**
  * Closing the parameters with changed values asks first, as leaving a form page does: "Stay"
  * keeps them. Closing them unchanged doesn't ask.
  */
@@ -192,6 +209,7 @@ export const ParametersUnsaved: Story = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Publish' }));
         const dialog = await body.findByRole('dialog', { name: 'Publish' });
+        await settleDialog(dialog);
         const note = within(dialog).getByRole('textbox', { name: 'Note to the authors' });
         await userEvent.type(note, 'Almost there.');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));

@@ -21,18 +21,26 @@ const modKey = (key: string) => {
     return `{${modifier}>}${key}{/${modifier}}`;
 };
 
-/** The text the editor has selected, from its state rather than from the page. */
-function getEditorSelection(textbox: HTMLElement) {
+/**
+ * The text of the block the editor has selected whole, from its state rather than from the page,
+ * or `null` when it has selected anything else.
+ */
+function getSelectedBlock(textbox: HTMLElement) {
     const { editor } = textbox as TiptapEditorHTMLElement;
     if (editor === undefined) {
         return null;
     }
-    const { from, to } = editor.state.selection;
-    return editor.state.doc.textBetween(from, to);
+    const { $from, $to } = editor.state.selection;
+    const whole =
+        $from.sameParent($to) &&
+        $from.parentOffset === 0 &&
+        $to.parentOffset === $to.parent.content.size;
+    return whole ? $from.parent.textContent : null;
 }
 
 /**
- * Selects the text of a block with a triple click on it, and waits for the editor to have it.
+ * Selects a block with a triple click on its text, and waits for the editor to have the whole
+ * block selected.
  *
  * Without coordinates, `userEvent.tripleClick()` clicks at the corner of the page: ProseMirror
  * finds no position there and leaves the clicks to the browser, and `userEvent` selects the text
@@ -41,9 +49,12 @@ function getEditorSelection(textbox: HTMLElement) {
  * gives it. On a slow machine, that comes first, and the selection of the double click (the last
  * word) replaces the one of the paragraph (#492). With coordinates in the text, ProseMirror handles
  * the triple click itself, as it does for a person, and selects the block in a transaction.
+ *
+ * `text` is the whole text of the block, or a part of it with `exact: false`, for a block with an
+ * inline node of a plugin.
  */
-async function selectBlock(textbox: HTMLElement, text: string) {
-    const block = within(textbox).getByText(text);
+async function selectBlock(textbox: HTMLElement, text: string, { exact = true } = {}) {
+    const block = within(textbox).getByText(text, { exact });
     const range = block.ownerDocument.createRange();
     range.selectNodeContents(block);
     const { left, top, width, height } = range.getBoundingClientRect();
@@ -52,7 +63,11 @@ async function selectBlock(textbox: HTMLElement, text: string) {
         target: block,
         coords: { clientX: left + width / 2, clientY: top + height / 2 },
     });
-    await waitFor(() => expect(getEditorSelection(textbox)).toBe(text));
+    await waitFor(() =>
+        exact
+            ? expect(getSelectedBlock(textbox)).toBe(text)
+            : expect(getSelectedBlock(textbox)).toContain(text),
+    );
 }
 
 const PAGES = [
@@ -363,7 +378,8 @@ export const WithPlugin: Story = {
         const canvas = within(canvasElement);
         const textbox = canvas.getByRole('textbox', { name: 'Body' });
         await expect(within(textbox).getAllByLabelText('Logo')).toHaveLength(1);
-        await userEvent.tripleClick(within(textbox).getByText('in Montréal.', { exact: false }));
+        // The whole paragraph, the logo in it too, as a triple click selects it (#685)
+        await selectBlock(textbox, 'in Montréal.', { exact: false });
         await userEvent.click(canvas.getByRole('button', { name: 'Logo' }));
         await waitFor(() => expect(within(textbox).getAllByLabelText('Logo')).toHaveLength(1));
         await expect(textbox).not.toHaveTextContent('Made by');
