@@ -262,6 +262,12 @@ export interface ListLayoutProps {
      * `undefined` when items have no state. The calendar shows it next to the title.
      */
     getItemStatus?: ((item: ListItem) => ListItemStatus | null) | undefined;
+    /**
+     * Whether an item isn't live (decision 0133): not published, or scheduled for later. The
+     * table, the cards and the gallery show it dimmed, and say it to screen readers. `undefined`
+     * when items have no notion of publication.
+     */
+    isItemUnpublished?: ((item: ListItem) => boolean) | undefined;
     /** The month of the calendar, in the `calendar` layout. */
     calendar?: ListCalendarProps | undefined;
     /**

@@ -13,6 +13,7 @@ export {
     asksConfirmation,
     resolveList,
 } from './definition/list';
+export { getItemPublication, isItemLive, type ItemPublication } from './definition/publication';
 export { type ResolvedResource, type ResourceAbilities } from './definition/resource';
 export {
     type Form,

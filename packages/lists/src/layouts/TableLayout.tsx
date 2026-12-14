@@ -129,6 +129,7 @@ export function TableLayout({
     onItemIntent,
     getItemImage,
     getItemFileKind,
+    isItemUnpublished,
     isCurrent,
     isHighlighted,
     isLeaving,
@@ -232,6 +233,7 @@ export function TableLayout({
                             const current = isCurrent?.(item) ?? false;
                             const highlighted = isHighlighted?.(item) ?? false;
                             const leaving = isLeaving?.(item) ?? false;
+                            const unpublished = isItemUnpublished?.(item) ?? false;
                             const rowClass = cx(
                                 highlighted && highlight.highlighted,
                                 leaving && highlight.leaving,
@@ -246,6 +248,7 @@ export function TableLayout({
                                     data-highlighted={highlighted || undefined}
                                     data-item-id={item.id}
                                     data-leaving={leaving || undefined}
+                                    data-unpublished={unpublished || undefined}
                                     data-opens={opens || undefined}
                                     inert={leaving || undefined}
                                     {...(opens
@@ -275,6 +278,7 @@ export function TableLayout({
                                                 <ItemTitle
                                                     href={href}
                                                     current={current}
+                                                    unpublished={unpublished}
                                                     onIntent={
                                                         onItemIntent !== undefined
                                                             ? () => onItemIntent(item)

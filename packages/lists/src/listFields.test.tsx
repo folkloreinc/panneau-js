@@ -30,6 +30,36 @@ describe('getListFields', () => {
         ]);
     });
 
+    it('asks for the fields that say whether an item is live, without their columns', () => {
+        const publication = {
+            published: 'published',
+            publishedAt: 'published_at',
+            status: 'status',
+            publishedStatus: 'published',
+        };
+        expect(
+            getListFields({
+                columns: [],
+                layout: 'table',
+                itemPublication: { ...publication, by: 'flag' },
+            }),
+        ).toEqual(['published', 'published_at']);
+        expect(
+            getListFields({
+                columns: [],
+                layout: 'cards',
+                itemPublication: { ...publication, by: 'status' },
+            }),
+        ).toEqual(['published_at', 'status']);
+        expect(
+            getListFields({
+                columns: [],
+                layout: 'table',
+                itemPublication: { ...publication, by: 'date' },
+            }),
+        ).toEqual(['published_at']);
+    });
+
     it('asks for the field of the calendar in the calendar only', () => {
         const calendar = { field: 'starts_at' };
         expect(getListFields({ columns: [], layout: 'calendar', calendar })).toEqual(['starts_at']);
