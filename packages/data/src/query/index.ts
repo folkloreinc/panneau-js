@@ -49,6 +49,7 @@ export {
     type SubmitFlowStepVariables,
     flowRunQueryOptions,
     openFlowRunsQueryOptions,
+    storeFlowRun,
     useCancelFlowRun,
     useFlowRun,
     useOpenFlowRuns,

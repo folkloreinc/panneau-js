@@ -14,14 +14,14 @@ export const BUILT_IN_WIDGET_TYPES = [
     'breakdown',
     'metric',
     'table',
+    'flow',
 ] as const;
 
 export type BuiltInWidgetType = (typeof BUILT_IN_WIDGET_TYPES)[number];
 
 /**
  * The widget that starts a flow, or continues the user's open run of it (decision 0132), with
- * `settings.flow`. Its data is `FlowWidgetData`. Not among `BUILT_IN_WIDGET_TYPES` until clients
- * draw it.
+ * `settings.flow`. Its data is `FlowWidgetData`. A built-in type, which reads no resource.
  */
 export const FLOW_WIDGET_TYPE = 'flow';
 

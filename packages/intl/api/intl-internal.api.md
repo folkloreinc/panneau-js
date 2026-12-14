@@ -503,6 +503,57 @@ export const appMessages: {
     resourceHelp: PanneauMessage<    {
     resource: string;
     }>;
+    flowsGroup: PanneauMessage<Record<never, never>>;
+    flowStart: PanneauMessage<Record<never, never>>;
+    flowStartOver: PanneauMessage<Record<never, never>>;
+    flowContinueAt: PanneauMessage<    {
+    number: number;
+    total: number;
+    }>;
+    flowContinueNamed: PanneauMessage<    {
+    flow: string;
+    number: number;
+    total: number;
+    }>;
+    flowMore: PanneauMessage<Record<never, never>>;
+    flowStarting: PanneauMessage<Record<never, never>>;
+    flowStartFailed: PanneauMessage<Record<never, never>>;
+    flowResumeTitle: PanneauMessage<Record<never, never>>;
+    flowResumeText: PanneauMessage<    {
+    number: number;
+    total: number;
+    step: string;
+    }>;
+    flowStepAnnounced: PanneauMessage<    {
+    number: number;
+    total: number;
+    step: string;
+    }>;
+    flowFinishLater: PanneauMessage<Record<never, never>>;
+    flowCancel: PanneauMessage<Record<never, never>>;
+    flowCancelTitle: PanneauMessage<    {
+    flow: string;
+    }>;
+    flowCancelText: PanneauMessage<Record<never, never>>;
+    flowCancelTextKeep: PanneauMessage<Record<never, never>>;
+    flowKeep: PanneauMessage<Record<never, never>>;
+    flowDelete: PanneauMessage<Record<never, never>>;
+    flowStay: PanneauMessage<Record<never, never>>;
+    flowCancelFailed: PanneauMessage<Record<never, never>>;
+    flowCancelled: PanneauMessage<    {
+    flow: string;
+    }>;
+    flowCancelledRun: PanneauMessage<Record<never, never>>;
+    flowFinishedTitle: PanneauMessage<    {
+    flow: string;
+    }>;
+    flowFinishedText: PanneauMessage<Record<never, never>>;
+    flowSaved: PanneauMessage<Record<never, never>>;
+    flowSkippedSteps: PanneauMessage<    {
+    steps: string;
+    }>;
+    flowDone: PanneauMessage<Record<never, never>>;
+    flowNotFound: PanneauMessage<Record<never, never>>;
 };
 
 // @public

@@ -29,7 +29,7 @@ import { ListQuery } from '@panneau/protocol';
 import type { ListResponse } from '@panneau/protocol';
 import type { Passkey } from '@panneau/protocol';
 import type { PreviewResponse } from '@panneau/protocol';
-import type { QueryClient } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { QueryKey } from '@tanstack/react-query';
 import { ReactNode } from 'react';
 import type { RecoveryCodes } from '@panneau/protocol';
@@ -176,6 +176,9 @@ export interface SearchKeyOptions {
 
 // @public
 export function searchQueryOptions(adapter: DataAdapter, q: string, input?: SearchKeyOptions): DataQueryOptions<SearchResponse, ReturnType<typeof queryKeys.search>>;
+
+// @public
+export function storeFlowRun(client: QueryClient, run: FlowRun): Promise<void>;
 
 // @public
 export type SubmitFlowStepVariables = {

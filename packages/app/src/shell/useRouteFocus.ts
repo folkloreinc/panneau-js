@@ -85,6 +85,18 @@ function focusPage(
         previous.resource === route.resource
             ? findItemLink(main, routePath(previous, basePath))
             : null;
+    // Another step of the same run of a flow: the flow moves the focus to the title of its step
+    // (decision 0132), at the top of the page
+    if (
+        previous.name === 'flow.run' &&
+        route.name === 'flow.run' &&
+        previous.flow === route.flow &&
+        previous.run === route.run
+    ) {
+        main.scrollTop = 0;
+        window.scrollTo({ top: 0 });
+        return undefined;
+    }
     if (isSameList(previous, route, definition)) {
         // Closing the panel of an item
         itemLink?.focus();

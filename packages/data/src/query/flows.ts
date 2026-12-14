@@ -72,16 +72,19 @@ export function useOpenFlowRuns(
 }
 
 /**
- * Keeps a run the backend answered, and refreshes what it changed: the open runs, and the lists
- * and items of the resources its steps saved into.
+ * Keeps a run the backend answered (decision 0132), and refreshes what it changed: the open runs,
+ * the lists and items of the resources its steps saved into, and the `flow` widgets, which are
+ * marked stale and load again where they show next. The hooks of flows call it; call it with a run
+ * from the adapter itself.
  */
-function storeRun(client: QueryClient, run: FlowRun): Promise<void> {
+export function storeFlowRun(client: QueryClient, run: FlowRun): Promise<void> {
     client.setQueryData(queryKeys.flowRun(run.flow, String(run.id)), run);
     const resources = new Set(
         run.steps.flatMap(({ items }) => (items ?? []).map(({ resource }) => resource)),
     );
     return Promise.all([
-        client.invalidateQueries({ queryKey: ['panneau', 'flows', 'open'] }),
+        client.invalidateQueries({ queryKey: queryKeys.openFlowRuns() }),
+        client.invalidateQueries({ queryKey: ['panneau', 'dashboard'], refetchType: 'none' }),
         ...[...resources].map((resource) =>
             client.invalidateQueries({ queryKey: queryKeys.resource(resource) }),
         ),
@@ -105,7 +108,7 @@ export function useStartFlow(): UseMutationResult<FlowRunStart, Error, string> {
     return useMutation({
         mutationFn: (flow: string) =>
             requireMethod(adapter.startFlow, 'startFlow').call(adapter, flow),
-        onSuccess: ({ run }) => storeRun(client, run),
+        onSuccess: ({ run }) => storeFlowRun(client, run),
     });
 }
 
@@ -132,7 +135,7 @@ export function useSubmitFlowStep(
                 step,
                 skip === true ? { skip: true } : { values },
             ),
-        onSuccess: (next) => storeRun(client, next),
+        onSuccess: (next) => storeFlowRun(client, next),
     });
 }
 
@@ -151,6 +154,6 @@ export function useCancelFlowRun(
             requireMethod(adapter.cancelFlowRun, 'cancelFlowRun').call(adapter, flow, run, {
                 ...(variables?.discard === true && { discard: true }),
             }),
-        onSuccess: (cancelled) => storeRun(client, cancelled),
+        onSuccess: (cancelled) => storeFlowRun(client, cancelled),
     });
 }

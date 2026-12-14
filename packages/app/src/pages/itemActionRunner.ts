@@ -1,10 +1,12 @@
 import { type ActionOutcome, type ActionTarget, useActionRunner } from '@panneau/actions';
+import { usePanneau } from '@panneau/core';
 import { useLeaveGuards } from '@panneau/core/internal';
 import { useDataAdapter, useDuplicateItem } from '@panneau/data/query';
 import { actionsMessages } from '@panneau/intl/internal';
 import type { Action, ActionPlacement, Resource } from '@panneau/protocol';
 import { usePanneauIntl, useToast } from '@panneau/ui';
 
+import { findFlow } from '../flows/flows';
 import { navigate } from '../location';
 import { routePath } from '../routes';
 import { getItemTitle } from './itemTitle';
@@ -21,7 +23,8 @@ function isBuiltInDuplicate(resource: Resource, action: Action): boolean {
  * Runs the actions of a resource's items (decision 0040): the built-in `duplicate` copies the item
  * through the adapter (`duplicate()`), then opens the copy in its form, or in its panel when it
  * can't be updated. A form with unsaved changes asks first: `false` when the user stays. Every other action goes to the action runner. `isSupported()` leaves out the
- * built-in `duplicate` when the adapter can't duplicate, and the `flow` actions (decision 0132).
+ * built-in `duplicate` when the adapter can't duplicate, and the `flow` actions (decision 0132)
+ * whose flow the definition doesn't have or that the adapter can't start.
  */
 export function useItemActionRunner(
     resource: Resource,
@@ -36,6 +39,7 @@ export function useItemActionRunner(
     const guards = useLeaveGuards();
     const runAction = useActionRunner(resource.id);
     const duplicate = useDuplicateItem(resource.id);
+    const { definition } = usePanneau();
 
     const run = async (target: ActionTarget): Promise<ActionOutcome | false> => {
         const { action, item } = target;
@@ -67,9 +71,13 @@ export function useItemActionRunner(
 
     return {
         run,
-        // A `flow` action starts a flow (decision 0132), which the app doesn't run yet
+        // A `flow` action starts a flow of the definition (decision 0132), through the adapter
         isSupported: (action) =>
-            action.kind !== 'flow' &&
+            (action.kind !== 'flow' ||
+                (adapter.startFlow !== undefined &&
+                    action.flow !== undefined &&
+                    definition !== null &&
+                    findFlow(definition, action.flow) !== undefined)) &&
             (!isBuiltInDuplicate(resource, action) || adapter.duplicate !== undefined),
     };
 }

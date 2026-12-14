@@ -46,7 +46,13 @@ const work = resolve(root, '.tmp/bundle-size');
 // over: the layout and the favicon of the page (#628) are on the first page.
 // 1540 / 500 KB: the dimmed items that aren't live (#702) and the help button of a resource
 // (#703) are on the first page of a list, and together measure 1530 / 494 KB, at the limit.
-const BUDGET = { minified: 1540 * 1024, gzip: 500 * 1024 };
+// 1560 / 515 KB: guided flows (0132) measure 1555 / 512 KB. Their launch points are on the first
+// page: the palette's Flows group, the split create button of lists, the menu entry, and the shell,
+// which records where a flow started and cancels a run that can't be resumed when it is left. With
+// them come their messages and the flow queries of @panneau/data. The flow page itself is loaded
+// with import(), but it shares modules with the first page and splits them into more chunks
+// (79 to 104), which costs more gzip than the code itself.
+const BUDGET = { minified: 1560 * 1024, gzip: 515 * 1024 };
 
 const report = process.argv.includes('--report');
 

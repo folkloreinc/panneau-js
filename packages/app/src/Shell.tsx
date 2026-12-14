@@ -30,8 +30,11 @@ import { Alert, usePanneauIntl, useToast } from '@panneau/ui';
 
 import { CurrentPageProvider } from './currentPage';
 import { DocumentTitle } from './documentTitle';
+import { canStartFlow, findFlow, getFlowPath } from './flows/flows';
+import { markFlowLaunch } from './flows/origin';
+import { useFlowOrigins } from './flows/useFlowOrigins';
 import { getInterfaceLocales, withNext } from './interfaceLocales';
-import { AccountPage, Dashboard } from './lazyPages';
+import { AccountPage, Dashboard, FlowRoutePage } from './lazyPages';
 import { loadPage, navigate, setHistoryGuard, usePathname } from './location';
 import { PageRouteContext } from './pageRoute';
 import { ContextPage } from './pages/ContextPage';
@@ -150,6 +153,27 @@ function Page({ definition, basePath, route }: PageProps & { route: AppRoute }) 
             ) : (
                 notFound
             );
+        case 'flow':
+        case 'flow.run': {
+            // A flow of the definition (decision 0132): its run belongs to the user, who may open
+            // it after losing the right to start it
+            const flow = findFlow(definition, route.flow);
+            if (flow === undefined) {
+                return notFound;
+            }
+            if (route.name === 'flow' && !canStartFlow(flow)) {
+                return forbidden;
+            }
+            return (
+                <FlowRoutePage
+                    key={flow.id}
+                    definition={definition}
+                    basePath={basePath}
+                    flow={flow}
+                    route={route.name === 'flow.run' ? route : {}}
+                />
+            );
+        }
         case 'page': {
             const page = definition.pages?.[route.page];
             const names = page?.params ?? [];
@@ -283,6 +307,8 @@ export function Shell({
     const adapter = useDataAdapter();
     const route = matchRoute(pathname, basePath) ?? { name: 'not-found' };
     useFavicon(pathname);
+    // Where flows are started, and the runs of flows that can't be resumed, left (decision 0132)
+    useFlowOrigins(definition, route, pathname);
     // The navigation in a sidebar, or in a dock at the bottom (decision 0076)
     const Layout = definition.theme?.navigation === 'dock' ? DockLayout : AppLayout;
     // Forms with unsaved changes guard leaving their page
@@ -355,6 +381,14 @@ export function Shell({
                         } else {
                             go(`${path}?${search}`);
                         }
+                    }}
+                    // A `flow` action (decision 0132): the route of its flow, which starts it or
+                    // offers to continue the open run; "Done" comes back to the list
+                    onStartFlow={(flow, { resource }) => {
+                        markFlowLaunch(flow, { resource, from: 'action' });
+                        const path = getFlowPath(basePath, flow);
+                        go(path);
+                        return path;
                     }}
                     onNavigate={(to, { newTab = false } = {}) => {
                         const path =

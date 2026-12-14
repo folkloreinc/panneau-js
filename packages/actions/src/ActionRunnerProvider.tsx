@@ -50,6 +50,11 @@ export interface ActionRunnerProviderProps {
      * "Details" or "Download". Without it, there is no "Show".
      */
     onShowItems?: (resource: string, ids: readonly string[]) => void;
+    /**
+     * Starts the flow of a `flow` action (decision 0132), or continues the user's open run of it:
+     * the app goes to the route of the flow, and returns it. Without it, `flow` actions fail.
+     */
+    onStartFlow?: (flow: string, context: { resource: string }) => string | RouteReference;
     /** Opens the `download` of a result. Defaults to a link to its URL, clicked. */
     onDownload?: (download: ActionDownload) => void;
     /** Handlers of `client` actions by their `component`, over those of the plugins. */
@@ -115,6 +120,7 @@ export function ActionRunnerProvider({
     onNavigate = navigateTo,
     onDownload = openDownload,
     onShowItems,
+    onStartFlow,
     clientActions,
     pollInterval = 2000,
     locales,
@@ -392,6 +398,17 @@ export function ActionRunnerProvider({
                 onNavigate(to);
             }
             return Promise.resolve({ status: 'navigated', to });
+        }
+        if (action.kind === 'flow') {
+            if (onStartFlow === undefined || action.flow === undefined) {
+                return Promise.reject(
+                    new Error(`Nothing starts the flow of the action "${action.id}".`),
+                );
+            }
+            return Promise.resolve({
+                status: 'navigated',
+                to: onStartFlow(action.flow, { resource }),
+            });
         }
         if (action.kind === 'client') {
             const name = action.component ?? '';

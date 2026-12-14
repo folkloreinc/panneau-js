@@ -5,6 +5,7 @@ import { useActionPreview } from '@panneau/actions';
 import { type ResolvedResource, getItemPublication, useList, usePanneau } from '@panneau/core';
 import { getOpenMode, getVisibleFields } from '@panneau/core/internal';
 import {
+    useOpenFlowRuns,
     usePrefetchItem,
     useResourceItem,
     useResourceList,
@@ -23,9 +24,12 @@ import {
 import {
     AsideLayout,
     Button,
+    ButtonGroup,
+    IconButton,
     LinkButton,
     Menu,
     MenuItem,
+    MenuSeparator,
     MenuTrigger,
     getNamedIcon,
     usePanneauIntl,
@@ -36,6 +40,15 @@ import {
 import { usePublishPage } from '../currentPage';
 import { useSummaryPeriod } from '../dashboard/period';
 import { useDocumentTitle } from '../documentTitle';
+import {
+    canStartFlow,
+    findFlow,
+    findOpenRun,
+    getFlowPath,
+    getRunPath,
+    getRunPosition,
+} from '../flows/flows';
+import { markFlowLaunch } from '../flows/origin';
 import { getListKey, rememberListSearch } from '../listLocation';
 import { navigate } from '../location';
 import { capitalize } from '../navigation';
@@ -244,6 +257,42 @@ export function ResourceListPage({
         basePath,
     );
     const [createMenuOpen, setCreateMenuOpen] = useState(false);
+    // The flows of its create button (`createFlows`, decision 0132), in addition to its create
+    // page, with "Continue" for an open run
+    const createFlows = (resource.createFlows ?? []).flatMap((id) => {
+        const flow = definition !== null ? findFlow(definition, id) : undefined;
+        return flow !== undefined && canStartFlow(flow) ? [flow] : [];
+    });
+    const openRuns = useOpenFlowRuns(undefined, {
+        enabled: abilities.create && createFlows.length > 0,
+    });
+    const flowItems = createFlows.map((flow) => {
+        const run = findOpenRun(openRuns.data, flow.id);
+        const position = run !== undefined ? getRunPosition(flow, run) : null;
+        const href =
+            run !== undefined && position !== null
+                ? getRunPath(basePath, run, run.step)
+                : getFlowPath(basePath, flow.id);
+        return (
+            <MenuItem
+                key={`flow-${flow.id}`}
+                id={`flow-${flow.id}`}
+                onAction={() => {
+                    // The list highlights the item the flow creates, when it is done
+                    markFlowLaunch(flow.id, { resource: resource.id, from: 'create' });
+                    navigate(href);
+                }}
+                {...(flow.icon !== undefined ? { icon: getNamedIcon(flow.icon) } : {})}
+                {...(position !== null
+                    ? { description: intl.formatMessage(appMessages.flowContinueAt, position) }
+                    : flow.description !== undefined
+                      ? { description: flow.description }
+                      : {})}
+            >
+                {flow.label}
+            </MenuItem>
+        );
+    });
     useShortcut({
         id: 'panneau.lists.create',
         keys: 'c',
@@ -299,8 +348,28 @@ export function ResourceListPage({
                             {type.label}
                         </MenuItem>
                     ))}
+                    {/* The flows after the types, below a separator (decision 0132) */}
+                    {flowItems.length > 0 ? <MenuSeparator /> : null}
+                    {flowItems}
                 </Menu>
             </MenuTrigger>
+        ) : flowItems.length > 0 ? (
+            // A split button (decision 0092): the create page, and a menu of the flows
+            <ButtonGroup label={createLabel}>
+                <LinkButton href={createPath} tone="accent" icon={Plus}>
+                    {createLabel}
+                </LinkButton>
+                <MenuTrigger>
+                    <IconButton
+                        tone="accent"
+                        appearance="solid"
+                        icon={ChevronDown}
+                        label={intl.formatMessage(appMessages.flowMore)}
+                        showTooltip={false}
+                    />
+                    <Menu placement="bottom end">{flowItems}</Menu>
+                </MenuTrigger>
+            </ButtonGroup>
         ) : (
             <LinkButton href={createPath} tone="accent" icon={Plus}>
                 {createLabel}

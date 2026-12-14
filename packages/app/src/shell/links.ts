@@ -1,4 +1,4 @@
-import { ExternalLink, File, Folder, House, Link2, List } from 'lucide-react';
+import { ExternalLink, File, Folder, House, Link2, List, Route } from 'lucide-react';
 
 import { type IconComponent, getNamedIcon } from '@panneau/ui';
 
@@ -13,6 +13,8 @@ function defaultIcon(target: NavTarget): IconComponent {
             return List;
         case 'page':
             return File;
+        case 'flow':
+            return Route;
         case 'url':
             return target.external ? ExternalLink : Link2;
     }

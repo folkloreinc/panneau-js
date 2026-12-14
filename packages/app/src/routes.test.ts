@@ -47,12 +47,25 @@ const routes: [string, Exclude<AppRoute, { name: 'not-found' }>][] = [
     ['/panneau/pages/settings', { name: 'page', page: 'settings' }],
     ['/panneau/pages/job/4f2a', { name: 'page', page: 'job', segments: ['4f2a'] }],
     ['/panneau/pages/run/a%2Fb/2', { name: 'page', page: 'run', segments: ['a/b', '2'] }],
+    ['/panneau/flows/new-edition', { name: 'flow', flow: 'new-edition' }],
+    ['/panneau/flows/new-edition/run_1', { name: 'flow.run', flow: 'new-edition', run: 'run_1' }],
+    [
+        '/panneau/flows/new-edition/run_1/selection',
+        { name: 'flow.run', flow: 'new-edition', run: 'run_1', step: 'selection' },
+    ],
 ];
 
 describe('routes', () => {
     it.each(routes)('%s', (path, route) => {
         expect(matchRoute(path, '/panneau')).toEqual(route);
         expect(routePath(route, '/panneau')).toBe(path);
+    });
+
+    it('has nothing under the step of a run, nor a flow without its id', () => {
+        expect(matchRoute('/panneau/flows/new-edition/run_1/selection/more', '/panneau')).toEqual({
+            name: 'not-found',
+        });
+        expect(matchRoute('/panneau/flows', '/panneau')).toEqual({ name: 'not-found' });
     });
 
     it('ignores a trailing slash on the base path and the path', () => {

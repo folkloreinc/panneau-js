@@ -11,6 +11,7 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Plus,
+    Route,
     Search,
     Sun,
     Terminal,
@@ -26,7 +27,7 @@ import {
     resolveResource,
 } from '@panneau/core/internal';
 import { isApiError } from '@panneau/data';
-import { useSearch } from '@panneau/data/query';
+import { useOpenFlowRuns, useSearch } from '@panneau/data/query';
 import { appMessages, getActionLabel, uiMessages } from '@panneau/intl/internal';
 import { getActionIcon, opensInNewTab, toText } from '@panneau/lists/internal';
 import type { Definition, Item, Resource } from '@panneau/protocol';
@@ -51,6 +52,7 @@ import {
 import { useShortcutHelp } from '@panneau/ui/internal';
 
 import { useCurrentPage } from '../currentPage';
+import { canStartFlow, findOpenRun, getFlowPath, getRunPath, getRunPosition } from '../flows/flows';
 import { getInterfaceLocales } from '../interfaceLocales';
 import { type NavLink, capitalize, getNavigation } from '../navigation';
 import { getItemPath } from '../pages/itemLinks';
@@ -98,6 +100,8 @@ function navIcon(link: NavLink): IconComponent {
             return List;
         case 'page':
             return File;
+        case 'flow':
+            return Route;
         case 'url':
             return Link2;
     }
@@ -199,6 +203,8 @@ export function GoTo({
             .flatMap((entry) =>
                 entry.type === 'link' ? [entry] : entry.type === 'group' ? entry.children : [],
             )
+            // The flows of the menus are in their own group
+            .filter((link) => link.target.kind !== 'flow')
             .map((link) => ({
                 id: link.key,
                 label: link.label,
@@ -238,6 +244,31 @@ export function GoTo({
             ];
         },
     );
+
+    // Every flow the user can start (decision 0132), or "Continue" their open run of it: one
+    // request for the open runs of all of them
+    const startable = (definition.flows ?? []).filter(canStartFlow);
+    const openRuns = useOpenFlowRuns(undefined, { enabled: isOpen && startable.length > 0 });
+    const flows: CommandPaletteItem[] = startable.map((flow) => {
+        const run = findOpenRun(openRuns.data, flow.id);
+        const position = run !== undefined ? getRunPosition(flow, run) : null;
+        return {
+            id: `flow-${flow.id}`,
+            label:
+                run !== undefined && position !== null
+                    ? intl.formatMessage(appMessages.flowContinueNamed, {
+                          flow: flow.label,
+                          ...position,
+                      })
+                    : flow.label,
+            ...(flow.description !== undefined ? { description: flow.description } : {}),
+            icon: flow.icon !== undefined ? getNamedIcon(flow.icon) : Route,
+            href:
+                run !== undefined && position !== null
+                    ? getRunPath(basePath, run, run.step)
+                    : getFlowPath(basePath, flow.id),
+        };
+    });
 
     const toItem = (command: Command): CommandPaletteItem => ({
         id: command.id,
@@ -418,6 +449,11 @@ export function GoTo({
                       id: 'create',
                       label: intl.formatMessage(appMessages.groupCreate),
                       items: create,
+                  },
+                  {
+                      id: 'flows',
+                      label: intl.formatMessage(appMessages.flowsGroup),
+                      items: flows,
                   },
                   ...[...commandGroups].map(([label, items]) => ({
                       id: `commands-${label}`,

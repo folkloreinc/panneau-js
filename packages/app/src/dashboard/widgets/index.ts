@@ -4,6 +4,7 @@ import type { WidgetProps } from '@panneau/core';
 import type { BuiltInWidgetType } from '@panneau/protocol/runtime';
 
 import { BreakdownWidget } from './BreakdownWidget';
+import { FlowWidget } from './FlowWidget';
 import { ListWidget } from './ListWidget';
 import { MetricWidget } from './MetricWidget';
 import { SeriesWidget } from './SeriesWidget';
@@ -22,4 +23,5 @@ export const builtInWidgets: Readonly<Record<BuiltInWidgetType, ComponentType<Wi
     metric: MetricWidget,
     table: TableWidget,
     list: ListWidget,
+    flow: FlowWidget,
 };

@@ -950,4 +950,87 @@ export const appMessages = {
         id: 'panneau.app.resourceHelp',
         defaultMessage: 'Help: {resource}',
     }),
+    /** Guided flows (decision 0132): their page, and the places that start them. */
+    flowsGroup: defineMessage({ id: 'panneau.app.flowsGroup', defaultMessage: 'Flows' }),
+    flowStart: defineMessage({ id: 'panneau.app.flowStart', defaultMessage: 'Start' }),
+    flowStartOver: defineMessage({ id: 'panneau.app.flowStartOver', defaultMessage: 'Start over' }),
+    /** Continues the user's open run of a flow, at its current step. */
+    flowContinueAt: defineMessage<{ number: number; total: number }>({
+        id: 'panneau.app.flowContinueAt',
+        defaultMessage: 'Continue · Step {number} of {total}',
+    }),
+    flowContinueNamed: defineMessage<{ flow: string; number: number; total: number }>({
+        id: 'panneau.app.flowContinueNamed',
+        defaultMessage: 'Continue: {flow} · Step {number} of {total}',
+    }),
+    /** The menu of the flows next to the create button of a list. */
+    flowMore: defineMessage({ id: 'panneau.app.flowMore', defaultMessage: 'More ways to create' }),
+    flowStarting: defineMessage({ id: 'panneau.app.flowStarting', defaultMessage: 'Starting…' }),
+    flowStartFailed: defineMessage({
+        id: 'panneau.app.flowStartFailed',
+        defaultMessage: 'The flow couldn’t start.',
+    }),
+    flowResumeTitle: defineMessage({
+        id: 'panneau.app.flowResumeTitle',
+        defaultMessage: 'You already started this',
+    }),
+    flowResumeText: defineMessage<{ number: number; total: number; step: string }>({
+        id: 'panneau.app.flowResumeText',
+        defaultMessage:
+            'It is at step {number} of {total} · {step}. Continue where you left off, or start over: what was already saved stays.',
+    }),
+    flowStepAnnounced: defineMessage<{ number: number; total: number; step: string }>({
+        id: 'panneau.app.flowStepAnnounced',
+        defaultMessage: 'Step {number} of {total}: {step}',
+    }),
+    flowFinishLater: defineMessage({
+        id: 'panneau.app.flowFinishLater',
+        defaultMessage: 'Finish later',
+    }),
+    flowCancel: defineMessage({ id: 'panneau.app.flowCancel', defaultMessage: 'Cancel' }),
+    flowCancelTitle: defineMessage<{ flow: string }>({
+        id: 'panneau.app.flowCancelTitle',
+        defaultMessage: 'Cancel “{flow}”?',
+    }),
+    flowCancelText: defineMessage({
+        id: 'panneau.app.flowCancelText',
+        defaultMessage: 'These were already saved. Keep them as they are, or delete them.',
+    }),
+    flowCancelTextKeep: defineMessage({
+        id: 'panneau.app.flowCancelTextKeep',
+        defaultMessage: 'These were already saved, and stay as they are.',
+    }),
+    flowKeep: defineMessage({ id: 'panneau.app.flowKeep', defaultMessage: 'Keep them' }),
+    flowDelete: defineMessage({ id: 'panneau.app.flowDelete', defaultMessage: 'Delete them' }),
+    flowStay: defineMessage({ id: 'panneau.app.flowStay', defaultMessage: 'Back to the flow' }),
+    flowCancelFailed: defineMessage({
+        id: 'panneau.app.flowCancelFailed',
+        defaultMessage: 'The flow couldn’t be cancelled.',
+    }),
+    flowCancelled: defineMessage<{ flow: string }>({
+        id: 'panneau.app.flowCancelled',
+        defaultMessage: '“{flow}” was cancelled.',
+    }),
+    flowCancelledRun: defineMessage({
+        id: 'panneau.app.flowCancelledRun',
+        defaultMessage: 'This run of the flow was cancelled.',
+    }),
+    flowFinishedTitle: defineMessage<{ flow: string }>({
+        id: 'panneau.app.flowFinishedTitle',
+        defaultMessage: '{flow}: done',
+    }),
+    flowFinishedText: defineMessage({
+        id: 'panneau.app.flowFinishedText',
+        defaultMessage: 'Every step is done.',
+    }),
+    flowSaved: defineMessage({ id: 'panneau.app.flowSaved', defaultMessage: 'Saved' }),
+    flowSkippedSteps: defineMessage<{ steps: string }>({
+        id: 'panneau.app.flowSkippedSteps',
+        defaultMessage: 'Skipped: {steps}',
+    }),
+    flowDone: defineMessage({ id: 'panneau.app.flowDone', defaultMessage: 'Done' }),
+    flowNotFound: defineMessage({
+        id: 'panneau.app.flowNotFound',
+        defaultMessage: 'This flow doesn’t exist, or you can’t start it.',
+    }),
 };
