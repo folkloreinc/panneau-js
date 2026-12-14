@@ -186,6 +186,112 @@ describe('AccountPage', () => {
             expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible();
         });
 
+        it('explains how to connect with a personal token, with the address filled in', async () => {
+            const user = userEvent.setup();
+            renderAccount({ agents: { mcp: { ...mcp, tokens: true } } });
+            const toggle = await screen.findByRole('button', { name: 'How to connect' });
+            expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await user.click(toggle);
+            // Without OAuth, no Claude connectors: they don't take a pasted token
+            const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+            expect(tabs).toEqual(['Claude Code', 'Other clients (Cursor, VS Code…)']);
+            const command = `claude mcp add --transport http test-site ${mcp.url} --header "Authorization: Bearer YOUR_TOKEN"`;
+            expect(screen.getByText(command)).toBeVisible();
+            expect(
+                screen.getByText(
+                    'Replace YOUR_TOKEN with a personal token: make one with “New personal token”, below.',
+                ),
+            ).toBeVisible();
+            await user.click(screen.getByRole('button', { name: 'Copy the command' }));
+            expect(await navigator.clipboard.readText()).toBe(command);
+
+            await user.click(screen.getByRole('tab', { name: 'Other clients (Cursor, VS Code…)' }));
+            await user.click(screen.getByRole('button', { name: 'Copy the configuration' }));
+            expect(JSON.parse(await navigator.clipboard.readText())).toEqual({
+                mcpServers: {
+                    'test-site': {
+                        type: 'http',
+                        url: mcp.url,
+                        headers: { Authorization: 'Bearer YOUR_TOKEN' },
+                    },
+                },
+            });
+        });
+
+        it('offers Claude connectors first when the server accepts OAuth', async () => {
+            const user = userEvent.setup();
+            renderAccount({ agents: { mcp: { ...mcp, tokens: true, oauth: true } } });
+            await user.click(await screen.findByRole('button', { name: 'How to connect' }));
+            expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+                'Claude (desktop and claude.ai)',
+                'Claude Code',
+                'Other clients (Cursor, VS Code…)',
+            ]);
+            expect(screen.getByText(/Add custom connector/)).toBeVisible();
+        });
+
+        it('has no token in the command with OAuth and no personal tokens', async () => {
+            const user = userEvent.setup();
+            renderAccount({ agents: { mcp: { ...mcp, oauth: true } } });
+            await user.click(await screen.findByRole('button', { name: 'How to connect' }));
+            await user.click(screen.getByRole('tab', { name: 'Claude Code' }));
+            expect(
+                screen.getByText(`claude mcp add --transport http test-site ${mcp.url}`),
+            ).toBeVisible();
+            expect(screen.getByText(/then \/mcp in Claude Code/)).toBeVisible();
+            expect(screen.queryByText(/YOUR_TOKEN/)).not.toBeInTheDocument();
+        });
+
+        it('asks for a token it cannot make without OAuth or personal tokens', async () => {
+            const user = userEvent.setup();
+            renderAccount({ agents: { mcp } });
+            await user.click(await screen.findByRole('button', { name: 'How to connect' }));
+            expect(screen.getByText('Replace YOUR_TOKEN with a personal token.')).toBeVisible();
+        });
+
+        it("links to the site's own instructions instead, with agents.mcp.helpUrl", async () => {
+            renderAccount({
+                agents: { mcp: { ...mcp, helpUrl: 'https://example.com/help/agents' } },
+            });
+            const link = await screen.findByRole('link', { name: 'How to connect' });
+            expect(link).toHaveAttribute('href', 'https://example.com/help/agents');
+            expect(
+                screen.queryByRole('button', { name: 'How to connect' }),
+            ).not.toBeInTheDocument();
+        });
+
+        it('fills the new token in the command and the configuration', async () => {
+            const user = userEvent.setup();
+            renderAccount({ agents: { mcp: { ...mcp, tokens: true, oauth: true } } });
+            await user.click(await screen.findByRole('button', { name: 'New personal token' }));
+            const dialog = await screen.findByRole('dialog', { name: 'New personal token' });
+            await user.type(
+                within(dialog).getByRole('textbox', { name: /^Name of the token/ }),
+                'Claude',
+            );
+            await user.click(within(dialog).getByRole('button', { name: 'Make the token' }));
+            const token = (
+                (await within(dialog).findByRole('textbox', { name: 'Token' })) as HTMLInputElement
+            ).value;
+            // A token is for the clients that take one: no Claude connectors here
+            expect(
+                within(dialog)
+                    .getAllByRole('tab')
+                    .map((tab) => tab.textContent),
+            ).toEqual(['Claude Code', 'Other clients (Cursor, VS Code…)']);
+            expect(
+                within(dialog).getByText(
+                    `claude mcp add --transport http test-site ${mcp.url} --header "Authorization: Bearer ${token}"`,
+                ),
+            ).toBeVisible();
+            expect(within(dialog).queryByText(/YOUR_TOKEN/)).not.toBeInTheDocument();
+            await user.click(within(dialog).getByRole('tab', { name: /Other clients/ }));
+            await user.click(
+                within(dialog).getByRole('button', { name: 'Copy the configuration' }),
+            );
+            expect(await navigator.clipboard.readText()).toContain(`"Bearer ${token}"`);
+        });
+
         it('makes a personal token, shows it once, and forgets it when closed', async () => {
             const user = userEvent.setup();
             const { queryClient } = renderAccount({ agents: { mcp: { ...mcp, tokens: true } } });

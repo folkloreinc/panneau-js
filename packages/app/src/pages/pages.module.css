@@ -235,6 +235,69 @@
     font-family: var(--panneau-font-family-mono);
 }
 
+/* How to connect an agent (decision 0135): the panel of a client, its steps and its blocks. */
+.connectPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-3);
+    padding-top: var(--panneau-space-3);
+}
+
+.connectSteps {
+    margin: 0;
+    padding-inline-start: var(--panneau-space-5);
+}
+
+.connectSteps li + li {
+    margin-top: var(--panneau-space-1);
+}
+
+.connectLink {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--panneau-space-1);
+    border-radius: var(--panneau-radius-sm);
+    color: var(--panneau-color-link);
+    text-decoration: none;
+    outline: none;
+}
+
+.connectLink[data-hovered] {
+    text-decoration: underline;
+}
+
+.connectLink[data-focus-visible] {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: 0;
+}
+
+/* A command or a configuration to copy: it wraps rather than scrolls, its button at the top. */
+.copyBlock {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--panneau-space-2);
+    padding: var(--panneau-space-2) var(--panneau-space-2) var(--panneau-space-2)
+        var(--panneau-space-3);
+    border-radius: var(--panneau-radius-md);
+    background: var(--panneau-color-surface-sunken);
+}
+
+.copyBlockValue {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: var(--panneau-space-1);
+    font-family: var(--panneau-font-family-mono);
+    font-size: var(--panneau-font-size-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.copyBlockButton {
+    flex: none;
+}
+
 /* The list of connections, which takes the focus when one of them is revoked. */
 .connections:focus {
     outline: none;

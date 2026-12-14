@@ -228,6 +228,27 @@ export const appMessages: {
     tokensUnavailable: PanneauMessage<Record<never, never>>;
     tokenMadeHelp: PanneauMessage<Record<never, never>>;
     copyToken: PanneauMessage<Record<never, never>>;
+    connectHelp: PanneauMessage<Record<never, never>>;
+    connectClients: PanneauMessage<Record<never, never>>;
+    connectClaude: PanneauMessage<Record<never, never>>;
+    connectClaudeSettings: PanneauMessage<Record<never, never>>;
+    connectClaudeAdd: PanneauMessage<Record<never, never>>;
+    connectClaudeAuthorize: PanneauMessage<Record<never, never>>;
+    connectClaudeCode: PanneauMessage<Record<never, never>>;
+    connectClaudeCodeHelp: PanneauMessage<Record<never, never>>;
+    connectClaudeCodeOAuthHelp: PanneauMessage<Record<never, never>>;
+    connectOtherClients: PanneauMessage<Record<never, never>>;
+    connectOtherClientsHelp: PanneauMessage<Record<never, never>>;
+    connectTokenPlaceholder: PanneauMessage<Record<never, never>>;
+    connectReplaceToken: PanneauMessage<    {
+    placeholder: string;
+    }>;
+    connectMakeToken: PanneauMessage<    {
+    placeholder: string;
+    button: string;
+    }>;
+    copyCommand: PanneauMessage<Record<never, never>>;
+    copyConfiguration: PanneauMessage<Record<never, never>>;
     account: PanneauMessage<Record<never, never>>;
     userMenu: PanneauMessage<    {
     name: string;

@@ -27,6 +27,7 @@ import {
 } from '@panneau/ui';
 
 import { usePasswordConfirmation } from '../auth/ConfirmPasswordDialog';
+import { ConnectHelp, ConnectSteps, mcpServerName, useCopy } from './ConnectHelp';
 import styles from './pages.module.css';
 
 /** A value to copy (an address, a token): read-only, with a button that copies it. */
@@ -43,13 +44,7 @@ function CopyField({
     autoFocus?: boolean;
 }) {
     const intl = usePanneauIntl();
-    const [copied, setCopied] = useState(false);
-    const copy = () => {
-        void navigator.clipboard.writeText(value).then(
-            () => setCopied(true),
-            () => undefined,
-        );
-    };
+    const { copied, copy } = useCopy(value);
     return (
         <div className={styles.copyField}>
             <TextInput
@@ -193,10 +188,22 @@ interface TokenErrors {
 }
 
 /**
- * Makes a personal token: its name and whether it can change content, then the token, shown once.
- * The token lives in the state of this dialog alone: closing it forgets it.
+ * Makes a personal token: its name and whether it can change content, then the token, shown once,
+ * with the command and the configuration that use it (decision 0135). The token lives in the state
+ * of this dialog alone: closing it forgets it.
  */
-function NewTokenDialog({ onMade, onClose }: { onMade: () => void; onClose: () => void }) {
+function NewTokenDialog({
+    name: serverName,
+    url,
+    onMade,
+    onClose,
+}: {
+    /** The name of the server in the clients. */
+    name: string;
+    url: string;
+    onMade: () => void;
+    onClose: () => void;
+}) {
     const intl = usePanneauIntl();
     const adapter = useDataAdapter();
     const confirmation = usePasswordConfirmation(
@@ -256,7 +263,8 @@ function NewTokenDialog({ onMade, onClose }: { onMade: () => void; onClose: () =
             }}
             // Once made, the token is closed with "Done" or Escape, not by a stray click
             isDismissable={made === null}
-            size="sm"
+            // Wider once made, for the command and the configuration
+            size={made !== null ? 'md' : 'sm'}
             title={intl.formatMessage(appMessages.newToken)}
             footer={
                 made !== null ? (
@@ -283,6 +291,13 @@ function NewTokenDialog({ onMade, onClose }: { onMade: () => void; onClose: () =
                         value={made.token}
                         copyLabel={intl.formatMessage(appMessages.copyToken)}
                         autoFocus
+                    />
+                    <ConnectSteps
+                        name={serverName}
+                        url={url}
+                        token={made.token}
+                        oauth={false}
+                        tokens
                     />
                 </div>
             ) : (
@@ -319,10 +334,26 @@ function NewTokenDialog({ onMade, onClose }: { onMade: () => void; onClose: () =
 
 /**
  * The connections of the user to the MCP server (decisions 0090 and 0113), with `agents.mcp`: the
- * address of the server to copy, the personal tokens and the apps that let agents in, revoking
- * one, and making a personal token when the definition allows it (`agents.mcp.tokens`).
+ * address of the server to copy and how to connect a client (decision 0135), the personal tokens
+ * and the apps that let agents in, revoking one, and making a personal token when the definition
+ * allows it (`agents.mcp.tokens`).
  */
-export function ConnectionsSection({ url, tokens }: { url: string; tokens: boolean }) {
+export function ConnectionsSection({
+    name,
+    url,
+    tokens,
+    oauth,
+    helpUrl,
+}: {
+    /** The name of the Panneau, which names the server in the clients. */
+    name: string;
+    url: string;
+    tokens: boolean;
+    /** The server accepts OAuth (`agents.mcp.oauth`). */
+    oauth: boolean;
+    /** The site's own instructions (`agents.mcp.helpUrl`), which replace the app's. */
+    helpUrl: string | undefined;
+}) {
     const intl = usePanneauIntl();
     const adapter = useDataAdapter();
     const queryClient = useQueryClient();
@@ -365,6 +396,7 @@ export function ConnectionsSection({ url, tokens }: { url: string; tokens: boole
     };
     const canRevoke = adapter.revokeConnection !== undefined;
     const canMake = tokens && adapter.createConnectionToken !== undefined;
+    const serverName = mcpServerName(name);
     return (
         <Card title={intl.formatMessage(appMessages.connections)}>
             <div className={styles.accountForm}>
@@ -375,6 +407,13 @@ export function ConnectionsSection({ url, tokens }: { url: string; tokens: boole
                     label={intl.formatMessage(appMessages.mcpServerUrl)}
                     value={url}
                     copyLabel={intl.formatMessage(appMessages.copyMcpServerUrl)}
+                />
+                <ConnectHelp
+                    name={serverName}
+                    url={url}
+                    oauth={oauth}
+                    tokens={canMake}
+                    helpUrl={helpUrl}
                 />
                 {query.data === undefined ? (
                     query.isError ? (
@@ -427,7 +466,12 @@ export function ConnectionsSection({ url, tokens }: { url: string; tokens: boole
                 />
             ) : null}
             {making ? (
-                <NewTokenDialog onMade={() => void refresh()} onClose={() => setMaking(false)} />
+                <NewTokenDialog
+                    name={serverName}
+                    url={url}
+                    onMade={() => void refresh()}
+                    onClose={() => setMaking(false)}
+                />
             ) : null}
             {confirmation.dialog}
         </Card>

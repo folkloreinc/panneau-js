@@ -285,6 +285,83 @@ export const TokenMade: Story = {
         await expect(token.value).toMatch(/^mcp_/);
         await expect(within(dialog).getByText(/it won’t be shown again/)).toBeVisible();
         await expect(within(dialog).getByRole('button', { name: 'Copy the token' })).toHaveFocus();
+        // The command and the configuration, with the real token
+        await expect(
+            within(dialog).getByText(new RegExp(`Authorization: Bearer ${token.value}"$`)),
+        ).toBeVisible();
+        await expect(within(dialog).queryByText(/YOUR_TOKEN/)).not.toBeInTheDocument();
+    },
+};
+
+/**
+ * How to connect, with personal tokens and without OAuth: Claude Code and the other clients, the
+ * token a placeholder that points to the button that makes one.
+ */
+export const ConnectWithToken: Story = {
+    args: {
+        auth: { mode: 'panneau', account: true, token: {} },
+        agents: { mcp: { ...mcp, tokens: true } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'How to connect' }));
+        await expect(canvas.getAllByRole('tab')).toHaveLength(2);
+        await expect(canvas.getByRole('tab', { name: 'Claude Code' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        await expect(canvas.getByText(/Bearer YOUR_TOKEN"$/)).toBeVisible();
+        await expect(canvas.getByText(/make one with “New personal token”/)).toBeVisible();
+        await userEvent.click(canvas.getByRole('tab', { name: /Other clients/ }));
+        await expect(canvas.getByText(/"mcpServers"/)).toBeVisible();
+    },
+};
+
+/** How to connect, with OAuth: Claude's custom connectors come first. */
+export const ConnectWithOAuth: Story = {
+    args: {
+        auth: { mode: 'panneau', account: true, token: {} },
+        agents: { mcp: { ...mcp, tokens: true, oauth: true } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'How to connect' }));
+        await expect(
+            canvas.getByRole('tab', { name: 'Claude (desktop and claude.ai)' }),
+        ).toHaveAttribute('aria-selected', 'true');
+        await expect(canvas.getByText(/Add custom connector/)).toBeVisible();
+    },
+};
+
+/** OAuth without personal tokens: the command and the configuration have no header. */
+export const ConnectWithOAuthOnly: Story = {
+    args: {
+        auth: { mode: 'panneau', account: true, token: {} },
+        agents: { mcp: { ...mcp, oauth: true } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'How to connect' }));
+        await userEvent.click(canvas.getByRole('tab', { name: 'Claude Code' }));
+        await expect(
+            canvas.getByText(`claude mcp add --transport http test-site ${mcp.url}`),
+        ).toBeVisible();
+        await expect(canvas.queryByText(/YOUR_TOKEN/)).not.toBeInTheDocument();
+    },
+};
+
+/** The site's own instructions (`agents.mcp.helpUrl`): a link, instead of the tabs. */
+export const ConnectWithSiteHelp: Story = {
+    args: {
+        auth: { mode: 'panneau', account: true, token: {} },
+        agents: { mcp: { ...mcp, tokens: true, helpUrl: 'https://example.com/help/agents' } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('link', { name: 'How to connect' })).toHaveAttribute(
+            'href',
+            'https://example.com/help/agents',
+        );
     },
 };
 
