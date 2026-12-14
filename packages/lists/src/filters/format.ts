@@ -54,6 +54,16 @@ function formatDay(value: string, intl: IntlShape): string {
     });
 }
 
+const TOGGLE_ON = new Set(['true', '1', 'on', 'yes']);
+
+/**
+ * Whether the value of a `toggle` filter is on: `true`, `1`, `on` or `yes`, in any case, as a
+ * backend reads a boolean (`?filter[upcoming]=1` from a link). Clients write `true`.
+ */
+export function isToggleOn(value: unknown): boolean {
+    return TOGGLE_ON.has(String(value).toLowerCase());
+}
+
 /** The value of an active filter, as the text of its chip. */
 export function formatFilterValue(
     filter: Filter,
@@ -71,7 +81,7 @@ export function formatFilterValue(
     const values: unknown[] = Array.isArray(value) ? value : [value];
     switch (filter.type) {
         case 'toggle':
-            return intl.formatMessage(String(value) === 'true' ? messages.yes : messages.no);
+            return intl.formatMessage(isToggleOn(value) ? messages.yes : messages.no);
         case 'date':
             return formatDay(String(value), intl);
         case 'date-range': {

@@ -112,6 +112,27 @@ describe('filters', () => {
         );
     });
 
+    it.each(['1', 'on', 'yes', 'TRUE', true])(
+        'shows a toggle filter on for %s, as a backend reads it (#690)',
+        async (value) => {
+            const user = userEvent.setup();
+            const list = createList({ query: { filter: { upcoming: value } } });
+            renderList(
+                <ListView
+                    list={list}
+                    columns={columns}
+                    items={items}
+                    filters={[{ id: 'upcoming', type: 'toggle', label: 'Upcoming' }]}
+                />,
+            );
+            const toggle = screen.getByRole('switch', { name: 'Upcoming' });
+            expect(toggle).toBeChecked();
+            // Turning it off removes the filter
+            await user.click(toggle);
+            expect(list.getState().query.filter?.upcoming).toBeUndefined();
+        },
+    );
+
     it('shows a date range from the query, with an open end', () => {
         const list = createList({ query: { filter: { published_at: { from: '2026-01-05' } } } });
         renderList(
