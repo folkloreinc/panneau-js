@@ -302,9 +302,6 @@ export const appMessages: {
     language: string;
     }>;
     home: PanneauMessage<Record<never, never>>;
-    welcome: PanneauMessage<    {
-    name: string;
-    }>;
     create: PanneauMessage<    {
     resource: string;
     }>;
@@ -341,9 +338,7 @@ export const appMessages: {
     }>;
     previewLoading: PanneauMessage<Record<never, never>>;
     previewError: PanneauMessage<Record<never, never>>;
-    previewMissing: PanneauMessage<    {
-    component: string;
-    }>;
+    previewMissing: PanneauMessage<Record<never, never>>;
     openPreview: PanneauMessage<Record<never, never>>;
     openOriginal: PanneauMessage<Record<never, never>>;
     goTo: PanneauMessage<Record<never, never>>;
@@ -400,13 +395,9 @@ export const appMessages: {
     offlineText: PanneauMessage<Record<never, never>>;
     unreachable: PanneauMessage<Record<never, never>>;
     unreachableText: PanneauMessage<Record<never, never>>;
-    missingPage: PanneauMessage<    {
-    component: string;
-    }>;
+    missingPage: PanneauMessage<Record<never, never>>;
     dashboardEmpty: PanneauMessage<Record<never, never>>;
-    missingWidget: PanneauMessage<    {
-    type: string;
-    }>;
+    missingWidget: PanneauMessage<Record<never, never>>;
     widgetLoading: PanneauMessage<    {
     label: string;
     }>;
@@ -760,9 +751,7 @@ export const fieldsMessages: {
     timeZone: PanneauMessage<Record<never, never>>;
     noTimeZones: PanneauMessage<Record<never, never>>;
     moneyCurrency: PanneauMessage<Record<never, never>>;
-    missingPlugin: PanneauMessage<    {
-    type: string;
-    }>;
+    missingPlugin: PanneauMessage<Record<never, never>>;
 };
 
 // @public
@@ -1307,7 +1296,6 @@ export const mediaMessages: {
     }>;
     imageCropped: PanneauMessage<Record<never, never>>;
     imageNeedsCrop: PanneauMessage<Record<never, never>>;
-    imageOverLibrary: PanneauMessage<Record<never, never>>;
     imageFromOriginal: PanneauMessage<Record<never, never>>;
     imageLibraryChanged: PanneauMessage<Record<never, never>>;
     imageNextCrop: PanneauMessage<Record<never, never>>;

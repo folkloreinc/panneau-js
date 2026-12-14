@@ -75,7 +75,7 @@ interface PageProps {
 /**
  * The built-in pages (decision 0097), which plugins can replace: the `dashboard`, the widgets of
  * the page (decisions 0064 and 0084). On the home page, those of `definition.dashboard` without
- * its own, or the cards of the resources without any.
+ * its own, or the list of the resources without any.
  */
 export const builtInPages: Readonly<Record<string, ComponentType<CorePageProps>>> = {
     dashboard: ({ id, definition, basePath, params }) => (
@@ -111,11 +111,7 @@ function DefinitionPage({
             {Component !== undefined ? (
                 createElement(Component, { ...page.props, ...props })
             ) : (
-                <Alert tone="warning">
-                    {intl.formatMessage(appMessages.missingPage, {
-                        component: page.component,
-                    })}
-                </Alert>
+                <Alert tone="warning">{intl.formatMessage(appMessages.missingPage)}</Alert>
             )}
         </>
     );
@@ -137,7 +133,7 @@ function Page({ definition, basePath, route }: PageProps & { route: AppRoute }) 
     const forbidden = <ErrorPage kind="forbidden" homeHref={homeHref} />;
     switch (route.name) {
         case 'home': {
-            // `pages.home` of the definition, or the cards of the resources (decision 0019), also
+            // `pages.home` of the definition, or the list of the resources (decision 0019), also
             // when the user can't open `pages.home` (decision 0046)
             const page = definition.pages?.home;
             return page !== undefined && canViewPage(page) ? (

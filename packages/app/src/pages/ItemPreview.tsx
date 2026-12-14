@@ -91,11 +91,7 @@ export function ItemPreview({ resource, item, title, locale }: ItemPreviewProps)
     const name = preview.component ?? '';
     const Component = resolveEntry(plugins, 'previews', name);
     if (Component === undefined) {
-        return (
-            <Alert tone="warning">
-                {intl.formatMessage(appMessages.previewMissing, { component: name })}
-            </Alert>
-        );
+        return <Alert tone="warning">{intl.formatMessage(appMessages.previewMissing)}</Alert>;
     }
     return (
         <div className={styles.preview}>{createElement(Component, { item, resource, locale })}</div>

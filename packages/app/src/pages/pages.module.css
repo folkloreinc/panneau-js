@@ -133,7 +133,8 @@
 }
 
 .back[data-focus-visible],
-.card[data-focus-visible] {
+.card[data-focus-visible],
+.resource[data-focus-visible] {
     outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
     outline-offset: 0;
 }
@@ -188,6 +189,51 @@
 }
 
 .cardText {
+    color: var(--panneau-color-text-muted);
+    font-size: var(--panneau-font-size-sm);
+}
+
+/* The resources of the home page without widgets: a list, its rows separated by rules. */
+.resources {
+    max-width: 48rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.resources > li + li {
+    border-block-start: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+.resource {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--panneau-space-3);
+    row-gap: var(--panneau-space-1);
+    padding-block: var(--panneau-space-3);
+    color: var(--panneau-color-text);
+    text-decoration: none;
+    outline: none;
+}
+
+.resourceIcon {
+    display: inline-grid;
+    grid-row: span 2;
+    place-items: start center;
+    padding-block-start: 0.125rem;
+    color: var(--panneau-color-text-muted);
+}
+
+.resourceTitle {
+    font-weight: var(--panneau-font-weight-bold);
+}
+
+.resource[data-hovered] .resourceTitle {
+    text-decoration: underline;
+}
+
+.resourceText {
+    grid-column: 2;
     color: var(--panneau-color-text-muted);
     font-size: var(--panneau-font-size-sm);
 }

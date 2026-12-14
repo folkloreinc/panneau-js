@@ -563,10 +563,6 @@ export const appMessages = {
         defaultMessage: 'Language: {language}',
     }),
     home: defineMessage({ id: 'panneau.app.home', defaultMessage: 'Home' }),
-    welcome: defineMessage<{ name: string }>({
-        id: 'panneau.app.welcome',
-        defaultMessage: 'Welcome, {name}.',
-    }),
     create: defineMessage<{ resource: string }>({
         id: 'panneau.app.create',
         defaultMessage: 'New {resource}',
@@ -624,9 +620,9 @@ export const appMessages = {
         id: 'panneau.app.previewError',
         defaultMessage: 'The preview could not be loaded.',
     }),
-    previewMissing: defineMessage<{ component: string }>({
+    previewMissing: defineMessage({
         id: 'panneau.app.previewMissing',
-        defaultMessage: 'No plugin provides the preview “{component}”.',
+        defaultMessage: 'This preview can’t be shown.',
     }),
     openPreview: defineMessage({
         id: 'panneau.app.openPreview',
@@ -747,17 +743,17 @@ export const appMessages = {
         id: 'panneau.app.unreachableText',
         defaultMessage: 'It may be down or restarting. Try again in a moment.',
     }),
-    missingPage: defineMessage<{ component: string }>({
+    missingPage: defineMessage({
         id: 'panneau.app.missingPage',
-        defaultMessage: 'No plugin provides the page “{component}”.',
+        defaultMessage: 'This page can’t be shown.',
     }),
     dashboardEmpty: defineMessage({
         id: 'panneau.app.dashboardEmpty',
-        defaultMessage: 'This dashboard has no widgets yet.',
+        defaultMessage: 'This page has nothing to show yet.',
     }),
-    missingWidget: defineMessage<{ type: string }>({
+    missingWidget: defineMessage({
         id: 'panneau.app.missingWidget',
-        defaultMessage: 'No plugin provides the widget “{type}”.',
+        defaultMessage: 'This part of the page can’t be shown.',
     }),
     widgetLoading: defineMessage<{ label: string }>({
         id: 'panneau.app.widgetLoading',

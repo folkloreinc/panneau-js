@@ -15,7 +15,7 @@ import {
 } from '@panneau/ui';
 
 import styles from './MediaField.module.css';
-import { TransformedImage, ratioLabel, renderedImage } from './editor/draw';
+import { TransformedImage, ownTransform, ratioLabel, renderedImage } from './editor/draw';
 import { sameEdits } from './editor/geometry';
 import type { EditedImage } from './editor/types';
 
@@ -88,6 +88,13 @@ export function ImageItem({
     const cropped = reference.transform?.crop !== undefined;
     const changed = libraryChanged(reference);
     const needsCrop = cropRequired && !cropped;
+    // Edits over the original file, when the library has its own: the library's are left out.
+    const fromOriginal =
+        reference.transform !== null &&
+        reference.transform !== undefined &&
+        reference.transform.base !== 'media' &&
+        image !== null &&
+        ownTransform(image) !== null;
 
     let size: string | null = null;
     if (image !== null) {
@@ -125,19 +132,19 @@ export function ImageItem({
             </span>
         );
 
+    // Badges for what stands out, not for the usual state: a crop is news only where the field
+    // doesn't require one, and edits over the library's version are the default.
     const badges = (
         <span className={styles.badges}>
-            {cropped ? (
-                <Badge tone="info">{intl.formatMessage(messages.imageCropped)}</Badge>
-            ) : needsCrop ? (
+            {needsCrop ? (
                 <Badge tone="warning">{intl.formatMessage(messages.imageNeedsCrop)}</Badge>
+            ) : cropped && !cropRequired ? (
+                <Badge tone="info">{intl.formatMessage(messages.imageCropped)}</Badge>
             ) : null}
             {changed ? (
                 <Badge tone="warning">{intl.formatMessage(messages.imageLibraryChanged)}</Badge>
             ) : null}
-            {reference.transform?.base === 'media' && !changed ? (
-                <Badge>{intl.formatMessage(messages.imageOverLibrary)}</Badge>
-            ) : null}
+            {fromOriginal ? <Badge>{intl.formatMessage(messages.imageFromOriginal)}</Badge> : null}
             {status}
         </span>
     );

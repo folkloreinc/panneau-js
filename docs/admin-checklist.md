@@ -31,7 +31,7 @@ The server side of each convention, with `laravel-panneau`, is in its own [`docs
 
 ## Home is a dashboard
 
-**What.** The home page is the built-in `dashboard`: a few numbers, lists and charts about the site, in place of the cards of the resources ([decision 0064](decisions/0064-dashboard-widgets.md), [0084](decisions/0084-overviews.md)).
+**What.** The home page is the built-in `dashboard`: a few numbers, lists and charts about the site, in place of the list of the resources ([decision 0064](decisions/0064-dashboard-widgets.md), [0084](decisions/0084-overviews.md)).
 
 **When.** Almost always: the menu already lists the resources, so a grid of them says nothing new. What goes on it is where judgment matters:
 

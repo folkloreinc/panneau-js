@@ -83,12 +83,15 @@ type Story = StoryObj<typeof meta>;
 
 const phone = { viewport: { value: 'phone', isRotated: false } };
 
-/** An image cropped for this use: its preview is the crop, computed in the browser. */
+/**
+ * An image cropped for this use: its preview is the crop, computed in the browser. The field
+ * requires a crop, so a crop is the usual state, without a badge.
+ */
 export const WithImage: Story = {
     render: () => <Cover initial={cover} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Cropped for this use')).toBeVisible();
+        await expect(canvas.queryByText('Cropped for this use')).not.toBeInTheDocument();
         await expect(canvas.getByText('16:9 or 1:1')).toBeVisible();
         await expect(canvas.getByText(/2,?800 × 1,?575 · 16:9/)).toBeVisible();
     },
@@ -193,6 +196,23 @@ export const LibraryVersionChanged: Story = {
         await expect(
             within(canvasElement).getByText('Library version changed: check the crop'),
         ).toBeVisible();
+    },
+};
+
+/**
+ * Edits over the original file, when the library has its own: the badge says that the library's
+ * edits (here a rotation) are left out. Edits over the library's version, the default, have none.
+ */
+export const WithoutLibraryEdits: Story = {
+    render: () => (
+        <Cover
+            initial={referenceTo(hiker, 'med_k', {
+                transform: { base: 'original', crop: { x: 0, y: 0, width: 4032, height: 2268 } },
+            })}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await expect(within(canvasElement).getByText('Without the library’s edits')).toBeVisible();
     },
 };
 

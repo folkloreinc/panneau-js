@@ -501,7 +501,9 @@ describe('RichTextFieldEntry', () => {
         expect(within(textbox).getByRole('img', { name: 'Table, A cell' })).toBeInTheDocument();
         expect(within(textbox).getByRole('img', { name: 'Image, A lake' })).toBeInTheDocument();
         expect(
-            within(textbox).getByRole('img', { name: 'HTML kept as is, Some text' }),
+            within(textbox).getByRole('img', {
+                name: 'Content that can’t be edited here, Some text',
+            }),
         ).toHaveAttribute('title', 'div.box');
     });
 });

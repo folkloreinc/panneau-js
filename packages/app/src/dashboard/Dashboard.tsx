@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { type WidgetProps, getEntries, resolveEntry, usePanneau, usePlugins } from '@panneau/core';
+import { warnMissingEntry } from '@panneau/core/internal';
 import { useDashboardPage } from '@panneau/data/query';
 import { appMessages } from '@panneau/intl/internal';
 import type { Definition, Widget } from '@panneau/protocol';
@@ -215,6 +216,10 @@ function DashboardWidget({
     const availability = use(WidgetAvailabilityContext);
     const hiddenWidgets = use(HiddenWidgetsContext);
     const drawn = getEntries(plugins, 'widgets', { builtIn: builtInWidgets }).has(widget.type);
+    if (!drawn) {
+        // The type for the developer, in the console: the page says only that it can't be shown
+        warnMissingEntry('widgets', widget.type);
+    }
     const content = useWidgetContent({
         widget,
         page,
@@ -270,9 +275,7 @@ function DashboardWidget({
                     />
                 </WidgetErrorBoundary>
             ) : (
-                <Alert tone="warning">
-                    {intl.formatMessage(appMessages.missingWidget, { type: widget.type })}
-                </Alert>
+                <Alert tone="warning">{intl.formatMessage(appMessages.missingWidget)}</Alert>
             )}
         </div>
     );
@@ -385,21 +388,14 @@ function periodControl(
     ) : undefined;
 }
 
-/** The home page with widgets: the name of the app and a welcome above them. */
+/** The home page with widgets: the name of the app above them. */
 function HomeDashboard({ widgets, definition, basePath }: DashboardGridProps) {
-    const intl = usePanneauIntl();
-    const user = definition.user ?? null;
     const options = getDashboardPeriod(definition)?.options;
     const period = useDashboardPeriod(getDashboardPeriod(definition), usePanneau().router);
     useDocumentTitle([]);
     return (
         <PageLayout>
             <PageHeader title={definition.name} actions={periodControl(period, options, widgets)} />
-            {user !== null ? (
-                <p className={pageStyles.intro}>
-                    {intl.formatMessage(appMessages.welcome, { name: user.name })}
-                </p>
-            ) : null}
             <DashboardGrid
                 widgets={widgets}
                 period={period.period}
@@ -492,8 +488,8 @@ function ParamsPageDashboard({
 
 /**
  * The built-in `dashboard` page (decisions 0064 and 0084): the widgets of its page, in a grid.
- * The home page has the name of the app and a welcome above them, and the cards of the resources
- * without widgets. Another page has its label above them, and says when it has none.
+ * The home page has the name of the app above them, and the list of the resources without
+ * widgets. Another page has its label above them, and says when it has none.
  */
 export function Dashboard({ definition, basePath, page = HOME_PAGE, params }: DashboardProps) {
     const widgets = getDashboardWidgets(definition, page);

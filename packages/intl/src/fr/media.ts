@@ -75,8 +75,7 @@ export const mediaFr: Record<string, string> = {
     'panneau.media.picker.unsavedText':
         'Vous avez modifié les détails de ce média sans les enregistrer.',
     'panneau.media.picker.discard': 'Abandonner',
-    'panneau.media.picker.stillProcessing':
-        'Traitement en cours : vous pouvez déjà l’utiliser, ses versions suivront.',
+    'panneau.media.picker.stillProcessing': 'Traitement en cours : vous pouvez déjà l’utiliser.',
     'panneau.media.picker.file': 'Fichier',
     'panneau.media.picker.fileType': 'Type',
     'panneau.media.picker.size': 'Poids',
@@ -135,8 +134,7 @@ export const mediaFr: Record<string, string> = {
     'panneau.media.editor.rotateKeepsRatio':
         'Le recadrage garde ses proportions {ratio} et suit l’image.',
     'panneau.media.editor.rotateHint': 'L’image est montrée telle qu’elle sera rendue.',
-    'panneau.media.editor.focalIntro':
-        'Les recadrages automatiques gardent ce point visible, pour les formats qu’un site demande :',
+    'panneau.media.editor.focalIntro': 'Les recadrages automatiques gardent ce point visible :',
     'panneau.media.editor.focalPreview': 'Recadrage automatique {ratio}',
     'panneau.media.editor.focalLeft': 'Depuis la gauche',
     'panneau.media.editor.focalTop': 'Depuis le haut',
@@ -156,8 +154,7 @@ export const mediaFr: Record<string, string> = {
     'panneau.media.image.editOf': 'Modifier {name}',
     'panneau.media.image.cropped': 'Recadrée pour cet usage',
     'panneau.media.image.needsCrop': 'À recadrer',
-    'panneau.media.image.overLibrary': 'Par-dessus les retouches de la médiathèque',
-    'panneau.media.image.fromOriginal': 'Depuis l’original',
+    'panneau.media.image.fromOriginal': 'Sans les retouches de la médiathèque',
     'panneau.media.image.libraryChanged':
         'Version de la médiathèque changée : vérifiez le recadrage',
     'panneau.media.image.nextCrop': 'Suivant : recadrer',

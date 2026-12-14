@@ -37,6 +37,18 @@ Other branches (`master`, `v2.0`, `v0.x`, `feature/*`) are not maintained.
 7. **Codemods are capped.** A codemod of `@panneau/codemods`, or a fix to one, is only added for a pattern found in the code of a real project being migrated, which the issue names. A hypothetical v4 pattern justifies neither an issue nor a fix: don't spend time fixing cases no project has shown. A rare case gets a note in [`docs/migration.md`](docs/migration.md).
 8. **Reviews open issues for defects.** A code review opens an issue only for a defect that a user or a project would hit. A departure from an internal rule that breaks nothing is fixed in passing, or left.
 
+## Writing the interface
+
+The look itself is set by the default theme ([decision 0020](docs/decisions/0020-default-theme-and-icons.md)) and the motion tokens ([decision 0081](docs/decisions/0081-motion-tokens-and-leaving-items.md)). On top of them:
+
+- Texts are literal and speak of the person's task, never of the code, the server or the plugins. What a developer needs (a missing type, a failed call) goes to the console.
+- No greetings or filler sentences, no marketing words. Help doesn't repeat the label of its button.
+- A disabled button keeps its label, and the reason is shown next to it.
+- A badge marks a state out of the ordinary, never the usual one.
+- Animation only for a change of state or work in progress.
+- No emoji: icons come from Lucide only.
+- Space and type separate content first, before borders and cards.
+
 ## Stack
 
 - Node 24 (`.nvmrc`), npm workspaces.
