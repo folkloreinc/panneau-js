@@ -275,7 +275,7 @@ export const DashboardPage: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
-        await expect(canvas.queryByText(/^Welcome/)).toBeNull();
+        await expect(canvas.queryByText(/, Ada\.$/)).toBeNull();
         await expect(
             await widgetOf(canvasElement, 'accepted').findByRole('link'),
         ).toHaveAccessibleName('Accepted entries 3');

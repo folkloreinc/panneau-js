@@ -304,6 +304,7 @@ export const appMessages: {
     home: PanneauMessage<Record<never, never>>;
     welcome: PanneauMessage<    {
     name: string;
+    time: string;
     }>;
     create: PanneauMessage<    {
     resource: string;

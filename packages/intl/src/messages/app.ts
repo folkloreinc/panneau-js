@@ -563,9 +563,11 @@ export const appMessages = {
         defaultMessage: 'Language: {language}',
     }),
     home: defineMessage({ id: 'panneau.app.home', defaultMessage: 'Home' }),
-    welcome: defineMessage<{ name: string }>({
+    /** The welcome of the home page, by the time of day: `morning`, `afternoon`, `evening` or `night`. */
+    welcome: defineMessage<{ name: string; time: string }>({
         id: 'panneau.app.welcome',
-        defaultMessage: 'Welcome, {name}.',
+        defaultMessage:
+            '{time, select, morning {Good morning, {name}.} afternoon {Good afternoon, {name}.} evening {Good evening, {name}.} other {Hello, {name}.}}',
     }),
     create: defineMessage<{ resource: string }>({
         id: 'panneau.app.create',

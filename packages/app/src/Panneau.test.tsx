@@ -25,6 +25,7 @@ import { type MockMail, type MockUser, createMockBackend } from '@panneau/protoc
 
 import { Panneau, type PanneauProps } from './Panneau';
 import { createBootConfig, createDefinition } from './__fixtures__/definition';
+import { WELCOME_ADA } from './__fixtures__/welcome';
 
 function parse(input: BootConfigInput) {
     const result = validateBootConfig(input);
@@ -356,7 +357,7 @@ describe('Panneau', () => {
                 }),
             });
             expect(screen.getByRole('heading', { name: 'Server health' })).toBeInTheDocument();
-            expect(screen.queryByText('Welcome, Ada.')).not.toBeInTheDocument();
+            expect(screen.queryByText(WELCOME_ADA)).not.toBeInTheDocument();
             expect(navigation().getByRole('link', { name: 'Home' })).toHaveAttribute(
                 'aria-current',
                 'page',

@@ -43,6 +43,7 @@ import { useDocumentTitle } from '../documentTitle';
 import { ErrorPage, getErrorPageKind } from '../pages/ErrorPage';
 import { HomePage } from '../pages/HomePage';
 import { PageHeader, PageLayout } from '../pages/PageHeader';
+import { Welcome } from '../pages/Welcome';
 import pageStyles from '../pages/pages.module.css';
 import styles from './Dashboard.module.css';
 import { widthOf } from './DashboardSkeleton';
@@ -390,7 +391,6 @@ function periodControl(
 
 /** The home page with widgets: the name of the app and a welcome above them. */
 function HomeDashboard({ widgets, definition, basePath }: DashboardGridProps) {
-    const intl = usePanneauIntl();
     const user = definition.user ?? null;
     const options = getDashboardPeriod(definition)?.options;
     const period = useDashboardPeriod(getDashboardPeriod(definition), usePanneau().router);
@@ -398,11 +398,7 @@ function HomeDashboard({ widgets, definition, basePath }: DashboardGridProps) {
     return (
         <PageLayout>
             <PageHeader title={definition.name} actions={periodControl(period, options, widgets)} />
-            {user !== null ? (
-                <p className={pageStyles.intro}>
-                    {intl.formatMessage(appMessages.welcome, { name: user.name })}
-                </p>
-            ) : null}
+            {user !== null ? <Welcome name={user.name} className={pageStyles.intro} /> : null}
             <DashboardGrid
                 widgets={widgets}
                 period={period.period}

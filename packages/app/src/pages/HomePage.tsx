@@ -2,14 +2,14 @@ import { List } from 'lucide-react';
 import { Link } from 'react-aria-components';
 
 import { can } from '@panneau/core';
-import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
-import { Icon, getNamedIcon, usePanneauIntl } from '@panneau/ui';
+import { Icon, getNamedIcon } from '@panneau/ui';
 
 import { useDocumentTitle } from '../documentTitle';
 import { capitalize } from '../navigation';
 import { routePath } from '../routes';
 import { PageHeader, PageLayout } from './PageHeader';
+import { Welcome } from './Welcome';
 import styles from './pages.module.css';
 
 export interface HomePageProps {
@@ -22,18 +22,13 @@ export interface HomePageProps {
  * the resources the user can list, each with its icon and its description.
  */
 export function HomePage({ definition, basePath }: HomePageProps) {
-    const intl = usePanneauIntl();
     const user = definition.user ?? null;
     const resources = definition.resources.filter((resource) => can(resource.abilities, 'viewAny'));
     useDocumentTitle([]);
     return (
         <PageLayout>
             <PageHeader title={definition.name} />
-            {user !== null ? (
-                <p className={styles.intro}>
-                    {intl.formatMessage(appMessages.welcome, { name: user.name })}
-                </p>
-            ) : null}
+            {user !== null ? <Welcome name={user.name} className={styles.intro} /> : null}
             <ul className={styles.resources}>
                 {resources.map((resource) => (
                     <li key={resource.id}>

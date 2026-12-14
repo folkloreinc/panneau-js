@@ -23,6 +23,7 @@ import {
     createDashboardDefinition,
     createPeriodDefinition,
 } from '../__fixtures__/dashboard';
+import { WELCOME_ADA } from '../__fixtures__/welcome';
 import { Dashboard } from './Dashboard';
 
 function renderDashboard({
@@ -340,7 +341,7 @@ describe('Dashboard', () => {
             const requests: string[] = [];
             renderDashboard({ page: 'activity', requests });
             expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
-            expect(screen.queryByText('Welcome, Ada.')).toBeNull();
+            expect(screen.queryByText(WELCOME_ADA)).toBeNull();
             expect(document.title).toBe('Activity');
             expect(await widget('signups').findByText('42')).toBeInTheDocument();
             expect(await widget('accepted').findByRole('link')).toHaveAccessibleName(
@@ -437,7 +438,7 @@ describe('Dashboard', () => {
             };
             delete definition.dashboard;
             renderDashboard({ definition });
-            expect(screen.getByText('Welcome, Ada.')).toBeVisible();
+            expect(screen.getByText(WELCOME_ADA)).toBeVisible();
             expect(await widget('answers').findByText('128')).toBeInTheDocument();
             expect(document.querySelector('[data-widget="overdue"]')).toBeNull();
         });
