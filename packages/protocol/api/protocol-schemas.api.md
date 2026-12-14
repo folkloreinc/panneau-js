@@ -529,6 +529,12 @@ export const MoneyValue: z.ZodType<MoneyValue>;
 export type MoneyValue = z.infer<typeof MoneyValueSchema>;
 
 // @public (undocumented)
+export const NumberSettings: z.ZodType<NumberSettings>;
+
+// @public (undocumented)
+export type NumberSettings = z.infer<typeof NumberSettingsSchema>;
+
+// @public (undocumented)
 const Option_2: z.ZodType<Option_2>;
 
 // @public (undocumented)

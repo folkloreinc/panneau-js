@@ -2,7 +2,14 @@ import type { ReactNode } from 'react';
 
 import { NumberInput, RadioGroup, usePanneauIntl } from '@panneau/ui';
 
-import { getFieldProps, getRuleNumber, getSetting, isNumber, isString } from '../shared/entry';
+import {
+    getFieldProps,
+    getRuleNumber,
+    getSetting,
+    isBoolean,
+    isNumber,
+    isString,
+} from '../shared/entry';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
 
 export interface NumberFieldProps extends FieldProps<number> {
@@ -125,7 +132,8 @@ export function NumberField({
 
 /**
  * The `number` type: `min` and `max` from its rules, and settings `step`, `decimals` (the most
- * digits after the decimal point), `suffix`, and `widget` (`scale`) with `minLabel` and `maxLabel`.
+ * digits after the decimal point), `grouping` (`false`: no thousands separator, for a year),
+ * `suffix`, and `widget` (`scale`) with `minLabel` and `maxLabel`.
  */
 export function NumberFieldEntry(props: FieldEntryProps) {
     const { field } = props;
@@ -133,6 +141,11 @@ export function NumberFieldEntry(props: FieldEntryProps) {
     const max = getRuleNumber(field, 'max');
     const step = getSetting(field, 'step', isNumber);
     const decimals = getSetting(field, 'decimals', isNumber);
+    const grouping = getSetting(field, 'grouping', isBoolean);
+    const formatOptions: Intl.NumberFormatOptions = {
+        ...(decimals !== undefined ? { maximumFractionDigits: decimals } : {}),
+        ...(grouping === false ? { useGrouping: false } : {}),
+    };
     const suffix = getSetting(field, 'suffix', isString);
     const widget = getSetting(field, 'widget', isString);
     const minLabel = getSetting(field, 'minLabel', isString);
@@ -145,9 +158,7 @@ export function NumberFieldEntry(props: FieldEntryProps) {
             {...(min !== undefined ? { min } : {})}
             {...(max !== undefined ? { max } : {})}
             {...(step !== undefined ? { step } : {})}
-            {...(decimals !== undefined
-                ? { formatOptions: { maximumFractionDigits: decimals } }
-                : {})}
+            {...(Object.keys(formatOptions).length > 0 ? { formatOptions } : {})}
             {...(suffix !== undefined ? { suffix } : {})}
             {...(widget === 'scale' ? { widget } : {})}
             {...(minLabel !== undefined ? { minLabel } : {})}

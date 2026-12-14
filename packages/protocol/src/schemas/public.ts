@@ -98,6 +98,7 @@ import {
     MetricWidgetDataSchema,
     MoneySettingsSchema,
     MoneyValueSchema,
+    NumberSettingsSchema,
     OptionSchema,
     OverviewPeriodSchema,
     PageSchema,
@@ -343,6 +344,8 @@ export const MoneySettings: z.ZodType<MoneySettings> = MoneySettingsSchema;
 export type MoneySettings = z.infer<typeof MoneySettingsSchema>;
 export const MoneyValue: z.ZodType<MoneyValue> = MoneyValueSchema;
 export type MoneyValue = z.infer<typeof MoneyValueSchema>;
+export const NumberSettings: z.ZodType<NumberSettings> = NumberSettingsSchema;
+export type NumberSettings = z.infer<typeof NumberSettingsSchema>;
 export const Option: z.ZodType<Option> = OptionSchema;
 export type Option = z.infer<typeof OptionSchema>;
 export const OverviewPeriod: z.ZodType<OverviewPeriod> = OverviewPeriodSchema;
