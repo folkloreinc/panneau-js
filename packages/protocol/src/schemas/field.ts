@@ -506,6 +506,16 @@ export const SelectSettingsSchema = z
     })
     .meta({ description: 'The `settings` of a `select` field.' });
 
+/** The `settings` of a `number` field. `validateDefinition()` checks them. */
+export const NumberSettingsSchema = z
+    .looseObject({
+        grouping: z.boolean().optional().meta({
+            description:
+                "With `false`, the number has no thousands separator, in the form and in lists: a year reads `2026`, not `2,026`. Defaults to `true`, the grouping of the user's locale.",
+        }),
+    })
+    .meta({ description: 'The `settings` of a `number` field: how its value is written.' });
+
 /** The `settings` of a `repeater` field. `validateDefinition()` checks them. */
 export const RepeaterSettingsSchema = z
     .looseObject({
@@ -559,6 +569,8 @@ export type DateSettings = z.infer<typeof DateSettingsSchema>;
 export type RepeaterSettings = z.infer<typeof RepeaterSettingsSchema>;
 /** The `settings` of a `select` field. */
 export type SelectSettings = z.infer<typeof SelectSettingsSchema>;
+/** The `settings` of a `number` field. */
+export type NumberSettings = z.infer<typeof NumberSettingsSchema>;
 /** The `settings` of a `daterange` field. */
 export type DateRangeSettings = z.infer<typeof DateRangeSettingsSchema>;
 /** The `settings` of a `money` field. */

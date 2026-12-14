@@ -153,15 +153,23 @@ export function RichTextDisplay({ value, variant }: DisplayProps) {
     );
 }
 
-/** A number, in the format of the locale. */
-export function NumberDisplay({ value }: DisplayProps) {
+/**
+ * A number, in the format of the locale. Without the thousands separator when its field says
+ * `settings.grouping: false`, as for a year.
+ */
+export function NumberDisplay({ value, field }: DisplayProps) {
     const intl = usePanneauIntl();
     const number =
         typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
     if (Number.isNaN(number) || isEmpty(value)) {
         return <EmptyValue />;
     }
-    return <span className={styles.number}>{intl.formatNumber(number)}</span>;
+    const grouping = field?.settings?.grouping !== false;
+    return (
+        <span className={styles.number}>
+            {intl.formatNumber(number, grouping ? {} : { useGrouping: false })}
+        </span>
+    );
 }
 
 /** Yes or no, as an icon with its label. */

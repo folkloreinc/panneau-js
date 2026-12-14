@@ -14,6 +14,7 @@ import {
     type Field,
     LinkSettingsSchema,
     MoneySettingsSchema,
+    NumberSettingsSchema,
     RepeaterSettingsSchema,
     RichTextSettingsSchema,
     SelectSettingsSchema,
@@ -50,6 +51,7 @@ export function validate<T extends z.ZodType>(
 const SETTINGS: Readonly<Record<string, z.ZodType>> = {
     date: DateSettingsSchema,
     select: SelectSettingsSchema,
+    number: NumberSettingsSchema,
     richtext: RichTextSettingsSchema,
     duration: DurationSettingsSchema,
     daterange: DateRangeSettingsSchema,
@@ -61,7 +63,7 @@ const SETTINGS: Readonly<Record<string, z.ZodType>> = {
 
 /**
  * Checks the settings of the fields whose type the protocol describes the settings of (`date`,
- * `select`, `richtext`, `duration`, `daterange`, `money`, `link`, `address`, `repeater`), nested
+ * `select`, `number`, `richtext`, `duration`, `daterange`, `money`, `link`, `address`, `repeater`), nested
  * ones included.
  */
 function checkFieldSettings(fields: readonly Field[], path: string): ValidationIssue[] {
@@ -88,7 +90,7 @@ function checkFieldSettings(fields: readonly Field[], path: string): ValidationI
 /**
  * Validates a definition, as returned by `GET /definition`: against the schema, then the
  * shared block types, which it resolves (see `resolveBlockTypeSets()`), the references between its parts (see `lintDefinition()`), and the settings of field types that
- * the protocol describes (`DateSettings`, `SelectSettings`, `RichTextSettings`,
+ * the protocol describes (`DateSettings`, `SelectSettings`, `NumberSettings`, `RichTextSettings`,
  * `DurationSettings`, `DateRangeSettings`, `MoneySettings`, `LinkSettings`, `AddressSettings`,
  * `RepeaterSettings`).
  */

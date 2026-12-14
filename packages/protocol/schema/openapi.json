@@ -5276,6 +5276,17 @@
                 "additionalProperties": {},
                 "description": "The `settings` of a `select` field."
             },
+            "NumberSettings": {
+                "type": "object",
+                "properties": {
+                    "grouping": {
+                        "description": "With `false`, the number has no thousands separator, in the form and in lists: a year reads `2026`, not `2,026`. Defaults to `true`, the grouping of the user's locale.",
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": {},
+                "description": "The `settings` of a `number` field: how its value is written."
+            },
             "RepeaterSettings": {
                 "type": "object",
                 "properties": {

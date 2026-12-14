@@ -102,4 +102,37 @@ describe('NumberField', () => {
         );
         expect(screen.getByRole('textbox', { name: 'N' })).toHaveValue('');
     });
+
+    it('shows a year without a thousands separator, with `grouping: false` (#693)', async () => {
+        const onChange = vi.fn();
+        renderField(
+            <>
+                <DefinitionField
+                    field={{
+                        name: 'year',
+                        type: 'number',
+                        label: 'Year',
+                        settings: { grouping: false },
+                    }}
+                    path="year"
+                    value={2026}
+                    onChange={onChange}
+                />
+                <DefinitionField
+                    field={{ name: 'count', type: 'number', label: 'Count' }}
+                    path="count"
+                    value={2026}
+                    onChange={() => undefined}
+                />
+            </>,
+        );
+        const year = screen.getByRole('textbox', { name: 'Year' });
+        expect(year).toHaveValue('2026');
+        // Without the setting, the locale's grouping stays
+        expect(screen.getByRole('textbox', { name: 'Count' })).toHaveValue('2,026');
+        await userEvent.clear(year);
+        await userEvent.type(year, '1999');
+        await userEvent.tab();
+        expect(onChange).toHaveBeenLastCalledWith(1999);
+    });
 });

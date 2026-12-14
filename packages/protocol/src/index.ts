@@ -12,6 +12,7 @@ export type {
     LinkSettings,
     LinkTypeSetting,
     MoneySettings,
+    NumberSettings,
     RepeaterSettings,
     RichTextSettings,
     RichTextStyle,
