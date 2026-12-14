@@ -13,6 +13,10 @@ export type AppRoute =
     | { name: 'resource.edit'; resource: string; id: string }
     | { name: 'page'; page: string; segments?: readonly string[] }
     | { name: 'account' }
+    /** Starts a flow, or continues the user's open run of it (decision 0132). */
+    | { name: 'flow'; flow: string }
+    /** A run of a flow: the step of the path, its current step without one, or its end. */
+    | { name: 'flow.run'; flow: string; run: string; step?: string }
     | { name: 'not-found' };
 
 /**
@@ -69,6 +73,18 @@ export function matchRoute(pathname: string, basePath: string): AppRoute | null 
     if (first === 'account') {
         return resource === undefined ? { name: 'account' } : { name: 'not-found' };
     }
+    if (first === 'flows' && resource !== undefined) {
+        // `flows/{flow}`, `flows/{flow}/{run}` and `flows/{flow}/{run}/{step}` (decision 0132)
+        if (extra.length > 0) {
+            return { name: 'not-found' };
+        }
+        if (third === undefined) {
+            return { name: 'flow', flow: resource };
+        }
+        return fourth === undefined
+            ? { name: 'flow.run', flow: resource, run: third }
+            : { name: 'flow.run', flow: resource, run: third, step: fourth };
+    }
     if (first === 'pages' && resource !== undefined) {
         // The segments after the page are its `params`, which the page checks.
         const rest = segments.slice(2) as string[];
@@ -110,6 +126,12 @@ export function routePath(
             return path('pages', route.page, ...(route.segments ?? []));
         case 'account':
             return path('account');
+        case 'flow':
+            return path('flows', route.flow);
+        case 'flow.run':
+            return route.step !== undefined
+                ? path('flows', route.flow, route.run, route.step)
+                : path('flows', route.flow, route.run);
         case 'resource.index':
             return path('resources', route.resource);
         case 'resource.create':

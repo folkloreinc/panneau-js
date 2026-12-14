@@ -258,3 +258,15 @@ a.itemTitle[data-hovered] {
     white-space: nowrap;
     border: 0;
 }
+
+.flowTitle {
+    display: inline-flex;
+    gap: var(--panneau-space-2);
+    align-items: center;
+}
+
+.flowButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--panneau-space-2);
+}

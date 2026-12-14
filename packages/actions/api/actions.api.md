@@ -67,6 +67,9 @@ export interface ActionRunnerProviderProps {
     onNavigate?: (to: string | RouteReference, options?: NavigateOptions) => void;
     onResult?: (result: ActionResult, context: ActionResultContext) => unknown;
     onShowItems?: (resource: string, ids: readonly string[]) => void;
+    onStartFlow?: (flow: string, context: {
+        resource: string;
+    }) => string | RouteReference;
     pollInterval?: number;
 }
 

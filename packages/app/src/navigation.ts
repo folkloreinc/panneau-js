@@ -3,6 +3,7 @@ import { canViewPage } from '@panneau/core/internal';
 import type { Definition, MenuItem } from '@panneau/protocol';
 import { labelOrKey } from '@panneau/protocol/runtime';
 
+import { canStartFlow, findFlow } from './flows/flows';
 import { type AppRoute, routePath } from './routes';
 
 /** What a link of the navigation leads to, for its default icon and to know when it is current. */
@@ -10,6 +11,8 @@ export type NavTarget =
     | { kind: 'home' }
     | { kind: 'resource'; resource: string }
     | { kind: 'page'; page: string }
+    /** Starts a flow, or continues the user's open run of it (decision 0132). */
+    | { kind: 'flow'; flow: string }
     | { kind: 'url'; external: boolean };
 
 /** A link of the navigation. */
@@ -131,6 +134,25 @@ function toLinks(item: MenuItem, definition: Definition, basePath: string, key: 
                 },
             ];
         }
+        case 'flow': {
+            // A flow the user can start (decision 0132): its route starts it, or offers to
+            // continue their open run of it
+            const flow = item.flow !== undefined ? findFlow(definition, item.flow) : undefined;
+            if (flow === undefined || !canStartFlow(flow)) {
+                return [];
+            }
+            return [
+                {
+                    type: 'link',
+                    key,
+                    label: item.label ?? flow.label,
+                    href: routePath({ name: 'flow', flow: flow.id }, basePath),
+                    icon: item.icon ?? flow.icon,
+                    target: { kind: 'flow', flow: flow.id },
+                    ...emphasisOf(item),
+                },
+            ];
+        }
         case 'link':
             return item.url !== undefined
                 ? [
@@ -221,6 +243,10 @@ export function isCurrent(target: NavTarget, route: AppRoute): boolean {
             return 'resource' in route && route.resource === target.resource;
         case 'page':
             return route.name === 'page' && route.page === target.page;
+        case 'flow':
+            return (
+                (route.name === 'flow' || route.name === 'flow.run') && route.flow === target.flow
+            );
         case 'url':
             return false;
     }

@@ -10,7 +10,10 @@ import styles from './Dashboard.module.css';
 
 /** Columns of the grid of 12 a widget takes, without a `width`. */
 export function widthOf(widget: Widget): number {
-    return widget.width ?? (widget.type === 'stat' ? 3 : widget.type === 'metric' ? 4 : 6);
+    return (
+        widget.width ??
+        (widget.type === 'stat' ? 3 : widget.type === 'metric' || widget.type === 'flow' ? 4 : 6)
+    );
 }
 
 /**
@@ -24,7 +27,7 @@ function WidgetCodeSkeleton({ widget }: { widget: Widget }) {
         widget.label !== undefined
             ? intl.formatMessage(appMessages.widgetLoading, { label: widget.label })
             : undefined;
-    const small = widget.type === 'stat' || widget.type === 'metric';
+    const small = widget.type === 'stat' || widget.type === 'metric' || widget.type === 'flow';
     return (
         <Card {...(!small && { title: widget.label })} className={styles.widget}>
             <LoadingRegion {...(label !== undefined && { label })}>

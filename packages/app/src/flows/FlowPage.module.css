@@ -1,0 +1,32 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-6);
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-4);
+}
+
+.links,
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--panneau-space-2);
+}
+
+.saved {
+    margin: 0;
+    padding-inline-start: var(--panneau-space-5);
+}

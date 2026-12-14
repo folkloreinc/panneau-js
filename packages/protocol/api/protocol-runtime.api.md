@@ -125,7 +125,7 @@ export const BUILT_IN_LINK_TYPES: readonly ["url", "page", "email", "tel", "file
 export const BUILT_IN_LIST_LAYOUTS: readonly ["table", "cards", "gallery", "calendar"];
 
 // @public
-export const BUILT_IN_WIDGET_TYPES: readonly ["stat", "series", "list", "breakdown", "metric", "table"];
+export const BUILT_IN_WIDGET_TYPES: readonly ["stat", "series", "list", "breakdown", "metric", "table", "flow"];
 
 // @public (undocumented)
 export type BuiltInAction = (typeof BUILT_IN_ACTIONS)[number];

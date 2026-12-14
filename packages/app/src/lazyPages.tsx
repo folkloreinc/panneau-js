@@ -15,6 +15,7 @@ import type {
     DashboardGrid as DashboardGridComponent,
 } from './dashboard/Dashboard';
 import { DashboardGridSkeleton, DashboardSkeleton } from './dashboard/DashboardSkeleton';
+import type { FlowRoutePage as FlowRoutePageComponent } from './flows/FlowPage';
 import type { AccountPage as AccountPageComponent } from './pages/AccountPage';
 import { PageSkeleton } from './pages/PageSkeleton';
 
@@ -48,6 +49,9 @@ const LazyDashboardGrid = lazy(async () => ({
 }));
 const LazyAccountPage = lazy(async () => ({
     default: (await import('./pages/AccountPage')).AccountPage,
+}));
+const LazyFlowRoutePage = lazy(async () => ({
+    default: (await import('./flows/FlowPage')).FlowRoutePage,
 }));
 const LazyPasskeySuggestion = lazy(async () => ({
     default: (await import('./auth/PasskeySuggestion')).PasskeySuggestion,
@@ -134,6 +138,15 @@ export function DashboardGrid(props: ComponentProps<typeof DashboardGridComponen
     return (
         <Suspense fallback={<DashboardGridSkeleton widgets={props.widgets} />}>
             <LazyDashboardGrid {...props} />
+        </Suspense>
+    );
+}
+
+/** The routes of a flow and of its runs (decision 0132), loaded on first use. */
+export function FlowRoutePage(props: ComponentProps<typeof FlowRoutePageComponent>) {
+    return (
+        <Suspense fallback={<PageSkeleton width="narrow" />}>
+            <LazyFlowRoutePage {...props} />
         </Suspense>
     );
 }

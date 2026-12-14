@@ -688,6 +688,7 @@ export const widgetDataSchemas = {
     breakdown: BreakdownWidgetDataSchema,
     metric: MetricWidgetDataSchema,
     table: TableWidgetDataSchema,
+    flow: FlowWidgetDataSchema,
 } as const;
 
 export type OverviewPeriod = z.infer<typeof OverviewPeriodSchema>;
