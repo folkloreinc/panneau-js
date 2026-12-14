@@ -10,17 +10,37 @@ export const BUILT_IN_ACTIONS = [
     'restore',
     'export',
     'import',
+    'visit',
 ] as const;
 export type BuiltInAction = (typeof BUILT_IN_ACTIONS)[number];
 
 /**
- * Built-in `link` actions (decision 0040). Without a `url` or a `route`, the client resolves them
- * to its own routes, and labels them itself when they have no `label`.
+ * Built-in `link` actions (decisions 0040 and 0131). Without a `url` or a `route`, the client
+ * resolves `show` and `edit` to its own routes, and `visit` to the item's `siteUrl`, and labels
+ * them itself when they have no `label`.
  */
-export const BUILT_IN_LINK_ACTIONS = ['show', 'edit'] as const;
+export const BUILT_IN_LINK_ACTIONS = ['show', 'edit', 'visit'] as const;
 export type BuiltInLinkAction = (typeof BUILT_IN_LINK_ACTIONS)[number];
 
-/** Whether an action id is one of the built-in links, `show` and `edit`. */
+/**
+ * The key of an item that holds the URL of its page on the site (decision 0131): an absolute URL,
+ * or `null` (or left out) for an item without a page. Read-only, and reserved: no field has it.
+ */
+export const SITE_URL_KEY = 'siteUrl';
+
+/**
+ * The built-in item action that opens the page of an item on the site, its `siteUrl`, in a new
+ * tab (decision 0131). Clients show it on the items that have a `siteUrl`, and on no other.
+ */
+export const VISIT_ACTION = 'visit';
+
+/** The URL of the page of an item on the site (decision 0131), or `null` when it has none. */
+export function getSiteUrl(item: { readonly [key: string]: unknown }): string | null {
+    const url = item[SITE_URL_KEY];
+    return typeof url === 'string' && url !== '' ? url : null;
+}
+
+/** Whether an action id is one of the built-in links, `show`, `edit` and `visit`. */
 export function isBuiltInLink(id: string): id is BuiltInLinkAction {
     return (BUILT_IN_LINK_ACTIONS as readonly string[]).includes(id);
 }

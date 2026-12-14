@@ -14,6 +14,10 @@ export const ItemSchema = z
             description:
                 "In a resource with `types`: the id of the item's type (decision 0077). Set when the item is created; updates ignore it.",
         }),
+        siteUrl: z.string().min(1).nullable().optional().meta({
+            description:
+                'The absolute URL of the page of the item on the site, which the built-in action `visit` opens in a new tab, or `null` (or left out) for an item without a page (decision 0131). Read-only: clients never send it.',
+        }),
     })
     .meta({
         description: 'An item of a resource. Its other properties are the values of its fields.',

@@ -11,6 +11,8 @@ export const actionsMessages = {
     edit: defineMessage({ id: 'panneau.actions.edit', defaultMessage: 'Edit' }),
     duplicate: defineMessage({ id: 'panneau.actions.duplicate', defaultMessage: 'Duplicate' }),
     delete: defineMessage({ id: 'panneau.actions.delete', defaultMessage: 'Delete' }),
+    /** The built-in action that opens the page of an item on the site (decision 0131). */
+    visit: defineMessage({ id: 'panneau.actions.visit', defaultMessage: 'View on site' }),
     duplicated: defineMessage<{ title: string }>({
         id: 'panneau.actions.duplicated',
         defaultMessage: '“{title}” is duplicated.',

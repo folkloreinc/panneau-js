@@ -1,4 +1,4 @@
-import { BUILT_IN_ITEM_ACTIONS, BUILT_IN_LINK_ACTIONS } from '../constants';
+import { BUILT_IN_ITEM_ACTIONS, BUILT_IN_LINK_ACTIONS, VISIT_ACTION } from '../constants';
 
 /**
  * The checks of `Action` that its `superRefine` makes in Zod, as JSON Schema keywords, so that the
@@ -8,7 +8,10 @@ export const actionJsonRules = {
     allOf: [
         {
             // The built-in item actions need no label: the client labels them.
-            if: { properties: { id: { enum: [...BUILT_IN_ITEM_ACTIONS] } }, required: ['id'] },
+            if: {
+                properties: { id: { enum: [...BUILT_IN_ITEM_ACTIONS, VISIT_ACTION] } },
+                required: ['id'],
+            },
             else: { required: ['label'] },
         },
         {

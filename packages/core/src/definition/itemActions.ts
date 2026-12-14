@@ -1,5 +1,5 @@
 import type { Abilities, Action, ActionPlacement, Resource } from '@panneau/protocol';
-import { isBuiltInLink } from '@panneau/protocol/runtime';
+import { VISIT_ACTION, getSiteUrl, isBuiltInLink } from '@panneau/protocol/runtime';
 
 import { isActionAllowedOn } from './abilities';
 import { getResourceActions, groupActions } from './list';
@@ -72,7 +72,8 @@ export function fillActionUrl(action: Action, item?: ActionItem): string | null 
 /**
  * The actions of an item on a surface, from actions already placed there (a group of
  * `resolveList()`'s actions): those that apply to items, that the user can run and that the item
- * allows, without the one that leads to the surface, each with its link. `getItemActions()` is
+ * allows, without the one that leads to the surface, each with its link. `visit` links to the
+ * item's `siteUrl`, and is left out of an item without one (decision 0131). `getItemActions()` is
  * this function for a resource; lists use it with the actions they are given.
  */
 export function selectItemActions(
@@ -93,6 +94,11 @@ export function selectItemActions(
         }
         if (action.kind !== 'link') {
             return [{ action, href: null }];
+        }
+        // The page of the item on the site (decision 0131): only on an item that has one
+        if (action.id === VISIT_ACTION) {
+            const siteUrl = getSiteUrl(item);
+            return siteUrl !== null ? [{ action, href: siteUrl }] : [];
         }
         const href = fillActionUrl(action, item) ?? getLinkHref?.(action, item) ?? null;
         if (href === null && action.route === undefined && isBuiltInLink(action.id)) {

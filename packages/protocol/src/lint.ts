@@ -1,4 +1,5 @@
 import { parseAggregateGroup, parseAggregateMeasure } from './aggregates';
+import { SITE_URL_KEY } from './constants';
 import { DASHBOARD_COMPONENT, HOME_PAGE, getOpenPage, getSummaryPeriodFilter } from './dashboards';
 import { ITEM_TYPE_KEY } from './resourceTypes';
 import type {
@@ -257,6 +258,13 @@ function checkResource(resource: ResourceInput, path: string, issues: Validation
         }
     }
     allFields(resource, path).forEach(({ field, path: fieldPath }) => {
+        // The URL of the page of an item on the site is a key of every item (decision 0131)
+        if (field.name === SITE_URL_KEY) {
+            issues.push({
+                path: `${fieldPath}.name`,
+                message: `\`${SITE_URL_KEY}\` is reserved for the URL of the page of an item on the site.`,
+            });
+        }
         if (field.type === 'relation' && field.resource === undefined) {
             issues.push({
                 path: `${fieldPath}.resource`,
@@ -274,7 +282,8 @@ function checkResource(resource: ResourceInput, path: string, issues: Validation
 /**
  * Checks what the schema can't: references between parts of a definition (layout nodes and
  * columns that name existing fields, relations, `media` and `image` fields that name a resource,
- * unique names), the types of resources, and the `file` field of `media` resources.
+ * unique names, no field `siteUrl`), the types of resources, and the `file` field of `media`
+ * resources.
  */
 export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
     const issues: ValidationIssue[] = [];

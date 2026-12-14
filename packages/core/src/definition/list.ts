@@ -3,11 +3,13 @@ import {
     BUILT_IN_ITEM_ACTIONS,
     type BuiltInItemAction,
     UNDO_LIMIT,
+    VISIT_ACTION,
     getFieldLabel,
     getNestedShape,
     getOpenPage,
     humanizeKey,
     isBuiltInItemAction,
+    isBuiltInLink,
 } from '@panneau/protocol/runtime';
 
 import { canRunAction, canUpdateField, canViewField, getActionPlacements } from './abilities';
@@ -141,11 +143,24 @@ const BUILT_IN_ITEM_ACTION_DEFINITIONS: Readonly<Record<BuiltInItemAction, Actio
 };
 
 /**
+ * The built-in action that opens the page of an item on the site, its `siteUrl` (decision 0131):
+ * shown in rows and in the item's header, in a new tab, on the items that have one.
+ */
+const VISIT_ACTION_DEFINITION: Action = {
+    id: VISIT_ACTION,
+    kind: 'link',
+    scope: ['item'],
+    placement: ['row', 'form'],
+    newTab: true,
+};
+
+/**
  * The actions of a resource (decision 0040): its built-in item actions (`show`, `edit`,
- * `duplicate`, `delete`, or those of its `itemActions`, in their order), then the actions it
- * declares. A declared action with the id of a built-in one replaces it, at its place, with the
- * built-in one's placement, confirmation, `destructive` and `dryRun` when it doesn't set them, and
- * is left out with it when `itemActions` doesn't list it. Unless items open in the panel
+ * `duplicate`, `delete`, or those of its `itemActions`, in their order), with `visit` after `show`
+ * and `edit` (decision 0131), then the actions it declares. A declared action with the id of a
+ * built-in one replaces it, at its place, with the built-in one's placement, confirmation,
+ * `destructive` and `dryRun` when it doesn't set them, and is left out with it when `itemActions`
+ * doesn't list it (but `visit`, which isn't one of `itemActions`). Unless items open in the panel
  * (`"open": "panel"`), `show` is left out: it would go to the edit form too. Abilities of the items then hide what they don't allow.
  */
 export function getResourceActions(resource: Resource): Action[] {
@@ -156,21 +171,30 @@ export function getResourceActions(resource: Resource): Action[] {
             all.indexOf(id) === index &&
             !(id === 'show' && getOpenMode(resource) === 'edit'),
     );
+    const builtIns = ids.map((id): Action => {
+        const replacement = declared.find((action) => action.id === id);
+        // What the declared action doesn't set (placement, confirmation, dry runs) is the
+        // built-in one's. An undoable one doesn't take the built-in confirmation (decision
+        // 0063): "Undo" replaces it.
+        if (replacement === undefined) {
+            return BUILT_IN_ITEM_ACTION_DEFINITIONS[id];
+        }
+        const { confirm, ...builtIn } = BUILT_IN_ITEM_ACTION_DEFINITIONS[id];
+        return replacement.undoable === true
+            ? { ...builtIn, ...replacement }
+            : { ...builtIn, ...(confirm !== undefined ? { confirm } : {}), ...replacement };
+    });
+    // `visit` shows on the items with a `siteUrl` only, whatever `itemActions` says. A declared
+    // one replaces it, and stays a link to the item's page.
+    const visit = declared.find((action) => action.id === VISIT_ACTION);
+    const after = builtIns.findLastIndex((action) => isBuiltInLink(action.id)) + 1;
     return [
-        ...ids.map((id): Action => {
-            const replacement = declared.find((action) => action.id === id);
-            // What the declared action doesn't set (placement, confirmation, dry runs) is the
-            // built-in one's. An undoable one doesn't take the built-in confirmation (decision
-            // 0063): "Undo" replaces it.
-            if (replacement === undefined) {
-                return BUILT_IN_ITEM_ACTION_DEFINITIONS[id];
-            }
-            const { confirm, ...builtIn } = BUILT_IN_ITEM_ACTION_DEFINITIONS[id];
-            return replacement.undoable === true
-                ? { ...builtIn, ...replacement }
-                : { ...builtIn, ...(confirm !== undefined ? { confirm } : {}), ...replacement };
-        }),
-        ...declared.filter((action) => !isBuiltInItemAction(action.id)),
+        ...builtIns.slice(0, after),
+        visit !== undefined ? { ...VISIT_ACTION_DEFINITION, ...visit } : VISIT_ACTION_DEFINITION,
+        ...builtIns.slice(after),
+        ...declared.filter(
+            (action) => !isBuiltInItemAction(action.id) && action.id !== VISIT_ACTION,
+        ),
     ];
 }
 

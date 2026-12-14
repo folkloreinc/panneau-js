@@ -441,9 +441,16 @@ describe('resolveList', () => {
         const { actions } = resolveList(getResource('pages'));
         const ids = (list: Action[]) => list.map((action) => action.id);
         // The built-in item actions first, `edit` replaced by the declared one
-        expect(ids(actions.row)).toEqual(['show', 'edit', 'publish']);
+        expect(ids(actions.row)).toEqual(['show', 'edit', 'visit', 'publish']);
         // `form` is the header of an item: its panel and its form
-        expect(ids(actions.form)).toEqual(['show', 'edit', 'duplicate', 'delete', 'publish']);
+        expect(ids(actions.form)).toEqual([
+            'show',
+            'edit',
+            'visit',
+            'duplicate',
+            'delete',
+            'publish',
+        ]);
         expect(ids(actions.toolbar)).toEqual(['delete', 'publish']);
         expect(ids(actions.menu)).toEqual(['duplicate', 'delete', 'export']);
     });
@@ -491,7 +498,8 @@ describe('abilities', () => {
 
     it('shows each built-in item action on the items whose ability allows it', () => {
         const authors = { ...getResource('authors'), open: 'panel' };
-        const [show, edit, duplicate, remove] = getResourceActions(authors) as [
+        const [show, edit, , duplicate, remove] = getResourceActions(authors) as [
+            Action,
             Action,
             Action,
             Action,
@@ -582,8 +590,14 @@ describe('getResourceActions', () => {
 
     it('gives every resource the built-in item actions, then those it declares', () => {
         const authors = { ...getResource('authors'), open: 'panel' };
-        expect(ids(getResourceActions(authors))).toEqual(['show', 'edit', 'duplicate', 'delete']);
-        const remove = getResourceActions(authors)[3];
+        expect(ids(getResourceActions(authors))).toEqual([
+            'show',
+            'edit',
+            'visit',
+            'duplicate',
+            'delete',
+        ]);
+        const remove = getResourceActions(authors)[4];
         expect(remove).toMatchObject({ kind: 'server', destructive: true, confirm: true });
     });
 
@@ -592,6 +606,7 @@ describe('getResourceActions', () => {
         expect(ids(getResourceActions(resource))).toEqual([
             'delete',
             'edit',
+            'visit',
             'publish',
             'export',
             'purge',
@@ -599,7 +614,9 @@ describe('getResourceActions', () => {
         // The declared `edit` replaces the built-in one
         expect(getResourceActions(resource)[1]).toMatchObject({ url: '/pages/{id}' });
         // Left out of `itemActions`, a declared built-in id is left out too
+        // `visit` isn't one of `itemActions`: the items that have a `siteUrl` show it (decision 0131)
         expect(ids(getResourceActions({ ...resource, itemActions: [] }))).toEqual([
+            'visit',
             'publish',
             'export',
             'purge',
@@ -621,7 +638,7 @@ describe('getResourceActions', () => {
                 } satisfies Action,
             ],
         };
-        expect(getResourceActions(resource)[3]).toEqual({
+        expect(getResourceActions(resource)[4]).toEqual({
             id: 'delete',
             label: 'Delete',
             kind: 'server',
@@ -638,23 +655,30 @@ describe('getResourceActions', () => {
         expect(getOpenMode(resource)).toBe('edit');
         expect(getOpenMode({ ...resource, open: 'edit' })).toBe('edit');
         expect(getOpenMode({ ...resource, open: 'site' })).toBe('edit');
-        expect(ids(getResourceActions(resource))).toEqual(['edit', 'duplicate', 'delete']);
-        expect(ids(resolveList(resource).actions.row)).toEqual(['edit']);
+        expect(ids(getResourceActions(resource))).toEqual(['edit', 'visit', 'duplicate', 'delete']);
+        expect(ids(resolveList(resource).actions.row)).toEqual(['edit', 'visit']);
         // The panel only when the resource asks for it
         const panel = { ...resource, open: 'panel' };
         expect(getOpenMode(panel)).toBe('panel');
-        expect(ids(resolveList(panel).actions.row)).toEqual(['show', 'edit']);
+        expect(ids(resolveList(panel).actions.row)).toEqual(['show', 'edit', 'visit']);
     });
 
     it('opens items in their page with `show`, whose rows have no "View" (decision 0123)', () => {
         const resource = { ...getResource('authors'), open: 'show' };
         expect(getOpenMode(resource)).toBe('show');
         // `show` stays an action of the item, for its form, but not of its rows
-        expect(ids(getResourceActions(resource))).toEqual(['show', 'edit', 'duplicate', 'delete']);
-        expect(ids(resolveList(resource).actions.row)).toEqual(['edit']);
+        expect(ids(getResourceActions(resource))).toEqual([
+            'show',
+            'edit',
+            'visit',
+            'duplicate',
+            'delete',
+        ]);
+        expect(ids(resolveList(resource).actions.row)).toEqual(['edit', 'visit']);
         expect(ids(resolveList(resource).actions.form)).toEqual([
             'show',
             'edit',
+            'visit',
             'duplicate',
             'delete',
         ]);
@@ -796,5 +820,52 @@ describe('getItemActions', () => {
             'site',
             'jobs',
         ]);
+    });
+
+    it('opens the page of an item on the site, on the items that have a `siteUrl` (decision 0131)', () => {
+        const url = 'https://example.com/en/about';
+        const published = { ...page, siteUrl: url };
+        const visit = (actions: { action: Action; href: string | null }[]) =>
+            actions.find(({ action }) => action.id === 'visit');
+        // After `show` and `edit` in rows, and in the header of the item, in a new tab
+        expect(ids(getItemActions(resource, published, 'row', { getLinkHref }))).toEqual([
+            'show',
+            'edit',
+            'visit',
+            'publish',
+            'site',
+            'jobs',
+        ]);
+        const row = visit(getItemActions(resource, published, 'row', { getLinkHref }));
+        expect(row?.href).toBe(url);
+        expect(row?.action).toMatchObject({ kind: 'link', newTab: true });
+        expect(visit(getItemActions(resource, published, 'form', { getLinkHref }))?.href).toBe(url);
+        // Not on an item without a page, nor when the item says `false`
+        expect(visit(getItemActions(resource, page, 'row', { getLinkHref }))).toBeUndefined();
+        expect(
+            visit(getItemActions(resource, { ...page, siteUrl: null }, 'row', { getLinkHref })),
+        ).toBeUndefined();
+        const hidden = { ...published, abilities: { ...page.abilities, visit: false } };
+        expect(visit(getItemActions(resource, hidden, 'row', { getLinkHref }))).toBeUndefined();
+        // On an item without abilities: the backend sent the URL
+        expect(visit(getItemActions(resource, { id: '1', siteUrl: url }, 'row'))?.href).toBe(url);
+        // A declared `visit` replaces it, and still links to the item's page
+        const declared: Resource = {
+            ...resource,
+            actions: [
+                {
+                    id: 'visit',
+                    label: 'See the film',
+                    kind: 'link',
+                    url: '/ignored/{id}',
+                    scope: ['item'],
+                    placement: ['menu'],
+                },
+            ],
+        };
+        expect(visit(getItemActions(declared, published, 'row', { getLinkHref }))).toBeUndefined();
+        const menu = visit(getItemActions(declared, published, 'menu', { getLinkHref }));
+        expect(menu?.href).toBe(url);
+        expect(menu?.action).toMatchObject({ label: 'See the film', newTab: true });
     });
 });

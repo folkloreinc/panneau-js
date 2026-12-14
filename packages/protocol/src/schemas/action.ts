@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isBuiltInItemAction, isBuiltInLink } from '../constants';
+import { VISIT_ACTION, isBuiltInItemAction, isBuiltInLink } from '../constants';
 import { AbilitiesSchema } from './common';
 import { FieldSchema } from './field';
 import { actionJsonRules } from './jsonRules';
@@ -28,7 +28,7 @@ export const ActionSchema = z
         id: z.string().min(1),
         label: z.string().optional().meta({
             description:
-                'Required, except for the built-in item actions (`show`, `edit`, `duplicate`, `delete`), which the client labels in its locale.',
+                'Required, except for the built-in item actions (`show`, `edit`, `duplicate`, `delete`, `visit`), which the client labels in its locale.',
         }),
         icon: z.string().optional(),
         kind: z.enum(['server', 'link', 'client']).default('server').meta({
@@ -90,7 +90,11 @@ export const ActionSchema = z
                 message: `The id \`${action.id}\` is reserved for the built-in link: its \`kind\` must be \`link\`.`,
             });
         }
-        if (action.label === undefined && !isBuiltInItemAction(action.id)) {
+        if (
+            action.label === undefined &&
+            !isBuiltInItemAction(action.id) &&
+            action.id !== VISIT_ACTION
+        ) {
             context.addIssue({
                 code: 'custom',
                 path: ['label'],
