@@ -51,6 +51,7 @@ export function CardsLayout({
     onItemIntent,
     getItemImage,
     getItemFileKind,
+    isItemUnpublished,
     isCurrent,
     isHighlighted,
     isLeaving,
@@ -82,6 +83,7 @@ export function CardsLayout({
                         const current = isCurrent?.(item) ?? false;
                         const highlighted = isHighlighted?.(item) ?? false;
                         const leaving = isLeaving?.(item) ?? false;
+                        const unpublished = isItemUnpublished?.(item) ?? false;
                         const href = getItemHref?.(item) ?? null;
                         const opens = selectable || href !== null;
                         const image = getItemImage?.(item) ?? null;
@@ -102,6 +104,7 @@ export function CardsLayout({
                                 data-highlighted={highlighted || undefined}
                                 data-item-id={item.id}
                                 data-leaving={leaving || undefined}
+                                data-unpublished={unpublished || undefined}
                                 data-opens={opens || undefined}
                                 inert={leaving || undefined}
                                 {...(opens
@@ -133,6 +136,7 @@ export function CardsLayout({
                                                         : undefined
                                                 }
                                                 current={current}
+                                                unpublished={unpublished}
                                             >
                                                 {title !== undefined
                                                     ? renderValue(item, title)

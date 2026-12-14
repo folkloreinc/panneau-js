@@ -14,6 +14,7 @@ import type { FileKind } from '@panneau/fields';
 import type { Filter } from '@panneau/protocol';
 import type { FilterValue } from '@panneau/protocol';
 import { IconComponent } from '@panneau/ui';
+import { ItemPublication } from '@panneau/core';
 import { JSX } from 'react';
 import { List as List_2 } from '@panneau/core';
 import { ListOptions } from '@panneau/core';
@@ -271,6 +272,7 @@ export interface ListLayoutProps {
     getItemStatus?: ((item: ListItem) => ListItemStatus | null) | undefined;
     isCurrent?: ((item: ListItem) => boolean) | undefined;
     isHighlighted?: ((item: ListItem) => boolean) | undefined;
+    isItemUnpublished?: ((item: ListItem) => boolean) | undefined;
     isLeaving?: ((item: ListItem) => boolean) | undefined;
     // (undocumented)
     isSelected: (item: ListItem) => boolean;
@@ -367,6 +369,7 @@ export interface ListViewProps {
     inline?: ListViewInline;
     isLoading?: boolean;
     itemImage?: string | undefined;
+    itemPublication?: ItemPublication | null | undefined;
     items: readonly ListItem[] | undefined;
     itemStatus?: string | undefined;
     itemTitle?: string;
@@ -477,6 +480,8 @@ export interface UseListFieldsOptions {
     columns: readonly ListColumn[];
     // (undocumented)
     itemImage?: string | undefined;
+    // (undocumented)
+    itemPublication?: ItemPublication | null | undefined;
     // (undocumented)
     itemTitle?: string | undefined;
     layout?: string | undefined;

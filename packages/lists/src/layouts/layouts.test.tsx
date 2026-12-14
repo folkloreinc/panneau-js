@@ -73,6 +73,71 @@ describe('the cards', () => {
     });
 });
 
+describe('items that are not live', () => {
+    const itemPublication = {
+        by: 'flag' as const,
+        published: 'published',
+        publishedAt: 'published_at',
+        status: 'status',
+        publishedStatus: 'published',
+    };
+    const items: ListItem[] = [
+        { id: '1', title: 'Live', published: true },
+        { id: '2', title: 'Draft', published: false },
+    ];
+    const itemColumns = [{ id: 'title', label: 'Title' }];
+
+    it('are dimmed in the table, and say so to screen readers', () => {
+        const { container } = renderList(
+            <ListView
+                list={createList()}
+                columns={itemColumns}
+                items={items}
+                itemPublication={itemPublication}
+                getItemHref={(item) => `/items/${item.id}`}
+            />,
+        );
+        expect(container.querySelector('tr[data-item-id="1"]')).not.toHaveAttribute(
+            'data-unpublished',
+        );
+        expect(container.querySelector('tr[data-item-id="2"]')).toHaveAttribute('data-unpublished');
+        // The title stays the name of the link, and the state is its description
+        expect(screen.getByRole('link', { name: 'Draft' })).toHaveAccessibleDescription(
+            'Not published',
+        );
+        expect(screen.getByRole('link', { name: 'Live' })).not.toHaveAccessibleDescription();
+    });
+
+    it('are dimmed in the cards and the gallery', () => {
+        for (const layout of ['cards', 'gallery']) {
+            const { container, unmount } = renderList(
+                <ListView
+                    list={createList()}
+                    columns={itemColumns}
+                    items={items}
+                    itemImage="cover"
+                    itemPublication={itemPublication}
+                    layouts={{ available: [layout] }}
+                />,
+            );
+            expect(container.querySelector('[data-item-id="2"]')).toHaveAttribute(
+                'data-unpublished',
+            );
+            expect(container.querySelector('[data-item-id="1"]')).not.toHaveAttribute(
+                'data-unpublished',
+            );
+            unmount();
+        }
+    });
+
+    it('are not marked without a notion of publication', () => {
+        const { container } = renderList(
+            <ListView list={createList()} columns={itemColumns} items={items} />,
+        );
+        expect(container.querySelector('[data-unpublished]')).toBeNull();
+    });
+});
+
 describe('the gallery', () => {
     it('shows the image of each item, or a placeholder', () => {
         const { container } = renderList(

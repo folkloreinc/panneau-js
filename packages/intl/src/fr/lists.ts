@@ -51,6 +51,7 @@ export const listsFr: Record<string, string> = {
     'panneau.lists.moveColumnDown': 'Descendre {column}',
     'panneau.lists.resetColumns': 'Colonnes par défaut',
     'panneau.lists.selectItem': 'Sélectionner {item}',
+    'panneau.lists.unpublishedItem': 'Non publié',
     'panneau.lists.selectPage': 'Sélectionner tous les éléments de la page',
     'panneau.lists.selectedCount':
         '{count, plural, one {# élément sélectionné} other {# éléments sélectionnés}}',

@@ -9,8 +9,8 @@ import {
     useState,
 } from 'react';
 
-import type { List, ResolvedCalendar } from '@panneau/core';
-import { asksConfirmation, usePlugins } from '@panneau/core';
+import type { ItemPublication, List, ResolvedCalendar } from '@panneau/core';
+import { asksConfirmation, isItemLive, usePlugins } from '@panneau/core';
 import { currentMonth, fillActionUrl, selectItemActions } from '@panneau/core/internal';
 import { useFormatRuleFailure } from '@panneau/fields';
 import { getFileKind } from '@panneau/fields/internal';
@@ -243,6 +243,12 @@ export interface ListViewProps {
      */
     itemStatus?: string | undefined;
     /**
+     * How the items are published (`getItemPublication()` of `@panneau/core`, decision 0133): the
+     * table, the cards and the gallery dim the items that aren't live. `null` or `undefined` for
+     * items without a notion of publication.
+     */
+    itemPublication?: ItemPublication | null | undefined;
+    /**
      * The calendar of the list (`calendar` of `resolveList()`), for its `calendar` layout. The list
      * state asks for its month when it is given the same calendar.
      */
@@ -324,6 +330,7 @@ export function ListView({
     resourceLabel,
     itemImage,
     itemStatus,
+    itemPublication,
     calendar = null,
     getItemLabel: getItemLabelProp,
     getItemHref,
@@ -815,6 +822,11 @@ export function ListView({
                 getItemFileKind={
                     itemImage !== undefined
                         ? (item) => getFileKind(getItemImageValue(item[itemImage], intl.locale))
+                        : undefined
+                }
+                isItemUnpublished={
+                    itemPublication !== undefined && itemPublication !== null
+                        ? (item) => !isItemLive(item, itemPublication)
                         : undefined
                 }
                 getItemStatus={

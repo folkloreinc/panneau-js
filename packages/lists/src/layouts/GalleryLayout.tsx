@@ -29,6 +29,7 @@ export function GalleryLayout({
     isCurrent,
     isHighlighted,
     isLeaving,
+    isItemUnpublished,
     selectable,
     isSelected,
     onToggle,
@@ -50,6 +51,7 @@ export function GalleryLayout({
                         const current = isCurrent?.(item) ?? false;
                         const highlighted = isHighlighted?.(item) ?? false;
                         const leaving = isLeaving?.(item) ?? false;
+                        const unpublished = isItemUnpublished?.(item) ?? false;
                         const href = getItemHref?.(item) ?? null;
                         const opens = selectable || href !== null;
                         const image = getItemImage?.(item) ?? null;
@@ -67,6 +69,7 @@ export function GalleryLayout({
                                 data-highlighted={highlighted || undefined}
                                 data-item-id={item.id}
                                 data-leaving={leaving || undefined}
+                                data-unpublished={unpublished || undefined}
                                 data-opens={opens || undefined}
                                 inert={leaving || undefined}
                                 {...(opens
@@ -109,6 +112,7 @@ export function GalleryLayout({
                                                     : undefined
                                             }
                                             current={current}
+                                            unpublished={unpublished}
                                         >
                                             {title !== undefined
                                                 ? renderValue(item, title)

@@ -131,6 +131,10 @@ export const listsMessages = {
         id: 'panneau.lists.resetColumns',
         defaultMessage: 'Reset columns',
     }),
+    unpublishedItem: defineMessage({
+        id: 'panneau.lists.unpublishedItem',
+        defaultMessage: 'Not published',
+    }),
     selectItem: defineMessage<{ item: string }>({
         id: 'panneau.lists.selectItem',
         defaultMessage: 'Select {item}',

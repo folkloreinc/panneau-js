@@ -1,6 +1,6 @@
 # 0065: Compound fields: plugin types made of sub-fields
 
-- Status: accepted, amended by [0068](0068-collapsed-items-and-lighter-controls.md): the items of a `repeater` of a compound field are titled; extended by [0075](0075-panels-of-a-form-sidebar.md): the `publication` panel of a form's sidebar uses the `publication` component
+- Status: accepted, amended by [0068](0068-collapsed-items-and-lighter-controls.md): the items of a `repeater` of a compound field are titled; extended by [0075](0075-panels-of-a-form-sidebar.md): the `publication` panel of a form's sidebar uses the `publication` component; extended by [0133](0133-items-that-are-not-live-in-lists.md): lists dim the items that the component would show as not published
 - Date: 2026-11-05
 - Changes: the sessions of [0053](0053-date-ranges-and-money.md), which become a compound field
 

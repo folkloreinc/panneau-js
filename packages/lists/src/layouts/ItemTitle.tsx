@@ -1,6 +1,9 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-aria-components';
 
+import { usePanneauIntl } from '@panneau/ui';
+
+import { messages } from '../messages';
 import styles from './link.module.css';
 
 /**
@@ -16,6 +19,7 @@ export const INTENT_DELAY = 100;
 export function ItemTitle({
     href,
     current = false,
+    unpublished = false,
     onIntent,
     children,
 }: {
@@ -23,12 +27,19 @@ export function ItemTitle({
     /** The item is the one shown next to the list: its link is the current page. */
     current?: boolean;
     /**
+     * The item isn't live (decision 0133): its row is dimmed, and its title says so to screen
+     * readers, in the description of its link, which keeps the title as its name.
+     */
+    unpublished?: boolean;
+    /**
      * The user is about to open the item: the pointer rested on its link for `INTENT_DELAY`, or
      * the link got the focus. Hover from touch doesn't count.
      */
     onIntent?: (() => void) | undefined;
     children: ReactNode;
 }) {
+    const intl = usePanneauIntl();
+    const descriptionId = useId();
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const cancel = () => {
         if (timer.current !== null) {
@@ -44,8 +55,16 @@ export function ItemTitle({
             }
         };
     }, []);
+    const unpublishedLabel = intl.formatMessage(messages.unpublishedItem);
     if (href === null) {
-        return children;
+        return unpublished ? (
+            <>
+                {children}
+                <span className={styles.visuallyHidden}>{`, ${unpublishedLabel}`}</span>
+            </>
+        ) : (
+            children
+        );
     }
     const intentProps =
         onIntent !== undefined
@@ -66,13 +85,21 @@ export function ItemTitle({
               }
             : {};
     return (
-        <Link
-            className={styles.link}
-            href={href}
-            aria-current={current ? 'page' : undefined}
-            {...intentProps}
-        >
-            {children}
-        </Link>
+        <>
+            <Link
+                className={styles.link}
+                href={href}
+                aria-current={current ? 'page' : undefined}
+                aria-describedby={unpublished ? descriptionId : undefined}
+                {...intentProps}
+            >
+                {children}
+            </Link>
+            {unpublished ? (
+                <span id={descriptionId} className={styles.visuallyHidden}>
+                    {unpublishedLabel}
+                </span>
+            ) : null}
+        </>
     );
 }

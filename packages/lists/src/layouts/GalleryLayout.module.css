@@ -90,3 +90,12 @@
 .tile[data-opens] {
     cursor: pointer;
 }
+
+/* An item that isn't live (decision 0133): its title and image step back */
+.tile[data-unpublished] [data-item-title] {
+    color: var(--panneau-color-text-muted);
+}
+
+.tile[data-unpublished] .media {
+    opacity: 0.5;
+}
