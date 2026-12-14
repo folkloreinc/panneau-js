@@ -1,0 +1,8 @@
+.popover {
+    max-width: min(28rem, calc(100vw - var(--panneau-space-6)));
+}
+
+.text {
+    padding: var(--panneau-space-4);
+    font-size: var(--panneau-font-size-sm);
+}

@@ -296,4 +296,5 @@ export const appFr: Record<string, string> = {
     'panneau.app.usagesSeeAllUncounted': 'Voir les {source}',
     'panneau.app.usagesFailed': 'Impossible de charger {source}.',
     'panneau.app.usagesRetry': 'Réessayer',
+    'panneau.app.resourceHelp': 'Aide : {resource}',
 };

@@ -272,6 +272,9 @@
                 "description": {
                     "type": "string"
                 },
+                "help": {
+                    "type": "string"
+                },
                 "icon": {
                     "type": "string"
                 },

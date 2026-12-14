@@ -484,6 +484,9 @@ export const appMessages: {
     source: string;
     }>;
     usagesRetry: PanneauMessage<Record<never, never>>;
+    resourceHelp: PanneauMessage<    {
+    resource: string;
+    }>;
 };
 
 // @public
