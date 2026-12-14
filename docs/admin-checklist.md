@@ -297,7 +297,7 @@ Set `itemStatus` to the status field too: relation pickers and cards then show i
 - **Editors choose it**: the same `slug` field, editable, with `from` naming the field it follows for a new item. Its check says whether the address is free and suggests another.
 - **Items without a slug** (an address made of an id, or of several parts): still a read-only `slug` field with a check, whose answer gives the `url`.
 
-A read-only `url` field looks like the right tool, but it shows a link only for an absolute `http(s)` URL, not for a path of the site such as `/en/films/my-film` ([#691](https://github.com/folkloreinc/panneau-js/issues/691)). Use the `slug` field.
+A read-only `url` field looks like the right tool, but it shows a link only for an absolute `http(s)` URL, not for a path of the site such as `/en/films/my-film`: the definition has no address of the site to resolve a path against ([`url` values](protocol.md#field)). Use the `slug` field, whose check gives the whole URL. With laravel-panneau, that is `Slug::make('slug')->readOnly()->url(fn (string $slug, ?string $locale) => …)`.
 
 **Definition.**
 
