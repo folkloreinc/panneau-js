@@ -13,6 +13,9 @@ import type {
     EmbedValue,
     FieldCheckRequest,
     FieldCheckResponse,
+    FlowRun,
+    FlowRunSummary,
+    FlowStepRequest,
     Item,
     ListQuery,
     ListResponse,
@@ -154,6 +157,13 @@ export interface InvitationAcceptance {
  * Methods reject with an `ApiError` (or one of its subclasses) when the backend answers with an
  * error.
  */
+/** What starting a flow answers: a new run, or the user's open run of the flow (`resumed`). */
+export interface FlowRunStart {
+    run: FlowRun;
+    /** The run was already open: the app offers to continue it. */
+    resumed: boolean;
+}
+
 export interface DataAdapter {
     /** The definition for the current user (`GET /definition`), with defaults applied. */
     getDefinition(options?: RequestOptions): Promise<Definition>;
@@ -387,6 +397,41 @@ export interface DataAdapter {
         request: AggregateRequest,
         options?: RequestOptions,
     ): Promise<unknown>;
+
+    /**
+     * Starts a run of a guided flow (`POST /flows/{flow}/runs`, decision 0132), or answers the
+     * user's open run of a resumable flow, which `resumed` says. Optional, as the other flow
+     * methods: without them, the app offers no flow.
+     */
+    startFlow?(flow: string, options?: RequestOptions): Promise<FlowRunStart>;
+    /** A run of a flow, with its steps (`GET /flows/{flow}/runs/{run}`). */
+    getFlowRun?(flow: string, run: string, options?: RequestOptions): Promise<FlowRun>;
+    /**
+     * The user's open runs, of every flow or of one, newest first (`GET /flows/runs?status=open`):
+     * where the app offers "Continue".
+     */
+    getOpenFlowRuns?(options?: RequestOptions & { flow?: string }): Promise<FlowRunSummary[]>;
+    /**
+     * Submits the values of a step of a run, or skips it (`POST /flows/{flow}/runs/{run}/steps/
+     * {step}`): the run, now at its next step. A `422` fails with a `ValidationError` keyed by the
+     * fields of the step.
+     */
+    submitFlowStep?(
+        flow: string,
+        run: string,
+        step: string,
+        request: FlowStepRequest,
+        options?: RequestOptions,
+    ): Promise<FlowRun>;
+    /**
+     * Cancels an open run (`DELETE /flows/{flow}/runs/{run}`), keeping what it saved, or deleting
+     * it with `discard` when the run is `discardable`.
+     */
+    cancelFlowRun?(
+        flow: string,
+        run: string,
+        options?: RequestOptions & { discard?: boolean },
+    ): Promise<FlowRun>;
 
     /**
      * The same adapter, sending the values of the current context in the `Panneau-Context` header

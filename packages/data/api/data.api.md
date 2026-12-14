@@ -18,6 +18,9 @@ import type { Definition } from '@panneau/protocol';
 import type { EmbedValue } from '@panneau/protocol';
 import type { FieldCheckRequest } from '@panneau/protocol';
 import type { FieldCheckResponse } from '@panneau/protocol';
+import type { FlowRun } from '@panneau/protocol';
+import type { FlowRunSummary } from '@panneau/protocol';
+import type { FlowStepRequest } from '@panneau/protocol';
 import type { Item } from '@panneau/protocol';
 import type { ListQuery } from '@panneau/protocol';
 import type { ListResponse } from '@panneau/protocol';
@@ -83,11 +86,14 @@ export function createApiError(problem: Problem, options?: ApiErrorOptions): Api
 // @public
 export function createRestAdapter(options: RestAdapterOptions): DataAdapter;
 
-// @public
+// @public (undocumented)
 export interface DataAdapter {
     acceptInvitation?(acceptance: InvitationAcceptance, options?: RequestOptions): Promise<void>;
     addPasskey?(passkey: NewPasskey, options?: RequestOptions): Promise<Passkey>;
     cancelActionRun(id: string, options?: RequestOptions): Promise<void>;
+    cancelFlowRun?(flow: string, run: string, options?: RequestOptions & {
+        discard?: boolean;
+    }): Promise<FlowRun>;
     checkField?(resource: string, field: string, request: FieldCheckRequest, options?: RequestOptions): Promise<FieldCheckResponse>;
     confirmPassword?(password: string, options?: RequestOptions): Promise<void>;
     confirmTwoFactor?(code: string, options?: RequestOptions): Promise<RecoveryCodes>;
@@ -109,8 +115,12 @@ export interface DataAdapter {
         params?: Readonly<Record<string, string>>;
     }): Promise<DashboardPageResponse>;
     getDefinition(options?: RequestOptions): Promise<Definition>;
+    getFlowRun?(flow: string, run: string, options?: RequestOptions): Promise<FlowRun>;
     getItemHeader?(resource: string, id: string, options?: RequestOptions): Promise<Item>;
     getItemWidgetData?(resource: string, id: string, widget: string, options?: ItemWidgetDataOptions): Promise<unknown>;
+    getOpenFlowRuns?(options?: RequestOptions & {
+        flow?: string;
+    }): Promise<FlowRunSummary[]>;
     getResourceAggregate?(resource: string, request: AggregateRequest, options?: RequestOptions): Promise<unknown>;
     getSession(options?: RequestOptions): Promise<Session>;
     getTwoFactor?(options?: RequestOptions): Promise<TwoFactorStatus>;
@@ -135,12 +145,29 @@ export interface DataAdapter {
     runAction(resource: string, action: string, request: ActionRequest, options?: RequestOptions): Promise<ActionResponse>;
     search(q: string, options?: SearchOptions): Promise<SearchResponse>;
     sendEmailVerification?(options?: RequestOptions): Promise<void>;
+    startFlow?(flow: string, options?: RequestOptions): Promise<FlowRunStart>;
+    // Warning: (tsdoc-code-span-missing-delimiter) The code span is missing its closing backtick
+    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
+    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
+    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
+    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
+    // Warning: (tsdoc-code-span-missing-delimiter) The code span is missing its closing backtick
+    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
+    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
+    submitFlowStep?(flow: string, run: string, step: string, request: FlowStepRequest, options?: RequestOptions): Promise<FlowRun>;
     twoFactorChallenge?(answer: TwoFactorAnswer, options?: RequestOptions): Promise<Session>;
     update(resource: string, id: string, values: Values, options?: UpdateOptions): Promise<Item>;
     updateAccount?(values: AccountValues, options?: RequestOptions): Promise<User>;
     updatePassword?(change: PasswordChange, options?: RequestOptions): Promise<void>;
     verifyEmail?(token: string, options?: RequestOptions): Promise<void>;
     withContext?(values: ContextValues): DataAdapter;
+}
+
+// @public
+export interface FlowRunStart {
+    resumed: boolean;
+    // (undocumented)
+    run: FlowRun;
 }
 
 // @public

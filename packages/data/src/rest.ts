@@ -18,6 +18,8 @@ import type {
     DashboardPageResponse,
     EmbedResponse,
     FieldCheckResponse,
+    FlowRun,
+    FlowRunSummary,
     Item,
     ListResponse,
     Passkey,
@@ -515,6 +517,50 @@ export function createRestAdapter(options: RestAdapterOptions): DataAdapter {
                 ...(query.toString() !== '' && { query }),
                 signal,
             });
+        },
+        async startFlow(flow, { signal } = {}) {
+            const response = await send({
+                method: 'POST',
+                path: `/flows/${encode(flow)}/runs`,
+                signal,
+            });
+            const { run } = (await response.json()) as { run: FlowRun };
+            return { run, resumed: response.status === 200 };
+        },
+        async getFlowRun(flow, run, { signal } = {}) {
+            return (
+                await json<{ run: FlowRun }>({
+                    path: `/flows/${encode(flow)}/runs/${encode(run)}`,
+                    signal,
+                })
+            ).run;
+        },
+        getOpenFlowRuns({ signal, flow } = {}) {
+            const query = new URLSearchParams({ status: 'open' });
+            if (flow !== undefined) {
+                query.set('flow', flow);
+            }
+            return data<FlowRunSummary[]>({ path: '/flows/runs', query, signal });
+        },
+        async submitFlowStep(flow, run, step, request, { signal } = {}) {
+            return (
+                await json<{ run: FlowRun }>({
+                    method: 'POST',
+                    path: `/flows/${encode(flow)}/runs/${encode(run)}/steps/${encode(step)}`,
+                    body: request,
+                    signal,
+                })
+            ).run;
+        },
+        async cancelFlowRun(flow, run, { signal, discard } = {}) {
+            return (
+                await json<{ run: FlowRun }>({
+                    method: 'DELETE',
+                    path: `/flows/${encode(flow)}/runs/${encode(run)}`,
+                    ...(discard === true && { query: new URLSearchParams({ discard: 'true' }) }),
+                    signal,
+                })
+            ).run;
         },
         getDashboardPage(page, { signal, params } = {}) {
             const query = appendPageParams(new URLSearchParams(), params);

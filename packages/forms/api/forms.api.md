@@ -8,6 +8,9 @@ import { ComponentType } from 'react';
 import type { Field } from '@panneau/protocol';
 import { FieldCheckSource } from '@panneau/fields';
 import { FieldEntry } from '@panneau/fields';
+import type { Flow as Flow_2 } from '@panneau/protocol';
+import type { FlowRun } from '@panneau/protocol';
+import { FlowStepState } from '@panneau/core';
 import { Form as Form_2 } from '@panneau/core';
 import { FormOptions } from '@panneau/core';
 import type { FormState } from '@panneau/core';
@@ -17,6 +20,42 @@ import type { LayoutNode } from '@panneau/protocol';
 import { ReactNode } from 'react';
 import { RelationSource } from '@panneau/fields';
 import { UploadSource } from '@panneau/fields';
+
+// @public
+export function Flow(input: FlowProps): JSX.Element | null;
+
+// @public (undocumented)
+export interface FlowProps extends Pick<FormProps, 'relationSource' | 'uploadSource' | 'checkSource' | 'components' | 'panels' | 'locales'> {
+    // (undocumented)
+    className?: string | undefined;
+    // (undocumented)
+    flow: Flow_2;
+    headingLevel?: 2 | 3 | undefined;
+    onRun: (run: FlowRun) => void;
+    onStepChange?: ((step: string | null) => void) | undefined;
+    run: FlowRun;
+    // (undocumented)
+    source: FlowSource;
+    step?: string | null | undefined;
+    stepComponents?: Readonly<Record<string, ComponentType<FlowStepComponentProps>>> | undefined;
+}
+
+// @public
+export interface FlowSource {
+    skip(step: string): Promise<FlowRun>;
+    submit(step: string, values: Record<string, unknown>): Promise<FlowRun>;
+}
+
+// @public
+export interface FlowStepComponentProps {
+    // (undocumented)
+    flow: Flow_2;
+    // (undocumented)
+    run: FlowRun;
+    skip: () => Promise<void>;
+    step: FlowStepState;
+    submit: (values: Record<string, unknown>) => Promise<void>;
+}
 
 // @public
 export function Form(input: FormProps): JSX.Element;

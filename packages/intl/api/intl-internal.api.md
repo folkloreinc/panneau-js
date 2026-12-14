@@ -785,6 +785,14 @@ export const formsMessages: {
     shortcutsGroup: PanneauMessage<Record<never, never>>;
     nothingToSave: PanneauMessage<Record<never, never>>;
     saved: PanneauMessage<Record<never, never>>;
+    flowBack: PanneauMessage<Record<never, never>>;
+    flowSkip: PanneauMessage<Record<never, never>>;
+    flowContinue: PanneauMessage<Record<never, never>>;
+    flowFinish: PanneauMessage<Record<never, never>>;
+    flowSkipFailed: PanneauMessage<Record<never, never>>;
+    flowMissingComponent: PanneauMessage<    {
+    component: string;
+    }>;
     loading: PanneauMessage<Record<never, never>>;
     sidebar: PanneauMessage<Record<never, never>>;
     contentLocale: PanneauMessage<Record<never, never>>;
@@ -1364,6 +1372,14 @@ export const uiMessages: {
     dateShortcuts: PanneauMessage<Record<never, never>>;
     barChartOther: PanneauMessage<Record<never, never>>;
     meterTarget: PanneauMessage<Record<never, never>>;
+    steps: PanneauMessage<Record<never, never>>;
+    stepOf: PanneauMessage<    {
+    number: number;
+    total: number;
+    label: string;
+    }>;
+    stepDone: PanneauMessage<Record<never, never>>;
+    stepSkipped: PanneauMessage<Record<never, never>>;
     meterValue: PanneauMessage<    {
     value: string;
     target: string;

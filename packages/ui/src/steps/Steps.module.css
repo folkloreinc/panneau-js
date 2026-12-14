@@ -1,0 +1,160 @@
+/*
+ * The steps of a task, in a row. Below 40rem of its container, one line and a bar instead: the
+ * list stays for assistive technologies, out of sight until a step in it has the focus.
+ */
+
+.steps {
+    container-type: inline-size;
+    min-width: 0;
+    font-size: var(--panneau-steps-font-size, var(--panneau-font-size-sm));
+    line-height: var(--panneau-line-height-tight);
+}
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--panneau-steps-gap, var(--panneau-space-2)) var(--panneau-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    min-width: 0;
+}
+
+.step,
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--panneau-steps-gap, var(--panneau-space-2));
+    min-width: 0;
+    color: var(--panneau-color-text);
+}
+
+.button {
+    padding: 0;
+    font: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    border-radius: var(--panneau-radius-sm);
+    outline: none;
+    cursor: pointer;
+}
+
+.button[data-hovered] .label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.button[data-focus-visible] {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+}
+
+.marker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--panneau-steps-marker-size, 1.5rem);
+    block-size: var(--panneau-steps-marker-size, 1.5rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--panneau-steps-upcoming-color, var(--panneau-color-text-muted));
+    border: 1px solid var(--panneau-color-border);
+    border-radius: var(--panneau-radius-full);
+}
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item[data-status='upcoming'] .label {
+    color: var(--panneau-steps-upcoming-color, var(--panneau-color-text-muted));
+}
+
+.item[data-status='current'] .label {
+    font-weight: var(--panneau-font-weight-medium);
+}
+
+.item[data-status='current'] .marker {
+    color: var(--panneau-steps-current-color, var(--panneau-color-accent-text));
+    background-color: var(--panneau-steps-current-bg, var(--panneau-color-accent));
+    border-color: transparent;
+}
+
+.item[data-status='done'] .marker {
+    color: var(
+        --panneau-steps-done-color,
+        var(--panneau-color-accent-strong, var(--panneau-color-accent))
+    );
+    border-color: currentcolor;
+}
+
+.item[data-status='skipped'] .marker {
+    border-style: dashed;
+}
+
+.compact {
+    display: none;
+}
+
+.line {
+    margin: 0 0 var(--panneau-space-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar {
+    block-size: var(--panneau-steps-bar-height, 0.375rem);
+    overflow: hidden;
+    background-color: var(--panneau-steps-bar-bg, var(--panneau-color-surface-sunken));
+    border-radius: var(--panneau-radius-full);
+}
+
+.fill {
+    block-size: 100%;
+    background-color: var(--panneau-steps-current-bg, var(--panneau-color-accent));
+    border-radius: inherit;
+}
+
+@container (width < 40rem) {
+    .list {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .compact {
+        display: block;
+    }
+
+    /* A step that can be pressed shows where the focus is. */
+    .list:focus-within {
+        position: static;
+        width: auto;
+        height: auto;
+        margin-block-end: var(--panneau-space-2);
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+    }
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

@@ -27,6 +27,7 @@ export {
     type UpdatableFormOptions,
     createForm,
 } from './form/form';
+export { type FlowState, type FlowStepState, type FlowStepStatus, getFlowState } from './flow';
 export { getItemValues } from './form/problem';
 export {
     selectErrorCount,

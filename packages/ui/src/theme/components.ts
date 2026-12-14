@@ -36,6 +36,7 @@ import { sparklineTokens } from '../sparkline/tokens';
 import { spinnerTokens } from '../spinner/tokens';
 import { stackTokens } from '../stack/tokens';
 import { statTokens } from '../stat/tokens';
+import { stepsTokens } from '../steps/tokens';
 import { switchTokens } from '../switch/tokens';
 import { tabsTokens } from '../tabs/tokens';
 import { textTokens } from '../text/tokens';
@@ -88,6 +89,7 @@ export const componentTokens = Object.freeze({
     spinner: spinnerTokens.tokens,
     stack: stackTokens.tokens,
     stat: statTokens.tokens,
+    steps: stepsTokens.tokens,
     switch: switchTokens.tokens,
     tabs: tabsTokens.tokens,
     text: textTokens.tokens,

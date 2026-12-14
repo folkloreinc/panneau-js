@@ -26,7 +26,7 @@ export type { Theme };
  *
  * `@panneau/core` declares `pages`, `widgets` and `previews`. `@panneau/forms` and
  * `@panneau/lists` declare `fields`; `@panneau/lists` `displays`, `listLayouts` and `filters`;
- * `@panneau/forms` `components` and `panels`; `@panneau/actions` `actions`. A project sees the
+ * `@panneau/forms` `components`, `panels` and `flowSteps`; `@panneau/actions` `actions`. A project sees the
  * kinds of the packages it imports.
  */
 export interface PluginKinds {
@@ -104,6 +104,7 @@ const KNOWN_KINDS = [
     'components',
     'panels',
     'previews',
+    'flowSteps',
 ];
 
 /**

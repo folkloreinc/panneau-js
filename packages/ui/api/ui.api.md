@@ -582,6 +582,7 @@ export const componentTokens: Readonly<{
     spinner: Readonly<Record<"panneau-spinner-border-width", string>>;
     stack: Readonly<Record<"panneau-stack-gap", string>>;
     stat: Readonly<Record<"panneau-stat-gap" | "panneau-stat-label-font-size" | "panneau-stat-value-font-family" | "panneau-stat-value-font-size" | "panneau-stat-value-font-weight" | "panneau-stat-help-font-size", string>>;
+    steps: Readonly<Record<"panneau-steps-gap" | "panneau-steps-font-size" | "panneau-steps-bar-height" | "panneau-steps-current-color" | "panneau-steps-marker-size" | "panneau-steps-upcoming-color" | "panneau-steps-current-bg" | "panneau-steps-done-color" | "panneau-steps-bar-bg", string>>;
     switch: Readonly<Record<"panneau-switch-height" | "panneau-switch-width" | "panneau-switch-radius" | "panneau-switch-checked-bg" | "panneau-switch-track-bg" | "panneau-switch-track-border-color" | "panneau-switch-thumb-size" | "panneau-switch-thumb-bg" | "panneau-switch-checked-thumb-bg", string>>;
     tabs: Readonly<Record<"panneau-tabs-gap" | "panneau-tabs-border-color" | "panneau-tabs-tab-padding-x" | "panneau-tabs-tab-font-weight" | "panneau-tabs-tab-color" | "panneau-tabs-indicator-height" | "panneau-tabs-tab-color-selected" | "panneau-tabs-indicator-color", string>>;
     text: Readonly<Record<"panneau-text-muted-color", string>>;
@@ -1492,6 +1493,32 @@ export interface StatProps {
     tone?: Tone | undefined;
     value?: number | string | null | undefined;
 }
+
+// @public
+export interface StepItem {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    label: string;
+    reachable?: boolean | undefined;
+    // (undocumented)
+    status: StepStatus;
+}
+
+// @public
+export function Steps(input: StepsProps): JSX.Element;
+
+// @public (undocumented)
+export interface StepsProps {
+    // (undocumented)
+    className?: string | undefined;
+    items: readonly StepItem[];
+    label?: string | undefined;
+    onPress?: ((id: string) => void) | undefined;
+}
+
+// @public
+export type StepStatus = 'done' | 'skipped' | 'current' | 'upcoming';
 
 // @public
 export function Switch(input: SwitchProps): JSX.Element;

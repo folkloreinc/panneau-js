@@ -14,6 +14,11 @@ import type { DefinitionTheme } from '@panneau/protocol';
 import type { Field } from '@panneau/protocol';
 import type { Filter } from '@panneau/protocol';
 import type { FilterValue } from '@panneau/protocol';
+import type { Flow } from '@panneau/protocol';
+import type { FlowRun } from '@panneau/protocol';
+import type { FlowRunItem } from '@panneau/protocol';
+import type { FlowRunStep } from '@panneau/protocol';
+import type { FlowStep } from '@panneau/protocol';
 import type { Item } from '@panneau/protocol';
 import { JSX } from 'react';
 import type { LayoutNode } from '@panneau/protocol';
@@ -84,6 +89,42 @@ export function definePlugin<Plugin extends PanneauPlugin>(plugin: Plugin): Plug
 
 // @public
 export type EntryOverrides<Kind extends PluginKind> = Readonly<Record<string, PluginKinds[Kind]>> | ReadonlyMap<string, PluginKinds[Kind]>;
+
+// @public
+export interface FlowState {
+    // (undocumented)
+    cancelled: boolean;
+    canSkip: boolean;
+    current: FlowStepState | null;
+    // (undocumented)
+    finished: boolean;
+    isLast: boolean;
+    items: readonly FlowRunItem[];
+    position: number;
+    previous: string | null;
+    shown: FlowStepState | null;
+    steps: readonly FlowStepState[];
+    // (undocumented)
+    total: number;
+}
+
+// @public
+export interface FlowStepState {
+    // (undocumented)
+    id: string;
+    items: readonly FlowRunItem[];
+    // (undocumented)
+    label: string;
+    reachable: boolean;
+    reason: FlowRunStep['reason'];
+    // (undocumented)
+    status: FlowStepStatus;
+    step: FlowStep;
+    values: Values;
+}
+
+// @public
+export type FlowStepStatus = 'done' | 'skipped' | 'current' | 'upcoming';
 
 // @public
 export interface Form {
@@ -176,6 +217,9 @@ export function getEntries<Kind extends PluginKind>(registry: PluginRegistry, ki
 export interface GetErrorsOptions {
     nested?: boolean;
 }
+
+// @public
+export function getFlowState(flow: Flow, run: FlowRun, step?: string | null): FlowState;
 
 // @public
 export function getItemPublication(resource: Pick<Resource, 'fields' | 'form'>): ItemPublication | null;
