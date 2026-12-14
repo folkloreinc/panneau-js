@@ -117,7 +117,8 @@ const films: ResourceInput = {
     fields: [
         { name: 'title', type: 'text', label: 'Title', rules: [{ rule: 'required' }] },
         { name: 'original_title', type: 'text', label: 'Original title' },
-        { name: 'year', type: 'number', label: 'Year' },
+        // A year: no thousands separator, in the form and the list
+        { name: 'year', type: 'number', label: 'Year', settings: { grouping: false } },
         {
             name: 'duration',
             type: 'duration',
@@ -255,8 +256,7 @@ const films: ResourceInput = {
         columns: [
             { field: 'title', sortable: true, hideable: false },
             { field: 'section' },
-            // As text: a year has no thousands separator
-            { field: 'year', display: 'text', sortable: true },
+            { field: 'year', sortable: true },
             { field: 'status' },
             { field: 'published_at', display: 'date', sortable: true },
         ],

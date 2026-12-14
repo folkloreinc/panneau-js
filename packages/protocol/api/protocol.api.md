@@ -916,6 +916,9 @@ export function nextPeriod(start: string, period: WidgetSeriesPeriod): string;
 export function normalizePostalCode(code: string, country?: string | null): string;
 
 // @public
+export type NumberSettings = z.infer<typeof NumberSettingsSchema>;
+
+// @public
 export const OPEN_PAGE_PREFIX = "page:";
 
 // @public (undocumented)

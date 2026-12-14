@@ -255,7 +255,10 @@ export const Form: Story = {
             await expect(tabs.getByRole('tab', { name })).toBeInTheDocument();
         }
         // Year, duration and country side by side
-        const year = top(canvas.getByRole('textbox', { name: 'Year' }));
+        const yearInput = canvas.getByRole('textbox', { name: 'Year' });
+        // A year, without a thousands separator (`grouping: false`)
+        await expect(yearInput).toHaveValue('2026');
+        const year = top(yearInput);
         // (Some types of fields load as they are first shown.)
         await expect(top(await canvas.findByRole('textbox', { name: 'Minutes' }))).toBe(year);
         await expect(top(await canvas.findByRole('combobox', { name: 'Country' }))).toBe(year);

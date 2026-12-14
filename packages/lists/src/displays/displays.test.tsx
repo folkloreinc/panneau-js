@@ -34,6 +34,16 @@ describe('displays', () => {
         expect(renderDisplay('number', 12345.5).textContent).toBe('12,345.5');
     });
 
+    it('shows a number without grouping when its field says `grouping: false` (#693)', () => {
+        const year: Field = {
+            name: 'year',
+            type: 'number',
+            settings: { grouping: false },
+        };
+        expect(renderDisplay('number', 2026, year).textContent).toBe('2026');
+        expect(renderDisplay('number', '2026', year).textContent).toBe('2026');
+    });
+
     it('shows booleans with a label', () => {
         renderDisplay('boolean', true);
         expect(screen.getByRole('img', { name: 'Yes' })).toBeInTheDocument();

@@ -19,6 +19,7 @@ import {
     ListDefinitionSchema,
     ListResponseSchema,
     MediaTransformSchema,
+    NumberSettingsSchema,
     ProblemSchema,
     RepeaterSettingsSchema,
     RichTextSettingsSchema,
@@ -215,6 +216,9 @@ describe('Field', () => {
             true,
         );
         expect(SelectSettingsSchema.safeParse({ search: 'yes' }).success).toBe(false);
+        // A year, without a thousands separator (#693)
+        expect(NumberSettingsSchema.safeParse({ grouping: false, step: 1 }).success).toBe(true);
+        expect(NumberSettingsSchema.safeParse({ grouping: 'no' }).success).toBe(false);
         expect(
             RepeaterSettingsSchema.safeParse({ collapsible: false, itemTitle: '{first} {last}' })
                 .success,

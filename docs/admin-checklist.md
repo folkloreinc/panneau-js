@@ -269,7 +269,7 @@ Set `itemStatus` to the status field too: relation pickers and cards then show i
 
 **What.** Short fields that go together sit side by side in a `row`, with widths on a grid of 12 columns: a year and a duration, a start and an end date, a venue and its capacity, a name and an email.
 
-**When.** When the fields are short and read as one thing. Not for long texts, rich texts or relations to several items, which need the whole line. Widths follow the length of the values: a year or a quantity takes 2 or 3 columns, a date 6, a country or a select 4 to 6. The widths of a row add up to 12, so the next row starts aligned.
+**When.** When the fields are short and read as one thing. Not for long texts, rich texts or relations to several items, which need the whole line. Widths follow the length of the values: a year or a quantity takes 2 or 3 columns, a date 6, a country or a select 4 to 6. The widths of a row add up to 12, so the next row starts aligned. A year is a `number` field with `"settings": { "grouping": false }`: without it, it reads "2,026" in the form and the list.
 
 **Definition.**
 
