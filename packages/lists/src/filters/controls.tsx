@@ -11,6 +11,7 @@ import { messages } from '../messages';
 import type { FilterControlProps, FilterEntry } from '../types';
 import { useDraft } from '../useDraft';
 import styles from './Filters.module.css';
+import { isToggleOn } from './format';
 
 function asStrings(value: unknown): string[] {
     if (isFilterRange(value)) {
@@ -94,11 +95,11 @@ export function SelectFilter({
     );
 }
 
-/** On or off: on filters with `true`, off removes the filter. */
+/** On or off: on filters with `true`, off removes the filter. `1`, `on` and `yes` read as on. */
 export function ToggleFilter({ label, value, onChange }: FilterControlProps) {
     return (
         <Switch
-            isSelected={String(value) === 'true'}
+            isSelected={isToggleOn(value)}
             onChange={(checked) => onChange(checked ? true : undefined)}
             className={styles.toggle}
         >

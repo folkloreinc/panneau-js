@@ -826,6 +826,7 @@ All paths are relative to `api.baseUrl`.
 - `filter[{id}]`: the value of a filter of the list's definition, keyed by its `id`:
     - one value: `filter[status]=published`;
     - any of several values: `filter[tags][]=a&filter[tags][]=b`;
+    - a `toggle` filter is on or not set: on is `filter[featured]=true`, and off leaves it out. Clients write `true`, and read `true`, `1`, `on` and `yes`, in any case, as on, as a backend reads a boolean: a link the backend writes with `filter[featured]=1` shows the filter on;
     - the bounds of a range filter (`date-range`): `filter[published_at][from]=2026-01-01&filter[published_at][to]=2026-01-31`. Both bounds are inclusive, and either can be left out for an open end. A `date-range` has days as bounds (`YYYY-MM-DD`): `to` includes the whole day, so a date-time on `2026-01-31` is in the range above.
 
     - the ids of items, a filter of every list that no definition declares: `filter[ids][]=12&filter[ids][]=13`. It lists those items only, at most 100, with the other filters, the search and the sort; ids the backend doesn't find, or that the user can't see, are left out. `ids` is reserved: a definition can't declare a filter with that id ([0069](decisions/0069-show-the-items-an-action-changed.md)).

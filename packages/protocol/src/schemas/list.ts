@@ -40,7 +40,7 @@ export const FilterSchema = z.looseObject({
         }),
     type: z.string().min(1).meta({
         description:
-            'Built-in: `text`, `select`, `toggle`, `date`, `date-range`, `relation`. A `date-range` value is the bounds of a range: `filter[id][from]` and `filter[id][to]`, days (`2026-01-31`), both inclusive and both optional.',
+            'Built-in: `text`, `select`, `toggle`, `date`, `date-range`, `relation`. A `toggle` is on with `filter[id]=true` (clients also read `1`, `on` and `yes` as on) and off without it. A `date-range` value is the bounds of a range: `filter[id][from]` and `filter[id][to]`, days (`2026-01-31`), both inclusive and both optional.',
     }),
     label: z.string().optional(),
     options: z.array(OptionSchema).optional(),
