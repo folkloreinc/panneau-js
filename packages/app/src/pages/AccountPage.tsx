@@ -516,7 +516,13 @@ export function AccountPage({ definition }: { definition: Definition }) {
                 <PasskeysSection />
             ) : null}
             {mcp !== undefined && adapter.listConnections !== undefined ? (
-                <ConnectionsSection url={mcp.url} tokens={mcp.tokens === true} />
+                <ConnectionsSection
+                    name={definition.name}
+                    url={mcp.url}
+                    tokens={mcp.tokens === true}
+                    oauth={mcp.oauth === true}
+                    helpUrl={mcp.helpUrl}
+                />
             ) : null}
         </PageLayout>
     );

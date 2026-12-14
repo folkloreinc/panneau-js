@@ -349,6 +349,73 @@ export const appMessages = {
         id: 'panneau.app.copyToken',
         defaultMessage: 'Copy the token',
     }),
+    connectHelp: defineMessage({
+        id: 'panneau.app.connectHelp',
+        defaultMessage: 'How to connect',
+    }),
+    connectClients: defineMessage({
+        id: 'panneau.app.connectClients',
+        defaultMessage: 'Clients',
+    }),
+    connectClaude: defineMessage({
+        id: 'panneau.app.connectClaude',
+        defaultMessage: 'Claude (desktop and claude.ai)',
+    }),
+    connectClaudeSettings: defineMessage({
+        id: 'panneau.app.connectClaudeSettings',
+        defaultMessage: 'In Claude, open Settings, then Connectors.',
+    }),
+    connectClaudeAdd: defineMessage({
+        id: 'panneau.app.connectClaudeAdd',
+        defaultMessage: 'Choose Add custom connector, and paste the address of the MCP server.',
+    }),
+    connectClaudeAuthorize: defineMessage({
+        id: 'panneau.app.connectClaudeAuthorize',
+        defaultMessage: 'Authorize Claude in the page that opens.',
+    }),
+    connectClaudeCode: defineMessage({
+        id: 'panneau.app.connectClaudeCode',
+        defaultMessage: 'Claude Code',
+    }),
+    connectClaudeCodeHelp: defineMessage({
+        id: 'panneau.app.connectClaudeCodeHelp',
+        defaultMessage: 'Run this command in a terminal.',
+    }),
+    connectClaudeCodeOAuthHelp: defineMessage({
+        id: 'panneau.app.connectClaudeCodeOAuthHelp',
+        defaultMessage:
+            'Run this command in a terminal, then /mcp in Claude Code to authorize the connection.',
+    }),
+    connectOtherClients: defineMessage({
+        id: 'panneau.app.connectOtherClients',
+        defaultMessage: 'Other clients (Cursor, VS Code…)',
+    }),
+    connectOtherClientsHelp: defineMessage({
+        id: 'panneau.app.connectOtherClientsHelp',
+        defaultMessage:
+            'Add this server to the MCP configuration of the client. VS Code names the list “servers” instead of “mcpServers”.',
+    }),
+    connectTokenPlaceholder: defineMessage({
+        id: 'panneau.app.connectTokenPlaceholder',
+        defaultMessage: 'YOUR_TOKEN',
+    }),
+    connectReplaceToken: defineMessage<{ placeholder: string }>({
+        id: 'panneau.app.connectReplaceToken',
+        defaultMessage: 'Replace {placeholder} with a personal token.',
+    }),
+    connectMakeToken: defineMessage<{ placeholder: string; button: string }>({
+        id: 'panneau.app.connectMakeToken',
+        defaultMessage:
+            'Replace {placeholder} with a personal token: make one with “{button}”, below.',
+    }),
+    copyCommand: defineMessage({
+        id: 'panneau.app.copyCommand',
+        defaultMessage: 'Copy the command',
+    }),
+    copyConfiguration: defineMessage({
+        id: 'panneau.app.copyConfiguration',
+        defaultMessage: 'Copy the configuration',
+    }),
     account: defineMessage({ id: 'panneau.app.account', defaultMessage: 'Your account' }),
     userMenu: defineMessage<{ name: string }>({
         id: 'panneau.app.userMenu',

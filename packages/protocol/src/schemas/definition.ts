@@ -250,6 +250,14 @@ export const AgentsSchema = z
                     description:
                         "Whether the user can make a personal token on the account page (`POST /account/connections/tokens`). Without it, clients assume they can't (decision 0113).",
                 }),
+                oauth: z.boolean().optional().meta({
+                    description:
+                        "Whether the server accepts OAuth: a client registers itself and the user authorizes it in the browser, without pasting a token. The account page then explains how to add the server to the clients that only take OAuth. Without it, clients assume it doesn't (decision 0135).",
+                }),
+                helpUrl: z.string().min(1).optional().meta({
+                    description:
+                        "URL of the site's own instructions to connect an agent, a path or an absolute URL: the account page links to it instead of its own instructions (decision 0135).",
+                }),
             })
             .optional()
             .meta({

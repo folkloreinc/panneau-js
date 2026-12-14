@@ -115,6 +115,26 @@ export const appFr: Record<string, string> = {
     'panneau.app.tokenMadeHelp':
         'Copiez ce jeton maintenant et collez-le dans votre agent : il ne sera plus affiché.',
     'panneau.app.copyToken': 'Copier le jeton',
+    'panneau.app.connectHelp': 'Comment se connecter',
+    'panneau.app.connectClients': 'Clients',
+    'panneau.app.connectClaude': 'Claude (bureau et claude.ai)',
+    'panneau.app.connectClaudeSettings': 'Dans Claude, ouvrez Paramètres, puis Connecteurs.',
+    'panneau.app.connectClaudeAdd':
+        'Choisissez Ajouter un connecteur personnalisé, et collez l’adresse du serveur MCP.',
+    'panneau.app.connectClaudeAuthorize': 'Autorisez Claude dans la page qui s’ouvre.',
+    'panneau.app.connectClaudeCode': 'Claude Code',
+    'panneau.app.connectClaudeCodeHelp': 'Lancez cette commande dans un terminal.',
+    'panneau.app.connectClaudeCodeOAuthHelp':
+        'Lancez cette commande dans un terminal, puis /mcp dans Claude Code pour autoriser la connexion.',
+    'panneau.app.connectOtherClients': 'Autres clients (Cursor, VS Code…)',
+    'panneau.app.connectOtherClientsHelp':
+        'Ajoutez ce serveur à la configuration MCP du client. VS Code nomme la liste « servers » au lieu de « mcpServers ».',
+    'panneau.app.connectTokenPlaceholder': 'VOTRE_JETON',
+    'panneau.app.connectReplaceToken': 'Remplacez {placeholder} par un jeton personnel.',
+    'panneau.app.connectMakeToken':
+        'Remplacez {placeholder} par un jeton personnel : créez-en un avec « {button} », plus bas.',
+    'panneau.app.copyCommand': 'Copier la commande',
+    'panneau.app.copyConfiguration': 'Copier la configuration',
     'panneau.app.account': 'Votre compte',
     'panneau.app.userMenu': 'Votre compte ({name})',
     'panneau.app.accountProfile': 'Profil',

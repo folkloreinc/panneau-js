@@ -1,6 +1,6 @@
 # 0113: The connections of the account
 
-- Status: accepted
+- Status: accepted, extended by [0135](0135-how-to-connect-an-agent.md): how to connect an agent, under the address of the server
 - Date: 2026-11-24
 - Amends: [0090](0090-agents-work-through-tools-as-their-user.md) (the connections of the account page)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6), 5.x (AI agents (MCP)), [#504](https://github.com/folkloreinc/panneau-js/issues/504)
