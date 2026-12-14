@@ -34,18 +34,19 @@ It must also serve two kinds of projects:
 
 ## Documents
 
-Read [AGENTS.md](../AGENTS.md) first, then [architecture.md](architecture.md), [packages.md](packages.md) and [extending.md](extending.md). [protocol.md](protocol.md) is the reference for the definition format and the API, and [roadmap.md](roadmap.md) says where the work stands.
+Read [AGENTS.md](../AGENTS.md) first, then [architecture.md](architecture.md), [packages.md](packages.md) and [extending.md](extending.md). [protocol.md](protocol.md) is the reference for the definition format and the API, and [roadmap.md](roadmap.md) says where the work stands. To build or migrate an admin, go through [admin-checklist.md](admin-checklist.md).
 
-| Document                           | Content                                                                     |
-| ---------------------------------- | --------------------------------------------------------------------------- |
-| [architecture.md](architecture.md) | Layers, packages, extension points, and how projects use them               |
-| [protocol.md](protocol.md)         | The definition format and the HTTP API between frontend and backend (draft) |
-| [packages.md](packages.md)         | Target packages, package template, API reports, porting from `legacy/`      |
-| [extending.md](extending.md)       | Plugins: every kind, its props, what can be replaced, and what can't        |
-| [roadmap.md](roadmap.md)           | Phases, what ships in 5.0 and what comes in 5.x, open questions             |
-| [migration.md](migration.md)       | Migration strategy and order for current projects                           |
-| [ci.md](ci.md)                     | What CI runs and when, and how to turn on the merge queue                   |
-| [v4-audit.md](v4-audit.md)         | Audit of `panneau-js` v4 and of how projects use Panneau 4 (October 2026)   |
-| [decisions/](decisions/)           | Architecture decision records                                               |
+| Document                                 | Content                                                                     |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| [architecture.md](architecture.md)       | Layers, packages, extension points, and how projects use them               |
+| [protocol.md](protocol.md)               | The definition format and the HTTP API between frontend and backend (draft) |
+| [packages.md](packages.md)               | Target packages, package template, API reports, porting from `legacy/`      |
+| [extending.md](extending.md)             | Plugins: every kind, its props, what can be replaced, and what can't        |
+| [admin-checklist.md](admin-checklist.md) | What a complete admin has, when each convention applies, and its definition |
+| [roadmap.md](roadmap.md)                 | Phases, what ships in 5.0 and what comes in 5.x, open questions             |
+| [migration.md](migration.md)             | Migration strategy and order for current projects                           |
+| [ci.md](ci.md)                           | What CI runs and when, and how to turn on the merge queue                   |
+| [v4-audit.md](v4-audit.md)               | Audit of `panneau-js` v4 and of how projects use Panneau 4 (October 2026)   |
+| [decisions/](decisions/)                 | Architecture decision records                                               |
 
 The Laravel side of the architecture is documented in [`laravel-panneau/docs`](https://github.com/folkloreinc/laravel-panneau/tree/v5.x/docs).
