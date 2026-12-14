@@ -75,7 +75,7 @@ Products have built their own. One product's onboarding of new members has eight
 - **The item is created at the step that has what its resource requires.** A resource's rules for a create apply to the whole item: a first step can't create a film whose required synopsis is asked at the third. So either:
     - the first step creates it with what it requires, and the later steps update it: the item is in its list from the first step, incomplete, and a resource that must not show it unfinished creates it unpublished ([0103](0103-the-status-of-an-item.md));
     - or the steps collect their values in the run, and the last one creates the item with all of them, in one transaction: nothing is in the list before the end, and the run holds the values meanwhile, so that it can still be resumed.
-- **The end screen** links to the item's form, where it can be edited as any other.
+- **The end screen** says the flow is done, with the items the run saved as cards linked to their forms ([0067](0067-relation-cards.md)), the run's `message`, and its links (`result.links`: "Open the selection"). "Done" goes back where the flow was started: the home, the page the palette was opened on, or the list, which shows the item of its resource that the flow created, highlighted, as after a create ([0066](0066-a-create-goes-back-to-the-list.md)).
 
 ### A run can be resumed
 
@@ -90,7 +90,8 @@ A flow is started where it is declared to show, as pages are, not from a list on
 - **A dashboard widget:** `{ "type": "flow", "settings": { "flow": "new-edition" } }`, a card with the flow's icon, label, description and "Start", or "Continue · Step 2 of 3" and "Start over" when the user has an open run. Its data is the user's open run, from `GET /dashboard/widgets/{widget}` as every widget's ([0064](0064-dashboard-widgets.md)).
 - **A menu entry:** `{ "type": "flow", "flow": "new-edition" }`, in any menu of the shell, next to `page` and `resource`.
 - **The "Go to…" palette,** which is the global search ([0029](0029-go-to-palette.md)): a group of its own, "Flows", after the create group, with every flow the user can start, under its label, or "Continue: New edition · Step 2 of 3" when the user has an open run. It is in addition to the create entries of the resources, which keep opening their create pages: a flow is a task over several resources, one after the other, not another way to create an item of one of them. Its label names the task ("New edition"), and its group sets it apart from the create entry of a resource with a similar name.
-- **Not the lists, for now.** The create button of a list keeps opening the create page: a list is where an editor adds one item of its resource, and a flow, even one that only creates items of that resource, is offered where a task starts, the home and the palette.
+- **The create button of a list, in addition to its create page:** `"createFlows": ["new-film"]` on a resource names the flows its list offers there, usually flows over one item of that resource. The button keeps its label and still opens the create page ("New film"); a menu next to it, a split button ([0092](0092-empty-states-avatars-tiles-and-other-primitives.md)), holds the flows under their labels ("New film, step by step"), with "Continue · Step 2 of 3" for an open run. In a resource with types, the menu of types has the flows after them, below a separator. The list is the resource's: the flow still belongs to no resource, and the same flow may be named by several lists.
+- **The palette** keeps them in its "Flows" group only: its create entries are the resources' create pages, as on the button.
 - **A link:** each flow has a route, `{basePath}/flows/{flow}` (start, or continue the open run), and each run one, `{basePath}/flows/{flow}/{run}/{step}`, so that a `link` action, a redirect or a list item's `url` can lead to it, and the browser's Back and a reload work.
 
 ### A page, with its progress
@@ -190,7 +191,7 @@ class NewEdition extends Flow
 - **A step saves when it is submitted** because that is what a user expects from "Continue" after a form, and what the forms of the admin already do. The alternative, everything saved at the end, keeps a half-done flow invisible, but makes a long flow lose everything when it fails at the end, and makes every step's validation depend on items that don't exist yet. A flow that needs it can still collect then save.
 - **Keep what was saved on Cancel, by default,** because deleting items is the destructive choice, and items created by a flow are often what the user wanted anyway, even unfinished.
 - **The shape in the definition, the values in the run:** the definition stays what the protocol validates and what a client can draw before anything is asked; what depends on the user's earlier answers comes from the server that computes it.
-- **Launch points where they show,** as pages are reached from menus and widgets rather than declaring where they appear: the definition of the dashboard and of the menus stays the only place that orders them.
+- **Launch points where they show,** as pages are reached from menus and widgets rather than declaring where they appear: the definition of the dashboard, of the menus and of a resource's list stays the only place that orders them. `createFlows` is on the resource because it is about its list, not because the flow belongs to it.
 
 ## Not decided here
 
@@ -200,13 +201,13 @@ class NewEdition extends Flow
 - **A flow in a dialog,** for a short flow started from a list without leaving it.
 - **Version conflicts** when Back updates an item someone else changed since ([0100](0100-a-form-keeps-its-edits-over-a-newer-version.md)): the step could send the version of the item it shows.
 - **A product's own onboarding on these parts,** which would be a decision of the product, with a real case.
-- **A flow from a list,** such as "New film, step by step" next to the create button of a list whose items are long to fill, or a button in the header of the editions list, once flows have been used from the home and the palette. A flow names no resource; a list that offers one would name the flow.
+- **A flow in the header of a list** other than by its create button, such as "Prepare the next edition" as a button of the editions list, which is not a create.
 - **Editing an existing item in steps,** with the steps of the flow that created it: its form, with its tabs, edits it for now.
 - **Flows started on items,** such as "Prepare the next edition" from an edition's header, with the item in the run from the start.
 
 ## Consequences
 
-- **Protocol:** `flows` in the definition (`FlowSchema`, `FlowStepSchema`), the `flow` menu entry and widget, the run (`FlowRunSchema`) and its five endpoints. `lintDefinition()` checks that a menu entry and a widget name a flow that exists, and that step ids are unique in their flow. The mock backend answers a flow of its example resources; the conformance kit checks the run endpoints, and that a run of another user is a `404`. The JSON Schema and the OpenAPI document follow.
-- **`@panneau/ui`:** `Steps`. **`@panneau/core`:** the state of a run. **`@panneau/forms`:** `Flow` and its source. **`@panneau/data`:** `startFlow()`, `getFlowRun()`, `getOpenFlowRuns()`, `submitFlowStep()`, `cancelFlowRun()` on the adapter (optional; the REST adapter has them), with their hooks. **`@panneau/app`:** the flow page and its routes, the `flow` widget and menu entry, the palette's "Flows" group, with "Continue". **`@panneau/intl`:** the messages, in English and French.
+- **Protocol:** `flows` in the definition (`FlowSchema`, `FlowStepSchema`), `createFlows` on a resource, the `flow` menu entry and widget, the run (`FlowRunSchema`) and its five endpoints. `lintDefinition()` checks that a menu entry, a widget and `createFlows` name flows that exist, and that step ids are unique in their flow. The mock backend answers a flow of its example resources; the conformance kit checks the run endpoints, and that a run of another user is a `404`. The JSON Schema and the OpenAPI document follow.
+- **`@panneau/ui`:** `Steps`. **`@panneau/core`:** the state of a run. **`@panneau/forms`:** `Flow` and its source. **`@panneau/data`:** `startFlow()`, `getFlowRun()`, `getOpenFlowRuns()`, `submitFlowStep()`, `cancelFlowRun()` on the adapter (optional; the REST adapter has them), with their hooks. **`@panneau/app`:** the flow page and its routes, the `flow` widget and menu entry, the split create button of lists with `createFlows`, the palette's "Flows" group, with "Continue". **`@panneau/intl`:** the messages, in English and French.
 - **`laravel-panneau`:** `Flow`, `FlowStep`, `ResourceStep`, `FlowRun`, `FlowResult`, `Panneau::flows()`, the routes, the `panneau_flow_runs` migration, and the command that cancels expired runs.
 - **Projects** that made a task in several steps from custom pages or chained actions can move it to a flow. The others are unchanged: everything is additive.
