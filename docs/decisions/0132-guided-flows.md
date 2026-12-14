@@ -161,7 +161,7 @@ class NewEdition extends Flow
     - `@panneau/forms`: `Flow`, which draws the current step with `Form`, the progress and the buttons, and submits through a source that the product implements, as a relation field does through its `RelationSource` ([0110](0110-related-items-are-created-and-edited-in-a-panel.md));
     - `@panneau/data`: the adapter's flow methods, and `@panneau/app`: the page, the routes, the widget, the menu entry and the create button.
 - **A step drawn by a plugin:** a step with a `component` instead of `fields` is drawn by a component of the app's plugins, as a `client` action is, which submits the step (`submit(values)`) or skips it when it is done. That is the place of a step that is not a form: an explanation with a video, a connection to another service that leaves the page and comes back to the run's route, a wait for something the server prepares.
-- **The onboarding above stays the product's.** It is full screen without the shell, its steps are mostly product pages rather than forms, and its status comes from the product's own state. It can use the parts that fit (`Steps`, the state of `@panneau/core`, `Flow` with its own source and components for its steps) without its server answering the endpoints of this protocol, and without the definition knowing about it. Moving it onto Panneau's flows is a decision of the product, not of this record.
+- **The onboarding above stays the product's, for now.** It is full screen without the shell, its steps are mostly product pages rather than forms, and its status comes from the product's own state. Flows are designed for the admin first; the layers keep the way open for a product to use the parts that fit (`Steps`, the state of `@panneau/core`, `Flow` with its own source and components for its steps), without its server answering the endpoints of this protocol and without the definition knowing about it, but this record doesn't make it a goal, and nothing in it is shaped for that onboarding.
 
 ## Why
 
@@ -178,6 +178,7 @@ class NewEdition extends Flow
 - **Agents** ([0106](0106-five-tools-for-agents.md)): they can do what a flow does through the resources' tools; tools to start and submit a run come with a need.
 - **A flow in a dialog,** for a short flow started from a list without leaving it.
 - **Version conflicts** when Back updates an item someone else changed since ([0100](0100-a-form-keeps-its-edits-over-a-newer-version.md)): the step could send the version of the item it shows.
+- **A product's own onboarding on these parts,** which would be a decision of the product, with a real case.
 - **Flows started on items,** such as "Prepare the next edition" from an edition's header, with the item in the run from the start.
 
 ## Consequences
