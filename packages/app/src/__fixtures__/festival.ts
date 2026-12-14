@@ -1,4 +1,4 @@
-import type { ActionInput, DefinitionInput, ResourceInput } from '@panneau/protocol';
+import type { DefinitionInput, ResourceInput } from '@panneau/protocol';
 
 /**
  * The definition of a complete admin, for a small film festival: the conventions of
@@ -10,25 +10,6 @@ type FieldInput = ResourceInput['fields'][number];
 
 /** Where the pages of the site are. */
 export const SITE_URL = 'https://festival.example.com';
-
-/**
- * "View": the page of an item on the site, in a new tab (checklist: "A View action"). Link
- * templates encode their values, so the site answers a route of its own that redirects to the
- * page of the item (issue #689). Its id isn't `view`, the ability to view an item in the admin:
- * an item without a page on the site says `"view-on-site": false`.
- */
-function viewAction(resource: string): ActionInput {
-    return {
-        id: 'view-on-site',
-        label: 'View',
-        icon: 'external-link',
-        kind: 'link',
-        url: `/panneau/view/${resource}/{id}`,
-        newTab: true,
-        scope: ['item'],
-        placement: ['row', 'form'],
-    };
-}
 
 /** The address of an item on the site, read-only: its check gives the whole URL, with a link. */
 function addressField(prefix: string): FieldInput {
@@ -293,7 +274,6 @@ const films: ResourceInput = {
         defaultSort: '-published_at',
         aggregates: { groupBy: ['status', 'section'] },
     },
-    actions: [viewAction('films')],
 };
 
 /** Screenings: a short form in one column, published with a switch, sorted by date. */
@@ -375,7 +355,6 @@ const screenings: ResourceInput = {
         layouts: ['table', 'calendar'],
         calendar: { field: 'starts_at' },
     },
-    actions: [viewAction('screenings')],
 };
 
 /** Orders: no publication, but a status that goes in the aside the same way. */
@@ -485,7 +464,6 @@ const pages: ResourceInput = {
         sorts: ['title'],
         defaultSort: 'title',
     },
-    actions: [viewAction('pages')],
 };
 
 /** Secondary resources: taxonomies and reference data, in a collapsed group of the menu. */
@@ -763,6 +741,8 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
         sold_out: false,
         upcoming: days >= 0,
         ...values,
+        // A screening not published has no page on the site
+        ...(values.published === false ? {} : { siteUrl: `${SITE_URL}/en/screenings/${id}` }),
     });
     const order = (id: string, name: string, status: string, days: number, pass = 'festival') => ({
         id,
@@ -805,6 +785,9 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 status: 'published',
                 published_at: dayAt(now, -20, 9),
                 slug: 'the-long-shore',
+                // Its page on the site, which "View on site" opens (checklist: "A View action").
+                // The items without a page have none.
+                siteUrl: `${SITE_URL}/en/films/the-long-shore`,
                 featured: true,
                 free: false,
                 online: false,
@@ -826,8 +809,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 status: 'review',
                 published_at: null,
                 slug: 'paper-boats',
-                // Not published: no page on the site yet
-                abilities: { 'view-on-site': false },
+                // Not published: no page on the site yet, so no `siteUrl`
                 featured: false,
                 free: true,
                 online: true,
@@ -848,7 +830,6 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 status: 'review',
                 published_at: null,
                 slug: 'north-wind',
-                abilities: { 'view-on-site': false },
                 featured: false,
                 free: false,
                 online: false,
@@ -870,7 +851,6 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 status: 'draft',
                 published_at: null,
                 slug: 'the-lantern-keeper',
-                abilities: { 'view-on-site': false },
                 featured: false,
                 free: false,
                 online: false,
@@ -887,7 +867,6 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
             screening('3', 'North Wind', northWind, 4, {
                 published: false,
                 published_at: null,
-                abilities: { 'view-on-site': false },
             }),
             screening('4', 'The Long Shore (encore)', longShore, 6, { sold_out: true }),
             screening('5', 'Preview: Paper Boats', paperBoats, -12, {
@@ -920,6 +899,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 published: true,
                 published_at: dayAt(now, -60, 9),
                 slug: 'about',
+                siteUrl: `${SITE_URL}/en/about`,
             },
             {
                 id: '2',
@@ -928,7 +908,6 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 published: false,
                 published_at: null,
                 slug: 'accessibility',
-                abilities: { 'view-on-site': false },
             },
         ],
         images: POSTERS,

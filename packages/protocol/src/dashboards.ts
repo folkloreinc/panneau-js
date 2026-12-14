@@ -1,3 +1,4 @@
+import { SITE_URL_KEY } from './constants';
 import { type WidgetPeriod, isDay, isOverviewPeriod } from './periods';
 import { type ListQuery, fromSearchParams, toSearchParams } from './query';
 import { ITEM_TYPE_KEY } from './resourceTypes';
@@ -263,13 +264,13 @@ export function readItemWidgetDataQuery(
 /**
  * The keys of an item that `GET /resources/{resource}/{id}/header` answers (decision 0123), the
  * light read of the page of an item without its fields: `id`, `abilities`, the type of the item,
- * the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name
+ * its `siteUrl` (decision 0131), the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name
  * (`{slug}`), so that its header draws its title and its actions as from the whole item.
  */
 export function getItemHeaderKeys(
     resource: Pick<ResourceInput, 'itemTitle' | 'actions'>,
 ): string[] {
-    const keys = new Set(['id', 'version', 'abilities', ITEM_TYPE_KEY]);
+    const keys = new Set(['id', 'version', 'abilities', ITEM_TYPE_KEY, SITE_URL_KEY]);
     if (resource.itemTitle !== undefined) {
         keys.add(resource.itemTitle);
     }

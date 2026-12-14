@@ -197,9 +197,9 @@ export const FromTheDashboard: Story = {
 
 /**
  * The list of films: its filters on one line, those the dashboard links to (status, section,
- * featured), sorted by date, and "View" on the rows of the films that have a page on the site,
- * which opens it in a new tab. Each title starts with the film's poster, or a placeholder for the
- * film that has none yet.
+ * featured), sorted by date, and "View on site" on the rows of the films that have a page on the
+ * site (their `siteUrl`), which opens it in a new tab. Each title starts with the film's poster, or
+ * a placeholder for the film that has none yet.
  */
 export const List: Story = {
     args: { path: '/panneau/resources/films' },
@@ -212,13 +212,13 @@ export const List: Story = {
                 ) as HTMLElement,
             );
         const published = await rowOf('The Long Shore');
-        const view = published.getByRole('link', { name: 'View: The Long Shore' });
-        await expect(view).toHaveAttribute('href', '/panneau/view/films/1');
+        const view = published.getByRole('link', { name: 'View on site: The Long Shore' });
+        await expect(view).toHaveAttribute('href', `${SITE_URL}/en/films/the-long-shore`);
         await expect(view).toHaveAttribute('target', '_blank');
         await expect(view).toHaveAttribute('rel', 'noopener noreferrer');
-        // A film without a page on the site has no "View"
+        // A film without a page on the site has no "View on site"
         const draft = await rowOf('The Lantern Keeper');
-        await expect(draft.queryByRole('link', { name: /^View/ })).toBeNull();
+        await expect(draft.queryByRole('link', { name: /^View on site/ })).toBeNull();
         // A year, without a thousands separator
         await expect(published.getByRole('cell', { name: '2026' })).toBeInTheDocument();
         // The poster of each film, as a thumbnail; none for the film without one
@@ -250,7 +250,7 @@ export const List: Story = {
  * The form of a film, long, in tabs (content, media, classification, credits), with rows of short
  * fields. In the aside, the publication panel (its status, Publish or Unpublish), then its
  * settings: its address on the site with a link to it, its on/off switches, and where it shows,
- * a choice among several sites in checkboxes. "View" in its header opens its page.
+ * a choice among several sites in checkboxes. "View on site" in its header opens its page.
  */
 export const Form: Story = {
     args: { path: '/panneau/resources/films/1/edit' },
@@ -294,9 +294,9 @@ export const Form: Story = {
         await expect(aside.getByRole('textbox', { name: 'Address' })).toHaveAttribute('readonly');
         const open = await aside.findByRole('link', { name: 'Open the page in a new window' });
         await expect(open).toHaveAttribute('href', `${SITE_URL}/en/films/the-long-shore`);
-        // "View" in the header of the item, in a new tab
-        const view = canvas.getByRole('link', { name: 'View' });
-        await expect(view).toHaveAttribute('href', '/panneau/view/films/1');
+        // "View on site" in the header of the item, in a new tab
+        const view = canvas.getByRole('link', { name: 'View on site' });
+        await expect(view).toHaveAttribute('href', `${SITE_URL}/en/films/the-long-shore`);
         await expect(view).toHaveAttribute('target', '_blank');
         // The tabs hold the rest of the fields
         await userEvent.click(tabs.getByRole('tab', { name: 'Credits' }));
@@ -306,7 +306,7 @@ export const Form: Story = {
 
 /**
  * A short form stays in one column, without tabs: a screening, published with a switch, its dates
- * and its venue in rows. Not published, it has no page on the site, and no "View".
+ * and its venue in rows. Not published, it has no page on the site, and no "View on site".
  */
 export const ShortForm: Story = {
     args: { path: '/panneau/resources/screenings/3/edit' },
@@ -325,7 +325,7 @@ export const ShortForm: Story = {
         await expect(aside.getByRole('switch', { name: 'Published' })).not.toBeChecked();
         await expect(aside.getByRole('button', { name: 'Publish' })).toBeVisible();
         await expect(aside.getByRole('switch', { name: 'Sold out' })).not.toBeChecked();
-        await expect(canvas.queryByRole('link', { name: 'View' })).toBeNull();
+        await expect(canvas.queryByRole('link', { name: 'View on site' })).toBeNull();
     },
 };
 

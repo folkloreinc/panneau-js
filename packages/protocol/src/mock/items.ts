@@ -3,6 +3,7 @@ import {
     IDS_FILTER,
     IDS_FILTER_LIMIT,
     ITEM_ACTION_ABILITIES,
+    SITE_URL_KEY,
     isBuiltInItemAction,
 } from '../constants';
 import { type ListQuery, isFilterRange, matchesFilterRange } from '../query';
@@ -12,7 +13,11 @@ import type { EmbedValue, Item, MediaInfo, StoredFile } from '../schemas/api';
 import { isRecord } from '../values';
 import type { Values } from './types';
 
-export const RESERVED_KEYS = new Set(['id', 'version', 'abilities']);
+/**
+ * What every item has besides the values of its fields, which a client never sets: its id, version,
+ * abilities, and the URL of its page on the site (decision 0131). Searches skip them.
+ */
+export const RESERVED_KEYS = new Set(['id', 'version', 'abilities', SITE_URL_KEY]);
 
 export function escapeHtml(text: string): string {
     return text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
@@ -216,7 +221,8 @@ export function allows(item: Item, actionId: string): boolean {
 
 /**
  * An item with the values of the fields of `fields` only, when the list asks for some, and what
- * every item has: its id, version, abilities, type (decision 0077) and `media` (a media item).
+ * every item has: its id, version, abilities, `siteUrl`, type (decision 0077) and `media` (a media
+ * item).
  */
 export function pickFields(
     resource: ResourceInput,

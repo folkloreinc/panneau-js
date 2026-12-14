@@ -255,7 +255,7 @@ export type BreakdownWidgetData = z.infer<typeof BreakdownWidgetDataSchema>;
 export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItemSchema>;
 
 // @public
-export const BUILT_IN_ACTIONS: readonly ["show", "edit", "duplicate", "delete", "restore", "export", "import"];
+export const BUILT_IN_ACTIONS: readonly ["show", "edit", "duplicate", "delete", "restore", "export", "import", "visit"];
 
 // @public
 export const BUILT_IN_FIELD_TYPES: readonly ["text", "textarea", "richtext", "number", "boolean", "date", "datetime", "time", "select", "email", "url", "color", "media", "image", "file", "relation", "group", "repeater", "slug", "tel", "range", "duration", "json", "tags", "embed", "location", "country", "region", "address", "link", "daterange", "money"];
@@ -267,7 +267,7 @@ export const BUILT_IN_ITEM_ACTIONS: readonly ["show", "edit", "duplicate", "dele
 export const BUILT_IN_LAYOUT_NODE_TYPES: readonly ["row", "column", "section", "tabs", "tab", "sidebar", "field", "text", "component"];
 
 // @public
-export const BUILT_IN_LINK_ACTIONS: readonly ["show", "edit"];
+export const BUILT_IN_LINK_ACTIONS: readonly ["show", "edit", "visit"];
 
 // @public
 export const BUILT_IN_LINK_TYPES: readonly ["url", "page", "email", "tel", "file"];
@@ -637,6 +637,11 @@ export function getResourceType<T extends {
 }>(resource: {
     types?: readonly T[] | undefined;
 }, id: unknown): T | undefined;
+
+// @public
+export function getSiteUrl(item: {
+    readonly [key: string]: unknown;
+}): string | null;
 
 // @public
 export function getSummaryPeriodFilter(resource: Pick<ResourceInput, 'summary' | 'list'>): string | null;
@@ -1219,6 +1224,9 @@ export type SeriesWidgetSeries = z.infer<typeof SeriesWidgetSeriesSchema>;
 export type Session = z.infer<typeof SessionSchema>;
 
 // @public
+export const SITE_URL_KEY = "siteUrl";
+
+// @public
 export function startOfPeriod(day: string, period: WidgetSeriesPeriod): string;
 
 // @public (undocumented)
@@ -1356,6 +1364,9 @@ export interface ValuesVisitor {
     localized?(node: FieldNode): boolean | undefined;
     writes?: boolean;
 }
+
+// @public
+export const VISIT_ACTION = "visit";
 
 // @public
 export function walkFields(fields: readonly Field[], visit: (field: Field, path: string) => void, options: TraversalOptions, prefix?: string): void;

@@ -4,7 +4,8 @@ import { actionsMessages } from './messages/actions';
 
 /**
  * The label of an action: its `label`, or, for the built-in item actions (`show`, `edit`,
- * `duplicate`, `delete`) that have none, the label of the client in its locale (decision 0040).
+ * `duplicate`, `delete`, and `visit` of decision 0131) that have none, the label of the client in
+ * its locale (decision 0040).
  * Other actions always have one.
  */
 export function getActionLabel(
@@ -23,6 +24,8 @@ export function getActionLabel(
             return intl.formatMessage(actionsMessages.duplicate);
         case 'delete':
             return intl.formatMessage(actionsMessages.delete);
+        case 'visit':
+            return intl.formatMessage(actionsMessages.visit);
         default:
             return action.id;
     }

@@ -409,6 +409,39 @@ describe('createMockBackend', () => {
         expect((await backend.fetch(`/panneau/api/resources/pages/${data.id}`)).status).toBe(404);
     });
 
+    it('keeps the URL of the page of an item on the site, which clients never set (decision 0131)', async () => {
+        const backend = createMockBackend({
+            definition: createDefinition(),
+            items: {
+                pages: [
+                    { id: '1', title: { fr: 'Accueil' }, siteUrl: 'https://example.com/fr' },
+                    { id: '2', title: { fr: 'Brouillon' } },
+                ],
+            },
+        });
+        const read = async (path: string) =>
+            (
+                (await (await backend.fetch(`/panneau/api/resources/pages${path}`)).json()) as {
+                    data: { siteUrl?: string }[] & { siteUrl?: string };
+                }
+            ).data;
+        // Whatever fields the list asks for, but not in a search
+        const list = await read('?fields=status');
+        expect(list.map((item) => item.siteUrl)).toEqual(['https://example.com/fr', undefined]);
+        expect(await read('?q=example.com')).toEqual([]);
+        // A client can't set it, and a copy has no page yet
+        const updated = await backend.fetch(
+            '/panneau/api/resources/pages/2',
+            json({ siteUrl: 'https://evil.example' }, { method: 'PATCH' }),
+        );
+        expect(((await updated.json()) as { data: object }).data).not.toHaveProperty('siteUrl');
+        const copy = await backend.fetch('/panneau/api/resources/pages/1/duplicate', {
+            method: 'POST',
+        });
+        expect(((await copy.json()) as { data: object }).data).not.toHaveProperty('siteUrl');
+        expect((await read('/1')).siteUrl).toBe('https://example.com/fr');
+    });
+
     it('gives a created item an id that the items it started with don’t have', async () => {
         const backend = createBackend();
         const before = backend.items('pages').map((item) => item.id);

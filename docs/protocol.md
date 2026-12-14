@@ -468,7 +468,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
 
 - **`kind`:**
     - `server` actions call the action endpoint;
-    - `link` actions have a `url` template (`/pages/{id}/edit`) or a `route` name from `routes`. With `"newTab": true`, they open in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`), such as the page of the item on the site;
+    - `link` actions have a `url` template (`/pages/{id}/edit`) or a `route` name from `routes`. With `"newTab": true`, they open in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`). The page of the item on the site is the built-in `visit`, from the item's `siteUrl` (below);
     - `client` actions name a plugin handler in `component`.
 - **`scope`:**
     - `item`: one item, from a row or a form;
@@ -493,6 +493,7 @@ Built-in actions use reserved ids:
 | `show`, `edit`      | `link`   | `item`              |
 | `duplicate`         | `server` | `item`              |
 | `delete`, `restore` | `server` | `item`, `selection` |
+| `visit`             | `link`   | `item`              |
 
 `restore` puts deleted items back from the trash of a resource, by their ids: it is the undo of an `undoable` `delete`, and needs no declaration there.
 | `export` | `server` | `selection`, `resource` |
@@ -516,6 +517,14 @@ Built-in actions use reserved ids:
 - **`abilities.run: false`** on an action hides it for the user everywhere. A resource whose user can't delete any of its items declares `{ "id": "delete", "abilities": { "run": false } }`: lists then have no "Delete", and no checkboxes for it ([0046](decisions/0046-abilities-in-the-ui.md)). Lists have checkboxes when a selection action can run.
 - The ids `show` and `edit` are only for `link` actions. Every other action needs a `label`. The JSON Schema checks both.
 - Other declared actions are for the resource's own operations, and keep their rules: a `link` is shown unless the item says `false`, other actions when the item lists their id.
+
+**The page of an item on the site** ([decisions/0131](decisions/0131-the-page-of-an-item-on-the-site.md)). An item with a page on the public site gives its URL, `siteUrl` ([Items](#resources)). The built-in action `visit` opens it, on every resource, without being declared, and only on the items that have a `siteUrl`:
+
+- a `link` to `siteUrl` as it is, in a new tab without access to the admin;
+- labeled "View on site" by the client in its locale ("Voir sur le site" in French), with the icon `external-link` and the tone `info`;
+- in `row` (after `show` and `edit`) and `form` (the header of the item, in its panel, its form and its page).
+
+`visit` is not one of `itemActions`: a resource that wants none sends no `siteUrl`. `"visit": false` in the abilities of an item hides it, as for any link, but an item without a page simply has no `siteUrl`. A declared action with the id `visit` replaces the built-in one: its `label`, `icon`, `tone` or `placement` (`["menu"]`) over the built-in ones. It is a `link`, needs no `label`, and still opens `siteUrl`: a `url` or a `route` on it is ignored. Don't name an action `view` for this: `view` is the ability to see the item in the admin.
 
 **What opens an item.** `open` on a resource says where an item's title goes, in its list and wherever the app links to the item ([decisions/0082](decisions/0082-items-open-in-their-form.md)): `edit` (the default), its form; `panel`, the show route with its details next to the list ([decisions/0028](decisions/0028-item-panel.md)), for items read more than edited, or shown with their preview. With `edit`, the show route redirects to the edit route, and `show` is left out. An item without `abilities.update: true` still opens in the panel. Clients treat a string they don't know as `edit`.
 
@@ -678,7 +687,7 @@ A resource with `"open": "show"` has a page for each of its items, at the show r
 ```
 
 - **The page.** Its header has the item's title (also the document title), the way back to the list when the user can list the resource, the item's actions as its panel and form have them (without `show`), and the period. Its body is the grid of a dashboard with the widgets, then the item's fields as the panel shows them, unless `fields` is `false`. The page asks for the item with `GET /resources/{resource}/{id}`: a `404` is the not-found page, a `403` the forbidden page. It doesn't need `abilities.viewAny`: the item's own `view` decides.
-- **The header of an item.** With `"fields": false`, the page asks for `GET /resources/{resource}/{id}/header` instead of the item: the item with only `id`, `version`, `abilities`, its `type`, the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name (`getItemHeaderKeys()` of `@panneau/protocol/runtime`), for an item that is costly to read whole. Found and authorized as the item, with the same `404` and `403`. A backend that declares `"fields": false` answers it; a client whose adapter can't ask for it reads the whole item.
+- **The header of an item.** With `"fields": false`, the page asks for `GET /resources/{resource}/{id}/header` instead of the item: the item with only `id`, `version`, `abilities`, its `type`, its `siteUrl`, the field of `itemTitle`, and the fields that the `url` of the resource's `link` actions name (`getItemHeaderKeys()` of `@panneau/protocol/runtime`), for an item that is costly to read whole. Found and authorized as the item, with the same `404` and `403`. A backend that declares `"fields": false` answers it; a client whose adapter can't ask for it reads the whole item.
 - **Widgets.** The widgets have the types, layout, states and checks of those of a dashboard, at `resources.<i>.show.widgets.<j>`, and are the same for every item: one that doesn't apply to an item is hidden for it, with `settings.hideEmpty` or a `404`. Widgets on a resource (`settings.resource`, `sources`, `rows`) read it as on any page: the item doesn't filter them.
 - **Data of its own.** A widget with data of its own gets it from `GET /resources/{resource}/{id}/widgets/{widget}`, with the [period](#period) of the page (`period[option]`, `period[from]`, `period[to]`) and nothing else. The backend finds and authorizes the item as for `GET /resources/{resource}/{id}`, then answers the data, or:
     - a `404` for an item that doesn't exist, a widget that isn't in `show.widgets` for the user, or a widget refused for that item: the app hides the widget;
@@ -836,7 +845,7 @@ All paths are relative to `api.baseUrl`.
     A backend ignores the filters it doesn't declare, but `ids`. In an action's query selection, the same values are JSON: `"filter": { "published_at": { "from": "2026-01-01" } }`.
 
 - `q`: search
-- `fields=title,status`: the fields to give the values of, so lists ask for the fields they show (their columns, the title and the image of items, the field of the calendar). Items still have their `id`, `version`, `abilities`, their `type` ([0077](decisions/0077-resource-types.md)) and, in a media library, `media`. A backend can also give the values of the resource's `itemTitle` and `itemImage` fields, which lists show. Without it, items have every field. Clients get by with a backend that ignores it.
+- `fields=title,status`: the fields to give the values of, so lists ask for the fields they show (their columns, the title and the image of items, the field of the calendar). Items still have their `id`, `version`, `abilities`, their `type` ([0077](decisions/0077-resource-types.md)), their `siteUrl` ([0131](decisions/0131-the-page-of-an-item-on-the-site.md)) and, in a media library, `media`. A backend can also give the values of the resource's `itemTitle` and `itemImage` fields, which lists show. Without it, items have every field. Clients get by with a backend that ignores it.
 
 #### Aggregates
 
@@ -919,6 +928,7 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 **Items:**
 
 - Every item has `id`, `version` and `abilities`. `abilities` includes the ids of the actions allowed on that item (`"publish": true`). `view`, `update`, `duplicate` and `delete` show the built-in item actions ([decisions/0040](decisions/0040-row-links-and-open-mode.md)): without them, the client shows none.
+- **The page of an item on the site.** An item can have `siteUrl`: the absolute URL of its page on the public site (`https://example.com/en/films/the-long-shore`), which the built-in action `visit` opens in a new tab ([0131](decisions/0131-the-page-of-an-item-on-the-site.md)). `null`, or left out, for an item without a page: a draft, an unpublished item, a type of item with no page. The backend decides per item. It is read-only: clients never send it, and a backend ignores it in a request. `siteUrl` is reserved: no field has that name, which `lintDefinition()` checks.
 - **Item types.** An item of a resource with `types` has `type`, the id of its type ([0077](decisions/0077-resource-types.md)). A create sends it: no type, or one the resource doesn't have, is a `422` with `errors.type`, and a type with `abilities.create: false` is a `403`. Updates ignore it. The fields of the item's type are validated, saved and serialized with those of the resource.
 - **Abilities are enforced.** A resource without `viewAny` answers `403` on its list, one without `create` on creates, and an item without `view`, `update` or `delete` on those requests. Items leave out the values of fields with `view: false` ([0046](decisions/0046-abilities-in-the-ui.md)).
 - **Single items.** Show, create and update return `{ "data": Item }`. They also send `version` as a quoted `ETag` header (`"3"`).
