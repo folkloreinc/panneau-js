@@ -101,8 +101,11 @@ describe('items that are not live', () => {
             'data-unpublished',
         );
         expect(container.querySelector('tr[data-item-id="2"]')).toHaveAttribute('data-unpublished');
-        expect(screen.getByRole('link', { name: 'Draft, Not published' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Live' })).toBeInTheDocument();
+        // The title stays the name of the link, and the state is its description
+        expect(screen.getByRole('link', { name: 'Draft' })).toHaveAccessibleDescription(
+            'Not published',
+        );
+        expect(screen.getByRole('link', { name: 'Live' })).not.toHaveAccessibleDescription();
     });
 
     it('are dimmed in the cards and the gallery', () => {

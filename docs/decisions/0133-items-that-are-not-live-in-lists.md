@@ -19,7 +19,7 @@ The form already knows: its `publication` panel shows the state of the item (Pub
     - or else the publication date alone (`publishedAt`, `published_at`): an item with a date is published.
     - A publication date in the future makes a published item scheduled, so it is not live yet. A resource without any of these fields has no notion of publication.
 - **What it looks like.** The table, the cards and the gallery show the title of the item in the muted text color, with its thumbnail or image at half opacity. Nothing else changes: no badge, no column, no row background, and the row's actions, selection and links work as for any item. The look is meant to be quiet; a badge can come later if dimming isn't enough.
-- **Screen readers** hear it: the title's link ends with ", Not published" ("Non publié"), visually hidden.
+- **Screen readers** hear it: "Not published" ("Non publié") is the description of the title's link (`aria-describedby`), visually hidden. The name of the link stays the title, so that a test or an agent finds an item by its title whatever its state. A title without a link ends with ", Not published", visually hidden.
 - **Lists ask for the fields** that say whether an item is live (`fields=` of the query) even when they don't show their columns. A backend that ignores `fields` gives them anyway.
 - **The calendar** doesn't dim its items: it already shows `itemStatus`, and its events are often dated in the future.
 
