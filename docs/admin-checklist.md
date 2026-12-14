@@ -21,11 +21,13 @@ The server side of each convention, with `laravel-panneau`, is in its own [`docs
 - [ ] [Secondary resources in a collapsed group](#secondary-resources-in-a-collapsed-group) of the menu.
 - [ ] [Switches for on/off settings](#switches-for-onoff-settings); checkboxes for choices.
 - [ ] [A publication sidebar](#a-publication-sidebar) for what gets published, or the item's status in the aside.
+- [ ] [Where an item is used](#where-an-item-is-used), in a collapsed panel of the aside, on what other items point to.
 - [ ] [Tabs for long forms](#tabs-for-long-forms); short forms stay one column.
 - [ ] [Rows for short related fields](#rows-for-short-related-fields).
 - [ ] [The item's address](#the-items-address) in its settings, with a link to it.
 - [ ] [A "View" action](#a-view-action) on the items that have a page on the site, from their `siteUrl`.
 - [ ] [Filters that match the dashboard's links](#filters-that-match-the-dashboards-links), and sorts.
+- [ ] [Thumbnails in lists and search](#thumbnails-in-lists-and-search) for the resources whose items usually have an image.
 
 ## Home is a dashboard
 
@@ -185,6 +187,7 @@ Label the switch with what is on ("Available online"), not with a question. A sh
 - **An item with a status that isn't a publication**, such as an order (pending, approved, paid, cancelled), puts that status in the aside the same way, in a panel of its own without `panel`, with its dates. Then the main column is only what the item says.
 - Settings that are part of the content (a section, themes) stay in the form, in a [tab](#tabs-for-long-forms) of their own; the aside is for what decides where and whether the item shows.
 - The aside goes below the form on narrow screens, behind a button: keep it to a few short fields.
+- What other items point to also has, at the end of the aside, [where it is used](#where-an-item-is-used).
 
 **Definition.** The `publication` panel comes with the plugin `publicationPlugin` of `@panneau/forms/publication`, which the app needs in its `plugins`:
 
@@ -229,6 +232,54 @@ createPanneauApp({ element, plugins: [publicationPlugin] });
 Set `itemStatus` to the status field too: relation pickers and cards then show it as a badge next to the item's title ([decision 0103](decisions/0103-the-status-of-an-item.md)).
 
 **Story.** **Form** (a status, published), **Short Form** (a switch, not published), **Status In The Aside** (an order).
+
+## Where an item is used
+
+**What.** The `usages` panel, in the aside of a form, lists the items of other resources that point to this one ([decision 0130](decisions/0130-where-an-item-is-used.md)). Each source shows its count, its first five items, and, when it has more, "See all", which opens the other list filtered on the item. It tells an editor what a change or a deletion will affect.
+
+**When.** On what other items point to, and that someone might change or delete: the media of a library, taxonomies (themes, categories, roles), people, venues, sites, editions or collections. Not on leaf items that nothing references, such as orders, and usually screenings.
+
+- **A resource that only narrows another one**, such as a "categories" resource that holds the taxonomies of one type for the picker of a field, has no filter of its own pointing to it: leave the panel off there, and point the filters at the resource whose form people actually open.
+- **One source per relation:** a `relation` filter on the list of the resource that does the pointing, with `resource` set to the referenced one. The panel finds them in the definition. Give the filter `"control": false` when only the panel's links set it ([decision 0129](decisions/0129-a-filter-without-a-control.md)); keep its control when people also filter that list by it from its toolbar, as films by theme.
+- **Media** are used through the `image` and `media` fields of other resources: each list that uses them has a `relation` filter on the library (`"resource": "images"`), which takes one value unless it is `multiple`.
+- **`props.sources`** keeps some of the sources, in its order: `screenings`, or `films:poster` for one filter of a resource.
+- **Keep it fast.** Start the panel collapsed (`"collapsed": true`): nothing is read until the user opens it, and the browser remembers the choice. Each source is one list request, a count and five titles, so the backend's filter must be a join on a pivot table or a foreign key, with an index, never a text search in a JSON column. A source whose list is slow by itself makes the panel slow: measure each source once.
+- **Check each source.** A filter the backend ignores returns every item, and the panel then says that everything uses the item: open the panel on an item used once, and on one used nowhere. Pick filter ids that don't clash with a parameter the backend already reads with another meaning, such as `type`, which a library reads as the type of its media.
+
+**Definition.**
+
+```jsonc
+// The resource "venues": the panel at the end of the aside of its form
+"form": {
+    "layout": [
+        { "type": "field", "name": "name" },
+        { "type": "field", "name": "capacity" },
+        { "type": "sidebar", "panel": "usages", "label": "Used in", "collapsed": true }
+    ]
+}
+```
+
+```jsonc
+// The resource "screenings": the source, a filter that only the panel's links set
+"list": {
+    "filters": [{ "id": "venue", "type": "relation", "resource": "venues", "control": false }]
+}
+```
+
+```jsonc
+// Some of the sources, in this order
+{
+    "type": "sidebar",
+    "panel": "usages",
+    "label": "Used in",
+    "collapsed": true,
+    "props": { "sources": ["films:poster", "pages"] },
+}
+```
+
+The panel of a venue asks the backend for `GET /resources/screenings?filter[venue]=1&perPage=5&fields=title`: the list of screenings filtered on the venue, which "See all" opens.
+
+**Story.** **Used In** (a venue: its six screenings, the first five, and "See all" to the list filtered on it). The forms of themes and of images have the panel too.
 
 ## Tabs for long forms
 
@@ -351,7 +402,7 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
 
 - **Each `query` of a widget is filters of its list.** `lintDefinition()` checks it. A widget "Orders to pay" (`filter[status]=approved`) needs a `status` filter on orders.
 - **The filters people use every day are first**, `"primary": true`, on one line with the search: the publication or the status, the section, "Upcoming". Two or three: the others are behind "More filters". On a phone they are all behind one button.
-- **A filter only links reach** (the items that use another one) has `"control": false`: it applies, shows as a chip, and doesn't crowd the toolbar ([decision 0129](decisions/0129-a-filter-without-a-control.md)).
+- **A filter only links reach**, such as a source of [where an item is used](#where-an-item-is-used), has `"control": false`: it applies, shows as a chip, and doesn't crowd the toolbar ([decision 0129](decisions/0129-a-filter-without-a-control.md)).
 - **A state the backend works out**, such as "Upcoming", is a filter of the list like the others: the backend reads `filter[upcoming]` and keeps the items whose dates are ahead. The item can carry the value for the list (`notInForm`).
 - **`toggle` or `select` for a boolean.** A `toggle` filter is on or not set: it can't ask for the items where the value is false. Links write `filter[featured]=true`; `1`, `on` and `yes` also show it on. For a link to what isn't published ("Screenings not published"), make it a `select` of both values.
 - **Sorts**: `sorts` lists those the list offers, `defaultSort` the one it opens on: the latest first (`-published_at`, `-created_at`) for what is written, the next first (`starts_at`) for what is coming.
@@ -366,8 +417,11 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
         { "id": "status", "type": "select", "options": [/* the options of the field */], "primary": true },
         { "id": "section", "type": "select", "options": [/* … */], "primary": true },
         { "id": "featured", "type": "toggle", "label": "Featured", "primary": true },
-        { "id": "themes", "type": "relation", "resource": "themes" }
+        { "id": "themes", "type": "relation", "resource": "themes" },
+        // Set by the links of the usages of an image only
+        { "id": "poster", "type": "relation", "resource": "images", "control": false }
     ],
+    "search": true,
     "sorts": ["title", "year", "published_at"],
     "defaultSort": "-published_at"
 }
@@ -380,9 +434,10 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
         { "id": "upcoming", "type": "toggle", "label": "Upcoming", "primary": true },
         { "id": "published", "type": "select", "label": "Publication", "primary": true,
           "options": [{ "value": "true", "label": "Published" }, { "value": "false", "label": "Not published" }] },
-        { "id": "venue", "type": "relation", "resource": "venues" },
+        { "id": "venue", "type": "relation", "resource": "venues", "control": false },
         { "id": "starts_at", "type": "date-range", "label": "Dates" }
     ],
+    "search": true,
     "sorts": ["starts_at", "title"],
     "defaultSort": "starts_at",
     "layouts": ["table", "calendar"],
@@ -391,3 +446,31 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
 ```
 
 **Story.** **List** (the filters on one line), **From The Dashboard** (a number opens its filtered list).
+
+## Thumbnails in lists and search
+
+**What.** `itemImage` names the field whose image shows next to each item: a thumbnail at the start of each row of the table, the image of the cards and of the gallery, and the image of the item in the results of "Go to…" (⌘K) and of relation pickers ([decision 0061](decisions/0061-item-images-in-lists.md), [0044](decisions/0044-gallery-and-calendar.md)). A media library needs nothing: its image is the `media` of its items.
+
+**When.** When the resource has an image field that is usually filled, that most items have: films (a poster), people (a photo), events. Not when most items have none: a column of placeholders is worse than no column. Count before choosing; an empty localized value (`{ "en": null }`) is empty.
+
+- **Weight.** The list loads the thumbnail of each item, so the `thumbnailUrl` of a media should be a small size, a few hundred pixels, not the original: the backend serves a resized image (with laravel-panneau, the thumbnail size of the library resource).
+- **The search queries every resource at once**: each one with `list.search` (or `features.search`). If the search of one fails, "Go to…" shows an error for all of them. Try it once with a common word.
+- A list whose image says more than its columns, such as photos or posters, can open on the gallery: `"layouts": ["gallery", "table"]`.
+
+**Definition.**
+
+```jsonc
+{
+    "id": "films",
+    "itemTitle": "title",
+    "itemSubtitle": "director",
+    "itemImage": "poster",
+    "fields": [
+        /* … */
+        { "name": "poster", "type": "image", "label": "Poster", "resource": "images" },
+    ],
+    "list": { "search": true /* … */ },
+}
+```
+
+**Story.** **List** (the posters, and a placeholder for the film without one; switch to the cards to see them larger), **Search With Thumbnails** (the films with their poster in "Go to…").

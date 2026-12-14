@@ -34,6 +34,18 @@ function switchField(name: string, label: string, help?: string): FieldInput {
     };
 }
 
+/**
+ * Where an item is used, in the aside of its form (checklist: "Where an item is used"): its
+ * sources are the `relation` filters of the other lists on its resource. Collapsed, it asks for
+ * nothing until the user opens it.
+ */
+const USAGES_PANEL = {
+    type: 'sidebar',
+    panel: 'usages',
+    label: 'Used in',
+    collapsed: true,
+} as const;
+
 const FILM_STATUS: FieldInput = {
     name: 'status',
     type: 'select',
@@ -95,9 +107,12 @@ const films: ResourceInput = {
     itemTitle: 'title',
     itemSubtitle: 'director',
     itemStatus: 'status',
+    // Checklist: "Thumbnails in lists and search": most films have a poster
+    itemImage: 'poster',
     fields: [
         { name: 'title', type: 'text', label: 'Title', rules: [{ rule: 'required' }] },
         { name: 'original_title', type: 'text', label: 'Original title' },
+        { name: 'poster', type: 'image', label: 'Poster', resource: 'images' },
         // A year: no thousands separator, in the form and the list
         { name: 'year', type: 'number', label: 'Year', settings: { grouping: false } },
         {
@@ -180,6 +195,7 @@ const films: ResourceInput = {
                         type: 'tab',
                         label: 'Media',
                         children: [
+                            { type: 'field', name: 'poster' },
                             { type: 'field', name: 'trailer' },
                             { type: 'field', name: 'press_kit' },
                         ],
@@ -246,8 +262,14 @@ const films: ResourceInput = {
             { id: 'status', type: 'select', options: FILM_STATUS.options, primary: true },
             { id: 'section', type: 'select', options: SECTIONS, primary: true },
             { id: 'featured', type: 'toggle', label: 'Featured', primary: true },
+            // Also a source of the usages of a theme: people filter films by theme, so it keeps
+            // its control
             { id: 'themes', type: 'relation', resource: 'themes' },
+            // Only the usages of an image link to it: no control
+            { id: 'poster', type: 'relation', resource: 'images', control: false },
         ],
+        // A search in the list, and in "Go to…"
+        search: true,
         sorts: ['title', 'year', 'published_at'],
         defaultSort: '-published_at',
         aggregates: { groupBy: ['status', 'section'] },
@@ -323,9 +345,11 @@ const screenings: ResourceInput = {
             { id: 'upcoming', type: 'toggle', label: 'Upcoming', primary: true },
             // A select, not a toggle: a link can ask for the screenings that aren't published
             PUBLICATION_FILTER,
-            { id: 'venue', type: 'relation', resource: 'venues' },
+            // Only the usages of a venue link to it: no control
+            { id: 'venue', type: 'relation', resource: 'venues', control: false },
             { id: 'starts_at', type: 'date-range', label: 'Dates' },
         ],
+        search: true,
         sorts: ['starts_at', 'title'],
         defaultSort: 'starts_at',
         layouts: ['table', 'calendar'],
@@ -397,6 +421,7 @@ const orders: ResourceInput = {
             { id: 'pass', type: 'select', options: PASSES, primary: true },
             { id: 'created_at', type: 'date-range', label: 'Ordered' },
         ],
+        search: true,
         sorts: ['created_at', 'name'],
         defaultSort: '-created_at',
         aggregates: { sum: ['total'], groupBy: ['status', 'pass'], dates: ['created_at'] },
@@ -435,6 +460,7 @@ const pages: ResourceInput = {
     list: {
         columns: [{ field: 'title' }, { field: 'published' }],
         filters: [PUBLICATION_FILTER],
+        search: true,
         sorts: ['title'],
         defaultSort: 'title',
     },
@@ -447,6 +473,7 @@ const themes: ResourceInput = {
     icon: 'tags',
     itemTitle: 'name',
     fields: [{ name: 'name', type: 'text', label: 'Name', rules: [{ rule: 'required' }] }],
+    form: { layout: [{ type: 'field', name: 'name' }, USAGES_PANEL] },
 };
 
 const venues: ResourceInput = {
@@ -458,6 +485,30 @@ const venues: ResourceInput = {
         { name: 'name', type: 'text', label: 'Name', rules: [{ rule: 'required' }] },
         { name: 'capacity', type: 'number', label: 'Capacity' },
     ],
+    form: {
+        layout: [
+            { type: 'field', name: 'name' },
+            { type: 'field', name: 'capacity' },
+            USAGES_PANEL,
+        ],
+    },
+};
+
+/** The media library: the posters of the films. Its items are used through their fields. */
+const images: ResourceInput = {
+    id: 'images',
+    kind: 'media',
+    label: { singular: 'image', plural: 'images' },
+    icon: 'image',
+    itemTitle: 'name',
+    fields: [
+        { name: 'file', type: 'file', label: 'File' },
+        { name: 'name', type: 'text', label: 'Name' },
+    ],
+    list: { search: true },
+    form: {
+        layout: [{ type: 'field', name: 'file' }, { type: 'field', name: 'name' }, USAGES_PANEL],
+    },
 };
 
 const redirects: ResourceInput = {
@@ -500,7 +551,7 @@ export function createFestivalDefinition(): DefinitionInput {
         locale: 'en',
         locales: ['en'],
         api: { baseUrl: '/panneau/api' },
-        resources: [films, screenings, orders, pages, themes, venues, redirects],
+        resources: [films, screenings, orders, pages, images, themes, venues, redirects],
         menus: {
             main: [
                 {
@@ -519,7 +570,10 @@ export function createFestivalDefinition(): DefinitionInput {
                 {
                     type: 'group',
                     label: 'Site',
-                    children: [{ type: 'resource', resource: 'pages' }],
+                    children: [
+                        { type: 'resource', resource: 'pages' },
+                        { type: 'resource', resource: 'images' },
+                    ],
                 },
                 {
                     // Checklist: "Secondary resources"
@@ -611,6 +665,57 @@ function dayAt(now: Date, days: number, hour = 19): string {
     return date.toISOString().replace('.000Z', 'Z');
 }
 
+/**
+ * The posters of the films, drawn in SVG as data URLs: stories don't fetch images. Small, as the
+ * thumbnails a backend serves for lists should be.
+ */
+const POSTERS = [
+    {
+        id: '1',
+        name: 'The Long Shore, poster',
+        content:
+            '<rect width="200" height="300" fill="#f4a261"/><rect y="170" width="200" height="130" fill="#264653"/><path d="M60 170h80l-12 18H72Z" fill="#e9c46a"/><circle cx="150" cy="80" r="26" fill="#fefae0"/>',
+    },
+    {
+        id: '2',
+        name: 'Paper Boats, poster',
+        content:
+            '<rect width="200" height="300" fill="#a8dadc"/><rect y="200" width="200" height="100" fill="#457b9d"/><path d="M50 200h100l-20 30H70Z M100 140v60l40-6Z" fill="#f1faee"/>',
+    },
+    {
+        id: '3',
+        name: 'North Wind, poster',
+        content:
+            '<rect width="200" height="300" fill="#dfe7ee"/><path d="M0 220 70 120l50 60 30-40 50 80v80H0Z" fill="#5c6f82"/><path d="M30 60h110M50 85h120M20 110h90" stroke="#8aa0b4" stroke-width="6" stroke-linecap="round"/>',
+    },
+].map(({ id, name, content }) => {
+    const url = `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">${content}</svg>`,
+    )}`;
+    const media = {
+        type: 'image',
+        mime: 'image/svg+xml',
+        size: url.length,
+        url,
+        thumbnailUrl: url,
+        width: 200,
+        height: 300,
+        status: 'ready',
+    };
+    return {
+        id,
+        name,
+        file: { name: `poster-${id}.svg`, url, mime: 'image/svg+xml', size: url.length },
+        media,
+    };
+});
+
+/** The value of an `image` field that refers to a poster of the library. */
+function posterOf(id: string) {
+    const item = POSTERS.find((candidate) => candidate.id === id);
+    return item !== undefined ? { id: item.id, label: item.name, media: item.media } : null;
+}
+
 /** The items of the festival, with dates around `now`. */
 export function createFestivalItems(now = new Date()): Record<string, Record<string, unknown>[]> {
     const theme = (id: string, label: string) => ({ id, label });
@@ -662,6 +767,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
             {
                 id: '1',
                 title: 'The Long Shore',
+                poster: posterOf('1'),
                 original_title: 'La longue rive',
                 year: 2026,
                 duration: 104,
@@ -690,6 +796,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
             {
                 id: '2',
                 title: 'Paper Boats',
+                poster: posterOf('2'),
                 year: 2025,
                 duration: 14,
                 country: 'FR',
@@ -711,6 +818,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
             {
                 id: '3',
                 title: 'North Wind',
+                poster: posterOf('3'),
                 year: 2026,
                 duration: 92,
                 country: 'NO',
@@ -730,6 +838,8 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
             {
                 id: '4',
                 title: 'The Lantern Keeper',
+                // No poster yet: a placeholder in the lists
+                poster: null,
                 year: 2026,
                 duration: 78,
                 country: 'JP',
@@ -763,6 +873,10 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 venue: venue('2', 'Studio B'),
                 capacity: 120,
             }),
+            // Past screenings in the Grand Hall: more than the usages of a venue show at first
+            screening('6', 'Preview: The Long Shore', longShore, -20),
+            screening('7', 'Preview: North Wind', northWind, -16),
+            screening('8', 'Press screening: The Long Shore', longShore, -9),
         ],
         orders: [
             order('1', 'Grace Park', 'paid', -27),
@@ -796,6 +910,7 @@ export function createFestivalItems(now = new Date()): Record<string, Record<str
                 slug: 'accessibility',
             },
         ],
+        images: POSTERS,
         themes: [
             { id: '1', name: 'Rivers' },
             { id: '2', name: 'Work' },

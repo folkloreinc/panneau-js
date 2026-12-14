@@ -307,6 +307,34 @@ describe('createMockBackend', () => {
         expect((await list('cursor=nope')).status).toBe(422);
     });
 
+    it('filters a relation on the ids of its references', async () => {
+        const backend = createMockBackend({
+            definition: createDefinition(),
+            items: {
+                pages: [
+                    { title: { fr: 'Un' }, author: { id: '1', label: 'Ada' } },
+                    { title: { fr: 'Deux' }, author: { id: '2', label: 'Grace' } },
+                    {
+                        title: { fr: 'Trois' },
+                        author: [
+                            { id: '1', label: 'Ada' },
+                            { id: '2', label: 'Grace' },
+                        ],
+                    },
+                    { title: { fr: 'Quatre' }, author: '1' },
+                ],
+            },
+        });
+        const ids = async (query: string) => {
+            const response = await backend.fetch(`/panneau/api/resources/pages?${query}`);
+            return ((await response.json()) as { data: { id: string }[] }).data
+                .map((item) => item.id)
+                .sort();
+        };
+        expect(await ids('filter[author]=1')).toEqual(['1', '3', '4']);
+        expect(await ids('filter[author][]=2')).toEqual(['2', '3']);
+    });
+
     it('filters by the bounds of a range, both inclusive and both optional', async () => {
         const backend = createMockBackend({
             definition: createDefinition(),

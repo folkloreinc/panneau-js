@@ -142,7 +142,10 @@ export function applyQuery(items: Item[], query: Pick<ListQuery, 'filter' | 'q' 
             const value =
                 key in item ? item[key] : isRecord(item.media) ? item.media[key] : undefined;
             const values = Array.isArray(value) ? value : [value];
-            return values.some((candidate) => accepted.includes(String(candidate)));
+            // A relation filter matches the id of a reference: `filter[venue]=1` on `{ id: '1' }`.
+            return values.some((candidate) =>
+                accepted.includes(String(isRecord(candidate) ? candidate.id : candidate)),
+            );
         });
     });
     if (query.q !== undefined && query.q !== '') {
