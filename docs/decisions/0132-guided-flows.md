@@ -14,6 +14,8 @@ Some tasks of an admin take several forms in a row, in several resources, and on
 
 Today an editor does it from three lists: create the edition, go to the selections, create one and pick the edition in it, then come back to it to add the films. Nothing says what comes next, nothing fills the title from the year, and a new editor learns the order from a colleague.
 
+The same need comes with one item that takes many questions: a project of an agency, described over several screens before it goes on its site, or the long record of a film, whose fields an editor fills in a set order, with a word of explanation at each step, rather than in the tabs of one form that shows everything at once. Every step saves into the same item of one resource.
+
 Panneau 5 has nothing for it. The closest is a server action with parameters ([0017](0017-actions.md)): `fields` and a `layout`, drawn by the form engine in a dialog (`ParametersDialog`), validated, with `422` errors on the fields, `dryRun`, `confirm`, and a result. It is one form and one request, on one resource and a selection of its items. ("Stepper" in the docs only means the arrows of a number field, [0072](0072-touch-targets-follow-the-density.md).)
 
 Products have built their own. One product's onboarding of new members has eight steps, full screen and outside the admin's shell: "Step 3 of 8 · …", Back, "Skip this step", "Finish later". Its server keeps one record per member with the status of each step (done or skipped); a step already done elsewhere in the product counts as done; the member resumes at the first step to do, days later. Each step writes to its own part of the product, through its own endpoints; some steps are not forms at all (a video, a connection to another platform that leaves and comes back, a wait for something generated). Nothing of it can be reused by another admin.
@@ -22,7 +24,7 @@ Products have built their own. One product's onboarding of new members has eight
 
 ### A flow is its own node of the definition, made of the parts of an action
 
-- **`flows` at the root of the definition,** next to `resources` and `pages`: a flow belongs to no resource, since its steps save items of several. A flow has an `id`, a `label`, an `icon`, a `description`, its `steps`, and `abilities.start`.
+- **`flows` at the root of the definition,** next to `resources` and `pages`: a flow belongs to no resource. Its steps may save items of several resources, one after the other, or one item of a single resource, over several steps. A flow has an `id`, a `label`, an `icon`, a `description`, its `steps`, and `abilities.start`.
 - **Not a multi-step action.** An action is an operation on one resource, run once on an item, a selection or the resource, and answered by one result (counts, skipped items, undo, a queued run). None of that fits a flow, and what a flow needs (a run that lasts between requests, a current step, back, skip, resume) would weigh on every action. A flow reuses what an action's parameters are made of instead: each step has `fields` and a `layout`, drawn by the same form engine, with the same client validation and the same `422` errors on its fields.
 - **A step** has an `id`, a `label` (in the progress, and as its title), an optional `description` (a line under the title), `fields` and `layout`, `optional`, and an optional `submitLabel` ("Create the edition"). The shape of every step is in the definition, so that `validateDefinition()` checks it and the progress shows every step from the start. Its values are not: they come from the run (below).
 
@@ -67,6 +69,14 @@ Products have built their own. One product's onboarding of new members has eight
 - **Errors halfway:** a `422` shows on the fields of the step, with its values kept, as in a form. Any other error (a `500`, the network) shows in the step with "Try again"; the run is as it was before the submission, and its earlier steps keep what they saved.
 - **Cancel** ends the run. When no step saved anything, it does so at once. Otherwise it asks first, and lists what was saved ("The edition 2027 was created."), with two choices: "Keep them", which has the focus ([0095](0095-focus-and-announcements-in-lists.md)), and "Delete them", only when every step that saved something can undo it. A step that created an item through its resource can (it deletes it, by the resource's `delete` and its policy); another step can when its handler declares how. A deleted item goes to the trash of a resource that has one.
 
+### A flow over one item
+
+- **Its steps save the same item:** they name it with the same key of the run (`film`), and each one shows some of the fields of its resource. Each step is validated by the rules of its own fields only.
+- **The item is created at the step that has what its resource requires.** A resource's rules for a create apply to the whole item: a first step can't create a film whose required synopsis is asked at the third. So either:
+    - the first step creates it with what it requires, and the later steps update it: the item is in its list from the first step, incomplete, and a resource that must not show it unfinished creates it unpublished ([0103](0103-the-status-of-an-item.md));
+    - or the steps collect their values in the run, and the last one creates the item with all of them, in one transaction: nothing is in the list before the end, and the run holds the values meanwhile, so that it can still be resumed.
+- **The end screen** links to the item's form, where it can be edited as any other.
+
 ### A run can be resumed
 
 - **Leaving a flow keeps its run.** "Finish later", closing the tab, or going to another page: the run stays `open`, and every place that starts the flow says so: "Continue · Step 2 of 3", and "Start over", which cancels the open run as Cancel does. A user has at most one open run of a flow: starting it again offers to continue that one.
@@ -80,7 +90,7 @@ A flow is started where it is declared to show, as pages are, not from a list on
 - **A dashboard widget:** `{ "type": "flow", "settings": { "flow": "new-edition" } }`, a card with the flow's icon, label, description and "Start", or "Continue · Step 2 of 3" and "Start over" when the user has an open run. Its data is the user's open run, from `GET /dashboard/widgets/{widget}` as every widget's ([0064](0064-dashboard-widgets.md)).
 - **A menu entry:** `{ "type": "flow", "flow": "new-edition" }`, in any menu of the shell, next to `page` and `resource`.
 - **The "Go to…" palette,** which is the global search ([0029](0029-go-to-palette.md)): a group of its own, "Flows", after the create group, with every flow the user can start, under its label, or "Continue: New edition · Step 2 of 3" when the user has an open run. It is in addition to the create entries of the resources, which keep opening their create pages: a flow is a task over several resources, one after the other, not another way to create an item of one of them. Its label names the task ("New edition"), and its group sets it apart from the create entry of a resource with a similar name.
-- **Not the lists, for now.** The create button of a list keeps opening the create page: a list is where an editor adds one item of its resource, and a flow, which belongs to no resource, is offered where a task starts, the home and the palette.
+- **Not the lists, for now.** The create button of a list keeps opening the create page: a list is where an editor adds one item of its resource, and a flow, even one that only creates items of that resource, is offered where a task starts, the home and the palette.
 - **A link:** each flow has a route, `{basePath}/flows/{flow}` (start, or continue the open run), and each run one, `{basePath}/flows/{flow}/{run}/{step}`, so that a `link` action, a redirect or a list item's `url` can lead to it, and the browser's Back and a reload work.
 
 ### A page, with its progress
@@ -132,7 +142,7 @@ class NewEdition extends Flow
                 // Values the user doesn't see, set on the server from the run.
                 ->with(fn (FlowRun $run) => ['edition_id' => $run->item('edition')->id]),
 
-            // Updates the item of an earlier step.
+            // Updates the item of an earlier step (`item` defaults to the id of the step).
             ResourceStep::update('films', Selections::class, item: 'selection')
                 ->label(__('Films'))
                 ->fields(['films'])
@@ -148,6 +158,17 @@ class NewEdition extends Flow
 ```
 
 - **`ResourceStep::create()` and `ResourceStep::update()`** take their fields from the resource, by name, with the resource's own rules, and save through its repository and its hooks, authorized by its policy. A step submitted again after Back updates the item it created. They can undo what they did on Cancel.
+- **`ResourceStep::collect()`** validates its fields with the rules of the resource and keeps their values in the run, under its item, without saving; the `create()` of the same item saves them all with its own. A flow over one item is then:
+
+    ```php
+    ResourceStep::collect('identity', Films::class, item: 'film')
+        ->fields(['title', 'original_title', 'year']),
+    ResourceStep::collect('credits', Films::class, item: 'film')
+        ->fields(['directors', 'countries', 'duration']),
+    ResourceStep::create('texts', Films::class, item: 'film')
+        ->fields(['synopsis', 'notes']),
+    ```
+
 - **A step of its own** extends `FlowStep`, with `fields()`, `layout()`, `values(FlowRun $run)`, and `handle(FlowValues $values, FlowRun $run): void`, which saves what it wants and puts it in the run (`$run->put('jury', $items)`), or only keeps its values there (`$run->remember($values)`) for a later step to save. It may declare `discard(FlowRun $run)`, which Cancel calls to delete what it saved; without it, Cancel keeps them.
 - **Next steps:** `Flow::next(FlowRun $run, string $step): ?string` decides the step after a submitted one, the next to do by default; `FlowStep::skip(FlowRun $run): bool` passes over a step that has nothing to do.
 - **Runs** are in a table of their own, `panneau_flow_runs`, as action runs are in theirs ([0017](0017-actions.md)), with the user, the step statuses, the values and the ids of the items (not the items). A scheduled command cancels the expired ones.
@@ -179,7 +200,8 @@ class NewEdition extends Flow
 - **A flow in a dialog,** for a short flow started from a list without leaving it.
 - **Version conflicts** when Back updates an item someone else changed since ([0100](0100-a-form-keeps-its-edits-over-a-newer-version.md)): the step could send the version of the item it shows.
 - **A product's own onboarding on these parts,** which would be a decision of the product, with a real case.
-- **A flow from a list,** such as a button in the header of the editions list, once flows have been used from the home and the palette. A flow names no resource; a list that offers one would name the flow.
+- **A flow from a list,** such as "New film, step by step" next to the create button of a list whose items are long to fill, or a button in the header of the editions list, once flows have been used from the home and the palette. A flow names no resource; a list that offers one would name the flow.
+- **Editing an existing item in steps,** with the steps of the flow that created it: its form, with its tabs, edits it for now.
 - **Flows started on items,** such as "Prepare the next edition" from an edition's header, with the item in the run from the start.
 
 ## Consequences
