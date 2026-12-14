@@ -80,6 +80,10 @@ const meta = {
     beforeEach: () => {
         const previous = `${window.location.pathname}${window.location.search}`;
         window.localStorage.removeItem('panneau:nav-group:Settings');
+        // The usages panels start collapsed, as long as the user hasn't opened them
+        for (const resource of ['themes', 'venues', 'images']) {
+            window.localStorage.removeItem(`panneau:form-${resource}-panel-Used in`);
+        }
         return () => window.history.replaceState(null, '', previous);
     },
 } satisfies Meta<typeof CompleteAdmin>;
@@ -194,7 +198,8 @@ export const FromTheDashboard: Story = {
 /**
  * The list of films: its filters on one line, those the dashboard links to (status, section,
  * featured), sorted by date, and "View" on the rows of the films that have a page on the site,
- * which opens it in a new tab.
+ * which opens it in a new tab. Each title starts with the film's poster, or a placeholder for the
+ * film that has none yet.
  */
 export const List: Story = {
     args: { path: '/panneau/resources/films' },
@@ -216,6 +221,15 @@ export const List: Story = {
         await expect(draft.queryByRole('link', { name: /^View/ })).toBeNull();
         // A year, without a thousands separator
         await expect(published.getByRole('cell', { name: '2026' })).toBeInTheDocument();
+        // The poster of each film, as a thumbnail; none for the film without one
+        const thumbnailOf = (title: string) =>
+            canvas.getByRole('link', { name: title }).closest('tr')?.querySelector('img') ?? null;
+        await expect(thumbnailOf('The Long Shore')).toHaveAttribute(
+            'src',
+            expect.stringMatching(/^data:image\/svg/),
+        );
+        await expect(thumbnailOf('The Long Shore')).toHaveAttribute('alt', '');
+        await expect(thumbnailOf('The Lantern Keeper')).toBeNull();
         // The filters that the dashboard links to, first, on one line
         const filters = within(canvas.getByRole('group', { name: 'Filters' }));
         const chips = [
@@ -327,5 +341,73 @@ export const StatusInTheAside: Story = {
         await expect(aside.getByRole('button', { name: /Status/ })).toHaveTextContent('Approved');
         await expect(aside.queryByRole('button', { name: 'Publish' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Duplicate' })).toBeNull();
+    },
+};
+
+/**
+ * Where a venue is used: the "Used in" panel of its form, collapsed until the user opens it, lists
+ * the screenings that take place there, with their count, the first five, and "See all" to the
+ * list of screenings filtered on the venue. That filter has no control in the list: it shows as a
+ * chip, and the list says it is filtered.
+ */
+export const UsedIn: Story = {
+    args: { path: '/panneau/resources/venues/1/edit' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(
+            await canvas.findByRole(
+                'heading',
+                { name: 'Grand Hall', level: 1 },
+                { timeout: 10000 },
+            ),
+        ).toBeVisible();
+        const aside = asideOf(canvasElement);
+        const trigger = aside.getByRole('button', { name: 'Used in' });
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(trigger);
+        const screenings = within(await aside.findByRole('region', { name: 'Screenings' }));
+        await expect(screenings.getByText('6')).toBeVisible();
+        await expect(
+            screenings.getByRole('link', { name: 'Opening night: The Long Shore' }),
+        ).toHaveAttribute('href', '/panneau/resources/screenings/1/edit');
+        // Five of the six, and none of another venue's
+        await expect(screenings.getAllByRole('link', { name: /^(?!See all)/ })).toHaveLength(5);
+        await expect(screenings.queryByRole('link', { name: 'Shorts program 1' })).toBeNull();
+        const seeAll = screenings.getByRole('link', { name: 'See all 6 screenings' });
+        await expect(seeAll).toHaveAttribute(
+            'href',
+            '/panneau/resources/screenings?filter%5Bvenue%5D=1',
+        );
+        await userEvent.click(seeAll);
+        await expect(
+            await canvas.findByRole('heading', { name: 'Screenings', level: 1 }),
+        ).toBeVisible();
+        await expect(await canvas.findByRole('link', { name: 'North Wind' })).toBeVisible();
+        await expect(canvas.queryByRole('link', { name: 'Shorts program 1' })).toBeNull();
+        await expect(canvas.getByText('Filtered')).toBeVisible();
+    },
+};
+
+/**
+ * The posters in "Go to…": the search of every resource shows each film with its poster, and each
+ * screening, which has no image, with the icon of its resource.
+ */
+export const SearchWithThumbnails: Story = {
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await findWidgetLink(canvasElement, 'films-to-review');
+        await userEvent.click(canvas.getByRole('button', { name: 'Go to…' }));
+        await userEvent.type(await body.findByRole('searchbox', { name: 'Go to…' }), 'shore');
+        // The film among the results (the recent items may also list it, without its image)
+        await waitFor(
+            () => {
+                const images = body
+                    .getAllByRole('menuitem', { name: 'The Long Shore' })
+                    .map((item) => item.querySelector('img')?.getAttribute('src') ?? null);
+                return expect(images).toContainEqual(expect.stringMatching(/^data:image\/svg/));
+            },
+            { timeout: 5000 },
+        );
     },
 };
