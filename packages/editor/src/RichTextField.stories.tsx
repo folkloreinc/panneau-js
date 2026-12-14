@@ -349,7 +349,9 @@ export const KeptHtml: Story = {
         ).toBeVisible();
         await expect(within(textbox).getByRole('img', { name: 'Table, A cell' })).toBeVisible();
         await expect(
-            within(textbox).getByRole('img', { name: 'HTML kept as is, Some text in a box' }),
+            within(textbox).getByRole('img', {
+                name: 'Content that can’t be edited here, Some text in a box',
+            }),
         ).toBeVisible();
     },
 };

@@ -203,9 +203,7 @@ describe('ItemPanel', () => {
 
     it('says when no plugin provides the preview', async () => {
         const panel = renderPanel({ preview: { mode: 'component', component: 'missing' } });
-        expect(
-            await within(panel).findByText('No plugin provides the preview “missing”.'),
-        ).toBeInTheDocument();
+        expect(await within(panel).findByText('This preview can’t be shown.')).toBeInTheDocument();
     });
 
     it('shows the page of the site in an iframe, from the preview URL of the backend', async () => {

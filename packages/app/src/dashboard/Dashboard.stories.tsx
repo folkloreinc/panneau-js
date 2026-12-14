@@ -258,7 +258,7 @@ export const Empty: Story = {
     },
 };
 
-/** Without widgets: the cards of the resources. */
+/** Without widgets: the list of the resources. */
 export const NoWidgets: Story = {
     args: { widgets: [] },
     play: async ({ canvasElement }) => {
@@ -275,7 +275,7 @@ export const DashboardPage: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
-        await expect(canvas.queryByText(/^Welcome/)).toBeNull();
+        await expect(canvas.queryByText(/, Ada\.$/)).toBeNull();
         await expect(
             await widgetOf(canvasElement, 'accepted').findByRole('link'),
         ).toHaveAccessibleName('Accepted entries 3');
@@ -405,12 +405,12 @@ export const PageWithParamsLoading: Story = {
     },
 };
 
-/** A dashboard page without widgets says so, without the cards of the resources. */
+/** A dashboard page without widgets says so, without the list of the resources. */
 export const EmptyDashboardPage: Story = {
     args: { page: 'activity', activity: [] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('This dashboard has no widgets yet.')).toBeVisible();
+        await expect(canvas.getByText('This page has nothing to show yet.')).toBeVisible();
         await expect(canvas.queryByRole('link', { name: 'Entries' })).toBeNull();
     },
 };

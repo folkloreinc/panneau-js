@@ -121,6 +121,53 @@ describe('ImageField', () => {
         expect(screen.getAllByRole('button', { name: /^Edit / })).toHaveLength(2);
     });
 
+    it('has badges for what stands out only, not for the usual state', () => {
+        renderInRoot(
+            <ImageField
+                label="Gallery"
+                resource="media"
+                multiple
+                adapter={null}
+                value={[
+                    // Cropped where the field requires a crop
+                    referenceTo(harbour, 'med_h', { transform: harbourBanner }),
+                    // Over the library's version, which hasn't changed: the default
+                    referenceTo(hiker, 'med_k', {
+                        transform: {
+                            base: 'media',
+                            baseTransform: { rotate: 90 },
+                            crop: { x: 0, y: 0, width: 3024, height: 1701 },
+                        },
+                    }),
+                ]}
+                cropRequired
+            />,
+        );
+
+        expect(screen.getAllByRole('button', { name: /^Edit / })).toHaveLength(2);
+        expect(screen.queryByText('Cropped for this use')).not.toBeInTheDocument();
+        expect(screen.queryByText('Needs a crop')).not.toBeInTheDocument();
+        expect(screen.queryByText(/library/i)).not.toBeInTheDocument();
+    });
+
+    it('says when edits leave out the library’s own', () => {
+        renderInRoot(
+            <ImageField
+                label="Cover"
+                resource="media"
+                adapter={null}
+                value={referenceTo(hiker, 'med_k', {
+                    transform: {
+                        base: 'original',
+                        crop: { x: 0, y: 0, width: 4032, height: 2268 },
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByText('Without the library’s edits')).toBeInTheDocument();
+    });
+
     it('edits one image of a gallery', async () => {
         const onChange = vi.fn();
         renderInRoot(

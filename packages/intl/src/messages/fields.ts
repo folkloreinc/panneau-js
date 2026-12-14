@@ -377,8 +377,8 @@ export const fieldsMessages = {
         id: 'panneau.fields.moneyCurrency',
         defaultMessage: 'Currency',
     }),
-    missingPlugin: defineMessage<{ type: string }>({
+    missingPlugin: defineMessage({
         id: 'panneau.fields.missingPlugin',
-        defaultMessage: 'This field needs a plugin for the “{type}” type.',
+        defaultMessage: 'This field can’t be edited here. Its value is kept.',
     }),
 };

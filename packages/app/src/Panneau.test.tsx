@@ -25,6 +25,7 @@ import { type MockMail, type MockUser, createMockBackend } from '@panneau/protoc
 
 import { Panneau, type PanneauProps } from './Panneau';
 import { createBootConfig, createDefinition } from './__fixtures__/definition';
+import { WELCOME_ADA } from './__fixtures__/welcome';
 
 function parse(input: BootConfigInput) {
     const result = validateBootConfig(input);
@@ -356,7 +357,7 @@ describe('Panneau', () => {
                 }),
             });
             expect(screen.getByRole('heading', { name: 'Server health' })).toBeInTheDocument();
-            expect(screen.queryByText('Welcome, Ada.')).not.toBeInTheDocument();
+            expect(screen.queryByText(WELCOME_ADA)).not.toBeInTheDocument();
             expect(navigation().getByRole('link', { name: 'Home' })).toHaveAttribute(
                 'aria-current',
                 'page',
@@ -364,7 +365,7 @@ describe('Panneau', () => {
             expect(document.title).toBe('Overview · Test site');
         });
 
-        it('shows the cards of the resources for the built-in dashboard', async () => {
+        it('shows the list of the resources for the built-in dashboard', async () => {
             renderPanneau({
                 config: createBootConfig({
                     definition: createDefinition({ pages: { home: { component: 'dashboard' } } }),
@@ -376,14 +377,20 @@ describe('Panneau', () => {
         });
 
         it('says when no plugin provides the component of pages.home', () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
             renderPanneau({
                 config: createBootConfig({
                     definition: createDefinition({ pages: { home: { component: 'overview' } } }),
                 }),
             });
             const main = within(screen.getByRole('main'));
-            expect(main.getByText(/overview/)).toBeInTheDocument();
+            expect(main.getByText('This page can’t be shown.')).toBeInTheDocument();
             expect(main.queryByRole('link', { name: 'Authors' })).not.toBeInTheDocument();
+            // The component is for the developer, in the console
+            expect(warn).toHaveBeenCalledWith(
+                '[panneau] No entry of the kind "pages" for "overview": no plugin gives one.',
+            );
+            warn.mockRestore();
         });
     });
 

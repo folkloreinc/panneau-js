@@ -10,6 +10,7 @@ import { createMockBackend } from '@panneau/protocol/mock';
 
 import { Panneau } from './Panneau';
 import { createBootConfig, createDefinition } from './__fixtures__/definition';
+import { WELCOME_ADA } from './__fixtures__/welcome';
 
 function renderApp(
     overrides: Partial<DefinitionInput> = {},
@@ -102,7 +103,7 @@ describe('the app shell', () => {
             'page',
         );
         const main = within(screen.getByRole('main'));
-        expect(main.getByText('Welcome, Ada.')).toBeInTheDocument();
+        expect(main.getByText(WELCOME_ADA)).toBeInTheDocument();
         expect(main.getByRole('link', { name: 'Authors' })).toHaveAttribute(
             'href',
             '/panneau/resources/authors',
@@ -1158,15 +1159,15 @@ describe('the app shell', () => {
             },
             menus: { main: [{ type: 'resources' }, { type: 'page', page: 'activity' }] },
         });
-        // The home page without widgets keeps the cards of the resources
-        expect(await screen.findByText('Welcome, Ada.')).toBeInTheDocument();
+        // The home page without widgets keeps the list of the resources
+        expect(await screen.findByText(WELCOME_ADA)).toBeInTheDocument();
 
         await user.click(navigation().getByRole('link', { name: 'Activity' }));
         expect(window.location.pathname).toBe('/panneau/pages/activity');
         expect(
             await screen.findByRole('heading', { level: 1, name: 'Activity' }),
         ).toBeInTheDocument();
-        expect(screen.queryByText('Welcome, Ada.')).toBeNull();
+        expect(screen.queryByText(WELCOME_ADA)).toBeNull();
         await waitFor(() => expect(document.title).toBe('Activity · Test site'));
         expect(await screen.findByRole('link', { name: 'All pages 2' })).toHaveAttribute(
             'href',
@@ -1847,7 +1848,7 @@ describe('the app shell', () => {
                 [stats],
             );
             expect(screen.queryByText('Custom home')).toBeNull();
-            expect(screen.getByText('Welcome, Ada.')).toBeInTheDocument();
+            expect(screen.getByText(WELCOME_ADA)).toBeInTheDocument();
         });
 
         it('sends the edit route of an item that can’t be updated to its panel', async () => {

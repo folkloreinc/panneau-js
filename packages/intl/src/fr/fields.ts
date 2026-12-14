@@ -134,5 +134,5 @@ export const fieldsFr: Record<string, string> = {
     'panneau.fields.timeZone': 'Fuseau horaire',
     'panneau.fields.noTimeZones': 'Aucun fuseau horaire ne correspond',
     'panneau.fields.moneyCurrency': 'Devise',
-    'panneau.fields.missingPlugin': 'Ce champ a besoin d’un plugin pour le type « {type} ».',
+    'panneau.fields.missingPlugin': 'Ce champ ne peut pas être modifié ici. Sa valeur est gardée.',
 };

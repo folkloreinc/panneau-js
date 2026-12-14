@@ -1,13 +1,4 @@
-/** `process.env.NODE_ENV`, as the bundler of an app replaces it: in a browser, `process` doesn't exist. */
-declare const process: { env: { NODE_ENV?: string } };
-
-function isDevelopment(): boolean {
-    try {
-        return process.env.NODE_ENV !== 'production';
-    } catch {
-        return false;
-    }
-}
+import { isDevelopment } from './development';
 
 /**
  * Says, once in development, that a package of Panneau is loaded twice, as `registerPackageCopy()`

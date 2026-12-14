@@ -279,8 +279,7 @@ export const mediaMessages = {
     }),
     pickerStillProcessing: defineMessage({
         id: 'panneau.media.picker.stillProcessing',
-        defaultMessage:
-            'Still being processed: it can be used now, and its renditions will follow.',
+        defaultMessage: 'Still being processed: you can already use it.',
     }),
     pickerFile: defineMessage({
         id: 'panneau.media.picker.file',
@@ -485,7 +484,7 @@ export const mediaMessages = {
     }),
     editorFocalIntro: defineMessage({
         id: 'panneau.media.editor.focalIntro',
-        defaultMessage: 'Automatic crops keep this point in view, for the sizes a site asks for:',
+        defaultMessage: 'Automatic crops keep this point in view:',
     }),
     editorFocalPreview: defineMessage<{ ratio: string }>({
         id: 'panneau.media.editor.focalPreview',
@@ -560,13 +559,9 @@ export const mediaMessages = {
         id: 'panneau.media.image.needsCrop',
         defaultMessage: 'Needs a crop',
     }),
-    imageOverLibrary: defineMessage({
-        id: 'panneau.media.image.overLibrary',
-        defaultMessage: 'Over the library’s edits',
-    }),
     imageFromOriginal: defineMessage({
         id: 'panneau.media.image.fromOriginal',
-        defaultMessage: 'From the original',
+        defaultMessage: 'Without the library’s edits',
     }),
     imageLibraryChanged: defineMessage({
         id: 'panneau.media.image.libraryChanged',

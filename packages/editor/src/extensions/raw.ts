@@ -95,7 +95,7 @@ export type KeptHtmlKind =
     'video' | 'audio' | 'image' | 'post' | 'embed' | 'table' | 'form' | 'code' | 'script' | 'style';
 
 export interface HtmlNodeOptions {
-    /** Names kept HTML of no known kind (a `<div>`): "HTML kept as is". */
+    /** Names kept HTML of no known kind (a `<div>`): "Content that can’t be edited here". */
     label: string;
     /** Names each kind of kept HTML: "Embedded video", "Table". Kinds left out use `label`. */
     labels: Partial<Readonly<Record<KeptHtmlKind, string>>>;

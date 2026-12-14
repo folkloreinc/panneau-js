@@ -23,6 +23,7 @@ import {
     createDashboardDefinition,
     createPeriodDefinition,
 } from '../__fixtures__/dashboard';
+import { WELCOME_ADA } from '../__fixtures__/welcome';
 import { Dashboard } from './Dashboard';
 
 function renderDashboard({
@@ -239,6 +240,7 @@ describe('Dashboard', () => {
     });
 
     it('draws the widgets of plugins with their data, and says when no plugin draws a type', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         function Weather({ widget: own, data }: WidgetProps) {
             return <p>{`${own.id}: ${(data as { sky: string }).sky}`}</p>;
         }
@@ -252,7 +254,12 @@ describe('Dashboard', () => {
             plugins: [definePlugin({ id: 'weather', widgets: { weather: Weather } })],
         });
         expect(await screen.findByText('weather: clear')).toBeInTheDocument();
-        expect(widget('map').getByText('No plugin provides the widget “map”.')).toBeVisible();
+        expect(widget('map').getByText('This part of the page can’t be shown.')).toBeVisible();
+        // The type is for the developer, in the console
+        expect(warn).toHaveBeenCalledWith(
+            '[panneau] No entry of the kind "widgets" for "map": no plugin gives one.',
+        );
+        warn.mockRestore();
     });
 
     it('draws a skeleton of the widgets on aggregates while they load', () => {
@@ -321,7 +328,7 @@ describe('Dashboard', () => {
         expect(await widget('fees').findByText('This widget couldn’t load.')).toBeVisible();
     });
 
-    it('shows the cards of the resources without widgets', () => {
+    it('shows the list of the resources without widgets', () => {
         renderDashboard({ definition: createDashboardDefinition([]) });
         expect(screen.getByRole('link', { name: 'Entries' })).toHaveAttribute(
             'href',
@@ -334,7 +341,7 @@ describe('Dashboard', () => {
             const requests: string[] = [];
             renderDashboard({ page: 'activity', requests });
             expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
-            expect(screen.queryByText('Welcome, Ada.')).toBeNull();
+            expect(screen.queryByText(WELCOME_ADA)).toBeNull();
             expect(document.title).toBe('Activity');
             expect(await widget('signups').findByText('42')).toBeInTheDocument();
             expect(await widget('accepted').findByRole('link')).toHaveAccessibleName(
@@ -414,13 +421,13 @@ describe('Dashboard', () => {
             expect(screen.queryByText('There’s nothing to show here.')).toBeNull();
         });
 
-        it('says it has no widgets, without the cards of the resources', () => {
+        it('says it has nothing to show, without the list of the resources', () => {
             renderDashboard({
                 definition: createDashboardDefinition(undefined, []),
                 page: 'activity',
             });
             expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
-            expect(screen.getByText('This dashboard has no widgets yet.')).toBeVisible();
+            expect(screen.getByText('This page has nothing to show yet.')).toBeVisible();
             expect(screen.queryByRole('link', { name: 'Entries' })).toBeNull();
         });
 
@@ -431,7 +438,7 @@ describe('Dashboard', () => {
             };
             delete definition.dashboard;
             renderDashboard({ definition });
-            expect(screen.getByText('Welcome, Ada.')).toBeVisible();
+            expect(screen.getByText(WELCOME_ADA)).toBeVisible();
             expect(await widget('answers').findByText('128')).toBeInTheDocument();
             expect(document.querySelector('[data-widget="overdue"]')).toBeNull();
         });
@@ -568,7 +575,7 @@ describe('Dashboard', () => {
             await screen.findByRole('heading', { level: 1, name: 'Stats: Spring photo' });
             expect(await screen.findByText('There’s nothing to show here.')).toBeVisible();
             expect(document.querySelector('[data-widget]')).toBeNull();
-            expect(screen.queryByText('This dashboard has no widgets yet.')).toBeNull();
+            expect(screen.queryByText('This page has nothing to show yet.')).toBeNull();
         });
     });
 

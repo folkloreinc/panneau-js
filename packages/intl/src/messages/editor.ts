@@ -59,8 +59,11 @@ export const editorMessages = {
     linkTypePage: defineMessage({ id: 'panneau.editor.linkTypePage', defaultMessage: 'Page' }),
     linkTypeUrl: defineMessage({ id: 'panneau.editor.linkTypeUrl', defaultMessage: 'URL' }),
     linkPage: defineMessage({ id: 'panneau.editor.linkPage', defaultMessage: 'Page' }),
-    /** Names HTML that the field keeps as it was written: an embed, a table. */
-    html: defineMessage({ id: 'panneau.editor.html', defaultMessage: 'HTML kept as is' }),
+    /** Names HTML that the field keeps as it was written, of no known kind (a `<div>`). */
+    html: defineMessage({
+        id: 'panneau.editor.html',
+        defaultMessage: 'Content that can’t be edited here',
+    }),
     // What kept HTML is, in words a writer knows
     keptVideo: defineMessage({ id: 'panneau.editor.keptVideo', defaultMessage: 'Embedded video' }),
     keptAudio: defineMessage({ id: 'panneau.editor.keptAudio', defaultMessage: 'Embedded audio' }),

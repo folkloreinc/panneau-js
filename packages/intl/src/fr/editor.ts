@@ -32,7 +32,7 @@ export const editorFr: Record<string, string> = {
     'panneau.editor.linkTypePage': 'Page',
     'panneau.editor.linkTypeUrl': 'URL',
     'panneau.editor.linkPage': 'Page',
-    'panneau.editor.html': 'HTML gardé tel quel',
+    'panneau.editor.html': 'Contenu non modifiable ici',
     'panneau.editor.keptVideo': 'Vidéo intégrée',
     'panneau.editor.keptAudio': 'Audio intégré',
     'panneau.editor.keptImage': 'Image',

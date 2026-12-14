@@ -186,7 +186,7 @@ describe('LinkField', () => {
     it('needs the media plugin for files', async () => {
         renderLink({ settings: { types: ['file'] } }, { initial: { type: 'file' } });
         expect(screen.queryByRole('radiogroup')).toBeNull();
-        expect(screen.getByText(/needs a plugin for the “media” type/)).toBeInTheDocument();
+        expect(screen.getByText(/This field can’t be edited here/)).toBeInTheDocument();
     });
 
     it('shows the errors of each part, from the binding of its path', () => {
