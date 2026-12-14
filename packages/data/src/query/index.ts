@@ -45,4 +45,14 @@ export {
     searchQueryOptions,
     widgetDataQueryOptions,
 } from './options';
+export {
+    type SubmitFlowStepVariables,
+    flowRunQueryOptions,
+    openFlowRunsQueryOptions,
+    useCancelFlowRun,
+    useFlowRun,
+    useOpenFlowRuns,
+    useStartFlow,
+    useSubmitFlowStep,
+} from './flows';
 export { invalidateActionResult } from './refresh';

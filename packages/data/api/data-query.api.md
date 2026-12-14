@@ -20,6 +20,9 @@ import type { EmbedValue } from '@panneau/protocol';
 import type { FieldCheckRequest } from '@panneau/protocol';
 import type { FieldCheckResponse } from '@panneau/protocol';
 import { FilterValue } from '@panneau/protocol';
+import type { FlowRun } from '@panneau/protocol';
+import type { FlowRunSummary } from '@panneau/protocol';
+import type { FlowStepRequest } from '@panneau/protocol';
 import type { Item } from '@panneau/protocol';
 import { JSX } from 'react';
 import { ListQuery } from '@panneau/protocol';
@@ -69,6 +72,9 @@ export type DataQueryOptions<TData, TKey extends QueryKey> = UseQueryOptions<TDa
 export function definitionQueryOptions(adapter: DataAdapter, context?: string): DataQueryOptions<Definition, ReturnType<typeof queryKeys.definition>>;
 
 // @public
+export function flowRunQueryOptions(adapter: DataAdapter, flow: string, run: string): DataQueryOptions<FlowRun, ReturnType<typeof queryKeys.flowRun>>;
+
+// @public
 export function invalidateActionResult(client: QueryClient, resource: string, result: ActionResult, selection?: Selection_2): Promise<void>;
 
 // @public
@@ -84,6 +90,9 @@ export function itemPreviewQueryOptions(adapter: DataAdapter, resource: string, 
 export function itemWidgetDataQueryOptions(adapter: DataAdapter, resource: string, id: string, widget: string, input?: {
     period?: WidgetPeriod | undefined;
 }): DataQueryOptions<unknown, ReturnType<typeof queryKeys.itemWidget>>;
+
+// @public
+export function openFlowRunsQueryOptions(adapter: DataAdapter, flow?: string): DataQueryOptions<FlowRunSummary[], ReturnType<typeof queryKeys.openFlowRuns>>;
 
 // @public
 export type QueryHookOptions<TData, TKey extends readonly unknown[]> = Omit<UseQueryOptions<TData, Error, TData, TKey>, 'queryKey' | 'queryFn'>;
@@ -129,6 +138,9 @@ export const queryKeys: {
         readonly [x: string]: string;
     }];
     actionRuns: () => readonly ["panneau", "actions", "runs"];
+    flows: () => readonly ["panneau", "flows"];
+    openFlowRuns: (flow?: string) => readonly ["panneau", "flows", "open"] | readonly ["panneau", "flows", "open", string];
+    flowRun: (flow: string, run: string) => readonly ["panneau", "flows", string, "runs", string];
     actionRun: (id: string) => readonly ["panneau", "actions", "runs", string];
 };
 
@@ -165,6 +177,17 @@ export interface SearchKeyOptions {
 // @public
 export function searchQueryOptions(adapter: DataAdapter, q: string, input?: SearchKeyOptions): DataQueryOptions<SearchResponse, ReturnType<typeof queryKeys.search>>;
 
+// @public
+export type SubmitFlowStepVariables = {
+    step: string;
+    values: Values;
+    skip?: never;
+} | {
+    step: string;
+    skip: true;
+    values?: never;
+};
+
 // @public (undocumented)
 export interface UpdateItemOptions {
     optimistic?: boolean;
@@ -186,6 +209,11 @@ export interface UseActionRunOptions {
 }
 
 // @public
+export function useCancelFlowRun(flow: string, run: string): UseMutationResult<FlowRun, Error, {
+    discard?: boolean;
+} | undefined>;
+
+// @public
 export function useCreateItem(resource: string): UseMutationResult<Item, Error, Values>;
 
 // @public
@@ -204,6 +232,9 @@ export function useDeleteItem(resource: string): UseMutationResult<void, Error, 
 export function useDuplicateItem(resource: string): UseMutationResult<Item, Error, string>;
 
 // @public
+export function useFlowRun(flow: string, run: string, options?: QueryHookOptions<FlowRun, ReturnType<typeof queryKeys.flowRun>>): UseQueryResult<FlowRun>;
+
+// @public
 export function useItemHeader(resource: string, id: string, options?: Omit<QueryHookOptions<Item, readonly unknown[]>, 'queryKey'>): UseQueryResult<Item>;
 
 // @public
@@ -213,6 +244,9 @@ export function useItemPreview(resource: string, id: string, values?: Values, op
 export function useItemWidgetData(resource: string, id: string, widget: string, input?: QueryHookOptions<unknown, ReturnType<typeof queryKeys.itemWidget>> & {
     period?: WidgetPeriod | undefined;
 }): UseQueryResult<unknown>;
+
+// @public
+export function useOpenFlowRuns(flow?: string, options?: QueryHookOptions<FlowRunSummary[], ReturnType<typeof queryKeys.openFlowRuns>>): UseQueryResult<FlowRunSummary[]>;
 
 // @public
 export function useOptionalDataAdapter(): DataAdapter | null;
@@ -241,6 +275,12 @@ export function useRunAction(resource: string): UseMutationResult<ActionResponse
 
 // @public
 export function useSearch(q: string, input?: QueryHookOptions<SearchResponse, ReturnType<typeof queryKeys.search>> & SearchKeyOptions): UseQueryResult<SearchResponse>;
+
+// @public
+export function useStartFlow(): UseMutationResult<FlowRunStart, Error, string>;
+
+// @public
+export function useSubmitFlowStep(flow: string, run: string): UseMutationResult<FlowRun, Error, SubmitFlowStepVariables>;
 
 // @public
 export function useUpdateItem(resource: string, input?: UpdateItemOptions): UseMutationResult<Item, Error, UpdateItemVariables>;

@@ -116,5 +116,13 @@ export const queryKeys = {
     dashboardPage: (page: string, params: Readonly<Record<string, string>> = {}) =>
         ['panneau', 'dashboard', 'pages', page, { ...params }] as const,
     actionRuns: () => ['panneau', 'actions', 'runs'] as const,
+    /** Everything about guided flows (decision 0132): their runs. */
+    flows: () => ['panneau', 'flows'] as const,
+    /** The user's open runs, of every flow or of one. */
+    openFlowRuns: (flow?: string) =>
+        flow === undefined
+            ? (['panneau', 'flows', 'open'] as const)
+            : (['panneau', 'flows', 'open', flow] as const),
+    flowRun: (flow: string, run: string) => ['panneau', 'flows', flow, 'runs', run] as const,
     actionRun: (id: string) => ['panneau', 'actions', 'runs', id] as const,
 };

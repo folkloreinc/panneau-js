@@ -33,6 +33,17 @@ export const uiMessages = {
     dateShortcuts: defineMessage({ id: 'panneau.ui.dateShortcuts', defaultMessage: 'Shortcuts' }),
     barChartOther: defineMessage({ id: 'panneau.ui.barChartOther', defaultMessage: 'Other' }),
     meterTarget: defineMessage({ id: 'panneau.ui.meterTarget', defaultMessage: 'Target' }),
+    /** The progress of a task in several steps (decision 0132). */
+    steps: defineMessage({ id: 'panneau.ui.steps', defaultMessage: 'Progress' }),
+    /** The progress in one line, in a narrow container. */
+    stepOf: defineMessage<{ number: number; total: number; label: string }>({
+        id: 'panneau.ui.stepOf',
+        defaultMessage: 'Step {number} of {total} · {label}',
+    }),
+    /** After the label of a step done, for assistive technologies. */
+    stepDone: defineMessage({ id: 'panneau.ui.stepDone', defaultMessage: 'done' }),
+    /** After the label of a step skipped, for assistive technologies. */
+    stepSkipped: defineMessage({ id: 'panneau.ui.stepSkipped', defaultMessage: 'skipped' }),
     meterValue: defineMessage<{ value: string; target: string }>({
         id: 'panneau.ui.meterValue',
         defaultMessage: '{value} of {target}',

@@ -81,4 +81,11 @@ export const formsFr: Record<string, string> = {
     'panneau.forms.publication.publish': 'Publier',
     'panneau.forms.publication.unpublish': 'Dépublier',
     'panneau.forms.publication.unsaved': 'Modifications non enregistrées',
+    'panneau.forms.flow.back': 'Retour',
+    'panneau.forms.flow.skip': 'Passer',
+    'panneau.forms.flow.continue': 'Continuer',
+    'panneau.forms.flow.finish': 'Terminer',
+    'panneau.forms.flow.skipFailed': 'L’étape n’a pas pu être passée.',
+    'panneau.forms.flow.missingComponent':
+        'Cette étape a besoin du composant « {component} », qu’aucun plugin ne donne.',
 };

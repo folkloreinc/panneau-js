@@ -130,6 +130,7 @@ export { Sparkline, type SparklineProps } from './sparkline/Sparkline';
 export { Spinner, type SpinnerProps } from './spinner/Spinner';
 export { Stack, type StackProps } from './stack/Stack';
 export { Stat, type StatChange, type StatProps } from './stat/Stat';
+export { type StepItem, type StepStatus, Steps, type StepsProps } from './steps/Steps';
 export { Switch, type SwitchProps } from './switch/Switch';
 export {
     Tab,

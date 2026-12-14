@@ -14,6 +14,21 @@ export const formsMessages = {
         defaultMessage: 'No changes to save',
     }),
     saved: defineMessage({ id: 'panneau.forms.saved', defaultMessage: 'Saved' }),
+    /** The buttons of a step of a flow (decision 0132). */
+    flowBack: defineMessage({ id: 'panneau.forms.flow.back', defaultMessage: 'Back' }),
+    flowSkip: defineMessage({ id: 'panneau.forms.flow.skip', defaultMessage: 'Skip' }),
+    flowContinue: defineMessage({ id: 'panneau.forms.flow.continue', defaultMessage: 'Continue' }),
+    flowFinish: defineMessage({ id: 'panneau.forms.flow.finish', defaultMessage: 'Finish' }),
+    /** A skip that failed, for another reason than the values. */
+    flowSkipFailed: defineMessage({
+        id: 'panneau.forms.flow.skipFailed',
+        defaultMessage: 'The step couldn’t be skipped.',
+    }),
+    /** A step with a component that no plugin gives. */
+    flowMissingComponent: defineMessage<{ component: string }>({
+        id: 'panneau.forms.flow.missingComponent',
+        defaultMessage: 'This step needs the component “{component}”, which no plugin gives.',
+    }),
     loading: defineMessage({ id: 'panneau.forms.loading', defaultMessage: 'Loading the form…' }),
     sidebar: defineMessage({ id: 'panneau.forms.sidebar', defaultMessage: 'Sidebar' }),
     contentLocale: defineMessage({
