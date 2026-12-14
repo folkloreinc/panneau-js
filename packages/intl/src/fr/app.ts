@@ -189,6 +189,7 @@ export const appFr: Record<string, string> = {
     'panneau.app.language': 'Langue',
     'panneau.app.languageButton': 'Langue : {language}',
     'panneau.app.home': 'Accueil',
+    'panneau.app.welcome': 'Bienvenue, {name}.',
     'panneau.app.create': 'Créer : {resource}',
     'panneau.app.chooseType': 'Quel type de {resource} ?',
     'panneau.app.edit': 'Modifier : {resource}',

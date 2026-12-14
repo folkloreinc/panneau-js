@@ -2,8 +2,9 @@ import { List } from 'lucide-react';
 import { Link } from 'react-aria-components';
 
 import { can } from '@panneau/core';
+import { appMessages } from '@panneau/intl/internal';
 import type { Definition } from '@panneau/protocol';
-import { Icon, getNamedIcon } from '@panneau/ui';
+import { Icon, getNamedIcon, usePanneauIntl } from '@panneau/ui';
 
 import { useDocumentTitle } from '../documentTitle';
 import { capitalize } from '../navigation';
@@ -17,15 +18,22 @@ export interface HomePageProps {
 }
 
 /**
- * The home page without widgets in the dashboard: the name of the app, and a list of the resources
- * the user can list, each with its icon and its description.
+ * The home page without widgets in the dashboard: the name of the app, a welcome, and a list of
+ * the resources the user can list, each with its icon and its description.
  */
 export function HomePage({ definition, basePath }: HomePageProps) {
+    const intl = usePanneauIntl();
+    const user = definition.user ?? null;
     const resources = definition.resources.filter((resource) => can(resource.abilities, 'viewAny'));
     useDocumentTitle([]);
     return (
         <PageLayout>
             <PageHeader title={definition.name} />
+            {user !== null ? (
+                <p className={styles.intro}>
+                    {intl.formatMessage(appMessages.welcome, { name: user.name })}
+                </p>
+            ) : null}
             <ul className={styles.resources}>
                 {resources.map((resource) => (
                     <li key={resource.id}>

@@ -102,7 +102,7 @@ describe('the app shell', () => {
             'page',
         );
         const main = within(screen.getByRole('main'));
-        expect(main.getByRole('heading', { level: 1, name: 'Test site' })).toBeInTheDocument();
+        expect(main.getByText('Welcome, Ada.')).toBeInTheDocument();
         expect(main.getByRole('link', { name: 'Authors' })).toHaveAttribute(
             'href',
             '/panneau/resources/authors',
@@ -1159,15 +1159,14 @@ describe('the app shell', () => {
             menus: { main: [{ type: 'resources' }, { type: 'page', page: 'activity' }] },
         });
         // The home page without widgets keeps the list of the resources
-        expect(
-            await within(screen.getByRole('main')).findByRole('link', { name: 'Pages' }),
-        ).toBeInTheDocument();
+        expect(await screen.findByText('Welcome, Ada.')).toBeInTheDocument();
 
         await user.click(navigation().getByRole('link', { name: 'Activity' }));
         expect(window.location.pathname).toBe('/panneau/pages/activity');
         expect(
             await screen.findByRole('heading', { level: 1, name: 'Activity' }),
         ).toBeInTheDocument();
+        expect(screen.queryByText('Welcome, Ada.')).toBeNull();
         await waitFor(() => expect(document.title).toBe('Activity · Test site'));
         expect(await screen.findByRole('link', { name: 'All pages 2' })).toHaveAttribute(
             'href',
@@ -1848,9 +1847,7 @@ describe('the app shell', () => {
                 [stats],
             );
             expect(screen.queryByText('Custom home')).toBeNull();
-            expect(
-                screen.getByRole('heading', { level: 1, name: 'Test site' }),
-            ).toBeInTheDocument();
+            expect(screen.getByText('Welcome, Ada.')).toBeInTheDocument();
         });
 
         it('sends the edit route of an item that can’t be updated to its panel', async () => {

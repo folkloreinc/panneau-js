@@ -563,6 +563,10 @@ export const appMessages = {
         defaultMessage: 'Language: {language}',
     }),
     home: defineMessage({ id: 'panneau.app.home', defaultMessage: 'Home' }),
+    welcome: defineMessage<{ name: string }>({
+        id: 'panneau.app.welcome',
+        defaultMessage: 'Welcome, {name}.',
+    }),
     create: defineMessage<{ resource: string }>({
         id: 'panneau.app.create',
         defaultMessage: 'New {resource}',

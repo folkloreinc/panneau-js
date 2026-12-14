@@ -267,14 +267,15 @@ export const NoWidgets: Story = {
 };
 
 /**
- * A dashboard page of its own, "Activity" (decision 0084): its label above its widgets. A menu
- * links to it as to any page.
+ * A dashboard page of its own, "Activity" (decision 0084): its label above its widgets, without the
+ * welcome of the home page. A menu links to it as to any page.
  */
 export const DashboardPage: Story = {
     args: { page: 'activity' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
+        await expect(canvas.queryByText(/^Welcome/)).toBeNull();
         await expect(
             await widgetOf(canvasElement, 'accepted').findByRole('link'),
         ).toHaveAccessibleName('Accepted entries 3');

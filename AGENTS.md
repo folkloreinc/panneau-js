@@ -42,7 +42,7 @@ Other branches (`master`, `v2.0`, `v0.x`, `feature/*`) are not maintained.
 The look itself is set by the default theme ([decision 0020](docs/decisions/0020-default-theme-and-icons.md)) and the motion tokens ([decision 0081](docs/decisions/0081-motion-tokens-and-leaving-items.md)). On top of them:
 
 - Texts are literal and speak of the person's task, never of the code, the server or the plugins. What a developer needs (a missing type, a failed call) goes to the console.
-- No greetings or filler sentences, no marketing words. Help doesn't repeat the label of its button.
+- No filler sentences, no marketing words. Help doesn't repeat the label of its button.
 - A disabled button keeps its label, and the reason is shown next to it.
 - A badge marks a state out of the ordinary, never the usual one.
 - Animation only for a change of state or work in progress.

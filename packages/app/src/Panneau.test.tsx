@@ -356,9 +356,7 @@ describe('Panneau', () => {
                 }),
             });
             expect(screen.getByRole('heading', { name: 'Server health' })).toBeInTheDocument();
-            expect(
-                screen.queryByRole('heading', { level: 1, name: 'Test site' }),
-            ).not.toBeInTheDocument();
+            expect(screen.queryByText('Welcome, Ada.')).not.toBeInTheDocument();
             expect(navigation().getByRole('link', { name: 'Home' })).toHaveAttribute(
                 'aria-current',
                 'page',

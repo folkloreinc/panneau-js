@@ -302,6 +302,9 @@ export const appMessages: {
     language: string;
     }>;
     home: PanneauMessage<Record<never, never>>;
+    welcome: PanneauMessage<    {
+    name: string;
+    }>;
     create: PanneauMessage<    {
     resource: string;
     }>;

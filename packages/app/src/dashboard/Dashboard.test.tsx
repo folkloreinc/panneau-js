@@ -336,10 +336,11 @@ describe('Dashboard', () => {
     });
 
     describe('a dashboard page (decision 0084)', () => {
-        it('draws the widgets of its page under its label', async () => {
+        it('draws the widgets of its page under its label, without the welcome', async () => {
             const requests: string[] = [];
             renderDashboard({ page: 'activity', requests });
             expect(screen.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
+            expect(screen.queryByText('Welcome, Ada.')).toBeNull();
             expect(document.title).toBe('Activity');
             expect(await widget('signups').findByText('42')).toBeInTheDocument();
             expect(await widget('accepted').findByRole('link')).toHaveAccessibleName(
@@ -436,7 +437,7 @@ describe('Dashboard', () => {
             };
             delete definition.dashboard;
             renderDashboard({ definition });
-            expect(screen.getByRole('heading', { level: 1, name: 'Test site' })).toBeVisible();
+            expect(screen.getByText('Welcome, Ada.')).toBeVisible();
             expect(await widget('answers').findByText('128')).toBeInTheDocument();
             expect(document.querySelector('[data-widget="overdue"]')).toBeNull();
         });

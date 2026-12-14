@@ -388,14 +388,21 @@ function periodControl(
     ) : undefined;
 }
 
-/** The home page with widgets: the name of the app above them. */
+/** The home page with widgets: the name of the app and a welcome above them. */
 function HomeDashboard({ widgets, definition, basePath }: DashboardGridProps) {
+    const intl = usePanneauIntl();
+    const user = definition.user ?? null;
     const options = getDashboardPeriod(definition)?.options;
     const period = useDashboardPeriod(getDashboardPeriod(definition), usePanneau().router);
     useDocumentTitle([]);
     return (
         <PageLayout>
             <PageHeader title={definition.name} actions={periodControl(period, options, widgets)} />
+            {user !== null ? (
+                <p className={pageStyles.intro}>
+                    {intl.formatMessage(appMessages.welcome, { name: user.name })}
+                </p>
+            ) : null}
             <DashboardGrid
                 widgets={widgets}
                 period={period.period}
@@ -488,8 +495,8 @@ function ParamsPageDashboard({
 
 /**
  * The built-in `dashboard` page (decisions 0064 and 0084): the widgets of its page, in a grid.
- * The home page has the name of the app above them, and the list of the resources without
- * widgets. Another page has its label above them, and says when it has none.
+ * The home page has the name of the app and a welcome above them, and the list of the resources
+ * without widgets. Another page has its label above them, and says when it has none.
  */
 export function Dashboard({ definition, basePath, page = HOME_PAGE, params }: DashboardProps) {
     const widgets = getDashboardWidgets(definition, page);
