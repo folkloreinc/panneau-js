@@ -4,6 +4,7 @@ import { isRecord } from '../values';
 import { answerAction } from './actions';
 import { answerAggregate } from './aggregates';
 import { createMockContext } from './context';
+import { createMockFlows } from './flows';
 import { json, problem } from './http';
 import { defaultEmbed } from './items';
 import {
@@ -42,7 +43,12 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
     const { handleUploads, resolveValues } = createMockUploads(state);
     const { search } = createMockSearch(state);
     const { names, choicesOf, readContext, definitionFor } = createMockContext(state);
-    const { answerWidget, answerPage, answerItemWidget } = createMockWidgets(state, definitionFor);
+    const { answerFlows, flowWidgetData } = createMockFlows(state);
+    const { answerWidget, answerPage, answerItemWidget } = createMockWidgets(
+        state,
+        definitionFor,
+        flowWidgetData,
+    );
 
     const handle = async (request: Request): Promise<Response> => {
         const response = await answer(request);
@@ -148,6 +154,10 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
         if (segments[0] === 'uploads') {
             return handleUploads(segments, method, readBody);
         }
+        const flows = await answerFlows(segments, method, url, readBody);
+        if (flows !== null) {
+            return flows;
+        }
         if (segments[0] !== 'resources' || segments[1] === undefined) {
             return problem(404, 'Not found.');
         }
@@ -204,6 +214,8 @@ export type {
     MockBackend,
     MockBackendOptions,
     MockContextOptions,
+    MockFlowRunView,
+    MockFlowStep,
     MockPage,
     MockWidget,
     MockWidgetContext,

@@ -21,7 +21,7 @@ function isBuiltInDuplicate(resource: Resource, action: Action): boolean {
  * Runs the actions of a resource's items (decision 0040): the built-in `duplicate` copies the item
  * through the adapter (`duplicate()`), then opens the copy in its form, or in its panel when it
  * can't be updated. A form with unsaved changes asks first: `false` when the user stays. Every other action goes to the action runner. `isSupported()` leaves out the
- * built-in `duplicate` when the adapter can't duplicate.
+ * built-in `duplicate` when the adapter can't duplicate, and the `flow` actions (decision 0132).
  */
 export function useItemActionRunner(
     resource: Resource,
@@ -67,8 +67,10 @@ export function useItemActionRunner(
 
     return {
         run,
+        // A `flow` action starts a flow (decision 0132), which the app doesn't run yet
         isSupported: (action) =>
-            !isBuiltInDuplicate(resource, action) || adapter.duplicate !== undefined,
+            action.kind !== 'flow' &&
+            (!isBuiltInDuplicate(resource, action) || adapter.duplicate !== undefined),
     };
 }
 

@@ -117,6 +117,14 @@ export function validateDefinition(input: unknown): ValidationResult<Definition>
                 ),
             ),
         ]),
+        ...(result.data.flows ?? []).flatMap((flow, index) =>
+            flow.steps.flatMap((step, stepIndex) =>
+                checkFieldSettings(
+                    step.fields ?? [],
+                    `flows.${String(index)}.steps.${String(stepIndex)}.fields`,
+                ),
+            ),
+        ),
     ];
     return issues.length > 0 ? { success: false, issues } : result;
 }

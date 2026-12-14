@@ -18,6 +18,13 @@ export const BUILT_IN_WIDGET_TYPES = [
 
 export type BuiltInWidgetType = (typeof BUILT_IN_WIDGET_TYPES)[number];
 
+/**
+ * The widget that starts a flow, or continues the user's open run of it (decision 0132), with
+ * `settings.flow`. Its data is `FlowWidgetData`. Not among `BUILT_IN_WIDGET_TYPES` until clients
+ * draw it.
+ */
+export const FLOW_WIDGET_TYPE = 'flow';
+
 /** The periods of the points of a `series` widget. */
 export const WIDGET_SERIES_PERIODS = ['day', 'week', 'month'] as const;
 
@@ -697,6 +704,31 @@ function checkSeries(data: Record<string, unknown>): string[] {
     return [...wrong, ...checkFormat(data)];
 }
 
+/** A `flow` widget (decision 0132): the user's open run of the flow, or `null`. */
+function checkFlow(data: Record<string, unknown>): string[] {
+    const run = data.run;
+    if (run === null) {
+        return [];
+    }
+    if (!isRecord(run)) {
+        return ['run'];
+    }
+    const wrong: string[] = [];
+    if (!isString(run.id) && typeof run.id !== 'number') {
+        wrong.push('run.id');
+    }
+    if (!isString(run.flow)) {
+        wrong.push('run.flow');
+    }
+    if (!['open', 'finished', 'cancelled'].includes(String(run.status))) {
+        wrong.push('run.status');
+    }
+    if (run.step !== null && !isString(run.step)) {
+        wrong.push('run.step');
+    }
+    return wrong;
+}
+
 function checkList(data: Record<string, unknown>): string[] {
     const wrong: string[] = [];
     if (!Array.isArray(data.items) || data.items.length > WIDGET_LIST_MAX_ITEMS) {
@@ -916,7 +948,8 @@ export interface CheckWidgetDataOptions {
  * without the schemas: the paths of the wrong keys (`value`, `points.2.date`), empty when it is
  * right. The data of a widget of a plugin only has to be an object. The dates of a series must go
  * up, one point per period. The rows of a `table` are at most `maxRows` (decision 0128): pass
- * `{ maxRows: widget.settings?.maxRows }`, or the limit stays `WIDGET_TABLE_MAX_ROWS`.
+ * `{ maxRows: widget.settings?.maxRows }`, or the limit stays `WIDGET_TABLE_MAX_ROWS`. A `flow`
+ * widget's data is the user's open run of its flow, or `null` (decision 0132).
  */
 export function checkWidgetData(
     type: string,
@@ -939,6 +972,8 @@ export function checkWidgetData(
             return checkMetric(data);
         case 'table':
             return checkTable(data, readTableMaxRows(maxRows));
+        case FLOW_WIDGET_TYPE:
+            return checkFlow(data);
         default:
             return [];
     }

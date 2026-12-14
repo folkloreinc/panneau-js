@@ -227,7 +227,7 @@
             "properties": {
                 "name": {
                     "type": "string",
-                    "pattern": "^(?!(?:resources|pages|media|search|account|auth)$)[A-Za-z_][A-Za-z0-9_]*$"
+                    "pattern": "^(?!(?:resources|pages|media|search|account|auth|flows)$)[A-Za-z_][A-Za-z0-9_]*$"
                 },
                 "label": {
                     "type": "string"

@@ -33,5 +33,21 @@ export const actionJsonRules = {
             if: { properties: { kind: { const: 'client' } }, required: ['kind'] },
             then: { required: ['component'] },
         },
+        {
+            // A `flow` action starts a flow, on the whole resource only (decision 0132).
+            if: { properties: { kind: { const: 'flow' } }, required: ['kind'] },
+            then: {
+                required: ['flow'],
+                properties: { scope: { items: { const: 'resource' } } },
+            },
+        },
     ],
+};
+
+/**
+ * The check of `FlowStep` that its `superRefine` makes in Zod: `fields` or a `component`, not both
+ * (decision 0132).
+ */
+export const flowStepJsonRules = {
+    oneOf: [{ required: ['fields'] }, { required: ['component'] }],
 };

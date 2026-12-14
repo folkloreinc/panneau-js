@@ -166,6 +166,10 @@ export const ResourceSchema = z
             .optional(),
         list: ListDefinitionSchema.optional(),
         actions: z.array(ActionSchema).optional(),
+        createFlows: z.array(z.string().min(1)).min(1).optional().meta({
+            description:
+                'Flows that the create button of its list offers, in a menu next to it, in addition to the create page (decision 0132): ids of `flows`, usually flows over one item of the resource. The button still opens the create page.',
+        }),
         abilities: AbilitiesSchema.optional(),
         features: ResourceFeaturesSchema.optional(),
         types: z.array(ResourceTypeSchema).optional().meta({

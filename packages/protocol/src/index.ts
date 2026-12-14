@@ -29,6 +29,20 @@ export type {
     ActionScope,
 } from './schemas/action';
 export type {
+    Flow,
+    FlowLink,
+    FlowResult,
+    FlowRun,
+    FlowRunItem,
+    FlowRunResponse,
+    FlowRunStatus,
+    FlowRunStep,
+    FlowRunSummary,
+    FlowRunsResponse,
+    FlowStep,
+    FlowStepRequest,
+} from './schemas/flow';
+export type {
     Resource,
     ResourceFeatures,
     ResourceInput,
@@ -50,6 +64,7 @@ export type {
 export type {
     BreakdownWidgetData,
     BreakdownWidgetItem,
+    FlowWidgetData,
     ListWidgetData,
     ListWidgetItem,
     MetricWidgetData,

@@ -37,6 +37,7 @@ export interface MockBackendOptions {
     context?: MockContextOptions;
     definition: DefinitionInput;
     embed?: (url: string) => EmbedValue | null;
+    flows?: Record<string, Record<string, MockFlowStep>>;
     inUse?: (context: {
         resource: string;
         item: Item;
@@ -54,6 +55,21 @@ export interface MockBackendOptions {
 export interface MockContextOptions {
     options?: (name: string, before: ContextValues) => ContextOption[];
     scope?: (resource: string, item: Item, values: ContextValues) => boolean;
+}
+
+// @public
+export interface MockFlowRunView {
+    item: (key: string) => Item | undefined;
+    values: (step: string) => Values;
+}
+
+// @public
+export interface MockFlowStep {
+    collect?: boolean;
+    item?: string;
+    resource?: string;
+    values?: (run: MockFlowRunView) => Values;
+    with?: (run: MockFlowRunView) => Values;
 }
 
 // @public

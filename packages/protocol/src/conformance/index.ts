@@ -4,6 +4,7 @@ import { checkAggregates } from './aggregates';
 import { checkAuth } from './auth';
 import { checkContext } from './context';
 import { checkDashboards } from './dashboards';
+import { checkFlows } from './flows';
 import { checkLists } from './lists';
 import { createRun } from './run';
 import { checkSearch } from './search';
@@ -62,6 +63,7 @@ export async function runConformance(options: ConformanceOptions): Promise<Confo
     await checkSearch(ctx);
     await checkAggregates(ctx);
     await checkDashboards(ctx);
+    await checkFlows(ctx);
     await checkWrites(ctx);
 
     return {

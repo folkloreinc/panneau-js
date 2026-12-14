@@ -140,6 +140,7 @@ export {
     type WidgetSource,
     type WidgetSourceAlert,
     BUILT_IN_WIDGET_TYPES,
+    FLOW_WIDGET_TYPE,
     GROUPED_WIDGET_TYPES,
     RESOURCE_WIDGET_TYPES,
     WIDGET_BREAKDOWN_MAX_ITEMS,

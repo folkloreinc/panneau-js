@@ -75,6 +75,19 @@ import {
     FieldCheckResponseSchema,
     FieldSchema,
     FilterSchema,
+    FlowLinkSchema,
+    FlowResultSchema,
+    FlowRunItemSchema,
+    FlowRunResponseSchema,
+    FlowRunSchema,
+    FlowRunStatusSchema,
+    FlowRunStepSchema,
+    FlowRunSummarySchema,
+    FlowRunsResponseSchema,
+    FlowSchema,
+    FlowStepRequestSchema,
+    FlowStepSchema,
+    FlowWidgetDataSchema,
     IdSchema,
     InterfaceLocaleSchema,
     ItemResponseSchema,
@@ -298,6 +311,32 @@ export const Field: z.ZodType<Field> = FieldSchema;
 export type Field = z.infer<typeof FieldSchema>;
 export const Filter: z.ZodType<Filter> = FilterSchema;
 export type Filter = z.infer<typeof FilterSchema>;
+export const Flow: z.ZodType<Flow> = FlowSchema;
+export type Flow = z.infer<typeof FlowSchema>;
+export const FlowLink: z.ZodType<FlowLink> = FlowLinkSchema;
+export type FlowLink = z.infer<typeof FlowLinkSchema>;
+export const FlowResult: z.ZodType<FlowResult> = FlowResultSchema;
+export type FlowResult = z.infer<typeof FlowResultSchema>;
+export const FlowRun: z.ZodType<FlowRun> = FlowRunSchema;
+export type FlowRun = z.infer<typeof FlowRunSchema>;
+export const FlowRunItem: z.ZodType<FlowRunItem> = FlowRunItemSchema;
+export type FlowRunItem = z.infer<typeof FlowRunItemSchema>;
+export const FlowRunResponse: z.ZodType<FlowRunResponse> = FlowRunResponseSchema;
+export type FlowRunResponse = z.infer<typeof FlowRunResponseSchema>;
+export const FlowRunStatus: z.ZodType<FlowRunStatus> = FlowRunStatusSchema;
+export type FlowRunStatus = z.infer<typeof FlowRunStatusSchema>;
+export const FlowRunStep: z.ZodType<FlowRunStep> = FlowRunStepSchema;
+export type FlowRunStep = z.infer<typeof FlowRunStepSchema>;
+export const FlowRunSummary: z.ZodType<FlowRunSummary> = FlowRunSummarySchema;
+export type FlowRunSummary = z.infer<typeof FlowRunSummarySchema>;
+export const FlowRunsResponse: z.ZodType<FlowRunsResponse> = FlowRunsResponseSchema;
+export type FlowRunsResponse = z.infer<typeof FlowRunsResponseSchema>;
+export const FlowStep: z.ZodType<FlowStep> = FlowStepSchema;
+export type FlowStep = z.infer<typeof FlowStepSchema>;
+export const FlowStepRequest: z.ZodType<FlowStepRequest> = FlowStepRequestSchema;
+export type FlowStepRequest = z.infer<typeof FlowStepRequestSchema>;
+export const FlowWidgetData: z.ZodType<FlowWidgetData> = FlowWidgetDataSchema;
+export type FlowWidgetData = z.infer<typeof FlowWidgetDataSchema>;
 export const Id: z.ZodType<Id> = IdSchema;
 export type Id = z.infer<typeof IdSchema>;
 export const InterfaceLocale: z.ZodType<InterfaceLocale> = InterfaceLocaleSchema;

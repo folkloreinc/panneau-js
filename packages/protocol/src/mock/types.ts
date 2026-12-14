@@ -66,6 +66,48 @@ export interface MockBackendOptions {
      * the reason `in_use`, and its `undo` leaves it out. Without it, no item is in use.
      */
     inUse?: (context: { resource: string; item: Item }) => boolean;
+    /**
+     * What the steps of the flows of the definition do (decision 0132), by flow id, then step id.
+     * Each step's values are checked with the rules of its fields. A step without an entry, or
+     * without `resource`, only keeps its values in the run. Runs are kept per user, in memory; a
+     * `flow` widget without data of its own in `widgets` answers the user's open run of its flow.
+     */
+    flows?: Record<string, Record<string, MockFlowStep>>;
+}
+
+/**
+ * What a step of a flow does in the mock backend (decision 0132), as `ResourceStep` does in
+ * `laravel-panneau`: it creates an item of `resource`, or updates the one the run already holds
+ * under the same `item` key.
+ */
+export interface MockFlowStep {
+    /**
+     * The resource the step saves into: its values, with those of `with`, are checked with the
+     * rules of the resource and saved as an item.
+     */
+    resource?: string;
+    /**
+     * The key of the item in the run: the id of the step by default. Steps with the same key save
+     * the same item: the first one creates it, the others update it.
+     */
+    item?: string;
+    /**
+     * Keeps the values for the item instead of saving them: the next step that saves the same item
+     * creates it with them (a flow that collects, then saves).
+     */
+    collect?: boolean;
+    /** Values that the user doesn't see, set from the run: the id of the item of an earlier step. */
+    with?: (run: MockFlowRunView) => Values;
+    /** The starting values of the step when the run reaches it: a title made from an earlier step. */
+    values?: (run: MockFlowRunView) => Values;
+}
+
+/** What the functions of a step of a flow of the mock backend read of its run. */
+export interface MockFlowRunView {
+    /** The item that a step saved under a key, as it is now. */
+    item: (key: string) => Item | undefined;
+    /** The values a step was submitted with: `{}` before. */
+    values: (step: string) => Values;
 }
 
 /** The data of a widget in the mock backend: its data, or what answers it. */

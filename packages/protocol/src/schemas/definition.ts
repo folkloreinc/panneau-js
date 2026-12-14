@@ -4,6 +4,7 @@ import { RESERVED_ROUTE_SEGMENTS } from '../constants';
 import { PROTOCOL_VERSION } from '../version';
 import { AbilitiesSchema, IdSchema } from './common';
 import { BlockTypeSchema } from './field';
+import { FlowSchema } from './flow';
 import { ResourceSchema } from './resource';
 import { DefinitionThemeSchema } from './theme';
 import { OverviewPeriodSchema, WidgetSchema } from './widget';
@@ -99,12 +100,17 @@ export const InterfaceLocaleSchema = z
 export const MenuItemSchema = z
     .looseObject({
         type: z.string().min(1).meta({
-            description: 'Built-in: `resources`, `resource`, `page`, `link`, `separator`, `group`.',
+            description:
+                'Built-in: `resources`, `resource`, `page`, `flow`, `link`, `separator`, `group`.',
         }),
         label: z.string().optional(),
         icon: z.string().optional(),
         resource: z.string().optional(),
         page: z.string().optional(),
+        flow: z.string().optional().meta({
+            description:
+                '`flow`: the id of a flow of the definition, which the entry starts, or whose open run it continues (decision 0132).',
+        }),
         url: z.string().optional(),
         external: z.boolean().optional(),
         collapsible: z.boolean().optional().meta({
@@ -279,6 +285,10 @@ export const DefinitionSchema = z
         }),
         api: z.looseObject({ baseUrl: z.string() }),
         resources: z.array(ResourceSchema),
+        flows: z.array(FlowSchema).optional().meta({
+            description:
+                'Guided flows (decision 0132): tasks in several steps, which belong to no resource. Started from a `flow` widget, a `flow` menu entry, the "Flows" group of the palette, the `createFlows` of a resource, a `flow` action, or their route.',
+        }),
         blockTypeSets: z.record(z.string().min(1), z.array(BlockTypeSchema)).optional().meta({
             description:
                 'Lists of block types shared by `repeater` fields, by key (decision 0094): a repeater names one with `typeSet` rather than repeating its `types`, such as the blocks of every type of page. Their block types can hold repeaters that name other sets, never their own.',
@@ -320,6 +330,17 @@ export const DefinitionSchema = z
                 });
             }
             ids.add(resource.id);
+        });
+        const flowIds = new Set<string>();
+        (definition.flows ?? []).forEach((flow, index) => {
+            if (flowIds.has(flow.id)) {
+                context.addIssue({
+                    code: 'custom',
+                    message: `Duplicate flow id \`${flow.id}\`.`,
+                    path: ['flows', index, 'id'],
+                });
+            }
+            flowIds.add(flow.id);
         });
         const names = new Set<string>();
         definition.context?.params.forEach((param, index) => {
