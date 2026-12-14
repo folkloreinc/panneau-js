@@ -1,5 +1,15 @@
 # @panneau/data
 
+## 5.0.0-alpha.75
+
+### Patch Changes
+
+- Updated dependencies [cd22d60]
+- Updated dependencies [b6a59fa]
+- Updated dependencies [cc59636]
+- Updated dependencies [aaf09bd]
+  - @panneau/protocol@5.0.0-alpha.75
+
 ## 5.0.0-alpha.74
 
 ### Patch Changes
