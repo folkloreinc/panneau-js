@@ -1,5 +1,14 @@
 # @panneau/protocol
 
+## 5.0.0-alpha.75
+
+### Patch Changes
+
+- cd22d60: An item can give the URL of its page on the site, `siteUrl`, and the app shows a built-in "View on site" action (`visit`) on the items that have one, in their row and in their header, which opens the page in a new tab (decision 0131). The definition declares nothing; a declared action with the id `visit` changes its label, icon or placement. The protocol has `SITE_URL_KEY`, `VISIT_ACTION` and `getSiteUrl()`, `lintDefinition()` reserves the field name `siteUrl`, and the mock backend keeps the `siteUrl` of its items.
+- b6a59fa: The mock backend applies a `relation` filter to values that are references: `filter[venue]=1` keeps the items whose `venue` is `{ "id": "1", … }`, or a list that holds it, as well as those whose value is `1`. The `usages` panel and the relation filters of a list now count the right items on the mock.
+- cc59636: A `number` field takes `settings.grouping: false` to write its value without a thousands separator, in the form and in lists: a year reads `2026`, not `2,026`. The protocol describes it in `NumberSettings`, which `validateDefinition()` checks.
+- aaf09bd: A `toggle` filter shows as on for `1`, `on` and `yes`, in any case, as well as `true`, as a backend reads a boolean: a link to `?filter[upcoming]=1` now shows its switch on. The protocol documents the values.
+
 ## 5.0.0-alpha.74
 
 No changes in this release.
