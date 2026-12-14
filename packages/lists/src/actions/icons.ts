@@ -1,6 +1,7 @@
 import {
     Copy,
     Download,
+    ExternalLink,
     Eye,
     type LucideIcon,
     Pencil,
@@ -25,6 +26,7 @@ const BUILT_IN_ICONS: Record<string, LucideIcon> = {
     restore: RotateCcw,
     export: Download,
     import: Upload,
+    visit: ExternalLink,
 };
 
 /**
@@ -46,13 +48,14 @@ export function getActionIcon(action: Action, icons?: ActionIcons): IconComponen
 /** Colors of the built-in actions, as Panneau 4 had them in rows (decision 0060). */
 const BUILT_IN_TONES: Record<string, 'accent' | 'info' | 'success'> = {
     show: 'info',
+    visit: 'info',
     edit: 'accent',
     restore: 'success',
 };
 
 /**
  * The tone of an action, in rows and in the header of an item (decisions 0060 and 0091): `danger`
- * when it destroys, then the tone it declares, then `info` for `show`, `accent` for `edit` and
+ * when it destroys, then the tone it declares, then `info` for `show` and `visit`, `accent` for `edit` and
  * `success` for `restore`, then `info` for a link that leaves the admin (its page on the site), and
  * `neutral` for the others.
  */

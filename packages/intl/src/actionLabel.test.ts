@@ -14,6 +14,8 @@ describe('getActionLabel', () => {
         expect(getActionLabel({ id: 'show' }, french)).toBe('Voir');
         expect(getActionLabel({ id: 'duplicate' }, french)).toBe('Dupliquer');
         expect(getActionLabel({ id: 'delete' }, en)).toBe('Delete');
+        expect(getActionLabel({ id: 'visit' }, en)).toBe('View on site');
+        expect(getActionLabel({ id: 'visit' }, french)).toBe('Voir sur le site');
         expect(getActionLabel({ id: 'edit', label: 'Open' }, french)).toBe('Open');
         expect(getActionLabel({ id: 'publish', label: 'Publish' }, french)).toBe('Publish');
     });

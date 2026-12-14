@@ -24,7 +24,7 @@ The server side of each convention, with `laravel-panneau`, is in its own [`docs
 - [ ] [Tabs for long forms](#tabs-for-long-forms); short forms stay one column.
 - [ ] [Rows for short related fields](#rows-for-short-related-fields).
 - [ ] [The item's address](#the-items-address) in its settings, with a link to it.
-- [ ] [A "View" action](#a-view-action) on the items that have a page on the site.
+- [ ] [A "View" action](#a-view-action) on the items that have a page on the site, from their `siteUrl`.
 - [ ] [Filters that match the dashboard's links](#filters-that-match-the-dashboards-links), and sorts.
 
 ## Home is a dashboard
@@ -320,32 +320,28 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
 
 ## A "View" action
 
-**What.** The items that have a page on the site have a **View** action, on the rows of their list and in the header of their form, which opens the page in a new tab.
+**What.** The items that have a page on the site have a **View on site** action, on the rows of their list and in the header of their form, which opens the page in a new tab ([decision 0131](decisions/0131-the-page-of-an-item-on-the-site.md)).
 
 **When.** For every resource whose items have a page. Variations:
 
-- an item without a page (a draft, an unpublished screening) has no View: its abilities say `false` for the action, which the backend decides per item;
-- a site with a preview ([`features.preview`](protocol.md#resource)) shows the draft in the admin; View is for the page as the public sees it;
-- resources without pages (orders, venues, redirects) have no View.
+- an item without a page (a draft, an unpublished screening) has no View on site: the backend gives it no `siteUrl`;
+- a site with a preview ([`features.preview`](protocol.md#resource)) shows the draft in the admin; View on site is for the page as the public sees it;
+- resources without pages (orders, venues, redirects) have no View on site: their items have no `siteUrl`.
 
-**Definition.** A `link` action with `newTab`, for one item, on its row and in its form. Name it something other than `view`: `view` is the ability to see the item in the admin, which an item without a page still has.
-
-```jsonc
-"actions": [
-    { "id": "view-on-site", "label": "View", "icon": "external-link", "kind": "link",
-      "url": "/panneau/view/films/{id}", "newTab": true,
-      "scope": ["item"], "placement": ["row", "form"] }
-]
-```
+**Definition.** Nothing in the definition: each item gives the URL of its page, `siteUrl`, and the app shows the built-in `visit` action on the items that have one, labeled "View on site", in a new tab.
 
 ```jsonc
-// An item without a page on the site
-{ "id": "4", "title": "The Lantern Keeper", "abilities": { "update": true, "view-on-site": false } }
+// An item with a page on the site
+{ "id": "1", "title": "The Long Shore", "siteUrl": "https://festival.example.com/en/films/the-long-shore", "abilities": { … } }
+// An item without one
+{ "id": "4", "title": "The Lantern Keeper", "siteUrl": null, "abilities": { … } }
 ```
 
-**The workaround.** A link template fills `{field}` with the value encoded for a path segment, so the item can't give the whole URL of its page: `{url}` with `https://…` or `/en/films/…` becomes `https%3A%2F%2F…`. Until the protocol has a way for it ([#689](https://github.com/folkloreinc/panneau-js/issues/689)), the site adds a route of its own, under the admin's path, that finds the item and redirects to its page (`/panneau/view/films/{id}` above), and the action points there.
+- The backend builds the URL per item, with its slug, its locale and the domain of its site; with laravel-panneau, from one method of the resource.
+- To change its label or put it in the menu of the row, declare an action with the id `visit`: `{ "id": "visit", "label": "See the film", "kind": "link", "scope": ["item"], "placement": ["menu"] }`. It still opens `siteUrl`.
+- No route of the site's own that redirects to the page, and no `link` action with a template: a link template encodes its values, so it can't take a whole URL.
 
-**Story.** **List** ("View" on the published film only), **Form** (in the header), **Short Form** (an unpublished screening: no View).
+**Story.** **List** ("View on site" on the published film only), **Form** (in the header), **Short Form** (an unpublished screening: no View on site).
 
 ## Filters that match the dashboard's links
 

@@ -151,6 +151,6 @@ describe('the page of an item (decision 0123)', () => {
                     { id: 'edit', scope: ['item'] },
                 ],
             }),
-        ).toEqual(['id', 'version', 'abilities', 'type', 'title', 'section', 'slug']);
+        ).toEqual(['id', 'version', 'abilities', 'type', 'siteUrl', 'title', 'section', 'slug']);
     });
 });

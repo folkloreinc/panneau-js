@@ -5,6 +5,7 @@ export const actionsFr: Record<string, string> = {
     'panneau.actions.edit': 'Modifier',
     'panneau.actions.duplicate': 'Dupliquer',
     'panneau.actions.delete': 'Supprimer',
+    'panneau.actions.visit': 'Voir sur le site',
     'panneau.actions.duplicated': '« {title} » est dupliqué.',
     'panneau.actions.done': '« {action} » est terminé.',
     'panneau.actions.failed': '« {action} » a échoué.',

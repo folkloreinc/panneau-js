@@ -1,4 +1,5 @@
 // The state of a mock backend: its items, and what reads and writes them.
+import { SITE_URL_KEY } from '../constants';
 import type { ListQuery } from '../query';
 import { ITEM_TYPE_KEY } from '../resourceTypes';
 import { checkValues } from '../rules';
@@ -86,10 +87,17 @@ export function createMockState(options: MockBackendOptions): MockState {
               ) as Item);
     };
 
+    // The items it starts with keep the URL of their page on the site (decision 0131), which a
+    // create, an update or a duplicate never sets.
     definition.resources.forEach((resource) => {
         store.set(
             resource.id,
-            (items[resource.id] ?? []).map((values) => makeItem(resource, values)),
+            (items[resource.id] ?? []).map((values) => ({
+                ...makeItem(resource, values),
+                ...(typeof values[SITE_URL_KEY] === 'string'
+                    ? { [SITE_URL_KEY]: values[SITE_URL_KEY] }
+                    : {}),
+            })),
         );
     });
 

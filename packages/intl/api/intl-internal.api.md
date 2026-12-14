@@ -14,6 +14,7 @@ export const actionsMessages: {
     edit: PanneauMessage<Record<never, never>>;
     duplicate: PanneauMessage<Record<never, never>>;
     delete: PanneauMessage<Record<never, never>>;
+    visit: PanneauMessage<Record<never, never>>;
     duplicated: PanneauMessage<    {
     title: string;
     }>;

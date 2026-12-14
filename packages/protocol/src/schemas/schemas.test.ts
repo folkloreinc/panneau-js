@@ -422,6 +422,15 @@ describe('Action', () => {
         expect(result.error?.issues[0]?.path).toEqual(['kind']);
     });
 
+    it('has a built-in `visit` link, without a label, a url or a route (decision 0131)', () => {
+        expect(ActionSchema.safeParse({ id: 'visit', kind: 'link', scope: ['item'] }).success).toBe(
+            true,
+        );
+        const result = ActionSchema.safeParse({ id: 'visit', label: 'Open', scope: ['item'] });
+        expect(result.success).toBe(false);
+        expect(result.error?.issues[0]?.path).toEqual(['kind']);
+    });
+
     it('needs at least one scope', () => {
         expect(ActionSchema.safeParse({ id: 'publish', label: 'Publish', scope: [] }).success).toBe(
             false,
@@ -430,6 +439,15 @@ describe('Action', () => {
 });
 
 describe('API payloads', () => {
+    it('takes the URL of the page of an item on the site, or null (decision 0131)', () => {
+        const item = { id: '1', version: '1', abilities: {} };
+        expect(ItemSchema.safeParse({ ...item, siteUrl: 'https://example.com/a' }).success).toBe(
+            true,
+        );
+        expect(ItemSchema.safeParse({ ...item, siteUrl: null }).success).toBe(true);
+        expect(ItemSchema.safeParse({ ...item, siteUrl: 12 }).success).toBe(false);
+    });
+
     it('requires id, version and abilities on items', () => {
         expect(ItemSchema.safeParse({ id: '1', title: 'Hello' }).success).toBe(false);
         expect(
@@ -526,6 +544,19 @@ describe('validateDefinition of links and addresses', () => {
 });
 
 describe('lintDefinition', () => {
+    it('reserves `siteUrl`, the URL of the page of an item on the site (decision 0131)', () => {
+        const definition = createDefinition();
+        const authors = definition.resources.find((resource) => resource.id === 'authors');
+        authors?.fields.push({ name: 'siteUrl', type: 'url' });
+        const index = (authors?.fields.length ?? 0) - 1;
+        expect(lintDefinition(definition)).toEqual([
+            {
+                path: `resources.1.fields.${String(index)}.name`,
+                message: '`siteUrl` is reserved for the URL of the page of an item on the site.',
+            },
+        ]);
+    });
+
     it('checks the file field of media resources, and the library of media fields', () => {
         const definition = createDefinition();
         expect(lintDefinition(definition)).toEqual([]);

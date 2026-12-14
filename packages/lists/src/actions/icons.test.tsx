@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { Archive, Pencil } from 'lucide-react';
+import { Archive, ExternalLink, Pencil } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 
 import type { Action } from '@panneau/protocol';
@@ -13,6 +13,8 @@ describe('getActionIcon', () => {
     it('gives the built-in actions their icon', () => {
         expect(getActionIcon(edit)).toBe(Pencil);
         expect(getActionIcon(publish)).toBeUndefined();
+        // The page of the item on the site (decision 0131)
+        expect(getActionIcon({ ...edit, id: 'visit', newTab: true })).toBe(ExternalLink);
     });
 
     it('looks up the Lucide icon an action names', async () => {
@@ -55,6 +57,7 @@ describe('getActionTone', () => {
     it('colors the built-in actions, and the others neutral', () => {
         expect(getActionTone(edit)).toBe('accent');
         expect(getActionTone({ ...edit, id: 'show' })).toBe('info');
+        expect(getActionTone({ ...edit, id: 'visit' })).toBe('info');
         expect(getActionTone(publish)).toBe('neutral');
     });
 

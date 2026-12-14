@@ -772,6 +772,17 @@
                 "type": {
                     "type": "string",
                     "minLength": 1
+                },
+                "siteUrl": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 }
             },
             "required": [
@@ -917,6 +928,17 @@
                 "type": {
                     "type": "string",
                     "minLength": 1
+                },
+                "siteUrl": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
                 }
             },
             "required": [
