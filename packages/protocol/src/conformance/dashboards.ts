@@ -11,9 +11,10 @@ import {
 } from '../dashboards';
 import { type WidgetPeriod, getDefaultPeriod, getPeriodRange } from '../periods';
 import { ITEM_TYPE_KEY } from '../resourceTypes';
-import { type Definition, type Widget, widgetDataSchemas } from '../schemas';
+import { type Definition, FlowWidgetDataSchema, type Widget, widgetDataSchemas } from '../schemas';
 import { ItemResponseSchema, ListResponseSchema } from '../schemas/api';
 import {
+    FLOW_WIDGET_TYPE,
     WIDGET_LIST_MAX_ITEMS,
     followsPeriod,
     getTableMaxRows,
@@ -31,6 +32,10 @@ import { type ConformanceRun } from './run';
  * its `settings.maxRows` (decision 0128), which a schema can't check.
  */
 function expectWidgetData(check: Check, widget: Widget, body: unknown, label: string) {
+    if (widget.type === FLOW_WIDGET_TYPE) {
+        check.expectSchema(FlowWidgetDataSchema, body, label);
+        return;
+    }
     if (!isBuiltInWidgetType(widget.type)) {
         return;
     }

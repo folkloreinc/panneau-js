@@ -100,6 +100,7 @@ describe('@panneau/protocol/runtime', () => {
             'DEFAULT_ADDRESS_REQUIRED_PARTS',
             'DURATION_UNITS',
             'EMAIL_UNVERIFIED_PROBLEM_TYPE',
+            'FLOW_WIDGET_TYPE',
             'GROUPED_WIDGET_TYPES',
             'HOME_PAGE',
             'IDS_FILTER',

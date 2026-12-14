@@ -21,6 +21,7 @@ import {
     getTableMaxRows,
     isWidgetUnit,
 } from '../widgets';
+import { FlowRunSummarySchema } from './flow';
 
 const ToneName = z.string().regex(/^[a-z0-9-]+$/);
 
@@ -234,6 +235,10 @@ export const WidgetSettingsSchema = z
         stacked: z.boolean().optional().meta({
             description: 'A `series` with several lines: stacks them, as areas.',
         }),
+        flow: z.string().min(1).optional().meta({
+            description:
+                "A `flow` widget (decision 0132): the id of the flow it starts, or whose open run it continues. Its data is the user's open run of the flow.",
+        }),
         wrap: z.boolean().optional().meta({
             description:
                 'A `list`: `true` shows the whole description of each item, on as many lines as it takes, instead of one line cut with an ellipsis.',
@@ -284,7 +289,7 @@ export const WidgetSchema = z
             .meta({ description: 'Unique in its dashboard: the `{widget}` of its route.' }),
         type: z.string().min(1).meta({
             description:
-                'Built-in: `stat` (a number), `series` (lines over days, weeks or months), `list` (a few items), `breakdown` (the parts of a total), `metric` (a number with its change, its trend and its parts) and `table` (rows of numbers). Other types are widgets of plugins.',
+                'Built-in: `stat` (a number), `series` (lines over days, weeks or months), `list` (a few items), `breakdown` (the parts of a total), `metric` (a number with its change, its trend and its parts) and `table` (rows of numbers). `flow` starts a flow (decision 0132), with `settings.flow`. Other types are widgets of plugins.',
         }),
         label: z.string().optional(),
         width: z.number().int().min(1).max(12).optional().meta({
@@ -443,6 +448,18 @@ export const ListWidgetItemSchema = z.looseObject({
     url: z.string().nullable().optional(),
     badge: WidgetBadgeSchema.nullable().optional(),
 });
+
+export const FlowWidgetDataSchema = z
+    .looseObject({
+        run: FlowRunSummarySchema.nullable().meta({
+            description:
+                'The user\'s open run of the flow, or `null`: "Continue · Step 2 of 3", or "Start".',
+        }),
+    })
+    .meta({
+        description:
+            'The data of a `flow` widget (decision 0132): its label, its icon and its description are those of the flow.',
+    });
 
 export const ListWidgetDataSchema = z
     .looseObject({
@@ -682,6 +699,7 @@ export type SeriesPoint = z.infer<typeof SeriesPointSchema>;
 export type SeriesWidgetData = z.infer<typeof SeriesWidgetDataSchema>;
 export type ListWidgetItem = z.infer<typeof ListWidgetItemSchema>;
 export type ListWidgetData = z.infer<typeof ListWidgetDataSchema>;
+export type FlowWidgetData = z.infer<typeof FlowWidgetDataSchema>;
 export type BreakdownWidgetItem = z.infer<typeof BreakdownWidgetItemSchema>;
 export type BreakdownWidgetData = z.infer<typeof BreakdownWidgetDataSchema>;
 export type WidgetNumberFormat = z.infer<typeof WidgetNumberFormatSchema>;

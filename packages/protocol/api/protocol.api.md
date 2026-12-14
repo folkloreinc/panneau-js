@@ -519,6 +519,48 @@ export type FilterValue = string | number | boolean | Array<string | number | bo
 // @public
 export function findPeriodOption(range: unknown, period: PeriodLike, today?: string | Date): OverviewPeriodOption | null;
 
+// @public (undocumented)
+export type Flow = z.infer<typeof FlowSchema>;
+
+// @public
+export const FLOW_WIDGET_TYPE = "flow";
+
+// @public (undocumented)
+export type FlowLink = z.infer<typeof FlowLinkSchema>;
+
+// @public (undocumented)
+export type FlowResult = z.infer<typeof FlowResultSchema>;
+
+// @public (undocumented)
+export type FlowRun = z.infer<typeof FlowRunSchema>;
+
+// @public (undocumented)
+export type FlowRunItem = z.infer<typeof FlowRunItemSchema>;
+
+// @public (undocumented)
+export type FlowRunResponse = z.infer<typeof FlowRunResponseSchema>;
+
+// @public (undocumented)
+export type FlowRunsResponse = z.infer<typeof FlowRunsResponseSchema>;
+
+// @public (undocumented)
+export type FlowRunStatus = z.infer<typeof FlowRunStatusSchema>;
+
+// @public (undocumented)
+export type FlowRunStep = z.infer<typeof FlowRunStepSchema>;
+
+// @public (undocumented)
+export type FlowRunSummary = z.infer<typeof FlowRunSummarySchema>;
+
+// @public (undocumented)
+export type FlowStep = z.infer<typeof FlowStepSchema>;
+
+// @public (undocumented)
+export type FlowStepRequest = z.infer<typeof FlowStepRequestSchema>;
+
+// @public (undocumented)
+export type FlowWidgetData = z.infer<typeof FlowWidgetDataSchema>;
+
 // @public
 export function followsList(widget: WidgetLike, resource: string): boolean;
 
@@ -1108,7 +1150,7 @@ export function renderedCropSize(transform: Pick<MediaTransform, 'crop' | 'rotat
 export type RepeaterSettings = z.infer<typeof RepeaterSettingsSchema>;
 
 // @public
-export const RESERVED_ROUTE_SEGMENTS: readonly ["resources", "pages", "media", "search", "account", "auth"];
+export const RESERVED_ROUTE_SEGMENTS: readonly ["resources", "pages", "media", "search", "account", "auth", "flows"];
 
 // @public
 export function resolveBlockTypeSets(definition: Definition, path?: string): ValidationIssue[];

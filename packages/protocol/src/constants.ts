@@ -237,6 +237,7 @@ export const RESERVED_ROUTE_SEGMENTS = [
     'search',
     'account',
     'auth',
+    'flows',
 ] as const;
 
 /** The request header that carries the values of the current context (decision 0045). */

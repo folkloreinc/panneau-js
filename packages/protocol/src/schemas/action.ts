@@ -31,9 +31,9 @@ export const ActionSchema = z
                 'Required, except for the built-in item actions (`show`, `edit`, `duplicate`, `delete`, `visit`), which the client labels in its locale.',
         }),
         icon: z.string().optional(),
-        kind: z.enum(['server', 'link', 'client']).default('server').meta({
+        kind: z.enum(['server', 'link', 'client', 'flow']).default('server').meta({
             description:
-                '`server` calls the action endpoint; `link` navigates; `client` runs a plugin handler.',
+                "`server` calls the action endpoint; `link` navigates; `client` runs a plugin handler; `flow` starts the flow of `flow` (decision 0132), or continues the user's open run of it.",
         }),
         scope: z.array(ActionScopeSchema).min(1),
         placement: z.array(ActionPlacementSchema).optional(),
@@ -77,6 +77,10 @@ export const ActionSchema = z
                 '`link`: opens in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`), such as the page of the item on the site.',
         }),
         component: z.string().optional().meta({ description: '`client`: the plugin handler.' }),
+        flow: z.string().min(1).optional().meta({
+            description:
+                '`flow`: the id of a flow of the definition (decision 0132). Its scope is only `resource`, and its `abilities.run` is the `abilities.start` of the flow.',
+        }),
         abilities: AbilitiesSchema.optional().meta({
             description: '`run`: whether the current user can run the action on the resource.',
         }),
@@ -114,6 +118,18 @@ export const ActionSchema = z
         }
         if (action.kind === 'client' && action.component === undefined) {
             context.addIssue({ code: 'custom', message: 'A `client` action needs a `component`.' });
+        }
+        if (action.kind === 'flow') {
+            if (action.flow === undefined) {
+                context.addIssue({ code: 'custom', message: 'A `flow` action needs a `flow`.' });
+            }
+            if (action.scope.some((scope) => scope !== 'resource')) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['scope'],
+                    message: 'A `flow` action is on the whole resource: its scope is `resource`.',
+                });
+            }
         }
     })
     .meta({

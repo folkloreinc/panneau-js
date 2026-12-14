@@ -93,7 +93,21 @@ import {
     RuleSchema,
     SelectSettingsSchema,
 } from './field';
-import { actionJsonRules } from './jsonRules';
+import {
+    FlowLinkSchema,
+    FlowResultSchema,
+    FlowRunItemSchema,
+    FlowRunResponseSchema,
+    FlowRunSchema,
+    FlowRunStatusSchema,
+    FlowRunStepSchema,
+    FlowRunSummarySchema,
+    FlowRunsResponseSchema,
+    FlowSchema,
+    FlowStepRequestSchema,
+    FlowStepSchema,
+} from './flow';
+import { actionJsonRules, flowStepJsonRules } from './jsonRules';
 import { LayoutNodeSchema } from './layout';
 import {
     ColumnSchema,
@@ -123,6 +137,7 @@ import {
 import {
     BreakdownWidgetDataSchema,
     BreakdownWidgetItemSchema,
+    FlowWidgetDataSchema,
     ListWidgetDataSchema,
     ListWidgetItemSchema,
     MetricWidgetDataSchema,
@@ -150,6 +165,7 @@ export * from './field';
 export * from './layout';
 export * from './list';
 export * from './action';
+export * from './flow';
 export * from './resource';
 export * from './theme';
 export * from './widget';
@@ -197,6 +213,8 @@ export const namedSchemas = {
     ResourceSummary: ResourceSummarySchema,
     ResourceShow: ResourceShowSchema,
     Resource: ResourceSchema,
+    FlowStep: FlowStepSchema,
+    Flow: FlowSchema,
     User: UserSchema,
     AuthProvider: AuthProviderSchema,
     AuthToken: AuthTokenSchema,
@@ -236,6 +254,16 @@ export const namedSchemas = {
     ActionResult: ActionResultSchema,
     ActionRun: ActionRunSchema,
     ActionRunResponse: ActionRunResponseSchema,
+    FlowRunItem: FlowRunItemSchema,
+    FlowRunStep: FlowRunStepSchema,
+    FlowLink: FlowLinkSchema,
+    FlowResult: FlowResultSchema,
+    FlowRunStatus: FlowRunStatusSchema,
+    FlowRunSummary: FlowRunSummarySchema,
+    FlowRun: FlowRunSchema,
+    FlowRunResponse: FlowRunResponseSchema,
+    FlowRunsResponse: FlowRunsResponseSchema,
+    FlowStepRequest: FlowStepRequestSchema,
     MediaTransform: MediaTransformSchema,
     StoredFile: StoredFileSchema,
     UploadReference: UploadReferenceSchema,
@@ -276,6 +304,7 @@ export const namedSchemas = {
     SeriesWidgetData: SeriesWidgetDataSchema,
     ListWidgetItem: ListWidgetItemSchema,
     ListWidgetData: ListWidgetDataSchema,
+    FlowWidgetData: FlowWidgetDataSchema,
     BreakdownWidgetItem: BreakdownWidgetItemSchema,
     BreakdownWidgetData: BreakdownWidgetDataSchema,
     WidgetAlert: WidgetAlertSchema,
@@ -293,5 +322,6 @@ export function createSchemaRegistry() {
     Object.entries(namedSchemas).forEach(([id, schema]) => registry.add(schema, { id }));
     // Checks that Zod makes in code, which the JSON Schema of the definition must make too.
     registry.add(ActionSchema, { id: 'Action', ...actionJsonRules });
+    registry.add(FlowStepSchema, { id: 'FlowStep', ...flowStepJsonRules });
     return registry;
 }

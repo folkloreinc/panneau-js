@@ -273,6 +273,9 @@ export type FilterValue = string | number | boolean | Array<string | number | bo
 export function findPeriodOption(range: unknown, period: PeriodLike, today?: string | Date): OverviewPeriodOption | null;
 
 // @public
+export const FLOW_WIDGET_TYPE = "flow";
+
+// @public
 export function followsList(widget: WidgetLike, resource: string): boolean;
 
 // @public
@@ -758,7 +761,7 @@ export function renderedCropSize(transform: Pick<MediaTransform, 'crop' | 'rotat
 } | null;
 
 // @public
-export const RESERVED_ROUTE_SEGMENTS: readonly ["resources", "pages", "media", "search", "account", "auth"];
+export const RESERVED_ROUTE_SEGMENTS: readonly ["resources", "pages", "media", "search", "account", "auth", "flows"];
 
 // @public
 export function resolveLinkNewTab(newTab: LinkNewTab, link: {

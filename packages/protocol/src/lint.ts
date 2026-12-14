@@ -6,12 +6,14 @@ import type {
     DefinitionInput,
     Field,
     LayoutNode,
+    MenuItem,
     OverviewPeriod,
     ResourceInput,
     Widget,
 } from './schemas';
 import type { ValidationIssue } from './validate';
 import {
+    FLOW_WIDGET_TYPE,
     GROUPED_WIDGET_TYPES,
     RESOURCE_WIDGET_TYPES,
     WIDGET_RESERVED_QUERY_PARAMS,
@@ -282,8 +284,8 @@ function checkResource(resource: ResourceInput, path: string, issues: Validation
 /**
  * Checks what the schema can't: references between parts of a definition (layout nodes and
  * columns that name existing fields, relations, `media` and `image` fields that name a resource,
- * unique names, no field `siteUrl`), the types of resources, and the `file` field of `media`
- * resources.
+ * unique names, no field `siteUrl`), the types of resources, the `file` field of `media`
+ * resources, and the places that name a flow (decision 0132).
  */
 export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
@@ -385,7 +387,66 @@ export function lintDefinition(definition: DefinitionInput): ValidationIssue[] {
     checkDashboards(definition, issues);
     checkParents(definition, issues);
     checkOpenPages(definition, issues);
+    checkFlows(definition, issues);
     return issues;
+}
+
+/**
+ * Guided flows (decision 0132): the layout of each step names its fields, and the places that
+ * start a flow (`createFlows`, `flow` actions and menu entries) name a flow of the definition. The
+ * `flow` widgets are checked with the other widgets.
+ */
+function checkFlows(definition: DefinitionInput, issues: ValidationIssue[]) {
+    const flows = new Set((definition.flows ?? []).map((flow) => flow.id));
+    (definition.flows ?? []).forEach((flow, index) => {
+        flow.steps.forEach((step, stepIndex) => {
+            const path = `flows.${index}.steps.${stepIndex}`;
+            const fields = step.fields ?? [];
+            const names = fieldNames(fields);
+            if (names.size !== fields.length) {
+                issues.push({ path: `${path}.fields`, message: 'Field names must be unique.' });
+            }
+            if (step.layout !== undefined) {
+                checkLayout(step.layout, names, `${path}.layout`, issues);
+            }
+        });
+    });
+    definition.resources.forEach((resource, index) => {
+        (resource.createFlows ?? []).forEach((id, flowIndex) => {
+            if (!flows.has(id)) {
+                issues.push({
+                    path: `resources.${index}.createFlows.${flowIndex}`,
+                    message: `No flow \`${id}\`.`,
+                });
+            }
+        });
+        (resource.actions ?? []).forEach((action, actionIndex) => {
+            if (action.kind === 'flow' && action.flow !== undefined && !flows.has(action.flow)) {
+                issues.push({
+                    path: `resources.${index}.actions.${actionIndex}.flow`,
+                    message: `No flow \`${action.flow}\`.`,
+                });
+            }
+        });
+    });
+    const checkMenu = (items: MenuItem[], path: string) => {
+        items.forEach((item, index) => {
+            const itemPath = `${path}.${index}`;
+            if (item.type === 'flow') {
+                if (item.flow === undefined) {
+                    issues.push({ path: itemPath, message: 'A `flow` entry needs a `flow`.' });
+                } else if (!flows.has(item.flow)) {
+                    issues.push({ path: `${itemPath}.flow`, message: `No flow \`${item.flow}\`.` });
+                }
+            }
+            if (item.children !== undefined) {
+                checkMenu(item.children, `${itemPath}.children`);
+            }
+        });
+    };
+    Object.entries(definition.menus ?? {}).forEach(([name, items]) => {
+        checkMenu(items, `menus.${name}`);
+    });
 }
 
 /** The pages that items open (decision 0120): a page of `pages` with one param, for its id. */
@@ -922,8 +983,27 @@ function checkWidgets(
                 });
             }
         }
+        if (widget.type === FLOW_WIDGET_TYPE) {
+            // A widget that starts a flow (decision 0132): its flow, and no other settings to read
+            const flow = widget.settings?.flow;
+            if (flow === undefined) {
+                issues.push({
+                    path: `${path}.settings`,
+                    message: 'A `flow` widget needs `settings.flow`.',
+                });
+            } else if (!(definition.flows ?? []).some((candidate) => candidate.id === flow)) {
+                issues.push({ path: `${path}.settings.flow`, message: `No flow \`${flow}\`.` });
+            }
+            return;
+        }
         if (!isBuiltInWidgetType(widget.type)) {
             return;
+        }
+        if (widget.settings?.flow !== undefined) {
+            issues.push({
+                path: `${path}.settings.flow`,
+                message: `Only a \`${FLOW_WIDGET_TYPE}\` widget has \`flow\`.`,
+            });
         }
         const settings = widget.settings ?? {};
         const onResource = typeof settings.resource === 'string';

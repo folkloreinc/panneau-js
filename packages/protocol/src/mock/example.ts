@@ -3,8 +3,8 @@ import type { DefinitionInput } from '../schemas';
 /**
  * A small but complete definition: pages with localized titles, a status, a publication date shown
  * for published pages, an author, an attachment and typed blocks, in tabs and a sidebar, plus
- * authors with a photo, and a media library. For tests
- * and stories, with `createMockBackend()`.
+ * authors with a photo, a media library, and a flow that creates an author then their first page.
+ * For tests and stories, with `createMockBackend()`.
  */
 export function createExampleDefinition(): DefinitionInput {
     return {
@@ -162,6 +162,8 @@ export function createExampleDefinition(): DefinitionInput {
                 label: { singular: 'auteur', plural: 'auteurs' },
                 // Titles open the panel of the details, rather than the form.
                 open: 'panel',
+                // Its create button offers the flow too (decision 0132)
+                createFlows: ['new-author'],
                 fields: [
                     { name: 'name', type: 'text', rules: [{ rule: 'required' }] },
                     { name: 'photo', type: 'media', accept: ['image/*'] },
@@ -217,6 +219,44 @@ export function createExampleDefinition(): DefinitionInput {
                     { name: 'body', type: 'textarea' },
                 ],
                 abilities: { viewAny: true },
+            },
+        ],
+        // A guided flow over two resources (decision 0132): an author, then their first page. What
+        // its steps save is up to the mock backend's `flows` option: without it, they keep values.
+        flows: [
+            {
+                id: 'new-author',
+                label: 'Nouvel auteur',
+                icon: 'user-plus',
+                description: 'Un auteur, puis sa première page.',
+                steps: [
+                    {
+                        id: 'author',
+                        label: 'Auteur',
+                        fields: [{ name: 'name', type: 'text', rules: [{ rule: 'required' }] }],
+                    },
+                    {
+                        id: 'page',
+                        label: 'Première page',
+                        description: 'Elle est créée en brouillon.',
+                        fields: [
+                            {
+                                name: 'title',
+                                type: 'text',
+                                label: 'Titre',
+                                localized: true,
+                                rules: [{ rule: 'required' }, { rule: 'max', value: 120 }],
+                            },
+                        ],
+                        submitLabel: 'Créer la page',
+                    },
+                    {
+                        id: 'photo',
+                        label: 'Photo',
+                        optional: true,
+                        fields: [{ name: 'photo', type: 'media', accept: ['image/*'] }],
+                    },
+                ],
             },
         ],
         menus: { main: [{ type: 'resources' }, { type: 'link', label: 'Site', url: '/' }] },

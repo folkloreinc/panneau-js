@@ -10,7 +10,7 @@ import {
 import type { DefinitionInput } from '../schemas';
 import type { Widget } from '../schemas';
 import type { Item } from '../schemas/api';
-import { checkWidgetData, getTableMaxRows, readsResources } from '../widgets';
+import { FLOW_WIDGET_TYPE, checkWidgetData, getTableMaxRows, readsResources } from '../widgets';
 import { json, problem } from './http';
 import type { MockRoute } from './route';
 import type { MockState } from './state';
@@ -20,6 +20,7 @@ import type { MockWidgetContext } from './types';
 export function createMockWidgets(
     state: MockState,
     definitionFor: (values: ContextValues) => DefinitionInput,
+    flowWidgetData: (flow: string) => Record<string, unknown> = () => ({ run: null }),
 ) {
     const { options, store } = state;
     /**
@@ -174,7 +175,14 @@ export function createMockWidgets(
         widget: Widget | undefined,
         context: MockWidgetContext,
     ): Promise<Response> => {
-        const data = widget !== undefined ? options.widgets?.[widget.id] : undefined;
+        // A `flow` widget without data of its own: the user's open run of its flow (decision 0132)
+        const data =
+            widget === undefined
+                ? undefined
+                : (options.widgets?.[widget.id] ??
+                  (widget.type === FLOW_WIDGET_TYPE && typeof widget.settings?.flow === 'string'
+                      ? flowWidgetData(widget.settings.flow)
+                      : undefined));
         if (widget === undefined || readsResources(widget) || data === undefined) {
             return problem(404, 'Widget not found.');
         }

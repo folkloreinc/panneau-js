@@ -33,6 +33,7 @@ The protocol is the only contract between a Panneau frontend and its backend. It
     ],
     "api": { "baseUrl": "/panneau/api" },
     "resources": [/* Resource */],
+    "flows": [/* Flow */], // guided flows (decision 0132)
     "pages": { "home": { "component": "dashboard" } },
     "menus": { "main": [{ "type": "resources" }, { "type": "link", "label": "Site", "url": "/" }] },
     "auth": {/* Auth */},
@@ -90,6 +91,7 @@ The protocol is the only contract between a Panneau frontend and its backend. It
     },
     "summary": { "widgets": [ /* Widget */ ], "list": "collapsed", "period": { "options": ["7d", "30d"] } }, // widgets above the list (decision 0084)
     "actions": [ /* Action */ ],
+    "createFlows": ["new-author"], // flows that the list's create button offers too (decision 0132)
     "abilities": { "viewAny": true, "create": true },
     "features": { "drafts": false, "revisions": false, "preview": null, "search": true },
     "types": [
@@ -450,7 +452,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
     "id": "publish",
     "label": "Publier",
     "icon": "send",
-    "kind": "server", // "server" | "link" | "client"
+    "kind": "server", // "server" | "link" | "client" | "flow"
     "scope": ["item", "selection"], // and/or "resource"
     "placement": ["row", "toolbar", "form"],
     "destructive": false,
@@ -470,7 +472,8 @@ An action is an operation applied to one item, a selection, or the whole resourc
 - **`kind`:**
     - `server` actions call the action endpoint;
     - `link` actions have a `url` template (`/pages/{id}/edit`) or a `route` name from `routes`. With `"newTab": true`, they open in a new tab, without access to the admin (`target="_blank"`, `rel="noopener noreferrer"`). The page of the item on the site is the built-in `visit`, from the item's `siteUrl` (below);
-    - `client` actions name a plugin handler in `component`.
+    - `client` actions name a plugin handler in `component`;
+    - `flow` actions start the guided flow that `flow` names ([Flows](#flows)): only on the whole resource (`"scope": ["resource"]`), in the header of the list, as an alternative to an action.
 - **`scope`:**
     - `item`: one item, from a row or a form;
     - `selection`: the selected items, or every item matching the list query;
@@ -725,6 +728,34 @@ A dashboard page or a summary can declare one **period** for its widgets ([decis
 - **On a summary**, the period is the list's own `date-range` filter: `summary.period.filter`, or the first `date-range` filter of the list, which it needs. Choosing a period sets that filter, so it filters the rows too, and the widgets that follow the list. The URL keeps the option and the days: `?period=30d&filter[sent_at][from]=…&filter[sent_at][to]=…`, and the days are those of today when the page opens with an option. A range set otherwise (a link, the list's own filter) stays: the option with those days is chosen, or none, and the widgets with data of their own then get no `period` parameters, only the filters of the list.
 - **What it changes.** The widgets on a resource with `settings.period`, the widgets with data of their own without `settings.period: false`, and in a summary the widgets that follow the list. When some widgets don't follow it, the control lists those it changes. `followsPeriod(widget, summaryResource)` of `@panneau/protocol/runtime` says whether a widget does.
 - `lintDefinition()` checks the options and the default, a period only on a `dashboard` page, the filter of a summary, and that `settings.period` names a `date-range` filter of the list of a widget on a resource (without a resource, it can only be `false`), in an overview with a period.
+
+### Flows
+
+A flow is a guided process in several steps, a wizard, that the server drives: it decides each step's values, what a submission saves, and the next step ([decisions/0132](decisions/0132-guided-flows.md)). A flow belongs to no resource: its steps can create an item of one resource, then one of another with the id of the first, or fill one long item a question at a time.
+
+```jsonc
+"flows": [
+    {
+        "id": "new-author",
+        "label": "Nouvel auteur",
+        "icon": "user-plus",
+        "description": "Un auteur, puis sa première page.",
+        "steps": [
+            { "id": "author", "label": "Auteur", "fields": [/* Field */], "layout": [/* LayoutNode */] },
+            { "id": "page", "label": "Première page", "fields": [/* Field */], "submitLabel": "Créer la page" },
+            { "id": "photo", "label": "Photo", "optional": true, "fields": [/* Field */] },
+            { "id": "welcome", "label": "Bienvenue", "component": "video" }, // a component of a plugin
+        ],
+        "resumable": true, // the default: the user comes back to their open run
+        "abilities": { "start": true },
+    },
+]
+```
+
+- **A step** has `fields` (with an optional `layout`) or a `component` of a plugin, not both. `optional: true` lets the user skip it. `submitLabel` is the label of its button, "Next" without it, and "Finish" on the last step.
+- **Where a flow starts:** a `flow` widget on a dashboard (`{ "type": "flow", "settings": { "flow": "new-author" } }`), its own group in "Go to…", a `flow` entry of a menu (`{ "type": "flow", "flow": "new-author" }`), the create button of each resource whose `createFlows` names it (next to the create page), and a `flow` action in the header of a list.
+- **`abilities.start: false`** leaves the flow out of these places. A backend can also leave out a flow the user should not know about.
+- `lintDefinition()` checks unique flow and step ids, the fields and the layout of each step, and that `createFlows`, `flow` actions, `flow` menu entries and `flow` widgets name a flow of the definition.
 
 ### Menus and the forbidden state
 
@@ -1024,6 +1055,49 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 | `GET /actions/runs/{run}`    | status (`queued`, `running`, `succeeded`, `partial`, `failed`), `progress`, `total`, and the action result once finished |
 | `GET /actions/runs`          | the current user's recent runs, for the notification area                                                                |
 | `DELETE /actions/runs/{run}` | cancel a run that hasn't finished, when the action allows it                                                             |
+
+### Flows
+
+The run of a flow is the server's: the client shows its current step and sends what the user does ([decisions/0132](decisions/0132-guided-flows.md)).
+
+| Endpoint                                     | Purpose                                                                                                           |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `POST /flows/{flow}/runs`                    | starts a run: `201`, or `200` with the user's open run of a resumable flow                                        |
+| `GET /flows/{flow}/runs/{run}`               | the run                                                                                                           |
+| `POST /flows/{flow}/runs/{run}/steps/{step}` | submits a step: `{ "values": {…} }`, or `{ "skip": true }` for an optional one; answers the run, at its next step |
+| `DELETE /flows/{flow}/runs/{run}`            | cancels the run, keeping what it saved; with `?discard=true`, deletes it too, when the run is `discardable`       |
+| `GET /flows/runs?status=open&flow=`          | the user's runs, `open` by default, for the home and "Go to…"                                                     |
+
+```jsonc
+{
+    "run": {
+        "id": "run_01JA…",
+        "flow": "new-author",
+        "status": "open", // "open" | "finished" | "cancelled"
+        "step": "page", // the current step, null once the run is over
+        "steps": [
+            {
+                "id": "author",
+                "status": "done",
+                "values": { "name": "Ada" },
+                "items": [{ "resource": "authors", "id": "12", "title": "Ada" }],
+            },
+            { "id": "page", "status": null, "values": { "title": { "fr": "Bienvenue, Ada" } } },
+            { "id": "photo", "status": null },
+        ],
+        "discardable": true, // what the run saved can be deleted with ?discard=true
+        "result": {
+            "message": "…",
+            "links": [{ "label": "Voir la page", "to": "/resources/pages/31" }],
+        }, // once finished
+        "expiresAt": null,
+    },
+}
+```
+
+- **Steps.** A step's `status` is `done`, `skipped` or `null` (not yet passed); a skipped step has a `reason`: `user`, `forbidden` (the user can't do it) or `done` (nothing left to do). The steps the run reached have their `values`, those it starts with; a step that saved an item gives its `items`.
+- **Submissions.** The values are checked with the rules of the step's fields, then by the server: invalid values are a `422`, keyed by their [paths](#paths). A step after the current one, a run that isn't open, and the skip of a step that isn't optional are a `409`. A step already passed can be submitted again (Back): the server updates what it saved, and the run goes on from there. An unknown flow, run or step is a `404`; a run of another user, too.
+- **A `flow` widget** answers `{ "run": FlowRunSummary | null }`: the user's open run of its flow, from which the home offers to resume it.
 
 ### Context header
 
@@ -1334,8 +1408,8 @@ The account page lists what lets an agent in as the user, makes personal tokens 
 - **range filters**: `matchesFilterRange()` is the reference of how a backend reads the bounds of a range.
 - **a light entry point for browsers** (`@panneau/protocol/runtime`): the constants and the helpers above that don't need the schemas (`checkValues()`, `evaluateCondition()`, `lintDefinition()`, the list query helpers, `isProblem()`), without loading zod. UI packages import them from there, and only types from the main entry point.
 - **generated files**: `@panneau/protocol/definition.schema.json`, `@panneau/protocol/boot.schema.json`, `@panneau/protocol/theme.schema.json` and `@panneau/protocol/agents.schema.json` (JSON Schema 2020-12), and `@panneau/protocol/openapi.json` (OpenAPI 3.1).
-- **a mock backend** (`@panneau/protocol/mock`): an in-memory implementation of the resource routes, and of the widgets of the dashboard with the data of its `widgets` option.
-- **a conformance kit** (`@panneau/protocol/conformance`): `runConformance()` calls a live backend and checks its responses against the schemas. For a list paged with cursors, it also follows `nextCursor`, and checks that an invalid cursor is a `422`. With `writes`, it also checks that rules limited to `create` don't apply to updates: an update with those fields set to `null` succeeds. It checks the [paths](#paths) of the errors of nested fields too: a group, a block of each type of a repeater and each item of a localized repeater, sent without a field they require, are refused at the path of that field (`seo.description`, `blocks.1.body`, `asides.fr.0.text`). It also checks that an update of a single field, with `If-Match`, changes that field alone, and that an update ignores the values of fields with `notInForm` ([0071](decisions/0071-fields-out-of-forms.md)). It also checks that the built-in `delete` answers a dry run without being declared and, with `writes`, that an item that allows `duplicate` is copied under a new id, with its `ETag`. It also checks that the API agrees with the abilities it announces ([0046](decisions/0046-abilities-in-the-ui.md)): resources without `viewAny` answer `403` on their list, items leave out the values of fields with `view: false`, and a dry run of `delete` skips an item without `delete`; with `writes`, an empty create of a resource without `create`, and an empty update of an item without `update`, answer `403`. It also checks that the backend reads the bounds of the resource's first `date-range` filter, if it has one, and that `GET /search` finds an item by a word of its title, reads `limit` and `resources`, and refuses invalid parameters with a `422`. With a `dashboard`, it checks that each widget with data of its own answers in the shape of its type (or a `403`), that the lists and the aggregates of the widgets on a resource answer their query, with a total for a `stat`, that each aggregate a combined widget reads answers in its shape, and that a widget that isn't in the dashboard is a `404`. It checks the widgets of each dashboard page and of the summary of each resource the same way (`?page=`, `?resource=`), and that a widget with both is a `422`. For each overview with a period, it checks that the widgets with data of their own that follow it answer with the parameters of its default period, and that a wrong period is a `422`. For each resource with aggregates, it checks that `GET /resources/{resource}/aggregate` counts the items of the list, answers each declared sum, group and period in the shape of a widget, with a point per period and the range of the `date-range` filter on the date, and refuses what isn't declared with a `422`; a resource without aggregates is a `404`. For each resource with `"open": "show"`, it checks that the widgets of the page of an item answer in the shape of their type (or a `403`, a `404` or a `503`), that a missing item and an undeclared widget are a `404`, and warns when no widget answers anything but a `404` for up to five items; with `"fields": false`, that the header of an item has the keys its page needs. A check can have `warnings`, which `formatReport()` prints with `⚠` and which don't fail it. With a `context` in the definition, it checks the choices of each param, a definition built for a value of the first param, and a value that doesn't exist refused with a `403` context problem. `context` sends values with every request, for a backend whose resources need one.
+- **a mock backend** (`@panneau/protocol/mock`): an in-memory implementation of the resource routes, of the widgets of the dashboard with the data of its `widgets` option, and of the runs of the [flows](#flows-1), per user, whose `flows` option says what each step saves (`{ "resource": "authors" }`, or `item` to update the item of an earlier step, `with` and `values` to pass ids and starting values from step to step); without it, a step only keeps its values.
+- **a conformance kit** (`@panneau/protocol/conformance`): `runConformance()` calls a live backend and checks its responses against the schemas. For a list paged with cursors, it also follows `nextCursor`, and checks that an invalid cursor is a `422`. With `writes`, it also checks that rules limited to `create` don't apply to updates: an update with those fields set to `null` succeeds. It checks the [paths](#paths) of the errors of nested fields too: a group, a block of each type of a repeater and each item of a localized repeater, sent without a field they require, are refused at the path of that field (`seo.description`, `blocks.1.body`, `asides.fr.0.text`). It also checks that an update of a single field, with `If-Match`, changes that field alone, and that an update ignores the values of fields with `notInForm` ([0071](decisions/0071-fields-out-of-forms.md)). It also checks that the built-in `delete` answers a dry run without being declared and, with `writes`, that an item that allows `duplicate` is copied under a new id, with its `ETag`. It also checks that the API agrees with the abilities it announces ([0046](decisions/0046-abilities-in-the-ui.md)): resources without `viewAny` answer `403` on their list, items leave out the values of fields with `view: false`, and a dry run of `delete` skips an item without `delete`; with `writes`, an empty create of a resource without `create`, and an empty update of an item without `update`, answer `403`. It also checks that the backend reads the bounds of the resource's first `date-range` filter, if it has one, and that `GET /search` finds an item by a word of its title, reads `limit` and `resources`, and refuses invalid parameters with a `422`. With a `dashboard`, it checks that each widget with data of its own answers in the shape of its type (or a `403`), that the lists and the aggregates of the widgets on a resource answer their query, with a total for a `stat`, that each aggregate a combined widget reads answers in its shape, and that a widget that isn't in the dashboard is a `404`. It checks the widgets of each dashboard page and of the summary of each resource the same way (`?page=`, `?resource=`), and that a widget with both is a `422`. For each overview with a period, it checks that the widgets with data of their own that follow it answer with the parameters of its default period, and that a wrong period is a `422`. For each resource with aggregates, it checks that `GET /resources/{resource}/aggregate` counts the items of the list, answers each declared sum, group and period in the shape of a widget, with a point per period and the range of the `date-range` filter on the date, and refuses what isn't declared with a `422`; a resource without aggregates is a `404`. For each resource with `"open": "show"`, it checks that the widgets of the page of an item answer in the shape of their type (or a `403`, a `404` or a `503`), that a missing item and an undeclared widget are a `404`, and warns when no widget answers anything but a `404` for up to five items; with `"fields": false`, that the header of an item has the keys its page needs. With flows, it checks that `GET /flows/runs` answers open runs and that an unknown flow or run is a `404`; with `writes`, it starts a run of the first flow the user can start, reads it again, checks that an unknown step is a `404` and that the current step without the value of a required field is a `422` keyed by that field, and cancels the run (not an open run that it resumed). A check can have `warnings`, which `formatReport()` prints with `⚠` and which don't fail it. With a `context` in the definition, it checks the choices of each param, a definition built for a value of the first param, and a value that doesn't exist refused with a `403` context problem. `context` sends values with every request, for a backend whose resources need one.
 
 ```ts
 import { formatReport, runConformance } from '@panneau/protocol/conformance';

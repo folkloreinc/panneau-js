@@ -542,6 +542,89 @@ export function createOpenApiDocument(): JsonObject {
                     responses: { 204: ok('Cancelled.'), ...problems(401, 403, 404, 409) },
                 },
             },
+            '/flows/runs': {
+                get: {
+                    operationId: 'listFlowRuns',
+                    summary:
+                        'The current user\'s runs of flows (decision 0132), for the places that start a flow to offer "Continue": one request for every flow.',
+                    parameters: [
+                        queryParameter('status', 'The runs in this state: `open` by default.', {
+                            type: 'string',
+                            enum: ['open', 'finished', 'cancelled'],
+                            default: 'open',
+                        }),
+                        queryParameter('flow', 'Only the runs of this flow.', {
+                            type: 'string',
+                            minLength: 1,
+                        }),
+                    ],
+                    responses: {
+                        200: ok('Runs, newest first.', ref('FlowRunsResponse')),
+                        ...problems(401),
+                    },
+                },
+            },
+            '/flows/{flow}/runs': {
+                parameters: [pathParameter('flow', 'Flow id, in `flows`.')],
+                post: {
+                    operationId: 'startFlow',
+                    summary:
+                        'Starts a run of the flow for the current user, with the values of its first step. A user has at most one open run of a flow: when they have one, it answers that run with a `200`, rather than a new one.',
+                    responses: {
+                        200: ok('The open run of the user, unchanged.', ref('FlowRunResponse')),
+                        201: ok('The new run.', ref('FlowRunResponse')),
+                        ...problems(401, 403, 404),
+                    },
+                },
+            },
+            '/flows/{flow}/runs/{run}': {
+                parameters: [
+                    pathParameter('flow', 'Flow id, in `flows`.'),
+                    pathParameter('run', 'Run id.'),
+                ],
+                get: {
+                    operationId: 'getFlowRun',
+                    summary:
+                        'A run of the current user, to draw it again after a reload or to resume it. A run of another user is a `404`.',
+                    responses: {
+                        200: ok('The run.', ref('FlowRunResponse')),
+                        ...problems(401, 404),
+                    },
+                },
+                delete: {
+                    operationId: 'cancelFlowRun',
+                    summary:
+                        'Cancels an open run, keeping what its steps saved. With `discard`, deletes it first, through the resources it was saved into: only when the run is `discardable`, a `409` otherwise.',
+                    parameters: [
+                        queryParameter(
+                            'discard',
+                            'Deletes what the steps of the run saved, then cancels it.',
+                            { type: 'boolean', default: false },
+                        ),
+                    ],
+                    responses: {
+                        200: ok('The cancelled run.', ref('FlowRunResponse')),
+                        ...problems(401, 403, 404, 409),
+                    },
+                },
+            },
+            '/flows/{flow}/runs/{run}/steps/{step}': {
+                parameters: [
+                    pathParameter('flow', 'Flow id, in `flows`.'),
+                    pathParameter('run', 'Run id.'),
+                    pathParameter('step', 'Step id, in the `steps` of the flow.'),
+                ],
+                post: {
+                    operationId: 'submitFlowStep',
+                    summary:
+                        'Submits a step with its values, or skips an `optional` one (`skip`). The step saves what it saves in one transaction, and the answer is the run, which names its next step and carries its values, or is `finished` with its `result`. The current step, and a step the run already went through (Back), can be submitted; a step after the current one, a run that is not open, or a required step that is skipped, are a `409`. Invalid values are a `422` keyed by the fields of the step.',
+                    requestBody: { required: true, content: json(ref('FlowStepRequest')) },
+                    responses: {
+                        200: ok('The run.', ref('FlowRunResponse')),
+                        ...problems(401, 403, 404, 409, 422),
+                    },
+                },
+            },
             '/uploads/sign': {
                 post: {
                     operationId: 'signUpload',
@@ -1136,7 +1219,7 @@ export function createOpenApiDocument(): JsonObject {
                     ],
                     responses: {
                         200: ok(
-                            "The widget's data, in the shape of its type: `StatWidgetData`, `SeriesWidgetData`, `ListWidgetData`, `BreakdownWidgetData`, `MetricWidgetData` and `TableWidgetData` for the built-in types, the plugin's own object for others. A `metric` that follows the period has `previous`, its value over the days of `getPreviousRange()`: the same number of days just before (`7d`, `30d`, `90d`), the same days of the month before (`month`), or of the year before (`year`).",
+                            "The widget's data, in the shape of its type: `StatWidgetData`, `SeriesWidgetData`, `ListWidgetData`, `BreakdownWidgetData`, `MetricWidgetData` and `TableWidgetData` for the built-in types, `FlowWidgetData` for a `flow` widget (decision 0132), the plugin's own object for others. A `metric` that follows the period has `previous`, its value over the days of `getPreviousRange()`: the same number of days just before (`7d`, `30d`, `90d`), the same days of the month before (`month`), or of the year before (`year`).",
                             {
                                 anyOf: [
                                     ref('StatWidgetData'),
@@ -1145,6 +1228,7 @@ export function createOpenApiDocument(): JsonObject {
                                     ref('BreakdownWidgetData'),
                                     ref('MetricWidgetData'),
                                     ref('TableWidgetData'),
+                                    ref('FlowWidgetData'),
                                     { type: 'object', additionalProperties: true },
                                 ],
                             },
