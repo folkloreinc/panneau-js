@@ -1,5 +1,23 @@
 # @panneau/lists
 
+## 5.0.0-alpha.76
+
+### Patch Changes
+
+- 4f63138: Lists dim the items that aren't live (decision 0133). On a resource whose form has a `publication` panel or component, the table, the cards and the gallery show the title of an item that isn't published, or is scheduled for later, in the muted color, with its image at half opacity. The link of the title also has "Not published" as its description, for screen readers, and keeps the title as its name. The rule is the one of the panel's Publish button: the `published` field when the resource has it, or else the status, or else the date. Lists ask for these fields even without their columns. `@panneau/core` has `getItemPublication()` and `isItemLive()`, and `ListView` takes `itemPublication`. Nothing changes for a resource without a publication panel.
+- Updated dependencies [4f63138]
+- Updated dependencies [b496ed3]
+- Updated dependencies [29cb80f]
+- Updated dependencies [3684ae9]
+- Updated dependencies [a8e185e]
+- Updated dependencies [4652066]
+- Updated dependencies [32fbd48]
+  - @panneau/core@5.0.0-alpha.76
+  - @panneau/intl@5.0.0-alpha.76
+  - @panneau/protocol@5.0.0-alpha.76
+  - @panneau/ui@5.0.0-alpha.76
+  - @panneau/fields@5.0.0-alpha.76
+
 ## 5.0.0-alpha.75
 
 ### Patch Changes
