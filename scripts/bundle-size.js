@@ -44,7 +44,9 @@ const work = resolve(root, '.tmp/bundle-size');
 // the palette in context (#533) and the density picker (#532), which land next to it.
 // 1530 / 495 KB: the cards of lists with their image and chips (#631) measure 1500 / 485 KB, just
 // over: the layout and the favicon of the page (#628) are on the first page.
-const BUDGET = { minified: 1530 * 1024, gzip: 495 * 1024 };
+// 1540 / 500 KB: the dimmed items that aren't live (#702) and the help button of a resource
+// (#703) are on the first page of a list, and together measure 1530 / 494 KB, at the limit.
+const BUDGET = { minified: 1540 * 1024, gzip: 500 * 1024 };
 
 const report = process.argv.includes('--report');
 

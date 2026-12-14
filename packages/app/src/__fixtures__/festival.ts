@@ -103,6 +103,11 @@ const PASSES = [
 const films: ResourceInput = {
     id: 'films',
     label: { singular: 'film', plural: 'films' },
+    help: [
+        'A film shows on the site once it is published, from its publication date. Until then, only the admin sees it.',
+        'Its section places it in the program:',
+        '- Competition: the films the juries see\n- Panorama: the selection out of competition\n- Young audiences: the films of the school screenings\n- Shorts: shown in programs of several films',
+    ].join('\n\n'),
     icon: 'clapperboard',
     itemTitle: 'title',
     itemSubtitle: 'director',

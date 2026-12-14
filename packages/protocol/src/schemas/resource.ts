@@ -118,6 +118,10 @@ export const ResourceSchema = z
             description:
                 'One sentence that says what the resource holds and when to use it, in the language of the user (decision 0106): for agents, which `describe` answers it to, and for people, where the app shows it.',
         }),
+        help: z.string().optional().meta({
+            description:
+                "How the resource works, for people who use it, in the language of the user (decision 0134): what its items are for, where they come from, and how its types differ, which `description` doesn't say. Plain text: paragraphs separated by a blank line, and lines that start with `- ` as a list. Clients show it behind a help button in the header of the list and of the form, not on the page.",
+        }),
         icon: z.string().optional(),
         parent: z.string().min(1).optional().meta({
             description:

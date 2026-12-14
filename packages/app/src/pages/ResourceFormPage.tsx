@@ -25,6 +25,7 @@ import styles from './ResourceFormPage.module.css';
 import { UsagesPanel } from './UsagesPanel';
 import { setCreatedItem } from './createdItem';
 import { ActionsPanel, FormPageContext } from './formPage';
+import { ResourceHelp, hasResourceHelp } from './help/ResourceHelp';
 import { useItemActionRunner } from './itemActionRunner';
 import { createLinkResolver, getItemPath } from './itemLinks';
 import { getItemTitle } from './itemTitle';
@@ -252,7 +253,16 @@ export function ResourceFormPage({
                 <PageHeader
                     title={title}
                     isLoading={mode === 'update' && item === undefined}
-                    actions={hasActionsPanel ? undefined : itemActions}
+                    actions={
+                        hasResourceHelp(resource) ? (
+                            <>
+                                <ResourceHelp resource={resource} />
+                                {hasActionsPanel ? null : itemActions}
+                            </>
+                        ) : hasActionsPanel ? undefined : (
+                            itemActions
+                        )
+                    }
                 />
                 {/* A media of a library shows over its form: its preview, and what is known about
                     its file */}

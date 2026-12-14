@@ -45,6 +45,7 @@ import { ItemPanel } from './ItemPanel';
 import { PageHeader } from './PageHeader';
 import { ResourceSummary, useSummaryOpen } from './ResourceSummary';
 import { clearCreatedItem, peekCreatedItem } from './createdItem';
+import { ResourceHelp } from './help/ResourceHelp';
 import { filterActions, useItemActionRunner } from './itemActionRunner';
 import { createLinkResolver, getItemPath, opensInForm } from './itemLinks';
 import { getItemTitle } from './itemTitle';
@@ -310,7 +311,12 @@ export function ResourceListPage({
             <PageHeader
                 title={title}
                 {...(resource.icon !== undefined ? { icon: getNamedIcon(resource.icon) } : {})}
-                actions={renderCreate(true)}
+                actions={
+                    <>
+                        <ResourceHelp resource={resource} />
+                        {renderCreate(true)}
+                    </>
+                }
             />
             {resource.description !== undefined ? (
                 <p className={styles.intro}>{resource.description}</p>

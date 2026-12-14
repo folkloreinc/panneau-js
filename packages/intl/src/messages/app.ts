@@ -876,4 +876,9 @@ export const appMessages = {
         defaultMessage: '{source} couldn’t be loaded.',
     }),
     usagesRetry: defineMessage({ id: 'panneau.app.usagesRetry', defaultMessage: 'Retry' }),
+    /** The help button of a resource (decision 0134), in the header of its list and its form. */
+    resourceHelp: defineMessage<{ resource: string }>({
+        id: 'panneau.app.resourceHelp',
+        defaultMessage: 'Help: {resource}',
+    }),
 };
