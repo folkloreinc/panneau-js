@@ -342,3 +342,12 @@
     vertical-align: middle;
     background-color: var(--panneau-selected-subtle, var(--panneau-color-accent-subtle));
 }
+
+/* An item that isn't live (decision 0133): its title and thumbnail step back, its row stays as it is */
+.table tbody tr[data-unpublished] [data-item-title] {
+    color: var(--panneau-color-text-muted);
+}
+
+.table tbody tr[data-unpublished] .thumbnail {
+    opacity: 0.5;
+}

@@ -1,4 +1,4 @@
-import { type List, type ResolvedCalendar, usePlugins } from '@panneau/core';
+import { type ItemPublication, type List, type ResolvedCalendar, usePlugins } from '@panneau/core';
 
 import { getShownColumns } from './columns';
 import { builtInLayouts } from './layouts/builtIn';
@@ -19,6 +19,11 @@ export interface ListFieldsOptions {
     itemImage?: string | undefined;
     /** The calendar of the list, for its `calendar` layout. */
     calendar?: Pick<ResolvedCalendar, 'field'> | null | undefined;
+    /**
+     * How the items are published (decision 0133): the fields that say whether an item is live,
+     * which the list reads to dim those that aren't, even without their columns.
+     */
+    itemPublication?: ItemPublication | null | undefined;
 }
 
 /**
@@ -35,6 +40,7 @@ export function getListFields({
     itemTitle,
     itemImage,
     calendar,
+    itemPublication,
 }: ListFieldsOptions): string[] | undefined {
     if (!builtIn || columns.some((column) => column.render !== undefined)) {
         return undefined;
@@ -56,6 +62,14 @@ export function getListFields({
     if (layout === 'calendar' && calendar !== null && calendar !== undefined) {
         fields.add(calendar.field);
     }
+    if (itemPublication !== null && itemPublication !== undefined) {
+        fields.add(itemPublication.publishedAt);
+        if (itemPublication.by === 'flag') {
+            fields.add(itemPublication.published);
+        } else if (itemPublication.by === 'status') {
+            fields.add(itemPublication.status);
+        }
+    }
     return [...fields].sort();
 }
 
@@ -71,6 +85,7 @@ export interface UseListFieldsOptions {
     itemTitle?: string | undefined;
     itemImage?: string | undefined;
     calendar?: Pick<ResolvedCalendar, 'field'> | null | undefined;
+    itemPublication?: ItemPublication | null | undefined;
     /** Layouts by id, as `ListView` has them. */
     layoutComponents?: Readonly<Record<string, ListLayoutEntry>> | undefined;
 }
@@ -89,6 +104,7 @@ export function useListFields({
     itemTitle,
     itemImage,
     calendar = null,
+    itemPublication,
     layoutComponents,
 }: UseListFieldsOptions): string[] | undefined {
     const { view } = useListState(list);
@@ -109,5 +125,6 @@ export function useListFields({
         itemTitle,
         itemImage,
         calendar,
+        itemPublication,
     });
 }

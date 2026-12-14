@@ -1,8 +1,8 @@
 import { ChevronDown, Plus } from 'lucide-react';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { useActionPreview } from '@panneau/actions';
-import { type ResolvedResource, useList, usePanneau } from '@panneau/core';
+import { type ResolvedResource, getItemPublication, useList, usePanneau } from '@panneau/core';
 import { getOpenMode, getVisibleFields } from '@panneau/core/internal';
 import {
     usePrefetchItem,
@@ -106,6 +106,8 @@ export function ResourceListPage({
     const layouts =
         resource.list?.layouts !== undefined ? definitionList.layouts : ['table', 'cards'];
     const itemImage = getItemImageField(resource);
+    // The items that aren't live show dimmed (decision 0133)
+    const itemPublication = useMemo(() => getItemPublication(resource), [resource]);
     // Only the fields the list shows: its columns and what its layout needs
     const fields = useListFields({
         list,
@@ -114,6 +116,7 @@ export function ResourceListPage({
         itemTitle: resource.itemTitle,
         itemImage,
         calendar: definitionList.calendar,
+        itemPublication,
     });
     const { data, error, isFetching, refetch } = useResourceList(
         resource.id,
@@ -388,6 +391,7 @@ export function ResourceListPage({
                         resourceLabel={resource.label}
                         itemImage={itemImage}
                         itemStatus={resource.itemStatus}
+                        itemPublication={itemPublication}
                         layouts={{ available: layouts }}
                         perPageOptions={definitionList.perPageOptions}
                         // Titles open the panel, with the list's query, or the form (`open` of the resource)

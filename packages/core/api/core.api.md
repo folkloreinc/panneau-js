@@ -178,12 +178,27 @@ export interface GetErrorsOptions {
 }
 
 // @public
+export function getItemPublication(resource: Pick<Resource, 'fields' | 'form'>): ItemPublication | null;
+
+// @public
 export function getItemValues(item: Item, names?: readonly string[]): Values;
 
 // @public
 export function isActionAllowedOn(action: Action, item: {
     readonly abilities?: Abilities | undefined;
 }): boolean;
+
+// @public
+export function isItemLive(item: Readonly<Record<string, unknown>>, publication: ItemPublication, now?: number): boolean;
+
+// @public
+export interface ItemPublication {
+    readonly by: 'flag' | 'status' | 'date';
+    readonly published: string;
+    readonly publishedAt: string;
+    readonly publishedStatus: string;
+    readonly status: string;
+}
 
 // @public
 export type LeaveGuard = () => Promise<boolean>;
