@@ -637,7 +637,7 @@ describe('createMockBackend', () => {
                 },
             ],
         });
-        // Only the chosen ones that go with the page are deleted
+        // Only the chosen ones that go with the page are deleted; the others are left out, and why
         const deleted = await run({
             selection: { ids: ['1'] },
             related: { messages: ['m1', 'm3', 'm4'] },
@@ -653,6 +653,10 @@ describe('createMockBackend', () => {
                 label: 'messages',
                 items: [{ id: 'm1', title: 'About A' }],
                 total: 1,
+                results: [
+                    { id: 'm3', status: 'skipped', reason: 'not_found' },
+                    { id: 'm4', status: 'skipped', reason: 'forbidden' },
+                ],
             },
         ]);
         expect(result.undo).toEqual({
@@ -675,6 +679,46 @@ describe('createMockBackend', () => {
         // Without `related`, a delete deletes the item alone
         await run({ selection: { ids: ['2'] } });
         expect(backend.items('messages').map((item) => item.id)).toContain('m3');
+    });
+
+    it('leaves out the items of an exclusive group that go with another item too (decision 0137)', async () => {
+        const definition = createDefinition();
+        const [pages] = definition.resources;
+        pages?.actions?.push({ id: 'delete', related: true, scope: ['item', 'selection'] });
+        const backend = createMockBackend({
+            definition,
+            items: {
+                pages: [{ title: { fr: 'A' } }, { title: { fr: 'B' } }],
+                messages: [
+                    { id: 'm1', subject: 'Only A', pages: ['1'] },
+                    { id: 'm2', subject: 'A and B', pages: ['1', '2'] },
+                ],
+            },
+            deletesWith: {
+                pages: [
+                    {
+                        id: 'messages',
+                        resource: 'messages',
+                        exclusive: true,
+                        goesWith: (message, page) =>
+                            (message.pages as string[]).includes(String(page.id)),
+                    },
+                ],
+            },
+        });
+        const dryRun = async (ids: string[]) =>
+            (await (
+                await backend.fetch(
+                    '/panneau/api/resources/pages/actions/delete',
+                    json({ selection: { ids }, dryRun: true }, { method: 'POST' }),
+                )
+            ).json()) as { related?: { items: { id: string }[] }[] };
+        expect((await dryRun(['1'])).related?.[0]?.items.map(({ id }) => id)).toEqual(['m1']);
+        // With every item it goes with, it is offered
+        expect((await dryRun(['1', '2'])).related?.[0]?.items.map(({ id }) => id)).toEqual([
+            'm1',
+            'm2',
+        ]);
     });
 
     it('answers a dry run of an action with dryRun, without changing anything', async () => {

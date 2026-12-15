@@ -18,6 +18,7 @@ export const actionsFr: Record<string, string> = {
     'panneau.actions.undoneFor': '« {action} » est annulé pour {subject}.',
     'panneau.actions.relatedDone': 'Avec {list}',
     'panneau.actions.relatedGroup': '{label} ({count, number})',
+    'panneau.actions.relatedLeftOut': 'Laissés de côté : {list}',
     'panneau.actions.undoFailed': '« {action} » n’a pas pu être annulé.',
     'panneau.actions.subjectCount': '{count, plural, one {# {singular}} other {# {plural}}}',
     'panneau.actions.cancelled': '« {action} » a été annulé.',

@@ -1475,6 +1475,12 @@
                 },
                 "undoable": {
                     "type": "boolean"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/ActionItemResult"
+                    }
                 }
             },
             "required": [

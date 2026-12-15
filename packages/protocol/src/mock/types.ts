@@ -94,6 +94,11 @@ export interface MockRelatedGroup {
     checked?: boolean;
     /** Whether an item of `resource` goes with an item of the resource. */
     goesWith: (related: Item, item: Item) => boolean;
+    /**
+     * Leaves out the items that also go with an item of the resource outside the selection: an
+     * event of two orders isn't offered with one of them.
+     */
+    exclusive?: boolean;
 }
 
 /**

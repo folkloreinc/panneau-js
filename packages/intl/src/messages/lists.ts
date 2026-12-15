@@ -228,6 +228,16 @@ export const listsMessages = {
         id: 'panneau.lists.relatedTooMany',
         defaultMessage: 'Too many to include here: handle them from their own list.',
     }),
+    /** The button that lists the items of a group of related items, to uncheck some. */
+    relatedChoose: defineMessage({
+        id: 'panneau.lists.relatedChoose',
+        defaultMessage: 'Choose items',
+    }),
+    /** A related item without a title, by its id. */
+    relatedUntitled: defineMessage<{ id: string }>({
+        id: 'panneau.lists.relatedUntitled',
+        defaultMessage: 'Item {id}',
+    }),
     relatedNotUndoable: defineMessage({
         id: 'panneau.lists.relatedNotUndoable',
         defaultMessage: 'They can’t be put back.',

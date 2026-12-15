@@ -82,21 +82,18 @@ function describeInUse(count: number, intl: IntlShape, itemTitle: string | null)
 
 /**
  * What went with the items of a run (decision 0137): "With 1 event and 2 sessions", by the labels
- * of each group's resource among `resources`, or by the label of the group and its count. `null`
- * when nothing did.
+ * of each group's resource among `resources`, or by the label of the group and its count; then
+ * the chosen items it left out, "Left out: 1 event", when some couldn't go with them. `null` when
+ * there is neither.
  */
 export function describeRelated(
     result: ActionResult,
     intl: IntlShape,
     resources: readonly Pick<Resource, 'id' | 'label'>[] = [],
 ): string | null {
-    const groups = (result.related ?? []).filter((group) => group.items.length > 0);
-    if (groups.length === 0) {
-        return null;
-    }
-    const parts = groups.map((group) => {
+    const groups = result.related ?? [];
+    const describe = (group: (typeof groups)[number], count: number) => {
         const resource = resources.find((candidate) => candidate.id === group.resource);
-        const count = group.items.length;
         return resource !== undefined
             ? intl.formatMessage(messages.subjectCount, {
                   count,
@@ -104,10 +101,35 @@ export function describeRelated(
                   plural: resource.label.plural,
               })
             : intl.formatMessage(messages.relatedGroup, { label: group.label, count });
-    });
-    return intl.formatMessage(messages.relatedDone, {
-        list: intl.formatList(parts, { type: 'conjunction' }),
-    });
+    };
+    const done = groups
+        .filter((group) => group.items.length > 0)
+        .map((group) => describe(group, group.items.length));
+    const leftOut = groups
+        .filter((group) => (group.results ?? []).length > 0)
+        .map((group) => describe(group, (group.results ?? []).length));
+    const sentences = [
+        ...(done.length > 0
+            ? [
+                  intl.formatMessage(messages.relatedDone, {
+                      list: intl.formatList(done, { type: 'conjunction' }),
+                  }),
+              ]
+            : []),
+        ...(leftOut.length > 0
+            ? [
+                  intl.formatMessage(messages.relatedLeftOut, {
+                      list: intl.formatList(leftOut, { type: 'conjunction' }),
+                  }),
+              ]
+            : []),
+    ];
+    return sentences.length > 0 ? sentences.join('. ') : null;
+}
+
+/** Whether a run left out some of the related items that were chosen (decision 0137). */
+function leftOutRelated(result: ActionResult): boolean {
+    return (result.related ?? []).some((group) => (group.results ?? []).length > 0);
 }
 
 /**
@@ -148,7 +170,13 @@ export function describeResult(
         ...(relatedText !== null ? [relatedText] : []),
     ].join('. ');
     const tone: ToastContent['tone'] =
-        failed > 0 ? (succeeded === 0 ? 'danger' : 'warning') : skipped > 0 ? 'warning' : 'success';
+        failed > 0
+            ? succeeded === 0
+                ? 'danger'
+                : 'warning'
+            : skipped > 0 || leftOutRelated(result)
+              ? 'warning'
+              : 'success';
     return {
         title:
             result.message !== undefined && result.message !== ''

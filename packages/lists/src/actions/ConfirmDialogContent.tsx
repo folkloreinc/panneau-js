@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { IntlShape } from 'react-intl';
 
 import { actionsMessages, getActionLabel } from '@panneau/intl/internal';
@@ -83,15 +83,107 @@ function describeGroup(group: ActionRelatedGroup, intl: IntlShape): string | und
     return parts.length > 0 ? parts.join(' ') : undefined;
 }
 
-/** The chosen related items: the items of each checked group that can be chosen. */
+/**
+ * The chosen related items: by group, the items of each checked group that the user didn't
+ * uncheck one by one.
+ */
 function chooseRelated(
     groups: readonly ActionRelatedGroup[],
-    isChecked: (group: ActionRelatedGroup) => boolean,
+    chosenItems: (group: ActionRelatedGroup) => readonly string[],
 ): RelatedItems | undefined {
-    const chosen = groups.filter((group) => group.items.length > 0 && isChecked(group));
+    const chosen = groups
+        .map((group) => [group.id, chosenItems(group)] as const)
+        .filter(([, ids]) => ids.length > 0);
     return chosen.length > 0
-        ? Object.fromEntries(chosen.map((group) => [group.id, group.items.map((item) => item.id)]))
+        ? Object.fromEntries(chosen.map(([id, ids]) => [id, [...ids]]))
         : undefined;
+}
+
+/**
+ * A group of related items: its checkbox, all or nothing, and, for a group of several items, a
+ * button that lists them to uncheck some (decision 0137). Checking an item of an unchecked group
+ * checks it with that item alone; unchecking its last item unchecks the group.
+ */
+function RelatedGroup({
+    group,
+    checked,
+    excluded,
+    onChange,
+}: {
+    group: ActionRelatedGroup;
+    checked: boolean;
+    excluded: readonly string[];
+    onChange: (checked: boolean, excluded: readonly string[]) => void;
+}) {
+    const intl = usePanneauIntl();
+    const listId = useId();
+    const [expanded, setExpanded] = useState(false);
+    const ids = group.items.map((item) => String(item.id));
+    const chosen = checked ? ids.filter((id) => !excluded.includes(id)) : [];
+    const choosable = group.items.length > 1;
+    return (
+        <div className={styles.relatedGroup}>
+            <Checkbox
+                isSelected={chosen.length > 0}
+                isIndeterminate={chosen.length > 0 && chosen.length < ids.length}
+                isDisabled={group.items.length === 0}
+                onChange={(selected) => onChange(selected, [])}
+                description={describeGroup(group, intl)}
+            >
+                {intl.formatMessage(messages.relatedGroup, {
+                    label: group.label,
+                    count: group.total,
+                })}
+            </Checkbox>
+            {choosable ? (
+                <Button
+                    appearance="ghost"
+                    size="sm"
+                    className={styles.relatedToggle}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? listId : undefined}
+                    onPress={() => setExpanded((current) => !current)}
+                >
+                    {intl.formatMessage(messages.relatedChoose)}
+                </Button>
+            ) : null}
+            {choosable && expanded ? (
+                <ul id={listId} className={styles.relatedItems}>
+                    {group.items.map((item) => {
+                        const id = String(item.id);
+                        return (
+                            <li key={id}>
+                                <Checkbox
+                                    isSelected={chosen.includes(id)}
+                                    onChange={(selected) => {
+                                        if (selected) {
+                                            // From an unchecked group: this item alone
+                                            onChange(
+                                                true,
+                                                checked
+                                                    ? excluded.filter((other) => other !== id)
+                                                    : ids.filter((other) => other !== id),
+                                            );
+                                            return;
+                                        }
+                                        const next = [...excluded, id];
+                                        onChange(
+                                            next.length < ids.length,
+                                            next.length < ids.length ? next : [],
+                                        );
+                                    }}
+                                >
+                                    {item.title !== undefined && item.title !== ''
+                                        ? item.title
+                                        : intl.formatMessage(messages.relatedUntitled, { id })}
+                                </Checkbox>
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : null}
+        </div>
+    );
 }
 
 /** The dialog of `ConfirmDialog`, loaded when it first opens. */
@@ -110,8 +202,16 @@ export function ConfirmDialogContent({
     // the backend offers them checked, until the user changes them.
     const groups = preview?.status === 'done' ? (preview.related ?? []) : [];
     const [changed, setChanged] = useState<Readonly<Record<string, boolean>>>({});
+    // The items the user unchecked one by one, in a checked group
+    const [excluded, setExcluded] = useState<Readonly<Record<string, readonly string[]>>>({});
     const isChecked = (group: ActionRelatedGroup) =>
         group.items.length > 0 && (changed[group.id] ?? group.checked === true);
+    const chosenItems = (group: ActionRelatedGroup) =>
+        isChecked(group)
+            ? group.items
+                  .map((item) => String(item.id))
+                  .filter((id) => !(excluded[group.id] ?? []).includes(id))
+            : [];
     const destructive = action.destructive === true;
     const skipped = preview?.status === 'done' ? preview.skipped : event.skipped.length;
     const confirm = typeof action.confirm === 'object' ? action.confirm : {};
@@ -158,7 +258,7 @@ export function ConfirmDialogContent({
                         autoFocus={!destructive}
                         isPending={loading}
                         onPress={() => {
-                            const related = chooseRelated(groups, isChecked);
+                            const related = chooseRelated(groups, chosenItems);
                             const { related: _previous, ...rest } = event;
                             onConfirm(related !== undefined ? { ...rest, related } : rest);
                         }}
@@ -190,20 +290,16 @@ export function ConfirmDialogContent({
                             : intl.formatMessage(messages.confirmRelated, { action: label })}
                     </legend>
                     {groups.map((group) => (
-                        <Checkbox
+                        <RelatedGroup
                             key={group.id}
-                            isSelected={isChecked(group)}
-                            isDisabled={group.items.length === 0}
-                            onChange={(selected) =>
-                                setChanged((current) => ({ ...current, [group.id]: selected }))
-                            }
-                            description={describeGroup(group, intl)}
-                        >
-                            {intl.formatMessage(messages.relatedGroup, {
-                                label: group.label,
-                                count: group.total,
-                            })}
-                        </Checkbox>
+                            group={group}
+                            checked={isChecked(group)}
+                            excluded={excluded[group.id] ?? []}
+                            onChange={(checked, unchecked) => {
+                                setChanged((current) => ({ ...current, [group.id]: checked }));
+                                setExcluded((current) => ({ ...current, [group.id]: unchecked }));
+                            }}
+                        />
                     ))}
                 </fieldset>
             ) : null}

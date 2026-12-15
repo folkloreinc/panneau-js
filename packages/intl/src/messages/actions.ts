@@ -48,6 +48,14 @@ export const actionsMessages = {
         id: 'panneau.actions.relatedDone',
         defaultMessage: 'With {list}',
     }),
+    /**
+     * The chosen related items a run couldn't include, in its toast (decision 0137): "Left out:
+     * 1 event".
+     */
+    relatedLeftOut: defineMessage<{ list: string }>({
+        id: 'panneau.actions.relatedLeftOut',
+        defaultMessage: 'Left out: {list}',
+    }),
     /** A group of related items of a run whose resource has no labels: its label and count. */
     relatedGroup: defineMessage<{ label: string; count: number }>({
         id: 'panneau.actions.relatedGroup',

@@ -44,6 +44,9 @@ export const actionsMessages: {
     relatedDone: PanneauMessage<    {
     list: string;
     }>;
+    relatedLeftOut: PanneauMessage<    {
+    list: string;
+    }>;
     relatedGroup: PanneauMessage<    {
     label: string;
     count: number;
@@ -1118,6 +1121,10 @@ export const listsMessages: {
     count: number;
     }>;
     relatedTooMany: PanneauMessage<Record<never, never>>;
+    relatedChoose: PanneauMessage<Record<never, never>>;
+    relatedUntitled: PanneauMessage<    {
+    id: string;
+    }>;
     relatedNotUndoable: PanneauMessage<Record<never, never>>;
     cancel: PanneauMessage<Record<never, never>>;
     actionFailed: PanneauMessage<    {

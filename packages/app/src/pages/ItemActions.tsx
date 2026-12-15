@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
     type ActionOutcome,
@@ -57,6 +57,16 @@ export function ItemActions({
     const [preview, setPreview] = useState<ConfirmPreview | null>(null);
     // The confirmation a dry run belongs to: a later one, or a cancel, discards its answer.
     const confirmation = useRef(0);
+    // The dry run asked without a confirmation, by action: only a later one of the same action
+    // discards its answer.
+    const lookups = useRef(new Map<string, number>());
+    // A confirmation that waits for the open one to close: an answer that arrives while another
+    // confirmation is open doesn't replace it.
+    const confirmationOpen = useRef(false);
+    const waiting = useRef<{ event: ListActionEvent; preview: ConfirmPreview | null } | null>(null);
+    useEffect(() => {
+        confirmationOpen.current = confirming !== null;
+    }, [confirming]);
     const { definition } = usePanneau();
     // The title in the locale of the content, as the header of the item shows it
     const resources = definition?.resources ?? [];
@@ -67,11 +77,30 @@ export function ItemActions({
         title !== '' ? intl.formatMessage(actionsMessages.subjectItem, { title }) : null;
     const closeConfirmation = () => {
         confirmation.current += 1;
-        setConfirming(null);
-        setPreview(null);
+        const next = waiting.current;
+        waiting.current = null;
+        confirmationOpen.current = next !== null;
+        setConfirming(next?.event ?? null);
+        setPreview(next?.preview ?? null);
     };
-    const execute = async (action: Action, related?: ListActionEvent['related']) => {
-        closeConfirmation();
+    // Opens a confirmation with its preview, or keeps it until the open one closes.
+    const confirmLater = (event: ListActionEvent, confirmPreview: ConfirmPreview | null) => {
+        if (confirmationOpen.current) {
+            waiting.current = { event, preview: confirmPreview };
+            return;
+        }
+        confirmationOpen.current = true;
+        setConfirming(event);
+        setPreview(confirmPreview);
+    };
+    /**
+     * Runs an action. `close`: false when it runs without having been confirmed, so that it
+     * leaves alone a confirmation opened in the meantime.
+     */
+    const execute = async (action: Action, related?: ListActionEvent['related'], close = true) => {
+        if (close) {
+            closeConfirmation();
+        }
         setPending(action.id);
         // A promise chain rather than `try`, which the React Compiler only handles in part.
         await Promise.resolve()
@@ -115,38 +144,53 @@ export function ItemActions({
         // confirmation offers them. It shows while the backend looks when it would ask anyway;
         // otherwise the action is pending until the backend answers.
         if (action.related === true && (action.kind ?? 'server') === 'server') {
-            const current = ++confirmation.current;
             if (asks) {
+                const current = ++confirmation.current;
+                confirmationOpen.current = true;
                 setConfirming(event);
                 setPreview({ status: 'loading' });
-            } else {
-                setPending(action.id);
+                void previewAction(event).then(
+                    (result) => {
+                        if (confirmation.current === current) {
+                            setPreview(result !== null ? { status: 'done', ...result } : null);
+                        }
+                    },
+                    () => {
+                        if (confirmation.current === current) {
+                            setPreview(null);
+                        }
+                    },
+                );
+                return;
             }
+            // Otherwise the action is pending until the backend says whether there is something
+            // to choose.
+            const token = (lookups.current.get(action.id) ?? 0) + 1;
+            lookups.current.set(action.id, token);
+            setPending(action.id);
+            const answered = () => {
+                if (lookups.current.get(action.id) !== token) {
+                    return false;
+                }
+                lookups.current.delete(action.id);
+                setPending((current) => (current === action.id ? null : current));
+                return true;
+            };
             void previewAction(event).then(
                 (result) => {
-                    if (confirmation.current !== current) {
+                    if (!answered()) {
                         return;
                     }
-                    if (!asks) {
-                        setPending(null);
-                    }
-                    if (!asks && (result?.related ?? []).length === 0) {
-                        void execute(action);
+                    if ((result?.related ?? []).length === 0) {
+                        void execute(action, undefined, false);
                     } else {
-                        setConfirming(event);
-                        setPreview(result !== null ? { status: 'done', ...result } : null);
+                        confirmLater(event, result !== null ? { status: 'done', ...result } : null);
                     }
                 },
                 () => {
                     // Without an answer, the action runs as it would without related items.
-                    if (confirmation.current !== current) {
-                        return;
-                    }
-                    if (asks) {
-                        setPreview(null);
-                    } else {
-                        setPending(null);
-                        void execute(action);
+                    if (answered()) {
+                        void execute(action, undefined, false);
                     }
                 },
             );

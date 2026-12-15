@@ -93,6 +93,7 @@ export type MockPage = Response | DashboardPageResponse | null | ((context: {
 // @public
 export interface MockRelatedGroup {
     checked?: boolean;
+    exclusive?: boolean;
     goesWith: (related: Item, item: Item) => boolean;
     id: string;
     label?: string;

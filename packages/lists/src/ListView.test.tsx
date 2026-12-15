@@ -504,6 +504,196 @@ describe('ListView', () => {
         );
     });
 
+    it('lets the user uncheck the items of a group one by one (decision 0137)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const related = { ...remove, confirm: undefined, undoable: true, related: true };
+        const groups = [
+            {
+                id: 'events',
+                resource: 'events',
+                label: 'Events',
+                items: [
+                    { id: '12', title: 'Rimouski' },
+                    { id: '13', title: 'Gaspé' },
+                    { id: '14' },
+                ],
+                total: 3,
+                checked: true,
+            },
+        ];
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{
+                    available: [related],
+                    onRun: onAction,
+                    preview: () => Promise.resolve({ skipped: 0, related: groups }),
+                }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Delete: Contact' }));
+        const dialog = await screen.findByRole('alertdialog');
+        const group = within(dialog).getByRole('checkbox', { name: 'Events (3)' });
+        const choose = within(dialog).getByRole('button', { name: 'Choose items' });
+        expect(choose).toHaveAttribute('aria-expanded', 'false');
+        await user.click(choose);
+        expect(choose).toHaveAttribute('aria-expanded', 'true');
+        const gaspe = within(dialog).getByRole('checkbox', { name: 'Gaspé' });
+        expect(gaspe).toBeChecked();
+        expect(within(dialog).getByRole('checkbox', { name: 'Item 14' })).toBeChecked();
+        // Unchecking one item leaves the group partly checked
+        await user.click(gaspe);
+        expect(group).toBePartiallyChecked();
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        expect(onAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({ related: { events: ['12', '14'] } }),
+        );
+    });
+
+    it('checks a group with one item alone, and unchecks it with its last item (decision 0137)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const related = { ...remove, confirm: undefined, undoable: true, related: true };
+        const groups = [
+            {
+                id: 'events',
+                resource: 'events',
+                label: 'Events',
+                items: [
+                    { id: '12', title: 'Rimouski' },
+                    { id: '13', title: 'Gaspé' },
+                ],
+                total: 2,
+            },
+        ];
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{
+                    available: [related],
+                    onRun: onAction,
+                    preview: () => Promise.resolve({ skipped: 0, related: groups }),
+                }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Delete: Contact' }));
+        const dialog = await screen.findByRole('alertdialog');
+        const group = within(dialog).getByRole('checkbox', { name: 'Events (2)' });
+        expect(group).not.toBeChecked();
+        await user.click(within(dialog).getByRole('button', { name: 'Choose items' }));
+        const rimouski = within(dialog).getByRole('checkbox', { name: 'Rimouski' });
+        await user.click(rimouski);
+        expect(group).toBePartiallyChecked();
+        expect(within(dialog).getByRole('checkbox', { name: 'Gaspé' })).not.toBeChecked();
+        await user.click(rimouski);
+        expect(group).not.toBeChecked();
+        expect(group).not.toBePartiallyChecked();
+        // The group's checkbox takes them all again
+        await user.click(group);
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        expect(onAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({ related: { events: ['12', '13'] } }),
+        );
+    });
+
+    it('runs the deletes of two rows whose backend answers come late, and keeps a confirmation open until it closes (decision 0137)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const related = { ...remove, confirm: undefined, undoable: true, related: true };
+        const groups = [
+            {
+                id: 'events',
+                resource: 'events',
+                label: 'Events',
+                items: [{ id: '12', title: 'Screening' }],
+                total: 1,
+            },
+        ];
+        const answers: Array<(result: { skipped: number; related?: typeof groups }) => void> = [];
+        const previewAction = vi.fn(
+            () =>
+                new Promise<{ skipped: number; related?: typeof groups }>((resolve) => {
+                    answers.push(resolve);
+                }),
+        );
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{ available: [related], onRun: onAction, preview: previewAction }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Delete: About us' }));
+        await user.click(screen.getByRole('button', { name: 'Delete: Contact' }));
+        expect(previewAction).toHaveBeenCalledTimes(2);
+        // The second one asks first; the first one, with nothing to choose, still runs
+        act(() => answers[1]?.({ skipped: 0, related: groups }));
+        const dialog = await screen.findByRole('alertdialog');
+        act(() => answers[0]?.({ skipped: 0 }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+        expect(onAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({ item: expect.objectContaining({ id: pages[0]?.id }) }),
+        );
+        // The confirmation of the second one is still open
+        expect(dialog).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(2));
+        expect(onAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({ item: expect.objectContaining({ id: pages[1]?.id }) }),
+        );
+    });
+
+    it('keeps the confirmation of a late backend answer until the open one closes (decision 0137)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const related = { ...remove, confirm: undefined, undoable: true, related: true };
+        const groups = (title: string) => [
+            {
+                id: 'events',
+                resource: 'events',
+                label: 'Events',
+                items: [{ id: title, title }],
+                total: 1,
+            },
+        ];
+        const answers: Array<(result: { skipped: number; related: unknown[] }) => void> = [];
+        const previewAction = vi.fn(
+            () =>
+                new Promise<{ skipped: number; related: unknown[] }>((resolve) => {
+                    answers.push(resolve);
+                }),
+        );
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{
+                    available: [related],
+                    onRun: onAction,
+                    preview: previewAction as never,
+                }}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Delete: About us' }));
+        await user.click(screen.getByRole('button', { name: 'Delete: Contact' }));
+        act(() => answers[0]?.({ skipped: 0, related: groups('First') }));
+        const first = await screen.findByRole('alertdialog');
+        act(() => answers[1]?.({ skipped: 0, related: groups('Second') }));
+        expect(first).toHaveTextContent('First');
+        expect(first).not.toHaveTextContent('Second');
+        await user.click(within(first).getByRole('button', { name: 'Cancel' }));
+        // The second one opens once the first one closes
+        await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Second'));
+        expect(onAction).not.toHaveBeenCalled();
+    });
+
     it('runs an undoable action at once, and confirms it above the limit of the undo', async () => {
         const user = userEvent.setup();
         const onAction = vi.fn(() => Promise.resolve());

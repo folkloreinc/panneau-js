@@ -2,7 +2,13 @@
 // and the items that go with the items of a delete (decision 0137).
 import { UNDO_LIMIT } from '../constants';
 import type { ResourceInput } from '../schemas';
-import type { ActionRelatedGroup, ActionResult, Item, Selection } from '../schemas/api';
+import type {
+    ActionItemResult,
+    ActionRelatedGroup,
+    ActionResult,
+    Item,
+    Selection,
+} from '../schemas/api';
 import type { Resource } from '../schemas/resource';
 import { json, problem } from './http';
 import { allows } from './items';
@@ -40,8 +46,9 @@ interface RelatedMatch {
 
 /**
  * The groups of items that go with some items of a resource (decision 0137): the items of each
- * group's resource that go with one of them, that the user may delete, and that aren't among them.
- * A group without items is left out.
+ * group's resource that go with one of them, that the user may delete, and that aren't among them;
+ * for an `exclusive` group, not those that go with another item too. A group without items is
+ * left out.
  */
 function relatedOf(
     state: MockState,
@@ -51,6 +58,9 @@ function relatedOf(
     if (items.length === 0) {
         return [];
     }
+    const others = (state.store.get(resource.id) ?? []).filter(
+        (other) => !items.some((item) => item.id === other.id),
+    );
     return (state.options.deletesWith?.[resource.id] ?? []).flatMap((group) => {
         const related = (state.store.get(group.resource) ?? []).filter(
             (candidate) =>
@@ -58,6 +68,10 @@ function relatedOf(
                     group.resource === resource.id && items.some((item) => item.id === candidate.id)
                 ) &&
                 items.some((item) => group.goesWith(candidate, item)) &&
+                !(
+                    group.exclusive === true &&
+                    others.some((other) => group.goesWith(candidate, other))
+                ) &&
                 allows(candidate, 'delete'),
         );
         return related.length > 0
@@ -153,7 +167,11 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
                           ),
                           total: match.items.length,
                           ...(match.group.checked === true ? { checked: true } : {}),
-                          undoable: hasTrashOf(resource) && hasTrashOf(match.resource),
+                          // The undo of more items than its limit puts nothing back
+                          undoable:
+                              allowed.length <= UNDO_LIMIT &&
+                              hasTrashOf(resource) &&
+                              hasTrashOf(match.resource),
                       }))
                     : [];
             const result: ActionResult = {
@@ -243,18 +261,45 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
         if (ids?.length === 1 && skipped.length > 0) {
             return problem(403, 'This item can’t be deleted.');
         }
-        // The chosen items that still go with them, deleted by their own resource's rules.
-        const related = relatedOf(state, resource, deleted).flatMap((match) => {
-            const chosen = chosenIds(body.related, match.group.id);
-            const items =
-                match.items.length <= UNDO_LIMIT
-                    ? match.items.filter(
-                          (item) =>
-                              chosen.includes(item.id) &&
-                              options.inUse?.({ resource: match.group.resource, item }) !== true,
-                      )
-                    : [];
-            return items.length > 0 ? [{ match, items }] : [];
+        // The chosen items that still go with them, deleted by their own resource's rules; the
+        // others are left out, and the result says why.
+        const matches = relatedOf(state, resource, deleted);
+        const related = (options.deletesWith?.[resource.id] ?? []).flatMap((group) => {
+            const chosen = chosenIds(body.related, group.id);
+            if (chosen.length === 0) {
+                return [];
+            }
+            const match = matches.find((candidate) => candidate.group.id === group.id) ?? {
+                group,
+                resource: state.definition.resources.find(
+                    (candidate) => candidate.id === group.resource,
+                ),
+                items: [],
+            };
+            const offered = match.items.length <= UNDO_LIMIT ? match.items : [];
+            const items: Item[] = [];
+            const results: ActionItemResult[] = [];
+            chosen.forEach((id) => {
+                const item = offered.find((candidate) => candidate.id === id);
+                if (item === undefined) {
+                    const existing = (store.get(group.resource) ?? []).find(
+                        (candidate) => candidate.id === id,
+                    );
+                    results.push({
+                        id,
+                        status: 'skipped',
+                        reason:
+                            existing !== undefined && !allows(existing, 'delete')
+                                ? 'forbidden'
+                                : 'not_found',
+                    });
+                } else if (options.inUse?.({ resource: group.resource, item }) === true) {
+                    results.push({ id, status: 'skipped', reason: 'in_use' });
+                } else {
+                    items.push(item);
+                }
+            });
+            return [{ match, items, results }];
         });
         store.set(
             resource.id,
@@ -276,7 +321,7 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
         // What goes back with the undo: the items of the groups whose resource has a trash.
         const relatedUndo = Object.fromEntries(
             related
-                .filter(({ match }) => hasTrashOf(match.resource))
+                .filter(({ match, items }) => hasTrashOf(match.resource) && items.length > 0)
                 .map(({ match, items }) => [match.group.id, items.map((item) => item.id)]),
         );
         const message = describeDeleted(resource, deleted);
@@ -293,7 +338,12 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
                   }
                 : {}),
             ...(related.length > 0
-                ? { related: related.map(({ match, items }) => relatedGroupOf(match, items)) }
+                ? {
+                      related: related.map(({ match, items, results }) => ({
+                          ...relatedGroupOf(match, items),
+                          ...(results.length > 0 ? { results } : {}),
+                      })),
+                  }
                 : {}),
             summary: {
                 succeeded: deleted.length,

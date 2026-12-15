@@ -378,6 +378,16 @@ export function ListView({
     const [preview, setPreview] = useState<ConfirmPreview | null>(null);
     // The confirmation a dry run belongs to: a later one, or a cancel, discards its answer.
     const confirmation = useRef(0);
+    // The dry runs asked without a confirmation, to know what goes with the items (decision
+    // 0137), by action and item: only a later one of the same discards an answer.
+    const lookups = useRef(new Map<string, number>());
+    // Whether a confirmation is open, and the one that waits for it to close: an answer that
+    // arrives while another confirmation is open doesn't replace it.
+    const confirmationOpen = useRef(false);
+    const waiting = useRef<{ event: ListActionEvent; preview: ConfirmPreview | null } | null>(null);
+    useEffect(() => {
+        confirmationOpen.current = confirming !== null;
+    }, [confirming]);
     const root = useRef<HTMLDivElement>(null);
     const narrow = useNarrow(root);
     const toolbarRef = useRef<HTMLDivElement>(null);
@@ -539,12 +549,31 @@ export function ListView({
 
     const closeConfirmation = () => {
         confirmation.current += 1;
-        setConfirming(null);
-        setPreview(null);
+        const next = waiting.current;
+        waiting.current = null;
+        confirmationOpen.current = next !== null;
+        setConfirming(next?.event ?? null);
+        setPreview(next?.preview ?? null);
+    };
+    // Opens a confirmation with its preview, or keeps it until the open one closes.
+    const confirmLater = (event: ListActionEvent, confirmPreview: ConfirmPreview | null) => {
+        if (confirmationOpen.current) {
+            waiting.current = { event, preview: confirmPreview };
+            return;
+        }
+        confirmationOpen.current = true;
+        setConfirming(event);
+        setPreview(confirmPreview);
     };
 
-    const execute = async (event: ListActionEvent) => {
-        closeConfirmation();
+    /**
+     * Runs an action. `close`: false when it runs without having been confirmed, so that it
+     * leaves alone a confirmation opened in the meantime.
+     */
+    const execute = async (event: ListActionEvent, close = true) => {
+        if (close) {
+            closeConfirmation();
+        }
         setPending(keyOf(event.action, event.item));
         // A promise chain rather than `try`, which the React Compiler only handles in part.
         await Promise.resolve()
@@ -578,54 +607,71 @@ export function ListView({
         // 0137).
         const related = action.related === true && (action.kind ?? 'server') === 'server';
         if (previewAction !== undefined && (query || related)) {
-            const current = ++confirmation.current;
-            // The confirmation shows while the backend counts when it would ask anyway; otherwise
-            // the action is pending until the backend says whether there is something to choose.
-            const asks = query || needsConfirmation(event);
-            const key = keyOf(action, event.item);
-            if (asks) {
+            // An undoable action asks above the limit of the undo, counted without the items it
+            // skips (decision 0063), and when items go with them (decision 0137).
+            const runsAtOnce = (result: Awaited<ReturnType<typeof previewAction>>) => {
+                const skipped = result?.skipped ?? event.skipped.length;
+                return (
+                    skipped === 0 &&
+                    (result?.related ?? []).length === 0 &&
+                    !asksConfirmation(action, Math.max(0, event.count - skipped))
+                );
+            };
+            // The confirmation shows while the backend counts when it would ask anyway.
+            if (query || needsConfirmation(event)) {
+                const current = ++confirmation.current;
+                confirmationOpen.current = true;
                 setConfirming(event);
                 setPreview({ status: 'loading' });
-            } else {
-                setPending(key);
+                previewAction(event).then(
+                    (result) => {
+                        if (confirmation.current !== current) {
+                            return;
+                        }
+                        if (runsAtOnce(result)) {
+                            void execute(event);
+                        } else {
+                            setPreview(result !== null ? { status: 'done', ...result } : null);
+                        }
+                    },
+                    () => {
+                        // Without an answer, the list confirms with what it knows.
+                        if (confirmation.current === current) {
+                            setPreview(null);
+                        }
+                    },
+                );
+                return;
             }
-            const settle = () => {
-                if (!asks) {
-                    setPending((pendingKey) => (pendingKey === key ? null : pendingKey));
+            // Otherwise the action is pending until the backend says whether there is something
+            // to choose; other actions go on meanwhile.
+            const key = keyOf(action, event.item);
+            const token = (lookups.current.get(key) ?? 0) + 1;
+            lookups.current.set(key, token);
+            setPending(key);
+            const answered = () => {
+                if (lookups.current.get(key) !== token) {
+                    return false;
                 }
+                lookups.current.delete(key);
+                setPending((pendingKey) => (pendingKey === key ? null : pendingKey));
+                return true;
             };
             previewAction(event).then(
                 (result) => {
-                    if (confirmation.current !== current) {
+                    if (!answered()) {
                         return;
                     }
-                    settle();
-                    const skipped = result?.skipped ?? event.skipped.length;
-                    const groups = result?.related ?? [];
-                    // An undoable action asks above the limit of the undo, counted without the
-                    // items it skips (decision 0063), and when items go with them (decision 0137).
-                    if (
-                        skipped === 0 &&
-                        groups.length === 0 &&
-                        !asksConfirmation(action, Math.max(0, event.count - skipped))
-                    ) {
-                        void execute(event);
+                    if (runsAtOnce(result)) {
+                        void execute(event, false);
                     } else {
-                        setConfirming(event);
-                        setPreview(result !== null ? { status: 'done', ...result } : null);
+                        confirmLater(event, result !== null ? { status: 'done', ...result } : null);
                     }
                 },
                 () => {
-                    // Without an answer, the list confirms with what it knows.
-                    if (confirmation.current !== current) {
-                        return;
-                    }
-                    settle();
-                    if (needsConfirmation(event)) {
-                        setConfirming(event);
-                        setPreview(null);
-                    } else {
-                        void execute(event);
+                    // Without an answer, it runs as it would without related items.
+                    if (answered()) {
+                        void execute(event, false);
                     }
                 },
             );

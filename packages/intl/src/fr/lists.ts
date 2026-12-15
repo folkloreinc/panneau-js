@@ -79,6 +79,8 @@ export const listsFr: Record<string, string> = {
     'panneau.lists.relatedMore': '{titles} et {count, plural, one {# autre} other {# autres}}',
     'panneau.lists.relatedTooMany':
         'Trop nombreux pour être inclus ici : traitez-les depuis leur propre liste.',
+    'panneau.lists.relatedChoose': 'Choisir les éléments',
+    'panneau.lists.relatedUntitled': 'Élément {id}',
     'panneau.lists.relatedNotUndoable': 'Ils ne pourront pas être rétablis.',
     'panneau.lists.cancel': 'Annuler',
     'panneau.lists.actionFailed': '« {action} » a échoué.',

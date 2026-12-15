@@ -96,28 +96,6 @@ export const RelatedItemsSchema = z.record(z.string(), z.array(IdSchema)).meta({
         'Items that go with the items of an action (decision 0137), by the id of their group in the dry run: `{ "events": ["12"] }`.',
 });
 
-export const ActionRelatedGroupSchema = z.looseObject({
-    id: z
-        .string()
-        .min(1)
-        .meta({ description: 'The id of the group, the key of `related` in the request.' }),
-    resource: z.string().min(1).meta({ description: 'The resource of its items.' }),
-    label: z.string().meta({ description: 'What its items are, such as "Events".' }),
-    items: z.array(z.looseObject({ id: IdSchema, title: z.string().optional() })).meta({
-        description:
-            'In a dry run, the items the action would also run on, which the user may run it on: none when the group holds more than `UNDO_LIMIT` (100). In a run, the items it also ran on.',
-    }),
-    total: z.number().int().nonnegative().meta({ description: 'How many items the group holds.' }),
-    checked: z.boolean().optional().meta({
-        description:
-            'Dry run: the client offers the group checked. Unchecked by default: a group whose items exist only for the item declares it.',
-    }),
-    undoable: z.boolean().optional().meta({
-        description:
-            'Dry run: `false` when the undo of the action can not put the items of the group back (their resource has no trash).',
-    }),
-});
-
 export const ActionRequestSchema = z.looseObject({
     selection: SelectionSchema.optional().meta({
         description: 'Omitted for actions on the whole resource.',
@@ -140,6 +118,32 @@ export const ActionItemResultSchema = z.looseObject({
     reason: z.string().optional().meta({
         description:
             '`skipped`: `forbidden`, `not_found`, `unchanged`, or `in_use` (something else uses the item, so it can’t be deleted).',
+    }),
+});
+
+export const ActionRelatedGroupSchema = z.looseObject({
+    id: z
+        .string()
+        .min(1)
+        .meta({ description: 'The id of the group, the key of `related` in the request.' }),
+    resource: z.string().min(1).meta({ description: 'The resource of its items.' }),
+    label: z.string().meta({ description: 'What its items are, such as "Events".' }),
+    items: z.array(z.looseObject({ id: IdSchema, title: z.string().optional() })).meta({
+        description:
+            'In a dry run, the items the action would also run on, which the user may run it on: none when the group holds more than `UNDO_LIMIT` (100). In a run, the items it also ran on.',
+    }),
+    total: z.number().int().nonnegative().meta({ description: 'How many items the group holds.' }),
+    checked: z.boolean().optional().meta({
+        description:
+            'Dry run: the client offers the group checked. Unchecked by default: a group whose items exist only for the item declares it.',
+    }),
+    undoable: z.boolean().optional().meta({
+        description:
+            'Dry run: `false` when the undo of the action can not put the items of the group back (their resource has no trash).',
+    }),
+    results: z.array(ActionItemResultSchema).optional().meta({
+        description:
+            'Run: the chosen items of the group that the action did not run on, and why: `skipped` with `not_found` (no longer goes with the selection), `forbidden` or `in_use`, or `failed`. The client says so in its toast. Omitted without any.',
     }),
 });
 
@@ -168,7 +172,7 @@ export const ActionResultSchema = z.looseObject({
         .optional(),
     related: z.array(ActionRelatedGroupSchema).optional().meta({
         description:
-            'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on. A group without items is left out.',
+            'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on, and those it could not run on (`results`). A group without any is left out.',
     }),
     undo: z
         .looseObject({
