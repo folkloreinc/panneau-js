@@ -155,6 +155,7 @@ export interface RelationSourceOptions {
     items?: RelationItemCache;
     linksInNewTab?: boolean;
     perPage?: number;
+    references?: RelationItemCache;
 }
 
 // @public
