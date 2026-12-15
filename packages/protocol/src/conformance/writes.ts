@@ -708,36 +708,45 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             const related = writes?.related;
-            if (related === undefined) {
+            if (writes === undefined || related === undefined) {
                 check.skip('No item goes with the created one: give `writes.related`.');
                 return;
             }
-            // Without an undo, the item would be gone for the checks after this one.
-            if (action.undoable !== true) {
-                check.skip('The delete of the resource can’t be undone.');
+            // An item of its own, deleted for good when the delete can't be undone
+            const own = await request(resourcePath(), {
+                method: 'POST',
+                body: JSON.stringify(writes.create),
+            });
+            const ownItem = check.expectStatus(own, 201)
+                ? check.expectSchema(ItemResponseSchema, own.body, 'The created item')
+                : null;
+            if (ownItem === null) {
                 return;
             }
-            if (createdId === null) {
-                check.skip('No item was created.');
-                return;
-            }
+            const ownId = ownItem.data.id;
+            const ownPath = `${resourcePath()}/${encodeURIComponent(ownId)}`;
             const relatedPath = `/resources/${encodeURIComponent(related.resource)}`;
             const created = await request(relatedPath, {
                 method: 'POST',
-                body: JSON.stringify(related.values(createdId)),
+                body: JSON.stringify(related.values(ownId)),
             });
             const relatedItem = check.expectStatus(created, 201)
                 ? check.expectSchema(ItemResponseSchema, created.body, 'The related item')
                 : null;
             if (relatedItem === null) {
+                await request(ownPath, { method: 'DELETE' });
                 return;
             }
             const relatedId = relatedItem.data.id;
             const relatedItemPath = `${relatedPath}/${encodeURIComponent(relatedId)}`;
+            const cleanUp = async () => {
+                await request(relatedItemPath, { method: 'DELETE' });
+                await request(ownPath, { method: 'DELETE' });
+            };
             const deletePath = `${resourcePath()}/actions/delete`;
             const dryRun = await request(deletePath, {
                 method: 'POST',
-                body: JSON.stringify({ selection: { ids: [createdId] }, dryRun: true }),
+                body: JSON.stringify({ selection: { ids: [ownId] }, dryRun: true }),
             });
             const preview = check.expectStatus(dryRun, 200)
                 ? check.expectSchema(ActionResultSchema, dryRun.body, 'The dry run of `delete`')
@@ -753,7 +762,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 ) ||
                 group === undefined
             ) {
-                await request(relatedItemPath, { method: 'DELETE' });
+                await cleanUp();
                 return;
             }
             check.expect(
@@ -763,7 +772,7 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
             const reply = await request(deletePath, {
                 method: 'POST',
                 body: JSON.stringify({
-                    selection: { ids: [createdId] },
+                    selection: { ids: [ownId] },
                     related: { [group.id]: [relatedId] },
                 }),
             });
@@ -771,15 +780,23 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 ? check.expectSchema(ActionResultSchema, reply.body, 'The result of `delete`')
                 : null;
             if (result === null) {
+                await cleanUp();
                 return;
             }
+            check.expect(
+                result.related?.some((done) => done.id === group.id) === true,
+                `The result of \`delete\` doesn’t list the group \`${group.id}\`.`,
+            );
             check.expect(
                 (await request(relatedItemPath)).status === 404,
                 'After the delete, the related item is still there.',
             );
             const undo = result.undo;
+            // Without an undo, both are gone for good
+            if (action.undoable !== true || group.undoable === false) {
+                return;
+            }
             if (
-                group.undoable === false ||
                 !check.expect(
                     undo?.related?.[group.id]?.includes(relatedId) === true,
                     'The `undo` of the delete doesn’t put the related item back.',
@@ -803,15 +820,14 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                 return;
             }
             check.expect(
-                (await request(itemPath())).status === 200,
+                (await request(ownPath)).status === 200,
                 'After the undo, the item is not back.',
             );
             check.expect(
                 (await request(relatedItemPath)).status === 200,
                 'After the undo, the related item is not back.',
             );
-            // Clean up the related item
-            await request(relatedItemPath, { method: 'DELETE' });
+            await cleanUp();
         },
     );
 

@@ -153,7 +153,7 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
                           ),
                           total: match.items.length,
                           ...(match.group.checked === true ? { checked: true } : {}),
-                          undoable: hasTrashOf(match.resource),
+                          undoable: hasTrashOf(resource) && hasTrashOf(match.resource),
                       }))
                     : [];
             const result: ActionResult = {
