@@ -76,8 +76,7 @@ export const listsFr: Record<string, string> = {
     'panneau.lists.confirmRelatedDelete': 'Supprimer aussi',
     'panneau.lists.confirmRelated': 'Appliquer aussi « {action} » à',
     'panneau.lists.relatedGroup': '{label} ({count, number})',
-    'panneau.lists.relatedMore':
-        '{titles} et {count, plural, one {# autre} other {# autres}}',
+    'panneau.lists.relatedMore': '{titles} et {count, plural, one {# autre} other {# autres}}',
     'panneau.lists.relatedTooMany':
         'Trop nombreux pour être inclus ici : traitez-les depuis leur propre liste.',
     'panneau.lists.relatedNotUndoable': 'Ils ne pourront pas être rétablis.',

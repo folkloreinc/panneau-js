@@ -97,15 +97,16 @@ export const RelatedItemsSchema = z.record(z.string(), z.array(IdSchema)).meta({
 });
 
 export const ActionRelatedGroupSchema = z.looseObject({
-    id: z.string().min(1).meta({ description: 'The id of the group, the key of `related` in the request.' }),
+    id: z
+        .string()
+        .min(1)
+        .meta({ description: 'The id of the group, the key of `related` in the request.' }),
     resource: z.string().min(1).meta({ description: 'The resource of its items.' }),
     label: z.string().meta({ description: 'What its items are, such as "Events".' }),
-    items: z
-        .array(z.looseObject({ id: IdSchema, title: z.string().optional() }))
-        .meta({
-            description:
-                'In a dry run, the items the action would also run on, which the user may run it on: none when the group holds more than `UNDO_LIMIT` (100). In a run, the items it also ran on.',
-        }),
+    items: z.array(z.looseObject({ id: IdSchema, title: z.string().optional() })).meta({
+        description:
+            'In a dry run, the items the action would also run on, which the user may run it on: none when the group holds more than `UNDO_LIMIT` (100). In a run, the items it also ran on.',
+    }),
     total: z.number().int().nonnegative().meta({ description: 'How many items the group holds.' }),
     checked: z.boolean().optional().meta({
         description:
@@ -165,13 +166,10 @@ export const ActionResultSchema = z.looseObject({
         })
         .nullable()
         .optional(),
-    related: z
-        .array(ActionRelatedGroupSchema)
-        .optional()
-        .meta({
-            description:
-                'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on. A group without items is left out.',
-        }),
+    related: z.array(ActionRelatedGroupSchema).optional().meta({
+        description:
+            'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on. A group without items is left out.',
+    }),
     undo: z
         .looseObject({
             action: z.string().min(1).meta({

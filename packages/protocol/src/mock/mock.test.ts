@@ -662,7 +662,10 @@ describe('createMockBackend', () => {
         });
         expect(backend.items('messages').map((item) => item.id)).toEqual(['m2', 'm3', 'm4']);
         // The undo puts them back
-        await run({ selection: { ids: result.undo.items }, related: result.undo.related }, 'restore');
+        await run(
+            { selection: { ids: result.undo.items }, related: result.undo.related },
+            'restore',
+        );
         expect(
             backend
                 .items('messages')

@@ -43,14 +43,20 @@ interface RelatedMatch {
  * group's resource that go with one of them, that the user may delete, and that aren't among them.
  * A group without items is left out.
  */
-function relatedOf(state: MockState, resource: ResourceInput, items: readonly Item[]): RelatedMatch[] {
+function relatedOf(
+    state: MockState,
+    resource: ResourceInput,
+    items: readonly Item[],
+): RelatedMatch[] {
     if (items.length === 0) {
         return [];
     }
     return (state.options.deletesWith?.[resource.id] ?? []).flatMap((group) => {
         const related = (state.store.get(group.resource) ?? []).filter(
             (candidate) =>
-                !(group.resource === resource.id && items.some((item) => item.id === candidate.id)) &&
+                !(
+                    group.resource === resource.id && items.some((item) => item.id === candidate.id)
+                ) &&
                 items.some((item) => group.goesWith(candidate, item)) &&
                 allows(candidate, 'delete'),
         );
@@ -141,7 +147,10 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
             const related =
                 actionId === 'delete'
                     ? relatedOf(state, resource, allowed).map((match) => ({
-                          ...relatedGroupOf(match, match.items.length <= UNDO_LIMIT ? match.items : []),
+                          ...relatedGroupOf(
+                              match,
+                              match.items.length <= UNDO_LIMIT ? match.items : [],
+                          ),
                           total: match.items.length,
                           ...(match.group.checked === true ? { checked: true } : {}),
                           undoable: hasTrashOf(match.resource),
