@@ -1,5 +1,12 @@
 # @panneau/ui
 
+## 5.0.0-alpha.79
+
+### Patch Changes
+
+- Updated dependencies [09b3809]
+  - @panneau/intl@5.0.0-alpha.79
+
 ## 5.0.0-alpha.78
 
 ### Patch Changes
