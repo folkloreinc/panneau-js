@@ -69,6 +69,13 @@ export const queryKeys = {
             widget,
             { ...(period !== undefined && { period }) },
         ] as const,
+    /**
+     * The item with only the fields that a reference to it shows (decision 0136), as relation
+     * fields ask for it: under the item's key, so that invalidating or removing the item covers
+     * it, and never in its place, which a form would read as the whole item.
+     */
+    itemReference: (resource: string, id: string) =>
+        ['panneau', 'resources', resource, 'item', id, 'reference'] as const,
     /** Under the item's key: refetching or invalidating the item refreshes its preview. */
     itemPreview: (resource: string, id: string, values: Record<string, unknown> = {}) =>
         ['panneau', 'resources', resource, 'item', id, 'preview', values] as const,

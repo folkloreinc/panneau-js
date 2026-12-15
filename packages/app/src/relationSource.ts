@@ -13,7 +13,8 @@ import type { RelatedItemRequests } from './relatedItems';
  * relation filters of lists, the cards of details (#292).
  *
  * The items of their ids are those of the item queries: the source only asks for those the query
- * client doesn't have, and caches those it gets there. The cards link to the show route of their
+ * client doesn't have. It asks only for the fields that their cards show (decision 0136), and
+ * caches those items under the item's key (`queryKeys.itemReference()`), never as the item. The cards link to the show route of their
  * items, which goes to the form of an item that opens there (decision 0067).
  *
  * With `related`, the panel over the page with the form of a resource (decision 0110): the fields
@@ -42,6 +43,18 @@ export function createAppRelationSource(
             get: (resource, id) => queryClient.getQueryData<Item>(queryKeys.item(resource, id)),
             set: (resource, item) =>
                 queryClient.setQueryData(queryKeys.item(resource, item.id), item),
+        },
+        // The items with only the fields that their cards show (decision 0136), under the item's
+        // key: no longer read once the item is invalidated (saved, or changed by an action)
+        references: {
+            get: (resource, id) => {
+                const state = queryClient.getQueryState<Item>(
+                    queryKeys.itemReference(resource, id),
+                );
+                return state?.isInvalidated === true ? undefined : state?.data;
+            },
+            set: (resource, item) =>
+                queryClient.setQueryData(queryKeys.itemReference(resource, item.id), item),
         },
         // Where the item's title goes, a page of the item too (decision 0120); the show route
         // goes on to the form

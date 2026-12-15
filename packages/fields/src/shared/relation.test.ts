@@ -34,7 +34,94 @@ describe('createRelationSource', () => {
             { id: '1', label: 'Ada' },
             { id: '2', label: '2' },
         ]);
-        expect(list).toHaveBeenCalledWith('authors', { page: 1, perPage: 5, q: 'ad' }, { signal });
+        expect(list).toHaveBeenCalledWith(
+            'authors',
+            { page: 1, perPage: 5, q: 'ad', fields: ['name'] },
+            { signal },
+        );
+    });
+
+    it('asks only for the fields that references show', async () => {
+        const list = vi.fn(async () => ({ data: [] }));
+        const source = createRelationSource(
+            { list },
+            {
+                definition: {
+                    resources: [
+                        {
+                            id: 'films',
+                            label: { singular: 'film', plural: 'films' },
+                            fields: [],
+                            itemTitle: 'title',
+                            itemSubtitle: 'director',
+                            itemImage: 'poster',
+                            itemStatus: 'status',
+                        },
+                        {
+                            id: 'files',
+                            label: { singular: 'file', plural: 'files' },
+                            kind: 'media',
+                            fields: [],
+                            itemTitle: 'name',
+                        },
+                    ],
+                },
+            },
+        );
+        const signal = new AbortController().signal;
+        await source.search('films', 'nan', { signal });
+        expect(list).toHaveBeenLastCalledWith(
+            'films',
+            { page: 1, perPage: 20, q: 'nan', fields: ['director', 'poster', 'status', 'title'] },
+            { signal },
+        );
+        await source.resolve?.('films', ['1'], { signal });
+        expect(list).toHaveBeenLastCalledWith('films', {
+            filter: { [IDS_FILTER]: ['1'] },
+            perPage: 1,
+            fields: ['director', 'poster', 'status', 'title'],
+        });
+        // The image of a media library is its `media`
+        await source.search('files', '', { signal });
+        expect(list).toHaveBeenLastCalledWith(
+            'files',
+            { page: 1, perPage: 20, fields: ['media', 'name'] },
+            { signal },
+        );
+    });
+
+    it('asks for every field with getLabel, or for a resource it doesn’t know', async () => {
+        const list = vi.fn<RelationListAdapter['list']>(async () => ({ data: [] }));
+        const definition = {
+            resources: [
+                {
+                    id: 'films',
+                    label: { singular: 'film', plural: 'films' },
+                    fields: [],
+                    itemTitle: 'title',
+                },
+                // Nothing to show but its id
+                { id: 'logs', label: { singular: 'log', plural: 'logs' }, fields: [] },
+            ],
+        };
+        const signal = new AbortController().signal;
+        const labelled = createRelationSource(
+            { list },
+            { definition, getLabel: (item) => String(item.code) },
+        );
+        await labelled.search('films', '', { signal });
+        await labelled.resolve?.('films', ['1'], { signal });
+        const plain = createRelationSource({ list }, { definition });
+        await plain.search('people', '', { signal });
+        await plain.resolve?.('people', ['1'], { signal });
+        await plain.search('logs', '', { signal });
+        expect(list.mock.calls.map(([, query]) => query)).toEqual([
+            { page: 1, perPage: 20 },
+            { filter: { [IDS_FILTER]: ['1'] }, perPage: 1 },
+            { page: 1, perPage: 20 },
+            { filter: { [IDS_FILTER]: ['1'] }, perPage: 1 },
+            { page: 1, perPage: 20 },
+        ]);
     });
 
     it('describes items with the itemSubtitle and the itemImage of the resource, and links them', async () => {
@@ -370,6 +457,7 @@ describe('createRelationSource: ids and creation', () => {
         expect(list).toHaveBeenCalledWith('tags', {
             filter: { [IDS_FILTER]: ['1', '404', '2'] },
             perPage: 3,
+            fields: ['name'],
         });
         // The source has them now, and remembers the ids it didn't find
         expect(source.peek?.('tags', '2')).toEqual({ id: '2', label: 'Tag 2' });
@@ -430,16 +518,22 @@ describe('createRelationSource: ids and creation', () => {
         expect(list.mock.calls.map(([, query]) => query?.perPage)).toEqual([IDS_FILTER_LIMIT, 5]);
     });
 
-    it('reads and fills the cache of items it is given', async () => {
-        const cached = new Map<string, Item>([['tags/1', item('1', { name: 'Cached' })]]);
-        const items = {
-            get: (resource: string, id: string) => cached.get(`${resource}/${id}`),
+    const cache = (entries: [string, Item][] = []) => {
+        const map = new Map<string, Item>(entries);
+        return {
+            map,
+            get: (resource: string, id: string) => map.get(`${resource}/${id}`),
             set: vi.fn((resource: string, value: Item) =>
-                cached.set(`${resource}/${value.id}`, value),
+                map.set(`${resource}/${value.id}`, value),
             ),
         };
+    };
+
+    it('reads the whole items it is given, and keeps the partial ones apart', async () => {
+        const items = cache([['tags/1', item('1', { name: 'Cached' })]]);
+        const references = cache();
         const list = vi.fn(async () => ({ data: [item('2', { name: 'Fetched' })] }));
-        const source = createRelationSource({ list }, { definition, items });
+        const source = createRelationSource({ list }, { definition, items, references });
         expect(source.peek?.('tags', '1')).toEqual({ id: '1', label: 'Cached' });
         await expect(source.resolve?.('tags', ['1', '2'], { signal })).resolves.toEqual([
             { id: '1', label: 'Cached' },
@@ -448,8 +542,32 @@ describe('createRelationSource: ids and creation', () => {
         expect(list).toHaveBeenCalledWith('tags', {
             filter: { [IDS_FILTER]: ['2'] },
             perPage: 1,
+            fields: ['name'],
         });
-        expect(items.set).toHaveBeenCalledWith('tags', item('2', { name: 'Fetched' }));
+        // An item with only some of its fields never goes with whole items
+        expect(items.set).not.toHaveBeenCalled();
+        expect(references.set).toHaveBeenCalledWith('tags', item('2', { name: 'Fetched' }));
+        expect(source.peek?.('tags', '2')).toEqual({ id: '2', label: 'Fetched' });
+        // A whole item wins over the reference kept before it was saved
+        items.map.set('tags/2', item('2', { name: 'Saved' }));
+        expect(source.peek?.('tags', '2')).toEqual({ id: '2', label: 'Saved' });
+        await source.resolve?.('tags', ['1', '2'], { signal });
+        expect(list).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the items it gets with every field with the whole items', async () => {
+        const items = cache();
+        const references = cache();
+        const fetched = item('2', { name: 'Fetched', code: 'T2' });
+        const source = createRelationSource(
+            { list: async () => ({ data: [fetched] }) },
+            { definition, items, references, getLabel: (value) => String(value.code) },
+        );
+        await expect(source.resolve?.('tags', ['2'], { signal })).resolves.toEqual([
+            { id: '2', label: 'T2' },
+        ]);
+        expect(items.set).toHaveBeenCalledWith('tags', fetched);
+        expect(references.set).not.toHaveBeenCalled();
     });
 
     it('asks again for ids whose request failed', async () => {
