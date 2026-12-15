@@ -1,5 +1,20 @@
 # @panneau/app
 
+## 5.0.0-alpha.77
+
+### Patch Changes
+
+- Updated dependencies [06796b9]
+  - @panneau/forms@5.0.0-alpha.77
+  - @panneau/actions@5.0.0-alpha.77
+  - @panneau/core@5.0.0-alpha.77
+  - @panneau/data@5.0.0-alpha.77
+  - @panneau/fields@5.0.0-alpha.77
+  - @panneau/intl@5.0.0-alpha.77
+  - @panneau/lists@5.0.0-alpha.77
+  - @panneau/protocol@5.0.0-alpha.77
+  - @panneau/ui@5.0.0-alpha.77
+
 ## 5.0.0-alpha.76
 
 ### Patch Changes
