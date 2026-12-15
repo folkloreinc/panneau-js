@@ -451,7 +451,10 @@ describe('RelationField', () => {
         expect(await screen.findByText('Margaret Hamilton')).toBeInTheDocument();
         expect(screen.getAllByText('Grace Hopper')).toHaveLength(2);
         expect(idRequests()).toEqual([
-            ['authors', { filter: { [IDS_FILTER]: ['1', '2', '3', '404'] }, perPage: 4 }],
+            [
+                'authors',
+                { filter: { [IDS_FILTER]: ['1', '2', '3', '404'] }, perPage: 4, fields: ['name'] },
+            ],
         ]);
         // Shown again, the fields have their labels at once, without a request
         unmount();
@@ -527,7 +530,9 @@ describe('RelationField', () => {
         await user.click(pickers[2] as HTMLElement);
         await vi.waitFor(() => expect(searches()).toHaveLength(1));
         expect(await screen.findByRole('option', { name: 'Grace Hopper' })).toBeInTheDocument();
-        expect(searches()).toEqual([['authors', { page: 1, perPage: 20 }, expect.anything()]]);
+        expect(searches()).toEqual([
+            ['authors', { page: 1, perPage: 20, fields: ['name'] }, expect.anything()],
+        ]);
     });
 
     it('creates an item from the typed text, with the source', async () => {

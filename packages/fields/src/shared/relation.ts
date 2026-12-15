@@ -141,8 +141,9 @@ export interface RelationSource {
 /** What `createRelationSource()` needs from an adapter: the `list()` and `create()` of `@panneau/data`. */
 export interface RelationListAdapter {
     /**
-     * Searches items (`q`), page by page, and gets them by id (`filter[ids]`), for `resolve()`. Its
-     * `meta`, when it gives one, says how many items match and whether there is a next page.
+     * Searches items (`q`), page by page, and gets them by id (`filter[ids]`), for `resolve()`, with
+     * the fields that references show (`fields`, decision 0136). Its `meta`, when it gives one, says
+     * how many items match and whether there is a next page.
      */
     list(
         resource: string,
@@ -163,7 +164,9 @@ export interface RelationListMeta {
 
 /**
  * Where `createRelationSource()` keeps the items it gets by id, such as the item queries of a
- * query client: `resolve()` only asks for the items it doesn't have, and adds those it gets.
+ * query client: `resolve()` only asks for the items it doesn't have, and adds those it gets. Its
+ * `items` hold whole items, its `references` the items with only the fields that references show
+ * (decision 0136).
  */
 export interface RelationItemCache {
     get(resource: string, id: string): Item | undefined;
@@ -201,10 +204,19 @@ export interface RelationSourceOptions {
     /** The links of cards open in a new tab (`linksInNewTab` of the source). */
     linksInNewTab?: boolean;
     /**
-     * Where the items that `resolve()` gets are kept, such as the item queries of the app's query
-     * client. Defaults to a cache of the source's own.
+     * Where whole items are kept: those that `create()` and `edit()` save, and those that
+     * `resolve()` gets with every field (with `getLabel`, or for a resource that isn't in the
+     * definition). `resolve()`, `peek()` and `canEdit()` read them first, so the item queries of
+     * the app's query client can back it. Defaults to a cache of the source's own.
      */
     items?: RelationItemCache;
+    /**
+     * Where the items that `resolve()` gets with only the fields that references show are kept
+     * (decision 0136). Never the cache of whole items, such as the item queries of a query client:
+     * a form that opens one of them would show its other fields empty. Defaults to a cache of the
+     * source's own.
+     */
+    references?: RelationItemCache;
 }
 
 function labelOf(value: unknown, locale?: string): string | null {
@@ -296,6 +308,25 @@ function createItemCache(): RelationItemCache {
     };
 }
 
+/**
+ * The fields that the references of a resource's items show (decision 0136): its `itemTitle`,
+ * `itemSubtitle`, image (`itemImage`) and `itemStatus`, sorted. `undefined` when it has none of
+ * them: its items are then asked for with every field.
+ */
+function getReferenceFields(
+    resource: Pick<Resource, 'itemTitle' | 'itemSubtitle' | 'itemImage' | 'itemStatus' | 'kind'>,
+): string[] | undefined {
+    const fields = new Set(
+        [
+            resource.itemTitle,
+            resource.itemSubtitle,
+            getItemImageField(resource),
+            resource.itemStatus,
+        ].filter((name): name is string => name !== undefined && name !== ''),
+    );
+    return fields.size > 0 ? [...fields].sort() : undefined;
+}
+
 /** Splits ids into groups of at most `size`. */
 function chunk(ids: readonly string[], size: number): string[][] {
     const chunks: string[][] = [];
@@ -310,10 +341,15 @@ function chunk(ids: readonly string[], size: number): string[][] {
  * list query with `q`, and, with the `create` option, items are created with `create()`. Labels
  * come from the resource's `itemTitle`.
  *
+ * Its list queries ask only for the fields that references show (`fields`, from
+ * `getReferenceFields()`, decision 0136), unless a `getLabel` option can read any field, or the
+ * resource isn't in the definition.
+ *
  * `resolve()` gets the items it doesn't have yet with one list query on their ids
  * (`filter[ids]`, by groups of `IDS_FILTER_LIMIT`), for the ids that every field of a form asks
- * for at once, and keeps them in `items`. Its requests are shared by the fields that ask for the
- * same ids: one field's `signal` doesn't abort them.
+ * for at once, and keeps them in `references`, or in `items` when it asked for every field. Its
+ * requests are shared by the fields that ask for the same ids: one field's `signal` doesn't abort
+ * them.
  */
 export function createRelationSource(
     adapter: RelationListAdapter,
@@ -327,10 +363,21 @@ export function createRelationSource(
         editItem: openEdit,
         linksInNewTab = false,
         items = createItemCache(),
+        references = createItemCache(),
     }: RelationSourceOptions = {},
 ): RelationSource {
     const resourceOf = (resource: string) =>
         definition?.resources.find((candidate) => candidate.id === resource);
+    // The fields to ask for, `undefined` for every field: `getLabel` can read any of them
+    const fieldsOf = (resource: string): string[] | undefined => {
+        const definitionResource = resourceOf(resource);
+        return getLabel === undefined && definitionResource !== undefined
+            ? getReferenceFields(definitionResource)
+            : undefined;
+    };
+    // A whole item first, newer than the references kept when it was saved
+    const itemOf = (resource: string, id: string): Item | undefined =>
+        items.get(resource, id) ?? references.get(resource, id);
     const toReference = (item: Item, resource: string): RelationReference => {
         const definitionResource = resourceOf(resource);
         const titleField = definitionResource?.itemTitle;
@@ -378,9 +425,15 @@ export function createRelationSource(
         query: string,
         { signal, next }: { signal: AbortSignal; next?: string | undefined },
     ): Promise<RelationSearchPage> => {
+        const fields = fieldsOf(resource);
         const response = await adapter.list(
             resource,
-            { ...pageQuery(next), perPage, ...(query !== '' ? { q: query } : {}) },
+            {
+                ...pageQuery(next),
+                perPage,
+                ...(query !== '' ? { q: query } : {}),
+                ...(fields !== undefined ? { fields } : {}),
+            },
             { signal },
         );
         return {
@@ -421,17 +474,24 @@ export function createRelationSource(
     const queued = new Map<string, { ids: string[]; sent: Promise<void> }>();
 
     const fetchIds = async (resource: string, ids: readonly string[]) => {
+        const fields = fieldsOf(resource);
+        // Items with some of their fields never go with whole items
+        const cache = fields !== undefined ? references : items;
         await Promise.all(
             chunk(ids, IDS_FILTER_LIMIT).map((group) =>
                 adapter
-                    .list(resource, { filter: { [IDS_FILTER]: group }, perPage: group.length })
+                    .list(resource, {
+                        filter: { [IDS_FILTER]: group },
+                        perPage: group.length,
+                        ...(fields !== undefined ? { fields } : {}),
+                    })
                     .then(
                         ({ data }) => {
                             data.filter((item) => group.includes(item.id)).forEach((item) =>
-                                items.set(resource, item),
+                                cache.set(resource, item),
                             );
                             group
-                                .filter((id) => items.get(resource, id) === undefined)
+                                .filter((id) => itemOf(resource, id) === undefined)
                                 .forEach((id) => missing.add(keyOf(resource, id)));
                         },
                         () => {
@@ -447,7 +507,7 @@ export function createRelationSource(
         const fresh = ids.filter(
             (id, index) =>
                 ids.indexOf(id) === index &&
-                items.get(resource, id) === undefined &&
+                itemOf(resource, id) === undefined &&
                 !missing.has(keyOf(resource, id)) &&
                 !pending.has(keyOf(resource, id)),
         );
@@ -473,12 +533,12 @@ export function createRelationSource(
     source.resolve = async (resource, ids) => {
         await request(resource, ids);
         return ids.flatMap((id) => {
-            const item = items.get(resource, id);
+            const item = itemOf(resource, id);
             return item !== undefined ? [toReference(item, resource)] : [];
         });
     };
     source.peek = (resource, id) => {
-        const item = items.get(resource, id);
+        const item = itemOf(resource, id);
         if (item !== undefined) {
             return toReference(item, resource);
         }
@@ -521,7 +581,7 @@ export function createRelationSource(
         // The items saved by `edit()`: their cards show them as saved, rather than as values say
         const edited = new Set<string>();
         // As the rest of the app decides it: an item the user can update says so (decision 0046)
-        source.canEdit = (resource, id) => items.get(resource, id)?.abilities.update === true;
+        source.canEdit = (resource, id) => itemOf(resource, id)?.abilities.update === true;
         source.edit = async (resource, id) => {
             const saved = await openEdit(resource, id);
             if (saved === null) {
@@ -532,7 +592,7 @@ export function createRelationSource(
             return toReference(saved, resource);
         };
         source.edited = (resource, id) => {
-            const item = edited.has(keyOf(resource, id)) ? items.get(resource, id) : undefined;
+            const item = edited.has(keyOf(resource, id)) ? itemOf(resource, id) : undefined;
             return item !== undefined ? toReference(item, resource) : undefined;
         };
     }

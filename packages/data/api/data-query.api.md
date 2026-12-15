@@ -114,6 +114,7 @@ export const queryKeys: {
     }) => readonly ["panneau", "resources", string, "item", string, "widgets", string, {
         readonly period?: WidgetPeriod | undefined;
     }];
+    itemReference: (resource: string, id: string) => readonly ["panneau", "resources", string, "item", string, "reference"];
     itemPreview: (resource: string, id: string, values?: Record<string, unknown>) => readonly ["panneau", "resources", string, "item", string, "preview", Record<string, unknown>];
     search: (q: string, options?: SearchKeyOptions) => readonly ["panneau", "search", string, SearchKeyOptions];
     account: () => readonly ["panneau", "account"];
