@@ -1,5 +1,15 @@
 # @panneau/lists
 
+## 5.0.0-alpha.77
+
+### Patch Changes
+
+- @panneau/core@5.0.0-alpha.77
+  - @panneau/fields@5.0.0-alpha.77
+  - @panneau/intl@5.0.0-alpha.77
+  - @panneau/protocol@5.0.0-alpha.77
+  - @panneau/ui@5.0.0-alpha.77
+
 ## 5.0.0-alpha.76
 
 ### Patch Changes
