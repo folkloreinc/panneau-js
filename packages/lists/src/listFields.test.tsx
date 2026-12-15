@@ -66,6 +66,45 @@ describe('getListFields', () => {
         expect(getListFields({ columns: [], layout: 'table', calendar })).toEqual([]);
     });
 
+    it('asks for the state of items in the calendar, which shows it on its events', () => {
+        const calendar = { field: 'starts_at' };
+        expect(
+            getListFields({ columns: [], layout: 'calendar', calendar, itemStatus: 'state' }),
+        ).toEqual(['starts_at', 'state']);
+        expect(
+            getListFields({ columns: [], layout: 'table', calendar, itemStatus: 'state' }),
+        ).toEqual([]);
+    });
+
+    it('asks for the fields that the condition of a column edited in place reads', () => {
+        const status: ListColumn = {
+            id: 'status',
+            field: {
+                name: 'status',
+                type: 'select',
+                visibleWhen: {
+                    all: [
+                        { field: 'kind', equals: 'event' },
+                        { any: [{ field: 'venue.city', filled: true }, { field: 'online' }] },
+                    ],
+                },
+            },
+        };
+        expect(
+            getListFields({ columns: [status], layout: 'table', inlineEdit: ['status'] }),
+        ).toEqual(['kind', 'online', 'status', 'venue']);
+        // Not edited in place, it shows its value only
+        expect(getListFields({ columns: [status], layout: 'table' })).toEqual(['status']);
+        // A condition on the whole item can read any of its fields
+        const whole: ListColumn = {
+            id: 'title',
+            field: { name: 'title', type: 'text', visibleWhen: { field: '', filled: true } },
+        };
+        expect(
+            getListFields({ columns: [whole], layout: 'table', inlineEdit: ['title'] }),
+        ).toBeUndefined();
+    });
+
     it('asks for every field with a column that renders itself, or a layout of its own', () => {
         expect(
             getListFields({ columns: [{ id: 'id', render: () => null }], layout: 'table' }),

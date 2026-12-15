@@ -122,15 +122,18 @@ export function ResourceListPage({
     const itemImage = getItemImageField(resource);
     // The items that aren't live show dimmed (decision 0133)
     const itemPublication = useMemo(() => getItemPublication(resource), [resource]);
-    // Only the fields the list shows: its columns and what its layout needs
+    // Only the fields the list shows: its columns, what its layout needs, and what deciding
+    // whether a cell is edited in place reads (decision 0136)
     const fields = useListFields({
         list,
         columns: definitionList.columns,
         layouts,
         itemTitle: resource.itemTitle,
         itemImage,
+        itemStatus: resource.itemStatus,
         calendar: definitionList.calendar,
         itemPublication,
+        inlineEdit: definitionList.inlineEdit,
     });
     const { data, error, isFetching, refetch } = useResourceList(
         resource.id,

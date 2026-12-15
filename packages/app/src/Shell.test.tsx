@@ -2532,3 +2532,65 @@ describe('the panels of a form sidebar', () => {
         expect(screen.getAllByRole('button', { name: 'Duplicate' })).toHaveLength(1);
     });
 });
+
+describe('the fields that a list asks for (decision 0136)', () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.sessionStorage.clear();
+    });
+
+    it('asks for the fields that the condition of a column edited in place reads', async () => {
+        window.history.replaceState(null, '', '/panneau/resources/pages');
+        const requests: string[] = [];
+        renderApp(
+            {
+                resources: [
+                    {
+                        id: 'pages',
+                        label: { singular: 'page', plural: 'pages' },
+                        itemTitle: 'title',
+                        fields: [
+                            { name: 'title', type: 'text', label: 'Title' },
+                            { name: 'kind', type: 'text', label: 'Kind' },
+                            {
+                                name: 'note',
+                                type: 'text',
+                                label: 'Note',
+                                visibleWhen: { field: 'kind', equals: 'live' },
+                            },
+                        ],
+                        list: {
+                            columns: [{ field: 'title' }, { field: 'note' }],
+                            inlineEdit: ['note'],
+                        },
+                    },
+                ],
+            },
+            [],
+            (backend) => {
+                const [about, contact] = backend.items('pages');
+                Object.assign(about ?? {}, { kind: 'live', note: 'Sold out' });
+                Object.assign(contact ?? {}, { kind: 'replay', note: '' });
+            },
+            {
+                fetch: (inner) =>
+                    (async (input, init) => {
+                        const url = new URL(
+                            input instanceof Request ? input.url : String(input),
+                            window.location.href,
+                        );
+                        if (url.pathname === '/panneau/api/resources/pages') {
+                            requests.push(url.searchParams.get('fields') ?? '');
+                        }
+                        return inner(input, init);
+                    }) satisfies typeof window.fetch,
+            },
+        );
+        // Without `kind`, the note of the live page couldn't be edited
+        expect(
+            await screen.findByRole('button', { name: 'Edit Note of About us' }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit Note of Contact' })).toBeNull();
+        expect(requests).toEqual(['kind,note,title']);
+    });
+});

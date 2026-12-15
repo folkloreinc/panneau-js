@@ -479,9 +479,13 @@ export interface UseListFieldsOptions {
     calendar?: Pick<ResolvedCalendar, 'field'> | null | undefined;
     columns: readonly ListColumn[];
     // (undocumented)
+    inlineEdit?: readonly string[] | undefined;
+    // (undocumented)
     itemImage?: string | undefined;
     // (undocumented)
     itemPublication?: ItemPublication | null | undefined;
+    // (undocumented)
+    itemStatus?: string | undefined;
     // (undocumented)
     itemTitle?: string | undefined;
     layout?: string | undefined;

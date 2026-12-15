@@ -155,6 +155,46 @@ describe('Dashboard', () => {
         );
     });
 
+    it('asks the lists of a stat and a list only for the fields they show (decision 0136)', async () => {
+        const requests: string[] = [];
+        renderDashboard({ requests });
+        // Drawn from those fields only: the titles, and the badges of the first select column
+        expect(await widget('latest').findByRole('link', { name: 'Dunes' })).toBeVisible();
+        expect(widget('latest').getAllByRole('listitem')[2]).toHaveTextContent('DunesRefused');
+        expect(await widget('to-judge').findByRole('link')).toHaveAccessibleName(
+            'Entries to judge 2',
+        );
+        const lists = requests
+            .map((url) => new URL(url, 'http://panneau.test'))
+            .filter((url) => url.pathname === '/panneau/api/resources/entries');
+        expect(lists.map((url) => url.searchParams.get('fields'))).toEqual(
+            expect.arrayContaining(['status,title', 'title']),
+        );
+        expect(lists.every((url) => url.searchParams.has('fields'))).toBe(true);
+    });
+
+    it('keeps the fields that the query of a widget names', async () => {
+        const requests: string[] = [];
+        renderDashboard({
+            definition: createDashboardDefinition([
+                {
+                    id: 'latest',
+                    type: 'list',
+                    label: 'Latest entries',
+                    settings: { resource: 'entries', query: { fields: 'title,fee' } },
+                },
+            ]),
+            requests,
+        });
+        expect(await widget('latest').findByText('Dunes')).toBeInTheDocument();
+        expect(
+            requests
+                .map((url) => new URL(url, 'http://panneau.test'))
+                .filter((url) => url.pathname === '/panneau/api/resources/entries')
+                .map((url) => url.searchParams.get('fields')),
+        ).toEqual(['title,fee']);
+    });
+
     it('draws a list with data of its own, and its message when it is empty', async () => {
         renderDashboard();
         const contests = widget('contests');
