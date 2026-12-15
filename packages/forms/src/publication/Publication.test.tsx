@@ -317,6 +317,37 @@ describe('PublicationPanel', () => {
         expect(panel).not.toHaveTextContent('Unsaved changes');
     });
 
+    it('doesn’t say it has unsaved changes while Publish or Unpublish saves', async () => {
+        // Each save waits until the test lets it through
+        let release: () => void = () => undefined;
+        const onSubmit = vi.fn(
+            (submitted: Record<string, unknown>) =>
+                new Promise<unknown>((resolve) => {
+                    release = () => resolve({ id: '1', version: '2', ...submitted });
+                }),
+        );
+        const { panel } = renderPanel(
+            { title: 'Hello', status: 'draft', published_at: null },
+            STATUS_FIELDS,
+            PANEL_LAYOUT,
+            { onSubmit, version: '1' },
+        );
+        await userEvent.click(within(panel).getByRole('button', { name: 'Publish' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        // Saving: neither the panel nor the form's status says there is something to save
+        expect(document.body).not.toHaveTextContent('Unsaved changes');
+        act(() => release());
+        expect(await within(panel).findByRole('button', { name: 'Unpublish' })).toBeVisible();
+        expect(document.body).not.toHaveTextContent('Unsaved changes');
+
+        await userEvent.click(within(panel).getByRole('button', { name: 'Unpublish' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+        expect(document.body).not.toHaveTextContent('Unsaved changes');
+        act(() => release());
+        expect(await within(panel).findByRole('button', { name: 'Publish' })).toBeVisible();
+        expect(document.body).not.toHaveTextContent('Unsaved changes');
+    });
+
     it('puts the publication back when the save is refused, and keeps the other edits', async () => {
         const onSubmit = vi.fn((_values: Record<string, unknown>) =>
             Promise.reject(problemError({ status: 422, errors: { title: ['Too short.'] } })),

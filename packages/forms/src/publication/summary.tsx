@@ -60,7 +60,8 @@ function useNow(date: Date | null): number {
 /**
  * The state of the publication of the form's item, as it is saved: from the initial values of
  * the form, which follow the saved version. `unsaved` says that the publication fields have
- * changes. It renders again when these values change only.
+ * changes, but not while the form saves them: Publish and Unpublish set them just before the
+ * submit, which they don't leave to save. It renders again when these values change only.
  */
 export function usePublicationSummary(
     form: Form,
@@ -79,10 +80,14 @@ export function usePublicationSummary(
         useFormSelector(form, (state) => getValue(state.initialValues, publishedAt)),
     );
     const statusValue = useFormSelector(form, (state) => getValue(state.initialValues, status));
-    const unsaved = useFormSelector(form, (state) =>
-        [published, publishedAt, status].some(
-            (path) => !isEqual(getValue(state.values, path), getValue(state.initialValues, path)),
-        ),
+    const unsaved = useFormSelector(
+        form,
+        (state) =>
+            state.status !== 'submitting' &&
+            [published, publishedAt, status].some(
+                (path) =>
+                    !isEqual(getValue(state.values, path), getValue(state.initialValues, path)),
+            ),
     );
     const now = useNow(date);
     const option: Option | undefined = fields
