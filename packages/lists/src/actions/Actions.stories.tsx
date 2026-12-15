@@ -137,6 +137,56 @@ export const Counting: Story = {
 };
 
 /**
+ * The items that go with the item a delete deletes (decision 0137): a checkbox per group, checked
+ * when the backend offers it so, with the titles of its first items. A group that can't be put
+ * back says so; one too large to list can't be chosen.
+ */
+export const RelatedItems: Story = {
+    args: {
+        event: { ...deleteEvent, action: { ...builtInDelete, undoable: true, related: true } },
+        itemLabel: 'Order 1042',
+        preview: {
+            status: 'done',
+            skipped: 0,
+            related: [
+                {
+                    id: 'events',
+                    resource: 'events',
+                    label: 'Events',
+                    items: [{ id: '12', title: 'Screening in Rimouski' }],
+                    total: 1,
+                    checked: true,
+                },
+                {
+                    id: 'invoices',
+                    resource: 'invoices',
+                    label: 'Invoices',
+                    items: [
+                        { id: '1', title: 'Deposit' },
+                        { id: '2', title: 'Balance' },
+                    ],
+                    total: 2,
+                    undoable: false,
+                },
+                { id: 'logs', resource: 'logs', label: 'Logs', items: [], total: 340 },
+            ],
+        },
+    },
+    play: async ({ canvasElement, args }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('alertdialog', { name: 'Delete “Order 1042”?' });
+        const events = within(dialog).getByRole('checkbox', { name: 'Events (1)' });
+        await expect(events).toBeChecked();
+        await expect(within(dialog).getByRole('checkbox', { name: 'Logs (340)' })).toBeDisabled();
+        await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Invoices (2)' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        await expect(args.onConfirm).toHaveBeenCalledWith(
+            expect.objectContaining({ related: { events: ['12'], invoices: ['1', '2'] } }),
+        );
+    },
+};
+
+/**
  * Actions as buttons, or links for `link` actions. In a row, only the icon, in the color of the
  * action, with the label as its name and tooltip (decision 0060).
  */

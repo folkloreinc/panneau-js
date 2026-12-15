@@ -234,6 +234,54 @@ describe('ActionRunnerProvider', () => {
         );
     });
 
+    it('sends the chosen related items, says what went with the items, and puts them back with the undo (decision 0137)', async () => {
+        const remove: Action = {
+            id: 'delete',
+            kind: 'server',
+            scope: ['item', 'selection'],
+            undoable: true,
+            related: true,
+        };
+        const runAction = vi
+            .fn<ActionAdapter['runAction']>()
+            .mockResolvedValueOnce({
+                result: {
+                    message: '“Order 7” deleted.',
+                    related: [
+                        {
+                            id: 'events',
+                            resource: 'events',
+                            label: 'Events',
+                            items: [{ id: '12' }],
+                            total: 1,
+                        },
+                    ],
+                    undo: { action: 'restore', items: ['7'], related: { events: ['12'] } },
+                },
+            })
+            .mockResolvedValueOnce({ result: { refresh: 'list' } });
+        const { run } = renderRunner(
+            { action: remove, scope: 'item', item: { id: '7' }, related: { events: ['12'] } },
+            { adapter: createAdapter({ runAction }) },
+        );
+        await run();
+        expect(runAction).toHaveBeenCalledWith('pages', 'delete', {
+            selection: { ids: ['7'] },
+            values: {},
+            related: { events: ['12'] },
+        });
+        // Without the labels of its resource, the group is named by its own label
+        expect(await screen.findByText('With Events (1)')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        await waitFor(() =>
+            expect(runAction).toHaveBeenLastCalledWith('pages', 'restore', {
+                selection: { ids: ['7'] },
+                values: {},
+                related: { events: ['12'] },
+            }),
+        );
+    });
+
     describe('items in use', () => {
         const remove: Action = {
             id: 'delete',

@@ -36,6 +36,7 @@ export interface MockBackendOptions {
     auth?: MockAuthOptions;
     context?: MockContextOptions;
     definition: DefinitionInput;
+    deletesWith?: Record<string, MockRelatedGroup[]>;
     embed?: (url: string) => EmbedValue | null;
     flows?: Record<string, Record<string, MockFlowStep>>;
     inUse?: (context: {
@@ -88,6 +89,15 @@ export type MockPage = Response | DashboardPageResponse | null | ((context: {
     params: Readonly<Record<string, string>>;
     context: ContextValues;
 }) => Response | DashboardPageResponse | null);
+
+// @public
+export interface MockRelatedGroup {
+    checked?: boolean;
+    goesWith: (related: Item, item: Item) => boolean;
+    id: string;
+    label?: string;
+    resource: string;
+}
 
 // @public
 export interface MockUser {

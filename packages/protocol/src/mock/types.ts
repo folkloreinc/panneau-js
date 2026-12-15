@@ -67,12 +67,33 @@ export interface MockBackendOptions {
      */
     inUse?: (context: { resource: string; item: Item }) => boolean;
     /**
+     * The groups of items that go with the items of a resource, by resource id, which its `delete`
+     * offers to delete with them (decision 0137): its dry run lists them in `related`, its run
+     * deletes those the request names, into their resource's trash, and its `undo` puts them back.
+     * The definition declares the resource's `delete` with `"related": true`.
+     */
+    deletesWith?: Record<string, MockRelatedGroup[]>;
+    /**
      * What the steps of the flows of the definition do (decision 0132), by flow id, then step id.
      * Each step's values are checked with the rules of its fields. A step without an entry, or
      * without `resource`, only keeps its values in the run. Runs are kept per user, in memory; a
      * `flow` widget without data of its own in `widgets` answers the user's open run of its flow.
      */
     flows?: Record<string, Record<string, MockFlowStep>>;
+}
+
+/** A group of items that go with the items of a resource in the mock backend (decision 0137). */
+export interface MockRelatedGroup {
+    /** The id of the group: the key of `related` in requests. */
+    id: string;
+    /** The resource of its items. */
+    resource: string;
+    /** What its items are. Defaults to the plural label of their resource. */
+    label?: string;
+    /** Offered checked: its items exist only for the item. */
+    checked?: boolean;
+    /** Whether an item of `resource` goes with an item of the resource. */
+    goesWith: (related: Item, item: Item) => boolean;
 }
 
 /**

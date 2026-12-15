@@ -25,6 +25,13 @@ export interface ConformanceOptions {
         update: Record<string, unknown>;
         /** Values that must be refused with a `422`. Defaults to `{}` when a field is required. */
         invalid?: Record<string, unknown>;
+        /**
+         * An item that goes with the created one, for a resource whose `delete` offers related
+         * items (`"related": true`, decision 0137): its resource, and the values that make it go
+         * with the item of that id. The check creates it, deletes it with the item, runs the undo,
+         * and deletes it again. Without it, the check is skipped.
+         */
+        related?: { resource: string; values: (id: string) => Record<string, unknown> };
     };
 }
 

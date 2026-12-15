@@ -28,6 +28,7 @@ import { renderList } from './__fixtures__/render';
 import type {
     DisplayProps,
     FilterControlProps,
+    ListActionEvent,
     ListColumn,
     ListInlineEditHandler,
     ListItem,
@@ -439,6 +440,68 @@ describe('ListView', () => {
         await user.click(within(bar).getByRole('button', { name: 'Publish' }));
         await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
+    it('offers the items that go with the deleted one, checked when the backend says so, and sends the chosen ones (decision 0137)', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn(() => Promise.resolve());
+        const related = { ...remove, confirm: undefined, undoable: true, related: true };
+        const groups = [
+            {
+                id: 'events',
+                resource: 'events',
+                label: 'Events',
+                items: [{ id: '12', title: 'Screening in Rimouski' }],
+                total: 1,
+                checked: true,
+            },
+            {
+                id: 'notes',
+                resource: 'notes',
+                label: 'Notes',
+                items: [{ id: '3', title: 'A' }],
+                total: 1,
+                undoable: false,
+            },
+            { id: 'logs', resource: 'logs', label: 'Logs', items: [], total: 250 },
+        ];
+        const previewAction = vi.fn((event: ListActionEvent) =>
+            Promise.resolve(
+                event.item?.id === pages[0]?.id ? { skipped: 0 } : { skipped: 0, related: groups },
+            ),
+        );
+        renderList(
+            <ListView
+                list={createList()}
+                columns={columns}
+                items={pages}
+                actions={{ available: [related], onRun: onAction, preview: previewAction }}
+            />,
+        );
+        // Nothing goes with it: deleted at once, as an undoable delete is
+        await user.click(screen.getByRole('button', { name: 'Delete: About us' }));
+        await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+        expect(onAction).toHaveBeenLastCalledWith(expect.not.objectContaining({ related: {} }));
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+        // Items go with it: the delete asks, with a checkbox per group
+        await user.click(screen.getByRole('button', { name: 'Delete: Contact' }));
+        const dialog = await screen.findByRole('alertdialog');
+        const events = within(dialog).getByRole('checkbox', { name: 'Events (1)' });
+        expect(events).toBeChecked();
+        expect(dialog).toHaveTextContent('Also delete');
+        expect(dialog).toHaveTextContent('Screening in Rimouski');
+        const notes = within(dialog).getByRole('checkbox', { name: 'Notes (1)' });
+        expect(notes).not.toBeChecked();
+        expect(dialog).toHaveTextContent('They can’t be put back.');
+        // Too many to list: it can't be chosen, and says why
+        expect(within(dialog).getByRole('checkbox', { name: 'Logs (250)' })).toBeDisabled();
+        expect(dialog).toHaveTextContent('Too many to include here');
+        await user.click(events);
+        await user.click(notes);
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        expect(onAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({ count: 1, related: { notes: ['3'] } }),
+        );
     });
 
     it('runs an undoable action at once, and confirms it above the limit of the undo', async () => {

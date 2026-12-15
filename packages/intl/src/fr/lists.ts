@@ -73,6 +73,14 @@ export const listsFr: Record<string, string> = {
     'panneau.lists.confirmSkipped':
         '{count, plural, one {# élément sélectionné ne le permet pas et sera ignoré.} other {# éléments sélectionnés ne le permettent pas et seront ignorés.}}',
     'panneau.lists.confirmChecking': 'Vérification des éléments qui le permettent…',
+    'panneau.lists.confirmRelatedDelete': 'Supprimer aussi',
+    'panneau.lists.confirmRelated': 'Appliquer aussi « {action} » à',
+    'panneau.lists.relatedGroup': '{label} ({count, number})',
+    'panneau.lists.relatedMore':
+        '{titles} et {count, plural, one {# autre} other {# autres}}',
+    'panneau.lists.relatedTooMany':
+        'Trop nombreux pour être inclus ici : traitez-les depuis leur propre liste.',
+    'panneau.lists.relatedNotUndoable': 'Ils ne pourront pas être rétablis.',
     'panneau.lists.cancel': 'Annuler',
     'panneau.lists.actionFailed': '« {action} » a échoué.',
     'panneau.lists.empty': 'Aucun élément pour l’instant.',

@@ -8,6 +8,7 @@ import {
 } from './action';
 import {
     ActionItemResultSchema,
+    ActionRelatedGroupSchema,
     ActionRequestSchema,
     ActionResultSchema,
     ActionRunResponseSchema,
@@ -39,6 +40,7 @@ import {
     PasskeySchema,
     PreviewResponseSchema,
     ProblemSchema,
+    RelatedItemsSchema,
     RecoveryCodesSchema,
     SearchResponseSchema,
     SelectionSchema,
@@ -251,6 +253,8 @@ export const namedSchemas = {
     Selection: SelectionSchema,
     ActionRequest: ActionRequestSchema,
     ActionItemResult: ActionItemResultSchema,
+    ActionRelatedGroup: ActionRelatedGroupSchema,
+    RelatedItems: RelatedItemsSchema,
     ActionResult: ActionResultSchema,
     ActionRun: ActionRunSchema,
     ActionRunResponse: ActionRunResponseSchema,

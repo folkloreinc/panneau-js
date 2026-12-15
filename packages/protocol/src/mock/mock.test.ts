@@ -577,6 +577,103 @@ describe('createMockBackend', () => {
         expect(backend.items('pages').map((item) => item.id)).toEqual(['2']);
     });
 
+    it('offers the items that go with a delete in its dry run, deletes the chosen ones, and puts them back with the undo (decision 0137)', async () => {
+        const definition = createDefinition();
+        const [pages, , , messages] = definition.resources;
+        pages?.actions?.push({
+            id: 'delete',
+            undoable: true,
+            related: true,
+            scope: ['item', 'selection'],
+        });
+        if (messages !== undefined) {
+            messages.actions = [
+                ...(messages.actions ?? []),
+                { id: 'delete', undoable: true, scope: ['item', 'selection'] },
+            ];
+        }
+        const backend = createMockBackend({
+            definition,
+            items: {
+                pages: [{ title: { fr: 'A' } }, { title: { fr: 'B' } }],
+                messages: [
+                    { id: 'm1', subject: 'About A', page: '1' },
+                    { id: 'm2', subject: 'About A too', page: '1' },
+                    { id: 'm3', subject: 'About B', page: '2' },
+                    { id: 'm4', subject: 'Locked', page: '1', abilities: { delete: false } },
+                ],
+            },
+            deletesWith: {
+                pages: [
+                    {
+                        id: 'messages',
+                        resource: 'messages',
+                        checked: true,
+                        goesWith: (message, page) => message.page === page.id,
+                    },
+                ],
+            },
+        });
+        const run = (body: unknown, action = 'delete') =>
+            backend.fetch(
+                `/panneau/api/resources/pages/actions/${action}`,
+                json(body, { method: 'POST' }),
+            );
+        // The dry run lists the messages of the page that the user may delete
+        const dryRun = await run({ selection: { ids: ['1'] }, dryRun: true });
+        expect(await dryRun.json()).toMatchObject({
+            related: [
+                {
+                    id: 'messages',
+                    resource: 'messages',
+                    label: 'messages',
+                    items: [
+                        { id: 'm1', title: 'About A' },
+                        { id: 'm2', title: 'About A too' },
+                    ],
+                    total: 2,
+                    checked: true,
+                    undoable: true,
+                },
+            ],
+        });
+        // Only the chosen ones that go with the page are deleted
+        const deleted = await run({
+            selection: { ids: ['1'] },
+            related: { messages: ['m1', 'm3', 'm4'] },
+        });
+        const result = (await deleted.json()) as {
+            related: unknown;
+            undo: { action: string; items: string[]; related: Record<string, string[]> };
+        };
+        expect(result.related).toEqual([
+            {
+                id: 'messages',
+                resource: 'messages',
+                label: 'messages',
+                items: [{ id: 'm1', title: 'About A' }],
+                total: 1,
+            },
+        ]);
+        expect(result.undo).toEqual({
+            action: 'restore',
+            items: ['1'],
+            related: { messages: ['m1'] },
+        });
+        expect(backend.items('messages').map((item) => item.id)).toEqual(['m2', 'm3', 'm4']);
+        // The undo puts them back
+        await run({ selection: { ids: result.undo.items }, related: result.undo.related }, 'restore');
+        expect(
+            backend
+                .items('messages')
+                .map((item) => item.id)
+                .sort(),
+        ).toEqual(['m1', 'm2', 'm3', 'm4']);
+        // Without `related`, a delete deletes the item alone
+        await run({ selection: { ids: ['2'] } });
+        expect(backend.items('messages').map((item) => item.id)).toContain('m3');
+    });
+
     it('answers a dry run of an action with dryRun, without changing anything', async () => {
         const backend = createBackend();
         const before = backend.items('pages').map((item) => item.id);

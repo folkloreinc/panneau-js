@@ -37,6 +37,12 @@ export const ActionPlacement: z.ZodType<ActionPlacement>;
 export type ActionPlacement = z.infer<typeof ActionPlacementSchema>;
 
 // @public (undocumented)
+export const ActionRelatedGroup: z.ZodType<ActionRelatedGroup>;
+
+// @public (undocumented)
+export type ActionRelatedGroup = z.infer<typeof ActionRelatedGroupSchema>;
+
+// @public (undocumented)
 export const ActionRequest: z.ZodType<ActionRequest>;
 
 // @public (undocumented)
@@ -660,6 +666,12 @@ export const RecoveryCodes: z.ZodType<RecoveryCodes>;
 
 // @public (undocumented)
 export type RecoveryCodes = z.infer<typeof RecoveryCodesSchema>;
+
+// @public (undocumented)
+export const RelatedItems: z.ZodType<RelatedItems>;
+
+// @public (undocumented)
+export type RelatedItems = z.infer<typeof RelatedItemsSchema>;
 
 // @public (undocumented)
 export const RepeaterSettings: z.ZodType<RepeaterSettings>;

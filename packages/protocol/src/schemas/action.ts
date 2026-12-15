@@ -64,6 +64,10 @@ export const ActionSchema = z
             description:
                 'Its runs can be undone: the client runs it without a confirmation (unless it sets `confirm`), and shows "Undo" when its result has an `undo`. Above `UNDO_LIMIT` items (100), and for queued runs, the client confirms it first (decision 0063). The `delete` of a resource with a trash declares it, undone by `restore`.',
         }),
+        related: z.boolean().optional().meta({
+            description:
+                'The action also runs on items that go with its items (decision 0137): its dry run lists them by group, in `related`, the request names the chosen ones, and each runs the action of the same id of its own resource. Only with `dryRun`, which the built-in `delete` has: the `delete` of a resource that declares related groups has it.',
+        }),
         url: z
             .string()
             .optional()

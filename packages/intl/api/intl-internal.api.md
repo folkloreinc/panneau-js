@@ -41,6 +41,13 @@ export const actionsMessages: {
     action: string;
     subject: string;
     }>;
+    relatedDone: PanneauMessage<    {
+    list: string;
+    }>;
+    relatedGroup: PanneauMessage<    {
+    label: string;
+    count: number;
+    }>;
     undoFailed: PanneauMessage<    {
     action: string;
     }>;
@@ -1098,6 +1105,20 @@ export const listsMessages: {
     count: number;
     }>;
     confirmChecking: PanneauMessage<Record<never, never>>;
+    confirmRelatedDelete: PanneauMessage<Record<never, never>>;
+    confirmRelated: PanneauMessage<    {
+    action: string;
+    }>;
+    relatedGroup: PanneauMessage<    {
+    label: string;
+    count: number;
+    }>;
+    relatedMore: PanneauMessage<    {
+    titles: string;
+    count: number;
+    }>;
+    relatedTooMany: PanneauMessage<Record<never, never>>;
+    relatedNotUndoable: PanneauMessage<Record<never, never>>;
     cancel: PanneauMessage<Record<never, never>>;
     actionFailed: PanneauMessage<    {
     action: string;

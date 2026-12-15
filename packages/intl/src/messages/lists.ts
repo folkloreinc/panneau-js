@@ -204,6 +204,34 @@ export const listsMessages = {
         id: 'panneau.lists.confirmChecking',
         defaultMessage: 'Checking which items allow it…',
     }),
+    /** The heading of the items a delete offers to delete with its items (decision 0137). */
+    confirmRelatedDelete: defineMessage({
+        id: 'panneau.lists.confirmRelatedDelete',
+        defaultMessage: 'Also delete',
+    }),
+    /** The heading of the items an action offers to run on with its items (decision 0137). */
+    confirmRelated: defineMessage<{ action: string }>({
+        id: 'panneau.lists.confirmRelated',
+        defaultMessage: 'Also apply “{action}” to',
+    }),
+    /** A group of related items, by its label and its count. */
+    relatedGroup: defineMessage<{ label: string; count: number }>({
+        id: 'panneau.lists.relatedGroup',
+        defaultMessage: '{label} ({count, number})',
+    }),
+    /** The first titles of a group of related items, and how many more it holds. */
+    relatedMore: defineMessage<{ titles: string; count: number }>({
+        id: 'panneau.lists.relatedMore',
+        defaultMessage: '{titles} and {count, plural, one {# more} other {# more}}',
+    }),
+    relatedTooMany: defineMessage({
+        id: 'panneau.lists.relatedTooMany',
+        defaultMessage: 'Too many to include here: handle them from their own list.',
+    }),
+    relatedNotUndoable: defineMessage({
+        id: 'panneau.lists.relatedNotUndoable',
+        defaultMessage: 'They can’t be put back.',
+    }),
     cancel: defineMessage({ id: 'panneau.lists.cancel', defaultMessage: 'Cancel' }),
     actionFailed: defineMessage<{ action: string }>({
         id: 'panneau.lists.actionFailed',

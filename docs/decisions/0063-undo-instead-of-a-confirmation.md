@@ -1,6 +1,6 @@
 # 0063: "Undo" instead of a confirmation
 
-- Status: accepted
+- Status: accepted, extended by [0137](0137-deleting-the-items-that-go-with-an-item.md): the undo of a delete puts back the items deleted with its items
 - Date: 2026-11-05
 - Issue: [#230](https://github.com/folkloreinc/panneau-js/issues/230), and [folkloreinc/laravel-panneau#179](https://github.com/folkloreinc/laravel-panneau/issues/179)
 - Changes: the confirmations of [0017](0017-actions.md), and the change in place of [0043](0043-inline-editing.md), which left its undo for later

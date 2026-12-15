@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import type { IntlShape } from 'react-intl';
 
 import { actionsMessages, getActionLabel } from '@panneau/intl/internal';
-import { Button, Dialog, Spinner, usePanneauIntl } from '@panneau/ui';
+import type { ActionRelatedGroup, RelatedItems } from '@panneau/protocol';
+import { Button, Checkbox, Dialog, Spinner, usePanneauIntl } from '@panneau/ui';
 
 import { messages } from '../messages';
 import type { ListActionEvent } from '../types';
@@ -49,6 +51,49 @@ function describeSubject(
         : null;
 }
 
+/** How many titles of a group of related items the confirmation shows. */
+const RELATED_TITLES = 5;
+
+/**
+ * What a group of related items holds, under its checkbox: the titles of its first items, then
+ * how many more, why it can't be chosen (too many to list), and whether its items can be put back.
+ */
+function describeGroup(group: ActionRelatedGroup, intl: IntlShape): string | undefined {
+    const titles = group.items
+        .slice(0, RELATED_TITLES)
+        .flatMap((item) => (item.title !== undefined && item.title !== '' ? [item.title] : []));
+    const more = group.total - titles.length;
+    const parts = [
+        ...(group.items.length === 0
+            ? [intl.formatMessage(messages.relatedTooMany)]
+            : titles.length === 0
+              ? []
+              : more > 0
+                ? [
+                      intl.formatMessage(messages.relatedMore, {
+                          titles: intl.formatList(titles, { type: 'unit' }),
+                          count: more,
+                      }),
+                  ]
+                : [intl.formatList(titles, { type: 'unit' })]),
+        ...(group.undoable === false && group.items.length > 0
+            ? [intl.formatMessage(messages.relatedNotUndoable)]
+            : []),
+    ];
+    return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/** The chosen related items: the items of each checked group that can be chosen. */
+function chooseRelated(
+    groups: readonly ActionRelatedGroup[],
+    isChecked: (group: ActionRelatedGroup) => boolean,
+): RelatedItems | undefined {
+    const chosen = groups.filter((group) => group.items.length > 0 && isChecked(group));
+    return chosen.length > 0
+        ? Object.fromEntries(chosen.map((group) => [group.id, group.items.map((item) => item.id)]))
+        : undefined;
+}
+
 /** The dialog of `ConfirmDialog`, loaded when it first opens. */
 export function ConfirmDialogContent({
     event,
@@ -61,6 +106,12 @@ export function ConfirmDialogContent({
     const intl = usePanneauIntl();
     const { action, count } = event;
     const loading = preview?.status === 'loading';
+    // The groups of items that go with the items of the action (decision 0137), unchecked unless
+    // the backend offers them checked, until the user changes them.
+    const groups = preview?.status === 'done' ? (preview.related ?? []) : [];
+    const [changed, setChanged] = useState<Readonly<Record<string, boolean>>>({});
+    const isChecked = (group: ActionRelatedGroup) =>
+        group.items.length > 0 && (changed[group.id] ?? group.checked === true);
     const destructive = action.destructive === true;
     const skipped = preview?.status === 'done' ? preview.skipped : event.skipped.length;
     const confirm = typeof action.confirm === 'object' ? action.confirm : {};
@@ -106,7 +157,11 @@ export function ConfirmDialogContent({
                         tone={destructive ? 'danger' : 'accent'}
                         autoFocus={!destructive}
                         isPending={loading}
-                        onPress={() => onConfirm(event)}
+                        onPress={() => {
+                            const related = chooseRelated(groups, isChecked);
+                            const { related: _previous, ...rest } = event;
+                            onConfirm(related !== undefined ? { ...rest, related } : rest);
+                        }}
                     >
                         {confirm.confirmLabel ?? label}
                     </Button>
@@ -126,6 +181,31 @@ export function ConfirmDialogContent({
                 <p className={styles.skipped}>
                     {intl.formatMessage(messages.confirmSkipped, { count: skipped })}
                 </p>
+            ) : null}
+            {groups.length > 0 ? (
+                <fieldset className={styles.related}>
+                    <legend className={styles.relatedLegend}>
+                        {action.id === 'delete'
+                            ? intl.formatMessage(messages.confirmRelatedDelete)
+                            : intl.formatMessage(messages.confirmRelated, { action: label })}
+                    </legend>
+                    {groups.map((group) => (
+                        <Checkbox
+                            key={group.id}
+                            isSelected={isChecked(group)}
+                            isDisabled={group.items.length === 0}
+                            onChange={(selected) =>
+                                setChanged((current) => ({ ...current, [group.id]: selected }))
+                            }
+                            description={describeGroup(group, intl)}
+                        >
+                            {intl.formatMessage(messages.relatedGroup, {
+                                label: group.label,
+                                count: group.total,
+                            })}
+                        </Checkbox>
+                    ))}
+                </fieldset>
             ) : null}
         </Dialog>
     );

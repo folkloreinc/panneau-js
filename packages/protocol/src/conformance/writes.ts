@@ -29,7 +29,7 @@ function findRequired(fields: readonly Field[]): Field | undefined {
 
 /**
  * The checks that write data, with `writes`: create, update, conflicts, duplicates, the undo of an
- * action, and delete.
+ * action, the items deleted with an item, and delete.
  */
 export async function checkWrites(ctx: ConformanceRun): Promise<void> {
     const { options, request, run } = ctx;
@@ -692,6 +692,126 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                     `After the undo, \`${field.name}\` is ${JSON.stringify(restored.data[field.name])}, not ${JSON.stringify(item.data[field.name])}.`,
                 );
             });
+        },
+    );
+
+    await run(
+        'action.related',
+        'A delete offers the items that go with the item, deletes the chosen ones with it, and its undo puts them back',
+        async (check) => {
+            const current = resource as Resource | null;
+            const action = current?.actions?.find(
+                (candidate) => candidate.id === 'delete' && candidate.related === true,
+            );
+            if (current === null || action === undefined) {
+                check.skip('The delete of the resource offers no related items.');
+                return;
+            }
+            const related = writes?.related;
+            if (related === undefined) {
+                check.skip('No item goes with the created one: give `writes.related`.');
+                return;
+            }
+            // Without an undo, the item would be gone for the checks after this one.
+            if (action.undoable !== true) {
+                check.skip('The delete of the resource can’t be undone.');
+                return;
+            }
+            if (createdId === null) {
+                check.skip('No item was created.');
+                return;
+            }
+            const relatedPath = `/resources/${encodeURIComponent(related.resource)}`;
+            const created = await request(relatedPath, {
+                method: 'POST',
+                body: JSON.stringify(related.values(createdId)),
+            });
+            const relatedItem = check.expectStatus(created, 201)
+                ? check.expectSchema(ItemResponseSchema, created.body, 'The related item')
+                : null;
+            if (relatedItem === null) {
+                return;
+            }
+            const relatedId = relatedItem.data.id;
+            const relatedItemPath = `${relatedPath}/${encodeURIComponent(relatedId)}`;
+            const deletePath = `${resourcePath()}/actions/delete`;
+            const dryRun = await request(deletePath, {
+                method: 'POST',
+                body: JSON.stringify({ selection: { ids: [createdId] }, dryRun: true }),
+            });
+            const preview = check.expectStatus(dryRun, 200)
+                ? check.expectSchema(ActionResultSchema, dryRun.body, 'The dry run of `delete`')
+                : null;
+            const group = preview?.related?.find((candidate) =>
+                candidate.items.some((item) => item.id === relatedId),
+            );
+            if (
+                preview === null ||
+                !check.expect(
+                    group !== undefined,
+                    `The dry run of \`delete\` doesn’t offer the related item ${relatedId}.`,
+                ) ||
+                group === undefined
+            ) {
+                await request(relatedItemPath, { method: 'DELETE' });
+                return;
+            }
+            check.expect(
+                group.resource === related.resource,
+                `The group \`${group.id}\` is of \`${group.resource}\`, not \`${related.resource}\`.`,
+            );
+            const reply = await request(deletePath, {
+                method: 'POST',
+                body: JSON.stringify({
+                    selection: { ids: [createdId] },
+                    related: { [group.id]: [relatedId] },
+                }),
+            });
+            const result = check.expectStatus(reply, 200)
+                ? check.expectSchema(ActionResultSchema, reply.body, 'The result of `delete`')
+                : null;
+            if (result === null) {
+                return;
+            }
+            check.expect(
+                (await request(relatedItemPath)).status === 404,
+                'After the delete, the related item is still there.',
+            );
+            const undo = result.undo;
+            if (
+                group.undoable === false ||
+                !check.expect(
+                    undo?.related?.[group.id]?.includes(relatedId) === true,
+                    'The `undo` of the delete doesn’t put the related item back.',
+                ) ||
+                undo === undefined
+            ) {
+                return;
+            }
+            const undone = await request(
+                `${resourcePath()}/actions/${encodeURIComponent(undo.action)}`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        selection: { ids: undo.items },
+                        values: undo.params ?? {},
+                        related: undo.related,
+                    }),
+                },
+            );
+            if (!check.expectStatus(undone, 200)) {
+                return;
+            }
+            check.expect(
+                (await request(itemPath())).status === 200,
+                'After the undo, the item is not back.',
+            );
+            check.expect(
+                (await request(relatedItemPath)).status === 200,
+                'After the undo, the related item is not back.',
+            );
+            // Clean up the related item
+            await request(relatedItemPath, { method: 'DELETE' });
         },
     );
 

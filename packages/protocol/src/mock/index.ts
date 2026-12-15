@@ -217,6 +217,7 @@ export type {
     MockFlowRunView,
     MockFlowStep,
     MockPage,
+    MockRelatedGroup,
     MockWidget,
     MockWidgetContext,
     Values,

@@ -82,7 +82,9 @@ export interface ListViewActions {
     /**
      * Asks the backend how many items of a query selection ("Select all N items") an action will
      * skip, before the confirmation: the list only knows the abilities of the current page. Only
-     * for actions with `dryRun`. `useActionPreview()` of `@panneau/actions` is one.
+     * for actions with `dryRun`. For an action with `related` (decision 0137), it asks for every
+     * item and selection which items go with them: the confirmation offers them, and the action
+     * runs at once when there are none. `useActionPreview()` of `@panneau/actions` is one.
      */
     preview?: ListActionPreviewer | undefined;
     /**
@@ -570,30 +572,46 @@ export function ListView({
 
     const run = (event: ListActionEvent) => {
         const { action, selection } = event;
-        if (
-            previewAction !== undefined &&
-            action.dryRun === true &&
-            selection !== undefined &&
-            'query' in selection
-        ) {
-            // Every item matching a query: only the backend knows how many it would skip.
+        // Every item matching a query: only the backend knows how many it would skip.
+        const query = action.dryRun === true && selection !== undefined && 'query' in selection;
+        // The items that go with the items of the action: only the backend knows them (decision
+        // 0137).
+        const related = action.related === true && (action.kind ?? 'server') === 'server';
+        if (previewAction !== undefined && (query || related)) {
             const current = ++confirmation.current;
-            setConfirming(event);
-            setPreview({ status: 'loading' });
+            // The confirmation shows while the backend counts when it would ask anyway; otherwise
+            // the action is pending until the backend says whether there is something to choose.
+            const asks = query || needsConfirmation(event);
+            const key = keyOf(action, event.item);
+            if (asks) {
+                setConfirming(event);
+                setPreview({ status: 'loading' });
+            } else {
+                setPending(key);
+            }
+            const settle = () => {
+                if (!asks) {
+                    setPending((pendingKey) => (pendingKey === key ? null : pendingKey));
+                }
+            };
             previewAction(event).then(
                 (result) => {
                     if (confirmation.current !== current) {
                         return;
                     }
+                    settle();
                     const skipped = result?.skipped ?? event.skipped.length;
+                    const groups = result?.related ?? [];
                     // An undoable action asks above the limit of the undo, counted without the
-                    // items it skips (decision 0063).
+                    // items it skips (decision 0063), and when items go with them (decision 0137).
                     if (
                         skipped === 0 &&
+                        groups.length === 0 &&
                         !asksConfirmation(action, Math.max(0, event.count - skipped))
                     ) {
                         void execute(event);
                     } else {
+                        setConfirming(event);
                         setPreview(result !== null ? { status: 'done', ...result } : null);
                     }
                 },
@@ -602,7 +620,9 @@ export function ListView({
                     if (confirmation.current !== current) {
                         return;
                     }
+                    settle();
                     if (needsConfirmation(event)) {
+                        setConfirming(event);
                         setPreview(null);
                     } else {
                         void execute(event);

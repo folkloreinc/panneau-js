@@ -43,6 +43,16 @@ export const actionsMessages = {
         id: 'panneau.actions.undoneFor',
         defaultMessage: '“{action}” is undone for {subject}.',
     }),
+    /** What went with the items of a run, in its toast (decision 0137): "With 1 event". */
+    relatedDone: defineMessage<{ list: string }>({
+        id: 'panneau.actions.relatedDone',
+        defaultMessage: 'With {list}',
+    }),
+    /** A group of related items of a run whose resource has no labels: its label and count. */
+    relatedGroup: defineMessage<{ label: string; count: number }>({
+        id: 'panneau.actions.relatedGroup',
+        defaultMessage: '{label} ({count, number})',
+    }),
     undoFailed: defineMessage<{ action: string }>({
         id: 'panneau.actions.undoFailed',
         defaultMessage: '“{action}” could not be undone.',

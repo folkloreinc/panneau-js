@@ -4,11 +4,13 @@ import type { FieldEntry, FileKind } from '@panneau/fields';
 import type {
     Abilities,
     Action,
+    ActionRelatedGroup,
     ActionScope,
     Field,
     Filter,
     FilterValue,
     Option,
+    RelatedItems,
     Selection,
 } from '@panneau/protocol';
 
@@ -82,17 +84,27 @@ export interface ListActionEvent {
     count: number;
     /** Selected items of the current page that don't allow the action: the backend skips them. */
     skipped: readonly ListItem[];
-}
-
-/** What the backend told about an action on a query selection: how many items it would skip. */
-export interface ListActionPreview {
-    skipped: number;
+    /**
+     * The items that go with its items to run it on too, by group: those the user chose in the
+     * confirmation of an action with `related` (decision 0137).
+     */
+    related?: RelatedItems;
 }
 
 /**
- * Asks the backend what an action would do on a query selection, before the list confirms it (a
- * dry run, for actions with `dryRun`), or resolves with `null` when it can't tell.
- * `useActionPreview()` of `@panneau/actions` is one.
+ * What the backend told about an action before the list confirms it: how many items of a query
+ * selection it would skip, and the groups of items that go with its items, for an action with
+ * `related` (decision 0137).
+ */
+export interface ListActionPreview {
+    skipped: number;
+    related?: readonly ActionRelatedGroup[];
+}
+
+/**
+ * Asks the backend what an action would do, before the list confirms it (a dry run: for actions
+ * with `dryRun` on a query selection, and for actions with `related`), or resolves with `null`
+ * when it can't tell. `useActionPreview()` of `@panneau/actions` is one.
  */
 export type ListActionPreviewer = (event: ListActionEvent) => Promise<ListActionPreview | null>;
 

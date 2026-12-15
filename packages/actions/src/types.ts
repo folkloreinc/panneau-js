@@ -6,6 +6,7 @@ import type {
     ActionResult,
     ActionRun,
     ActionScope,
+    RelatedItems,
     RouteReference,
     Selection,
 } from '@panneau/protocol';
@@ -30,6 +31,11 @@ export interface ActionTarget {
     selection?: Selection;
     /** How many items the action applies to. */
     count?: number;
+    /**
+     * The items that go with its items to run it on too, by group, among those of its dry run: for
+     * an action with `related` (decision 0137), as the user chose them.
+     */
+    related?: RelatedItems;
 }
 
 /** What running an action gave. A run that the user cancelled gives `false` instead. */

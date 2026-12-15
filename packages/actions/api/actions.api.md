@@ -6,6 +6,7 @@
 
 import type { Action } from '@panneau/protocol';
 import type { ActionItemResult } from '@panneau/protocol';
+import type { ActionRelatedGroup } from '@panneau/protocol';
 import type { ActionRequest } from '@panneau/protocol';
 import type { ActionResult } from '@panneau/protocol';
 import type { ActionRun } from '@panneau/protocol';
@@ -15,6 +16,8 @@ import type { DataAdapter } from '@panneau/data';
 import type { IntlShape } from 'react-intl';
 import { JSX } from 'react';
 import { ReactNode } from 'react';
+import type { RelatedItems } from '@panneau/protocol';
+import type { Resource } from '@panneau/protocol';
 import type { RouteReference } from '@panneau/protocol';
 import type { Selection as Selection_2 } from '@panneau/protocol';
 import type { ToastContent } from '@panneau/ui';
@@ -39,6 +42,8 @@ export type ActionOutcome = {
 
 // @public
 export interface ActionPreview {
+    // (undocumented)
+    related?: readonly ActionRelatedGroup[];
     // (undocumented)
     skipped: number;
     // (undocumented)
@@ -92,6 +97,7 @@ export interface ActionTarget {
         id: string;
         [key: string]: unknown;
     };
+    related?: RelatedItems;
     // (undocumented)
     scope: ActionScope;
     selection?: Selection_2;
@@ -122,7 +128,7 @@ export interface ClientActionProps {
 export function describeItemResult(entry: ActionItemResult, intl: IntlShape): string;
 
 // @public
-export function describeResult(result: ActionResult, actionLabel: string, intl: IntlShape, subject?: string | null, itemTitle?: string | null): Omit<ToastContent, 'action'>;
+export function describeResult(result: ActionResult, actionLabel: string, intl: IntlShape, subject?: string | null, itemTitle?: string | null, resources?: readonly Pick<Resource, 'id' | 'label'>[]): Omit<ToastContent, 'action'>;
 
 // @public
 export interface FollowedRun {

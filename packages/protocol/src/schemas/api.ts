@@ -91,6 +91,32 @@ export const SelectionSchema = z.union([
     }),
 ]);
 
+export const RelatedItemsSchema = z.record(z.string(), z.array(IdSchema)).meta({
+    description:
+        'Items that go with the items of an action (decision 0137), by the id of their group in the dry run: `{ "events": ["12"] }`.',
+});
+
+export const ActionRelatedGroupSchema = z.looseObject({
+    id: z.string().min(1).meta({ description: 'The id of the group, the key of `related` in the request.' }),
+    resource: z.string().min(1).meta({ description: 'The resource of its items.' }),
+    label: z.string().meta({ description: 'What its items are, such as "Events".' }),
+    items: z
+        .array(z.looseObject({ id: IdSchema, title: z.string().optional() }))
+        .meta({
+            description:
+                'In a dry run, the items the action would also run on, which the user may run it on: none when the group holds more than `UNDO_LIMIT` (100). In a run, the items it also ran on.',
+        }),
+    total: z.number().int().nonnegative().meta({ description: 'How many items the group holds.' }),
+    checked: z.boolean().optional().meta({
+        description:
+            'Dry run: the client offers the group checked. Unchecked by default: a group whose items exist only for the item declares it.',
+    }),
+    undoable: z.boolean().optional().meta({
+        description:
+            'Dry run: `false` when the undo of the action can not put the items of the group back (their resource has no trash).',
+    }),
+});
+
 export const ActionRequestSchema = z.looseObject({
     selection: SelectionSchema.optional().meta({
         description: 'Omitted for actions on the whole resource.',
@@ -99,6 +125,10 @@ export const ActionRequestSchema = z.looseObject({
     dryRun: z.boolean().optional().meta({
         description:
             'Answer what the action would do without running it: a `200` action result whose `summary` counts the items that would succeed and those that would be skipped. Only for actions with `dryRun: true`.',
+    }),
+    related: RelatedItemsSchema.optional().meta({
+        description:
+            'For an action with `related` (decision 0137): the items that go with the selection to run it on too, by group, among those of its dry run. The backend leaves alone those that no longer go with the selection or that the user can not run it on.',
     }),
 });
 
@@ -135,6 +165,13 @@ export const ActionResultSchema = z.looseObject({
         })
         .nullable()
         .optional(),
+    related: z
+        .array(ActionRelatedGroupSchema)
+        .optional()
+        .meta({
+            description:
+                'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on. A group without items is left out.',
+        }),
     undo: z
         .looseObject({
             action: z.string().min(1).meta({
@@ -149,6 +186,10 @@ export const ActionResultSchema = z.looseObject({
                 .record(z.string(), z.unknown())
                 .optional()
                 .meta({ description: 'The `values` of the request that runs the undo.' }),
+            related: RelatedItemsSchema.optional().meta({
+                description:
+                    'The items that went with the run to put back with the undo, by group: the `related` of the request that runs it (decision 0137).',
+            }),
         })
         .optional()
         .meta({
@@ -702,6 +743,8 @@ export type Problem = z.infer<typeof ProblemSchema>;
 export type Selection = z.infer<typeof SelectionSchema>;
 export type ActionRequest = z.infer<typeof ActionRequestSchema>;
 export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
+export type ActionRelatedGroup = z.infer<typeof ActionRelatedGroupSchema>;
+export type RelatedItems = z.infer<typeof RelatedItemsSchema>;
 export type ActionResult = z.infer<typeof ActionResultSchema>;
 export type ActionRun = z.infer<typeof ActionRunSchema>;
 export type ActionRunResponse = z.infer<typeof ActionRunResponseSchema>;

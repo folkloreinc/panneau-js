@@ -12,6 +12,7 @@ import {
     ActionConfirmSchema,
     type ActionInput,
     ActionItemResultSchema,
+    ActionRelatedGroupSchema,
     ActionPlacementSchema,
     ActionRequestSchema,
     ActionResultSchema,
@@ -119,6 +120,7 @@ import {
     PasskeySchema,
     PreviewResponseSchema,
     ProblemSchema,
+    RelatedItemsSchema,
     RecoveryCodesSchema,
     RepeaterSettingsSchema,
     ResourceFeaturesSchema,
@@ -179,6 +181,8 @@ export const ActionConfirm: z.ZodType<ActionConfirm> = ActionConfirmSchema;
 export type ActionConfirm = z.infer<typeof ActionConfirmSchema>;
 export const ActionItemResult: z.ZodType<ActionItemResult> = ActionItemResultSchema;
 export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
+export const ActionRelatedGroup: z.ZodType<ActionRelatedGroup> = ActionRelatedGroupSchema;
+export type ActionRelatedGroup = z.infer<typeof ActionRelatedGroupSchema>;
 export const ActionPlacement: z.ZodType<ActionPlacement> = ActionPlacementSchema;
 export type ActionPlacement = z.infer<typeof ActionPlacementSchema>;
 export const ActionRequest: z.ZodType<ActionRequest> = ActionRequestSchema;
@@ -399,6 +403,8 @@ export const PreviewResponse: z.ZodType<PreviewResponse> = PreviewResponseSchema
 export type PreviewResponse = z.infer<typeof PreviewResponseSchema>;
 export const Problem: z.ZodType<Problem> = ProblemSchema;
 export type Problem = z.infer<typeof ProblemSchema>;
+export const RelatedItems: z.ZodType<RelatedItems> = RelatedItemsSchema;
+export type RelatedItems = z.infer<typeof RelatedItemsSchema>;
 export const RecoveryCodes: z.ZodType<RecoveryCodes> = RecoveryCodesSchema;
 export type RecoveryCodes = z.infer<typeof RecoveryCodesSchema>;
 export const RepeaterSettings: z.ZodType<RepeaterSettings> = RepeaterSettingsSchema;

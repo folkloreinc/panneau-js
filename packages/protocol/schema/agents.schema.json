@@ -618,6 +618,9 @@
                 "dryRun": {
                     "type": "boolean"
                 },
+                "related": {
+                    "type": "boolean"
+                },
                 "confirmation": {
                     "type": "boolean"
                 }
@@ -1006,6 +1009,9 @@
                 "dryRun": {
                     "type": "boolean"
                 },
+                "related": {
+                    "$ref": "#/$defs/RelatedItems"
+                },
                 "confirmation": {
                     "type": "string",
                     "minLength": 1
@@ -1067,6 +1073,18 @@
                     "additionalProperties": {}
                 }
             ]
+        },
+        "RelatedItems": {
+            "type": "object",
+            "propertyNames": {
+                "type": "string"
+            },
+            "additionalProperties": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/$defs/Id"
+                }
+            }
         },
         "AgentRunActionResult": {
             "anyOf": [
@@ -1161,6 +1179,12 @@
                                 }
                             ]
                         },
+                        "related": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/ActionRelatedGroup"
+                            }
+                        },
                         "undo": {
                             "type": "object",
                             "properties": {
@@ -1182,6 +1206,9 @@
                                         "type": "string"
                                     },
                                     "additionalProperties": {}
+                                },
+                                "related": {
+                                    "$ref": "#/$defs/RelatedItems"
                                 }
                             },
                             "required": [
@@ -1296,6 +1323,12 @@
                                 }
                             ]
                         },
+                        "related": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/ActionRelatedGroup"
+                            }
+                        },
                         "undo": {
                             "type": "object",
                             "properties": {
@@ -1317,6 +1350,9 @@
                                         "type": "string"
                                     },
                                     "additionalProperties": {}
+                                },
+                                "related": {
+                                    "$ref": "#/$defs/RelatedItems"
                                 }
                             },
                             "required": [
@@ -1394,6 +1430,59 @@
             },
             "required": [
                 "route"
+            ],
+            "additionalProperties": {}
+        },
+        "ActionRelatedGroup": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "resource": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "label": {
+                    "type": "string"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "$ref": "#/$defs/Id"
+                            },
+                            "title": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "additionalProperties": {}
+                    }
+                },
+                "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                },
+                "checked": {
+                    "type": "boolean"
+                },
+                "undoable": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "resource",
+                "label",
+                "items",
+                "total"
             ],
             "additionalProperties": {}
         },

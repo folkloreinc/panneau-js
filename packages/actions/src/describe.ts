@@ -81,9 +81,41 @@ function describeInUse(count: number, intl: IntlShape, itemTitle: string | null)
 }
 
 /**
+ * What went with the items of a run (decision 0137): "With 1 event and 2 sessions", by the labels
+ * of each group's resource among `resources`, or by the label of the group and its count. `null`
+ * when nothing did.
+ */
+export function describeRelated(
+    result: ActionResult,
+    intl: IntlShape,
+    resources: readonly Pick<Resource, 'id' | 'label'>[] = [],
+): string | null {
+    const groups = (result.related ?? []).filter((group) => group.items.length > 0);
+    if (groups.length === 0) {
+        return null;
+    }
+    const parts = groups.map((group) => {
+        const resource = resources.find((candidate) => candidate.id === group.resource);
+        const count = group.items.length;
+        return resource !== undefined
+            ? intl.formatMessage(messages.subjectCount, {
+                  count,
+                  singular: resource.label.singular,
+                  plural: resource.label.plural,
+              })
+            : intl.formatMessage(messages.relatedGroup, { label: group.label, count });
+    });
+    return intl.formatMessage(messages.relatedDone, {
+        list: intl.formatList(parts, { type: 'conjunction' }),
+    });
+}
+
+/**
  * The toast of a result: its message, or "done" with what it was done to (`subject`), the counts,
  * and a tone that says how it went. Items skipped as `in_use` are explained, by the title of the
  * item (`itemTitle`) when it is the only one: when every item is, that is the title of the toast.
+ * The items that went with them (decision 0137) are named by the labels of their resource, among
+ * `resources`.
  */
 export function describeResult(
     result: ActionResult,
@@ -91,6 +123,7 @@ export function describeResult(
     intl: IntlShape,
     subject: string | null = null,
     itemTitle: string | null = null,
+    resources: readonly Pick<Resource, 'id' | 'label'>[] = [],
 ): Omit<ToastContent, 'action'> {
     const { succeeded, failed, skipped } = getResultCounts(result);
     const inUse = Math.min(skipped, (result.results ?? []).filter(isInUse).length);
@@ -108,9 +141,11 @@ export function describeResult(
             ? [intl.formatMessage(messages.skippedCount, { count: skipped - inUse })]
             : []),
     ];
+    const relatedText = describeRelated(result, intl, resources);
     const description = [
         ...(parts.length > 0 ? [intl.formatList(parts, { type: 'unit' })] : []),
         ...(inUseText !== null ? [inUseText] : []),
+        ...(relatedText !== null ? [relatedText] : []),
     ].join('. ');
     const tone: ToastContent['tone'] =
         failed > 0 ? (succeeded === 0 ? 'danger' : 'warning') : skipped > 0 ? 'warning' : 'success';
