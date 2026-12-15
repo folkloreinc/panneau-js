@@ -176,6 +176,7 @@ export function ActionRunnerProvider({
             intl,
             subjectOf(resource, target, counts.succeeded),
             itemTitle,
+            definition?.resources,
         );
         const entries = result.results ?? [];
         // The toast already names an item that is in use: its details would only repeat it.
@@ -252,8 +253,9 @@ export function ActionRunnerProvider({
     };
 
     /**
-     * Runs the undo of a result: an action of the same resource, on the items it lists, as any
-     * action. A short toast then says it was undone, in place of the first one.
+     * Runs the undo of a result: an action of the same resource, on the items it lists, and the
+     * related items it puts back (decision 0137), as any action. A short toast then says it was
+     * undone, in place of the first one.
      */
     const runUndo = async (
         resource: string,
@@ -270,12 +272,10 @@ export function ActionRunnerProvider({
             scope: 'selection',
             selection: { ids: undo.items },
             count: undo.items.length,
+            ...(undo.related !== undefined ? { related: undo.related } : {}),
         };
         await adapter
-            .runAction(resource, undo.action, {
-                selection: { ids: undo.items },
-                values: undo.params ?? {},
-            })
+            .runAction(resource, undo.action, buildActionRequest(undoTarget, undo.params ?? {}))
             .then(async (response) => {
                 if (response.run !== undefined) {
                     follow(resource, undoTarget, response.run);

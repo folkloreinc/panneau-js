@@ -43,12 +43,23 @@ function createBackend() {
         },
         { name: 'asides', type: 'repeater', localized: true, typeSet: 'asides' },
     );
-    // A trash: the delete of pages is undone by restore (decision 0063).
+    // A trash: the delete of pages is undone by restore (decision 0063). It offers the messages
+    // of a page (decision 0137), which have a trash too.
     definition.resources[0]?.actions?.push({
         id: 'delete',
         undoable: true,
+        related: true,
         scope: ['item', 'selection'],
     });
+    const messages = definition.resources.find((candidate) => candidate.id === 'messages');
+    if (messages !== undefined) {
+        messages.fields.push({ name: 'page', type: 'text' });
+        messages.abilities = { ...messages.abilities, create: true };
+        messages.actions = [
+            ...(messages.actions ?? []),
+            { id: 'delete', undoable: true, scope: ['item', 'selection'] },
+        ];
+    }
     // Abilities of the user (decision 0046): a field they can't see, a resource they can't reach.
     definition.resources[0]?.fields.push({
         name: 'notes',
@@ -211,6 +222,15 @@ function createBackend() {
     };
     return createMockBackend({
         definition,
+        deletesWith: {
+            pages: [
+                {
+                    id: 'messages',
+                    resource: 'messages',
+                    goesWith: (message, page) => message.page === page.id,
+                },
+            ],
+        },
         widgets: {
             visits: { period: 'week', points: [{ date: '2026-10-05', value: 4 }], total: 4 },
             map: { pins: [] },
@@ -263,6 +283,7 @@ function createBackend() {
 const writes = {
     create: { title: { fr: 'Nouvelle', en: 'New' }, status: 'draft', code: 'secret' },
     update: { status: 'published', published_at: '2026-10-14T12:00:00Z' },
+    related: { resource: 'messages', values: (page: string) => ({ subject: 'About it', page }) },
 };
 
 describe('runConformance', () => {
@@ -974,6 +995,7 @@ describe('runConformance', () => {
             'update.conflict',
             'duplicate',
             'action.undo',
+            'action.related',
             'delete',
         ]);
     });

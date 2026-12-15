@@ -7,6 +7,7 @@ import {
     ActionResultSchema,
     ItemSchema,
     ListResponseSchema,
+    RelatedItemsSchema,
     SearchResponseSchema,
     SelectionSchema,
 } from './api';
@@ -102,6 +103,10 @@ export const AgentActionSchema = z
         destructive: z.boolean().optional(),
         undoable: z.boolean().optional(),
         dryRun: z.boolean().optional().meta({ description: '`run_action` takes `dryRun`.' }),
+        related: z.boolean().optional().meta({
+            description:
+                'Its dry run lists the items that go with the selection, and `run_action` takes the chosen ones in `related` (decision 0137). A call whose dry run finds some answers `confirmation_required`.',
+        }),
         confirmation: z.boolean().optional().meta({
             description:
                 'A first call answers `confirmation_required` whatever its selection: the action has a `confirm`, or destroys and can not be undone.',
@@ -283,6 +288,10 @@ export const AgentRunActionArgumentsSchema = z.strictObject({
     }),
     values: values.optional(),
     dryRun: z.boolean().optional(),
+    related: RelatedItemsSchema.optional().meta({
+        description:
+            'For an action with `related`: the items that go with the selection to run it on too, by group, among those of its dry run (decision 0137).',
+    }),
     confirmation: z.string().min(1).optional().meta({
         description:
             'The `confirmation` of a `confirmation_required` answer: runs what it previewed, with the same arguments, within 5 minutes.',

@@ -104,6 +104,7 @@ export type {
 } from './schemas/definition';
 export type {
     ActionItemResult,
+    ActionRelatedGroup,
     ActionRequest,
     ActionResult,
     ActionRun,
@@ -135,6 +136,7 @@ export type {
     Passkey,
     PreviewResponse,
     Problem,
+    RelatedItems,
     RecoveryCodes,
     SearchResponse,
     Selection,

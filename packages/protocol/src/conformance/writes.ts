@@ -29,7 +29,7 @@ function findRequired(fields: readonly Field[]): Field | undefined {
 
 /**
  * The checks that write data, with `writes`: create, update, conflicts, duplicates, the undo of an
- * action, and delete.
+ * action, the items deleted with an item, and delete.
  */
 export async function checkWrites(ctx: ConformanceRun): Promise<void> {
     const { options, request, run } = ctx;
@@ -692,6 +692,142 @@ export async function checkWrites(ctx: ConformanceRun): Promise<void> {
                     `After the undo, \`${field.name}\` is ${JSON.stringify(restored.data[field.name])}, not ${JSON.stringify(item.data[field.name])}.`,
                 );
             });
+        },
+    );
+
+    await run(
+        'action.related',
+        'A delete offers the items that go with the item, deletes the chosen ones with it, and its undo puts them back',
+        async (check) => {
+            const current = resource as Resource | null;
+            const action = current?.actions?.find(
+                (candidate) => candidate.id === 'delete' && candidate.related === true,
+            );
+            if (current === null || action === undefined) {
+                check.skip('The delete of the resource offers no related items.');
+                return;
+            }
+            const related = writes?.related;
+            if (writes === undefined || related === undefined) {
+                check.skip('No item goes with the created one: give `writes.related`.');
+                return;
+            }
+            // An item of its own, deleted for good when the delete can't be undone
+            const own = await request(resourcePath(), {
+                method: 'POST',
+                body: JSON.stringify(writes.create),
+            });
+            const ownItem = check.expectStatus(own, 201)
+                ? check.expectSchema(ItemResponseSchema, own.body, 'The created item')
+                : null;
+            if (ownItem === null) {
+                return;
+            }
+            const ownId = ownItem.data.id;
+            const ownPath = `${resourcePath()}/${encodeURIComponent(ownId)}`;
+            const relatedPath = `/resources/${encodeURIComponent(related.resource)}`;
+            const created = await request(relatedPath, {
+                method: 'POST',
+                body: JSON.stringify(related.values(ownId)),
+            });
+            const relatedItem = check.expectStatus(created, 201)
+                ? check.expectSchema(ItemResponseSchema, created.body, 'The related item')
+                : null;
+            if (relatedItem === null) {
+                await request(ownPath, { method: 'DELETE' });
+                return;
+            }
+            const relatedId = relatedItem.data.id;
+            const relatedItemPath = `${relatedPath}/${encodeURIComponent(relatedId)}`;
+            const cleanUp = async () => {
+                await request(relatedItemPath, { method: 'DELETE' });
+                await request(ownPath, { method: 'DELETE' });
+            };
+            const deletePath = `${resourcePath()}/actions/delete`;
+            const dryRun = await request(deletePath, {
+                method: 'POST',
+                body: JSON.stringify({ selection: { ids: [ownId] }, dryRun: true }),
+            });
+            const preview = check.expectStatus(dryRun, 200)
+                ? check.expectSchema(ActionResultSchema, dryRun.body, 'The dry run of `delete`')
+                : null;
+            const group = preview?.related?.find((candidate) =>
+                candidate.items.some((item) => item.id === relatedId),
+            );
+            if (
+                preview === null ||
+                !check.expect(
+                    group !== undefined,
+                    `The dry run of \`delete\` doesn’t offer the related item ${relatedId}.`,
+                ) ||
+                group === undefined
+            ) {
+                await cleanUp();
+                return;
+            }
+            check.expect(
+                group.resource === related.resource,
+                `The group \`${group.id}\` is of \`${group.resource}\`, not \`${related.resource}\`.`,
+            );
+            const reply = await request(deletePath, {
+                method: 'POST',
+                body: JSON.stringify({
+                    selection: { ids: [ownId] },
+                    related: { [group.id]: [relatedId] },
+                }),
+            });
+            const result = check.expectStatus(reply, 200)
+                ? check.expectSchema(ActionResultSchema, reply.body, 'The result of `delete`')
+                : null;
+            if (result === null) {
+                await cleanUp();
+                return;
+            }
+            check.expect(
+                result.related?.some((done) => done.id === group.id) === true,
+                `The result of \`delete\` doesn’t list the group \`${group.id}\`.`,
+            );
+            check.expect(
+                (await request(relatedItemPath)).status === 404,
+                'After the delete, the related item is still there.',
+            );
+            const undo = result.undo;
+            // Without an undo, both are gone for good
+            if (action.undoable !== true || group.undoable === false) {
+                return;
+            }
+            if (
+                !check.expect(
+                    undo?.related?.[group.id]?.includes(relatedId) === true,
+                    'The `undo` of the delete doesn’t put the related item back.',
+                ) ||
+                undo === undefined
+            ) {
+                return;
+            }
+            const undone = await request(
+                `${resourcePath()}/actions/${encodeURIComponent(undo.action)}`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        selection: { ids: undo.items },
+                        values: undo.params ?? {},
+                        related: undo.related,
+                    }),
+                },
+            );
+            if (!check.expectStatus(undone, 200)) {
+                return;
+            }
+            check.expect(
+                (await request(ownPath)).status === 200,
+                'After the undo, the item is not back.',
+            );
+            check.expect(
+                (await request(relatedItemPath)).status === 200,
+                'After the undo, the related item is not back.',
+            );
+            await cleanUp();
         },
     );
 

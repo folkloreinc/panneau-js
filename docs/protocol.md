@@ -468,6 +468,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
     "layout": [/* LayoutNode */],
     "queued": false, // true: always answers 202 with a run
     "undoable": false, // true: runs without a confirmation, and its result says how to undo it
+    "related": false, // true: its dry run offers the items that go with its items, to run it on too
     "abilities": { "run": true },
 }
 ```
@@ -492,6 +493,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
 - **`undoable`** ([0063](decisions/0063-undo-instead-of-a-confirmation.md)): the action can be undone, so it runs **without a confirmation**, unless it sets `confirm` itself, and the toast of its result has "Undo" when the result has an `undo` (below). The confirmation comes back above `UNDO_LIMIT` items (100), counted from the selection or the dry run, and for queued runs. Only for an action whose inverse doesn't depend on each item's previous value ("Change the status" of items that each had their own is not undoable).
     - The `delete` of a resource with a trash is declared `{ "id": "delete", "undoable": true }`: it is undone by the built-in `restore`. A resource without a trash keeps the confirmation of the built-in `delete`.
     - Projects declare pairs: archive and unarchive, publish and unpublish. The inverse can appear nowhere (`"placement": []`) and still be run as an undo, by the same abilities.
+- **`related`** ([0137](decisions/0137-deleting-the-items-that-go-with-an-item.md)): the action also runs on the items that go with its items, which the user chooses. Its dry run lists them by group (`related` of the result, below), the request names the chosen ones (`related`), and each runs the action of the same id of its own resource, with its policy. Only with `dryRun`, which the built-in `delete` has: the `delete` of a resource whose backend declares groups of related items (the event created for an order, the variants of a product) is declared `{ "id": "delete", "related": true }`. Before running it, the client asks its dry run, for one item as for a selection; when it finds related items, it asks first, even an `undoable` action, with a checkbox per group (unchecked unless the group is `checked`), whose items the user can also uncheck one by one.
 
 Built-in actions use reserved ids:
 
@@ -989,6 +991,7 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 - **Query selection.** The backend applies the same scoping, filters and search as the list endpoint.
 - **Files.** Parameters that include files (import) use `multipart/form-data`, with `values[...]` keys, encoded as in [uploads](#uploads): `values[file]`, `values[columns][0]`, `values[header]=1`.
 - **Validation.** Invalid values return `422`, with `errors` keyed by paths inside `values`.
+- **Related items.** For an action with `related` ([0137](decisions/0137-deleting-the-items-that-go-with-an-item.md)), `"related": { "events": ["12"] }` names, by group, the items of its dry run to run it on too. The backend runs it on those that still go with the selection and that the user may run it on (by their own resource's policy), and leaves the others alone: the `results` of their group in the result say why.
 
 **Response.** `200` with an action result:
 
@@ -1019,7 +1022,8 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
     - `list`: refetch the list and the counts.
 - **`redirect`:** a path or a `{ "route": "…", "params": {} }` object.
 - **`download`:** a short-lived URL that the UI opens.
-- **`undo`** ([0063](decisions/0063-undo-instead-of-a-confirmation.md)): how to undo the run, for an `undoable` action: `{ "action": "restore", "items": ["12", "13"], "params": {} }`. `action` is an action of the same resource, `items` the items the run changed (not those it skipped or failed), at most `UNDO_LIMIT` (100), and `params` the `values` to run it with. The client runs it as any action, when the user presses "Undo" in the toast of the result, for about 10 seconds; the backend checks it with its policies and keeps no state for it. A run on more items, or that changed none, has no `undo`, nor has a queued run.
+- **`related`** ([0137](decisions/0137-deleting-the-items-that-go-with-an-item.md)): for an action with `related`, the groups of items it also ran on: `[{ "id": "events", "resource": "events", "label": "Events", "items": [{ "id": "12", "title": "…" }], "total": 1 }]`. The chosen items it left out are in the `results` of their group, as the `results` of the run: `{ "id": "13", "status": "skipped", "reason": "in_use" }`, with `not_found` for an item that no longer goes with the selection, `forbidden` or `in_use`, or `"status": "failed"`. The client says so in its toast ("Left out: 1 event"). A group with neither is left out.
+- **`undo`** ([0063](decisions/0063-undo-instead-of-a-confirmation.md)): how to undo the run, for an `undoable` action: `{ "action": "restore", "items": ["12", "13"], "params": {} }`. After a run with related items, `related` holds those it puts back too, by group, for the groups whose resource has a trash: `{ "action": "restore", "items": ["7"], "related": { "events": ["12"] } }`; the client sends it as the `related` of the undo's request. `action` is an action of the same resource, `items` the items the run changed (not those it skipped or failed), at most `UNDO_LIMIT` (100), and `params` the `values` to run it with. The client runs it as any action, when the user presses "Undo" in the toast of the result, for about 10 seconds; the backend checks it with its policies and keeps no state for it. A run on more items, or that changed none, has no `undo`, nor has a queued run.
 
 **Single item.** A `403` or `404` on the only item of an `item` action is returned as an error, not as a skipped result.
 
@@ -1037,6 +1041,24 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
 - **`summary`** counts the items that would succeed and those that would be skipped. `results` may list the first skipped items.
 - **No values:** a dry run comes before the parameters, so the backend doesn't validate `values`.
 - **Opt-in:** the UI only sends `dryRun` to actions that declare it, since a backend that ignores the field would run the action. A dry run of an action that doesn't declare `dryRun` answers `400` and runs nothing.
+- **Related items** ([0137](decisions/0137-deleting-the-items-that-go-with-an-item.md)): the dry run of an action with `related` lists the groups of items that go with the selection, in `related`, with those the user may run it on, and not those already in the selection. A group without items is left out.
+
+```jsonc
+{
+    "summary": { "succeeded": 1, "failed": 0, "skipped": 0 },
+    "related": [
+        {
+            "id": "events", // the key of `related` in the request
+            "resource": "events",
+            "label": "Events",
+            "items": [{ "id": "12", "title": "Screening in Rimouski" }], // none above UNDO_LIMIT (100)
+            "total": 1,
+            "checked": true, // offered checked: its items exist only for the item
+            "undoable": true, // false: the undo can't put them back (no trash)
+        },
+    ],
+}
+```
 
 **Long-running actions.** A queued action, or a selection above the backend's synchronous limit, answers `202 Accepted`:
 
@@ -1355,7 +1377,7 @@ Agents work in a Panneau through six tools, served by the backend's MCP server a
 | `find_items`  | `q`, `limit`; or `resource`, `filter`, `q`, `sort`, `page` or `cursor`, `perPage`, `fields` | the results of `GET /search`, or a page of the list | no     |
 | `get_item`    | `resource`, `id`, `fields`                                                                  | the item, with its `version` and its `abilities`    | no     |
 | `save_item`   | `resource`, `values`, `type`; or `resource`, `id`, `version`, `values`                      | the item, with its new `version`                    | yes    |
-| `run_action`  | `resource`, `action`, `selection`, `values`, `dryRun`, `confirmation`                       | the action result, or a confirmation to ask for     | yes    |
+| `run_action`  | `resource`, `action`, `selection`, `values`, `dryRun`, `related`, `confirmation`            | the action result, or a confirmation to ask for     | yes    |
 | `upload_file` | `resource`, `name`, `values`                                                                | a URL to send the file to                           | yes    |
 
 - **`describe` without `resource`** answers `{ "resources", "context" }`: each resource's `id`, `label`, `description` and `abilities` (`viewAny`, `create`), and the context the connection was made for. **With `resource`,** it answers the resource for an agent (`AgentResourceDescription`): its `fields` (name, type, label, help, localized, required, read-only, options, the resource of a relation, and the fields inside groups and repeaters), its `types`, its `list` (filters and sorts) and its `actions`, built-in ones included (`delete`, `restore`, `duplicate`), with their fields, scope, and whether they destroy, can be undone or ask for a confirmation. A field whose value isn't a plain scalar (a `money`, a `daterange`, an `address`, a `link`) gives an `example` of the value `save_item` takes. No layout, columns, icons or placements. `parts` asks for some of it only.
@@ -1363,7 +1385,7 @@ Agents work in a Panneau through six tools, served by the backend's MCP server a
 - **An argument of the other mode is an error,** never ignored: a `filter` without `resource`, a `limit` with one, a `version` without `id`, `page` and `cursor` together.
 - **`save_item` with an `id` requires `version`,** the one the agent read (`null` when the backend has no versions). A conflict is the `412` problem, with the current item. It saves one item at a time.
 - **`save_item` replaces the whole value of each field it sends.** Fields it doesn't send keep their value. A group or a repeater is never partial: changing one block sends every block of the field.
-- **`run_action` asks first when the app would.** When the action has a `confirm`, or destroys and can't be undone, or its selection is a query, or holds more than `UNDO_LIMIT` (100) items, a first call doesn't run it and answers `{ "status": "confirmation_required", "message", "preview", "confirmation" }`: `preview` is the result of its dry run, or the `count` of its selection. The agent shows it to its user; a second call with the same arguments and `confirmation` runs exactly what was previewed, within 5 minutes. Undoable actions run at once and answer their `undo`. The built-in `duplicate` answers the copy, in `item`. A selection above the backend's synchronous limit is refused.
+- **`run_action` asks first when the app would.** When the action has a `confirm`, or destroys and can't be undone, or its selection is a query, or holds more than `UNDO_LIMIT` (100) items, or its dry run finds items that go with the selection (an action with `related`, [0137](decisions/0137-deleting-the-items-that-go-with-an-item.md): the agent chooses them in `related`), a first call doesn't run it and answers `{ "status": "confirmation_required", "message", "preview", "confirmation" }`: `preview` is the result of its dry run, or the `count` of its selection. The agent shows it to its user; a second call with the same arguments and `confirmation` runs exactly what was previewed, within 5 minutes. Undoable actions run at once and answer their `undo`. The built-in `duplicate` answers the copy, in `item`. A selection above the backend's synchronous limit is refused.
 - **`upload_file` takes no file: it answers where to send it** ([0115](decisions/0115-a-sixth-tool-upload-file.md)). A file never goes through the model, in base64 or otherwise.
     - **Arguments:** `name`, the name of the file with its extension (255 characters at most); `resource`, the id of a media library ([Media](#media)), not needed when the user can create in one library only; `values`, the other fields of the media, as in `save_item`, never its `file`.
     - **It answers** `{ "resource", "name", "method": "PUT", "url", "expiresIn" }` (`AgentUploadFileResult`): `url` is a temporary signed URL of the backend, valid for `expiresIn` seconds.

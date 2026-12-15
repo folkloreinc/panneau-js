@@ -30,6 +30,57 @@ describe('describeResult', () => {
     });
 });
 
+describe('related items (decision 0137)', () => {
+    const resources = [{ id: 'events', label: { singular: 'event', plural: 'events' } }];
+    const group = { id: 'events', resource: 'events', label: 'Events', total: 1 };
+
+    it('says what went with the items, and what was left out, with a warning', () => {
+        expect(
+            describeResult(
+                {
+                    summary: { succeeded: 1, failed: 0, skipped: 0 },
+                    related: [{ ...group, items: [{ id: '12' }] }],
+                },
+                'Delete',
+                intl,
+                null,
+                null,
+                resources,
+            ),
+        ).toMatchObject({ description: 'With 1 event', tone: 'success' });
+        expect(
+            describeResult(
+                {
+                    summary: { succeeded: 1, failed: 0, skipped: 0 },
+                    related: [
+                        {
+                            ...group,
+                            items: [{ id: '12' }],
+                            results: [{ id: '13', status: 'skipped', reason: 'in_use' }],
+                        },
+                        {
+                            id: 'notes',
+                            resource: 'notes',
+                            label: 'Notes',
+                            items: [],
+                            total: 0,
+                            results: [{ id: '3', status: 'failed' }],
+                        },
+                    ],
+                },
+                'Delete',
+                intl,
+                null,
+                null,
+                resources,
+            ),
+        ).toMatchObject({
+            description: 'With 1 event. Left out: 1 event and Notes (1)',
+            tone: 'warning',
+        });
+    });
+});
+
 describe('items in use', () => {
     const inUse = (id: string) => ({ id, status: 'skipped' as const, reason: 'in_use' });
 

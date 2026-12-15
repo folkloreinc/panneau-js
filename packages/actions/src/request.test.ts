@@ -21,6 +21,17 @@ describe('buildActionRequest', () => {
         });
         expect(buildActionRequest({ action, scope: 'resource' })).toEqual({ values: {} });
     });
+
+    it('sends the chosen related items, without the empty groups (decision 0137)', () => {
+        const target = { action, scope: 'item' as const, item: { id: '7' } };
+        expect(
+            buildActionRequest({ ...target, related: { events: ['12'], sessions: [] } }),
+        ).toEqual({ selection: { ids: ['7'] }, values: {}, related: { events: ['12'] } });
+        expect(buildActionRequest({ ...target, related: { sessions: [] } })).toEqual({
+            selection: { ids: ['7'] },
+            values: {},
+        });
+    });
 });
 
 describe('getLinkTarget', () => {

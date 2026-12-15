@@ -2,18 +2,38 @@ import type { ActionRequest, ActionResult, RouteReference } from '@panneau/proto
 
 import type { ActionTarget } from './types';
 
-/** The request of an action: its selection (none for the resource), and its parameter values. */
+/**
+ * The request of an action: its selection (none for the resource), its parameter values, and the
+ * related items chosen to run it on too (decision 0137).
+ */
 export function buildActionRequest(
     target: ActionTarget,
     values: Record<string, unknown> = {},
 ): ActionRequest {
+    const related = getChosenRelated(target);
+    const selection = getTargetSelection(target);
+    return {
+        ...(selection !== undefined ? { selection } : {}),
+        values,
+        ...(related !== undefined ? { related } : {}),
+    };
+}
+
+/** The selection of a target: its item, or its selection. None for the whole resource. */
+export function getTargetSelection(target: ActionTarget): ActionRequest['selection'] {
     if (target.scope === 'item' && target.item !== undefined) {
-        return { selection: { ids: [target.item.id] }, values };
+        return { ids: [target.item.id] };
     }
     if (target.scope === 'selection' && target.selection !== undefined) {
-        return { selection: target.selection, values };
+        return target.selection;
     }
-    return { values };
+    return undefined;
+}
+
+/** The related items of a target, without the empty groups: `undefined` when none is left. */
+function getChosenRelated(target: ActionTarget): ActionRequest['related'] {
+    const groups = Object.entries(target.related ?? {}).filter(([, ids]) => ids.length > 0);
+    return groups.length > 0 ? Object.fromEntries(groups) : undefined;
 }
 
 /** Where a `link` action goes: its `url` with `{id}` replaced, or its `route` with the item's id. */

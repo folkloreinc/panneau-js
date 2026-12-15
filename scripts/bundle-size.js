@@ -52,7 +52,10 @@ const work = resolve(root, '.tmp/bundle-size');
 // them come their messages and the flow queries of @panneau/data. The flow page itself is loaded
 // with import(), but it shares modules with the first page and splits them into more chunks
 // (79 to 104), which costs more gzip than the code itself.
-const BUDGET = { minified: 1560 * 1024, gzip: 515 * 1024 };
+// 1570 / 518 KB: the items that go with an item (0137) measure 1561 / 514 KB, just over: the
+// confirmation of a list's delete lists them with their checkboxes, asks the dry run first, and
+// carries their messages; the toast says what went with the items.
+const BUDGET = { minified: 1570 * 1024, gzip: 518 * 1024 };
 
 const report = process.argv.includes('--report');
 

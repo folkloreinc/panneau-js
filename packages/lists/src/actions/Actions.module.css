@@ -23,6 +23,43 @@
     color: var(--panneau-color-warning);
 }
 
+/* The items that go with the items of the action, to choose (decision 0137). */
+.related {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-2);
+    margin: var(--panneau-space-4) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.relatedGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--panneau-space-1);
+}
+
+/* Under the description of the group's checkbox, in line with its label */
+.relatedToggle {
+    margin-inline-start: var(--panneau-space-6);
+}
+
+.relatedItems {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panneau-space-1);
+    margin: 0;
+    padding: 0 0 0 var(--panneau-space-6);
+    list-style: none;
+}
+
+.relatedLegend {
+    margin-bottom: var(--panneau-space-2);
+    padding: 0;
+    font-weight: var(--panneau-font-weight-medium);
+}
+
 /* An action shown by its icon alone, square. Doubled: over the padding of the button. */
 .iconOnly.iconOnly {
     width: var(--panneau-control-height-sm);

@@ -6,12 +6,14 @@
 
 import type { Abilities } from '@panneau/protocol';
 import type { Action } from '@panneau/protocol';
+import type { ActionRelatedGroup } from '@panneau/protocol';
 import type { ActionScope } from '@panneau/protocol';
 import { IconComponent } from '@panneau/ui';
 import { JSX } from 'react';
 import type { List } from '@panneau/core';
 import type { ListResponse } from '@panneau/protocol';
 import type { ListState } from '@panneau/core';
+import type { RelatedItems } from '@panneau/protocol';
 import type { Selection as Selection_2 } from '@panneau/protocol';
 
 // @public

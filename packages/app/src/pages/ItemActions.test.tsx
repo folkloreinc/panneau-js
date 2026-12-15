@@ -117,3 +117,81 @@ describe('ItemActions with parameters (#634)', () => {
         });
     });
 });
+
+describe('ItemActions offers the items that go with the item (decision 0137)', () => {
+    const related: Action = {
+        id: 'delete',
+        kind: 'server',
+        scope: ['item'],
+        destructive: true,
+        undoable: true,
+        related: true,
+    };
+
+    it('asks the dry run, then deletes at once when nothing goes with the item', async () => {
+        const user = userEvent.setup();
+        const runAction = vi.fn<ActionAdapter['runAction']>((_resource, _action, request) =>
+            Promise.resolve({
+                result:
+                    request.dryRun === true
+                        ? { summary: { succeeded: 1, failed: 0, skipped: 0 } }
+                        : { message: 'Deleted.' },
+            }),
+        );
+        renderActions([related], runAction);
+        await user.click(screen.getByRole('button', { name: 'Delete' }));
+        expect(await screen.findByText('Deleted.')).toBeInTheDocument();
+        expect(
+            screen.queryByRole('alertdialog', { name: 'Delete “Spring contest”?' }),
+        ).not.toBeInTheDocument();
+        expect(runAction).toHaveBeenNthCalledWith(
+            1,
+            'contests',
+            'delete',
+            { selection: { ids: ['7'] }, dryRun: true },
+            {},
+        );
+        expect(runAction).toHaveBeenLastCalledWith('contests', 'delete', {
+            selection: { ids: ['7'] },
+            values: {},
+        });
+    });
+
+    it('asks first when items go with it, and deletes the chosen ones with it', async () => {
+        const user = userEvent.setup();
+        const runAction = vi.fn<ActionAdapter['runAction']>((_resource, _action, request) =>
+            Promise.resolve({
+                result:
+                    request.dryRun === true
+                        ? {
+                              summary: { succeeded: 1, failed: 0, skipped: 0 },
+                              related: [
+                                  {
+                                      id: 'entries',
+                                      resource: 'entries',
+                                      label: 'Entries',
+                                      items: [{ id: '3', title: 'First entry' }],
+                                      total: 1,
+                                      checked: true,
+                                  },
+                              ],
+                          }
+                        : { message: 'Deleted.' },
+            }),
+        );
+        renderActions([related], runAction);
+        await user.click(screen.getByRole('button', { name: 'Delete' }));
+        const dialog = await screen.findByRole('alertdialog', {
+            name: 'Delete “Spring contest”?',
+        });
+        expect(within(dialog).getByRole('checkbox', { name: 'Entries (1)' })).toBeChecked();
+        expect(dialog).toHaveTextContent('First entry');
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+        expect(await screen.findByText('Deleted.')).toBeInTheDocument();
+        expect(runAction).toHaveBeenLastCalledWith('contests', 'delete', {
+            selection: { ids: ['7'] },
+            values: {},
+            related: { entries: ['3'] },
+        });
+    });
+});

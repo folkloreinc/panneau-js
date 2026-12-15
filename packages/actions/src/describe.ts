@@ -81,9 +81,63 @@ function describeInUse(count: number, intl: IntlShape, itemTitle: string | null)
 }
 
 /**
+ * What went with the items of a run (decision 0137): "With 1 event and 2 sessions", by the labels
+ * of each group's resource among `resources`, or by the label of the group and its count; then
+ * the chosen items it left out, "Left out: 1 event", when some couldn't go with them. `null` when
+ * there is neither.
+ */
+export function describeRelated(
+    result: ActionResult,
+    intl: IntlShape,
+    resources: readonly Pick<Resource, 'id' | 'label'>[] = [],
+): string | null {
+    const groups = result.related ?? [];
+    const describe = (group: (typeof groups)[number], count: number) => {
+        const resource = resources.find((candidate) => candidate.id === group.resource);
+        return resource !== undefined
+            ? intl.formatMessage(messages.subjectCount, {
+                  count,
+                  singular: resource.label.singular,
+                  plural: resource.label.plural,
+              })
+            : intl.formatMessage(messages.relatedGroup, { label: group.label, count });
+    };
+    const done = groups
+        .filter((group) => group.items.length > 0)
+        .map((group) => describe(group, group.items.length));
+    const leftOut = groups
+        .filter((group) => (group.results ?? []).length > 0)
+        .map((group) => describe(group, (group.results ?? []).length));
+    const sentences = [
+        ...(done.length > 0
+            ? [
+                  intl.formatMessage(messages.relatedDone, {
+                      list: intl.formatList(done, { type: 'conjunction' }),
+                  }),
+              ]
+            : []),
+        ...(leftOut.length > 0
+            ? [
+                  intl.formatMessage(messages.relatedLeftOut, {
+                      list: intl.formatList(leftOut, { type: 'conjunction' }),
+                  }),
+              ]
+            : []),
+    ];
+    return sentences.length > 0 ? sentences.join('. ') : null;
+}
+
+/** Whether a run left out some of the related items that were chosen (decision 0137). */
+function leftOutRelated(result: ActionResult): boolean {
+    return (result.related ?? []).some((group) => (group.results ?? []).length > 0);
+}
+
+/**
  * The toast of a result: its message, or "done" with what it was done to (`subject`), the counts,
  * and a tone that says how it went. Items skipped as `in_use` are explained, by the title of the
  * item (`itemTitle`) when it is the only one: when every item is, that is the title of the toast.
+ * The items that went with them (decision 0137) are named by the labels of their resource, among
+ * `resources`.
  */
 export function describeResult(
     result: ActionResult,
@@ -91,6 +145,7 @@ export function describeResult(
     intl: IntlShape,
     subject: string | null = null,
     itemTitle: string | null = null,
+    resources: readonly Pick<Resource, 'id' | 'label'>[] = [],
 ): Omit<ToastContent, 'action'> {
     const { succeeded, failed, skipped } = getResultCounts(result);
     const inUse = Math.min(skipped, (result.results ?? []).filter(isInUse).length);
@@ -108,12 +163,20 @@ export function describeResult(
             ? [intl.formatMessage(messages.skippedCount, { count: skipped - inUse })]
             : []),
     ];
+    const relatedText = describeRelated(result, intl, resources);
     const description = [
         ...(parts.length > 0 ? [intl.formatList(parts, { type: 'unit' })] : []),
         ...(inUseText !== null ? [inUseText] : []),
+        ...(relatedText !== null ? [relatedText] : []),
     ].join('. ');
     const tone: ToastContent['tone'] =
-        failed > 0 ? (succeeded === 0 ? 'danger' : 'warning') : skipped > 0 ? 'warning' : 'success';
+        failed > 0
+            ? succeeded === 0
+                ? 'danger'
+                : 'warning'
+            : skipped > 0 || leftOutRelated(result)
+              ? 'warning'
+              : 'success';
     return {
         title:
             result.message !== undefined && result.message !== ''

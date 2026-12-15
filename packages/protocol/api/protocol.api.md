@@ -25,6 +25,9 @@ export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
 export type ActionPlacement = z.infer<typeof ActionPlacementSchema>;
 
 // @public (undocumented)
+export type ActionRelatedGroup = z.infer<typeof ActionRelatedGroupSchema>;
+
+// @public (undocumented)
 export type ActionRequest = z.infer<typeof ActionRequestSchema>;
 
 // @public (undocumented)
@@ -1139,6 +1142,9 @@ export function readWidgetFormat(...formats: unknown[]): WidgetNumberFormat | un
 
 // @public (undocumented)
 export type RecoveryCodes = z.infer<typeof RecoveryCodesSchema>;
+
+// @public (undocumented)
+export type RelatedItems = z.infer<typeof RelatedItemsSchema>;
 
 // @public
 export function renderedCropSize(transform: Pick<MediaTransform, 'crop' | 'rotate'>): {

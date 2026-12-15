@@ -27,6 +27,10 @@ export interface ConformanceOptions {
         create: Record<string, unknown>;
         update: Record<string, unknown>;
         invalid?: Record<string, unknown>;
+        related?: {
+            resource: string;
+            values: (id: string) => Record<string, unknown>;
+        };
     };
 }
 

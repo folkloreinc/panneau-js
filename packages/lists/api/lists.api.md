@@ -7,6 +7,7 @@
 import type { Abilities } from '@panneau/protocol';
 import type { Action } from '@panneau/protocol';
 import type { ActionPlacement } from '@panneau/protocol';
+import type { ActionRelatedGroup } from '@panneau/protocol';
 import type { ActionScope } from '@panneau/protocol';
 import type { ComponentType } from 'react';
 import type { Field } from '@panneau/protocol';
@@ -20,6 +21,7 @@ import { List as List_2 } from '@panneau/core';
 import { ListOptions } from '@panneau/core';
 import type { Option as Option_2 } from '@panneau/protocol';
 import { ReactNode } from 'react';
+import type { RelatedItems } from '@panneau/protocol';
 import { ResolvedCalendar } from '@panneau/core';
 import type { RuleFailure } from '@panneau/protocol';
 import type { Selection as Selection_2 } from '@panneau/protocol';
@@ -167,6 +169,7 @@ export interface ListActionEvent {
     action: Action;
     count: number;
     item?: ListItem;
+    related?: RelatedItems;
     scope: ActionScope;
     selection?: Selection_2;
     skipped: readonly ListItem[];
@@ -177,6 +180,8 @@ export type ListActionHandler = (event: ListActionEvent) => unknown;
 
 // @public
 export interface ListActionPreview {
+    // (undocumented)
+    related?: readonly ActionRelatedGroup[];
     // (undocumented)
     skipped: number;
 }
