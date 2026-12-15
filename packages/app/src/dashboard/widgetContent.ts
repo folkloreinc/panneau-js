@@ -12,6 +12,7 @@ import {
 import type {
     BreakdownWidgetData,
     Definition,
+    Field,
     Item,
     ListQuery,
     ListResponse,
@@ -61,23 +62,53 @@ export type WidgetContent =
     | { status: 'error'; retry: () => void }
     | { status: 'ready'; data: unknown; currency?: string };
 
-/** The badge of an item: the option of its value of the first `select` column of the list. */
-function badgeOf(resource: Resource, item: Item): ListWidgetItem['badge'] {
+/** The field of the badges of a `list` widget: the first `select` column of the list. */
+function badgeFieldOf(resource: Resource): Field | undefined {
     for (const column of resource.list?.columns ?? []) {
         const field = resource.fields.find(
             (candidate) => candidate.name === column.field && candidate.type === 'select',
         );
-        if (field === undefined) {
-            continue;
+        if (field !== undefined) {
+            return field;
         }
-        const raw = item[field.name];
-        const value = Array.isArray(raw) ? (raw as unknown[])[0] : raw;
-        const option = field.options?.find((candidate) => candidate.value === value);
-        return option !== undefined
-            ? { label: option.label, ...(option.tone !== undefined && { tone: option.tone }) }
-            : null;
     }
-    return null;
+    return undefined;
+}
+
+/**
+ * The fields that a built-in `list` or `stat` widget reads of the items of its list (decision
+ * 0136): a `list` shows their title and their badge, a `stat` only counts them, so its one item
+ * has its title only. `undefined` for every field: a widget whose query names its own `fields`,
+ * another type, or nothing to ask for.
+ */
+function getWidgetListFields(
+    type: string,
+    resource: Resource,
+    query: ListQuery | undefined,
+): string[] | undefined {
+    if (query?.fields !== undefined) {
+        return undefined;
+    }
+    const title = resource.itemTitle;
+    const badge = type === 'list' ? badgeFieldOf(resource)?.name : undefined;
+    const fields = new Set(
+        [title, badge].filter((name): name is string => name !== undefined && name !== ''),
+    );
+    return (type === 'stat' || type === 'list') && fields.size > 0 ? [...fields].sort() : undefined;
+}
+
+/** The badge of an item: the option of its value of the first `select` column of the list. */
+function badgeOf(resource: Resource, item: Item): ListWidgetItem['badge'] {
+    const field = badgeFieldOf(resource);
+    if (field === undefined) {
+        return null;
+    }
+    const raw = item[field.name];
+    const value = Array.isArray(raw) ? (raw as unknown[])[0] : raw;
+    const option = field.options?.find((candidate) => candidate.value === value);
+    return option !== undefined
+        ? { label: option.label, ...(option.tone !== undefined && { tone: option.tone }) }
+        : null;
 }
 
 interface ResourceDataOptions {
@@ -350,11 +381,17 @@ function useContent({
     /** The days of the period in the query of a list, `undefined` without one. */
     const listDays = (query: ListQuery | undefined) =>
         typeof periodFilter === 'string' ? query?.filter?.[periodFilter] : undefined;
+    // Only what the widget shows of the items (decision 0136)
+    const fields =
+        resource !== undefined
+            ? getWidgetListFields(widget.type, resource, read?.query)
+            : undefined;
     const list = useResourceList(
         read?.resource ?? '',
         {
             ...read?.query,
             perPage: widget.type === 'stat' ? 1 : WIDGET_LIST_MAX_ITEMS,
+            ...(fields !== undefined && { fields }),
         },
         {
             enabled: enabled && !combined && read !== null && aggregate === null && canList,
