@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -536,6 +536,23 @@ describe('Form without a definition', () => {
         expect(screen.queryByRole('region', { name: 'Notifications' })).not.toBeInTheDocument();
         await userEvent.type(screen.getByRole('textbox', { name: /Name/ }), '!');
         expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+    });
+
+    it('doesn’t say "Unsaved changes" while it saves them, and says it again for later edits', async () => {
+        let release: () => void = () => undefined;
+        const onSubmit = vi.fn(() => new Promise<void>((resolve) => (release = () => resolve())));
+        renderForm(<Form fields={FIELDS} values={{ name: 'Ada' }} onSubmit={onSubmit} />);
+        const name = screen.getByRole('textbox', { name: /Name/ });
+        await userEvent.type(name, ' L.');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        expect(screen.getByRole('status')).not.toHaveTextContent('Unsaved changes');
+        // Typed while saving: unsaved once the save ends
+        await userEvent.type(name, '!');
+        act(() => release());
+        await waitFor(() =>
+            expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes'),
+        );
     });
 
     it('says "Saved" when it starts over from the item it just saved', () => {

@@ -628,13 +628,16 @@ export function FormView({
         summaryErrors !== null
             ? orderErrors(order, summaryErrors, formLocales, resolved.fields)
             : {};
+    // What a submit sends is not left to save, even when a button set it just before (Publish):
+    // edits typed meanwhile are unsaved once it ends.
+    const unsaved = dirty && status !== 'submitting';
     const save: SaveState = {
         status:
             status === 'error'
                 ? 'error'
                 : held
                   ? 'sending'
-                  : dirty
+                  : unsaved
                     ? 'unsaved'
                     : savedShown && status !== 'submitting'
                       ? 'saved'
