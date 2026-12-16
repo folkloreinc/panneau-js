@@ -1,5 +1,20 @@
 # @panneau/forms
 
+## 5.0.0-alpha.82
+
+### Patch Changes
+
+- 683ea20: Three things that were easy to miss are easier to see. On the card of a single media or image, choosing another one from the library is a button with its label ("Choose"), next to "Edit", instead of an icon alone. In the media picker, the "Library" and "Upload" tabs have their icons. In a form, "Saved" confirms the save: its icon takes the success color, comes in a little larger than it stays, and its check mark is drawn (nothing moves with `prefers-reduced-motion`).
+- 5469121: A field whose code loads on first use (address, phone, map, link…) can load it again after a failed load. `lazyFieldEntry` kept the failure for good, so the "Try again" of a form could never bring the field back; a failed load is now replaced the next time the field mounts, and throws a `FieldLoadError`. For it, a form says that the field couldn't be loaded, not that it can't be displayed, and offers to reload the page next to "Try again": a page opened before the files of the admin were replaced on the server can only get them by reloading.
+- Updated dependencies [683ea20]
+- Updated dependencies [5469121]
+- Updated dependencies [35b3ac9]
+  - @panneau/intl@5.0.0-alpha.82
+  - @panneau/fields@5.0.0-alpha.82
+  - @panneau/ui@5.0.0-alpha.82
+  - @panneau/core@5.0.0-alpha.82
+  - @panneau/protocol@5.0.0-alpha.82
+
 ## 5.0.0-alpha.81
 
 ### Patch Changes

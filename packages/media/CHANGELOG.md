@@ -1,5 +1,20 @@
 # @panneau/media
 
+## 5.0.0-alpha.82
+
+### Patch Changes
+
+- 683ea20: Three things that were easy to miss are easier to see. On the card of a single media or image, choosing another one from the library is a button with its label ("Choose"), next to "Edit", instead of an icon alone. In the media picker, the "Library" and "Upload" tabs have their icons. In a form, "Saved" confirms the save: its icon takes the success color, comes in a little larger than it stays, and its check mark is drawn (nothing moves with `prefers-reduced-motion`).
+- Updated dependencies [683ea20]
+- Updated dependencies [5469121]
+- Updated dependencies [35b3ac9]
+  - @panneau/intl@5.0.0-alpha.82
+  - @panneau/fields@5.0.0-alpha.82
+  - @panneau/ui@5.0.0-alpha.82
+  - @panneau/core@5.0.0-alpha.82
+  - @panneau/data@5.0.0-alpha.82
+  - @panneau/protocol@5.0.0-alpha.82
+
 ## 5.0.0-alpha.81
 
 ### Patch Changes
