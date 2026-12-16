@@ -261,10 +261,10 @@ export const ManyDescribedOptions: Story = {
  * contrast. A disabled select is faded.
  */
 export const ReadOnlyAndDisabled: Story = {
-    render: (args) => (
+    render: () => (
         <div style={{ display: 'grid', gap: '1rem' }}>
-            <Select {...args} label="Read-only" value="review" isReadOnly />
-            <Select {...args} label="Disabled" value="review" isDisabled />
+            <Select label="Read-only" options={OPTIONS} value="review" isReadOnly />
+            <Select label="Disabled" options={OPTIONS} value="review" isDisabled />
         </div>
     ),
     play: async ({ canvasElement }) => {
