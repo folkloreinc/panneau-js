@@ -1,6 +1,6 @@
 {
     "name": "@panneau/lists",
-    "version": "5.0.0-alpha.80",
+    "version": "5.0.0-alpha.81",
     "description": "Lists of Panneau: columns with displays, table and cards layouts, sorting, filters, search, pagination, selection and actions, driven by the list state of @panneau/core.",
     "type": "module",
     "license": "MIT",
@@ -42,15 +42,15 @@
         "react-intl": "^12.0.0"
     },
     "dependencies": {
-        "@panneau/core": "5.0.0-alpha.80",
-        "@panneau/fields": "5.0.0-alpha.80",
-        "@panneau/intl": "5.0.0-alpha.80",
-        "@panneau/protocol": "5.0.0-alpha.80",
-        "@panneau/ui": "5.0.0-alpha.80",
+        "@panneau/core": "5.0.0-alpha.81",
+        "@panneau/fields": "5.0.0-alpha.81",
+        "@panneau/intl": "5.0.0-alpha.81",
+        "@panneau/protocol": "5.0.0-alpha.81",
+        "@panneau/ui": "5.0.0-alpha.81",
         "dompurify": "^3.5.1",
         "lucide-react": "^1.57.0"
     },
     "devDependencies": {
-        "@panneau/data": "5.0.0-alpha.80"
+        "@panneau/data": "5.0.0-alpha.81"
     }
 }

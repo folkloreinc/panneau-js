@@ -1,6 +1,6 @@
 {
     "name": "@panneau/media",
-    "version": "5.0.0-alpha.80",
+    "version": "5.0.0-alpha.81",
     "description": "The media of Panneau: the media field, which makes media of uploads and follows their ingest.",
     "type": "module",
     "license": "MIT",
@@ -48,15 +48,15 @@
         "react-intl": "^12.0.0"
     },
     "dependencies": {
-        "@panneau/core": "5.0.0-alpha.80",
-        "@panneau/data": "5.0.0-alpha.80",
-        "@panneau/fields": "5.0.0-alpha.80",
-        "@panneau/intl": "5.0.0-alpha.80",
-        "@panneau/protocol": "5.0.0-alpha.80",
-        "@panneau/ui": "5.0.0-alpha.80",
+        "@panneau/core": "5.0.0-alpha.81",
+        "@panneau/data": "5.0.0-alpha.81",
+        "@panneau/fields": "5.0.0-alpha.81",
+        "@panneau/intl": "5.0.0-alpha.81",
+        "@panneau/protocol": "5.0.0-alpha.81",
+        "@panneau/ui": "5.0.0-alpha.81",
         "lucide-react": "^1.57.0"
     },
     "devDependencies": {
-        "@panneau/forms": "5.0.0-alpha.80"
+        "@panneau/forms": "5.0.0-alpha.81"
     }
 }
