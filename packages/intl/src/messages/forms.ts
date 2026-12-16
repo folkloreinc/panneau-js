@@ -67,6 +67,15 @@ export const formsMessages = {
         id: 'panneau.forms.fieldCrashed',
         defaultMessage: 'The field “{field}” can’t be displayed.',
     }),
+    fieldNotLoaded: defineMessage<{ field: string }>({
+        id: 'panneau.forms.fieldNotLoaded',
+        defaultMessage:
+            'The field “{field}” couldn’t be loaded. Try again, or reload the page: unsaved changes will be lost.',
+    }),
+    reloadPage: defineMessage({
+        id: 'panneau.forms.reloadPage',
+        defaultMessage: 'Reload the page',
+    }),
     conflictTitle: defineMessage({
         id: 'panneau.forms.conflictTitle',
         defaultMessage: 'Someone else saved this item',

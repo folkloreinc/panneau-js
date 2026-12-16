@@ -5,7 +5,7 @@ import {
     selectVisible,
     useFormSelector,
 } from '@panneau/core';
-import type { FieldBindingProps } from '@panneau/fields';
+import { type FieldBindingProps, FieldLoadError } from '@panneau/fields';
 import { getFieldLabel, getFieldParts, getNestedShape } from '@panneau/protocol/runtime';
 import { Alert, Button, usePanneauIntl } from '@panneau/ui';
 
@@ -49,20 +49,33 @@ export function FormBinding({ field, path, parentPath, render }: FieldBindingPro
     return (
         <div className={styles.field} data-panneau-path={path}>
             <FieldErrorBoundary
-                fallback={(retry) => (
-                    <Alert
-                        tone="danger"
-                        actions={
-                            <Button size="sm" onPress={retry}>
-                                {intl.formatMessage(messages.retry)}
-                            </Button>
-                        }
-                    >
-                        {intl.formatMessage(messages.fieldCrashed, {
-                            field: getFieldLabel(field),
-                        })}
-                    </Alert>
-                )}
+                fallback={(retry, error) => {
+                    // The code of the field didn't load: trying again loads it, unless the page
+                    // is older than the files on the server, which only reloading it fixes
+                    const notLoaded = error instanceof FieldLoadError;
+                    return (
+                        <Alert
+                            tone="danger"
+                            actions={
+                                <>
+                                    <Button size="sm" onPress={retry}>
+                                        {intl.formatMessage(messages.retry)}
+                                    </Button>
+                                    {notLoaded ? (
+                                        <Button size="sm" onPress={() => window.location.reload()}>
+                                            {intl.formatMessage(messages.reloadPage)}
+                                        </Button>
+                                    ) : null}
+                                </>
+                            }
+                        >
+                            {intl.formatMessage(
+                                notLoaded ? messages.fieldNotLoaded : messages.fieldCrashed,
+                                { field: getFieldLabel(field) },
+                            )}
+                        </Alert>
+                    );
+                }}
             >
                 {render({
                     value,
