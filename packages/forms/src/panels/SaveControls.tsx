@@ -59,7 +59,10 @@ export function SaveControls({ status, isSubmitting, canSave, actions, submitLab
             >
                 {status !== null ? (
                     // Keyed by the status: each new one comes in with a short fade (decision 0081).
-                    <span key={status} className={styles.statusText}>
+                    <span
+                        key={status}
+                        className={cx(styles.statusText, status === 'saved' && styles.statusSaved)}
+                    >
                         {status === 'error' ? (
                             intl.formatMessage(messages.saveFailed)
                         ) : status === 'sending' ? (

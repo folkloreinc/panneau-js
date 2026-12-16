@@ -1,4 +1,4 @@
-import { Images, Lock, SearchX } from 'lucide-react';
+import { Images, Lock, SearchX, Upload } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { formatSize, useFieldsContext, useUploads } from '@panneau/fields';
@@ -10,6 +10,7 @@ import {
     Button,
     Dialog,
     EmptyState,
+    Icon,
     LoadingRegion,
     SegmentedControl,
     Select,
@@ -621,8 +622,14 @@ export function useMediaLibrary({
                     aria-label={intl.formatMessage(messages.pickerTabs)}
                     className={styles.tabList}
                 >
-                    <Tab id="library">{intl.formatMessage(messages.pickerTabLibrary)}</Tab>
-                    <Tab id="upload">{intl.formatMessage(messages.pickerTabUpload)}</Tab>
+                    <Tab id="library">
+                        <Icon icon={Images} />
+                        {intl.formatMessage(messages.pickerTabLibrary)}
+                    </Tab>
+                    <Tab id="upload">
+                        <Icon icon={Upload} />
+                        {intl.formatMessage(messages.pickerTabUpload)}
+                    </Tab>
                 </TabList>
                 {!source.canCreate ? (
                     <span className={styles.cannotUpload}>
