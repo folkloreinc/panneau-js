@@ -48,7 +48,7 @@
     border: 0;
     border-radius: calc(
         var(--panneau-segmented-control-radius, var(--panneau-radius-md)) -
-            var(--panneau-segmented-control-padding, 2px)
+            var(--panneau-border-width) - var(--panneau-segmented-control-padding, 2px)
     );
     outline: none;
     transition:
@@ -71,8 +71,10 @@
     background-color: var(--panneau-segmented-control-segment-bg-hover, transparent);
 }
 
-/* The highlight of the selected segment. In a dark scheme, the raised surface is too close to the
- * sunken track: the highlight takes some of the text color, to stand 3:1 apart from the track. */
+/* The highlight of the selected segment, outlined by a thin line. In a dark scheme, the raised
+ * surface is too close to the sunken track: the highlight takes some of the text color, to stand
+ * 3:1 apart from the track. Its corners follow the inside of the group: the radius of the group,
+ * less its border and its padding. */
 .segment[data-selected],
 .indicator {
     background-color: var(
@@ -82,7 +84,10 @@
             color-mix(in srgb, var(--panneau-color-text) 30%, var(--panneau-color-surface-raised))
         )
     );
-    box-shadow: var(--panneau-segmented-control-segment-shadow-selected, var(--panneau-shadow-sm));
+    box-shadow: var(
+        --panneau-segmented-control-segment-shadow-selected,
+        0 0 0 var(--panneau-border-width) var(--panneau-color-border)
+    );
 }
 
 .segment[data-selected] {
@@ -101,7 +106,7 @@
     height: var(--segmented-control-indicator-height);
     border-radius: calc(
         var(--panneau-segmented-control-radius, var(--panneau-radius-md)) -
-            var(--panneau-segmented-control-padding, 2px)
+            var(--panneau-border-width) - var(--panneau-segmented-control-padding, 2px)
     );
     transform: translate(
         var(--segmented-control-indicator-x),
