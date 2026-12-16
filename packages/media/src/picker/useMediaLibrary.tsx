@@ -631,17 +631,6 @@ export function useMediaLibrary({
                         {intl.formatMessage(messages.pickerTabUpload)}
                     </Tab>
                 </TabList>
-                {/* Uploading is a tab away: from the library, a button says so */}
-                {source.canCreate && tab === 'library' ? (
-                    <Button
-                        size="sm"
-                        appearance="outline"
-                        icon={Upload}
-                        onPress={() => setTab('upload')}
-                    >
-                        {intl.formatMessage(messages.pickerUploadFiles)}
-                    </Button>
-                ) : null}
                 {!source.canCreate ? (
                     <span className={styles.cannotUpload}>
                         <Lock aria-hidden size={14} />
