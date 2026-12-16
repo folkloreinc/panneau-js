@@ -83,7 +83,7 @@
 /* The track of a switch nobody changes here is faded, as a disabled one, and its label isn't: it
  * is still read. */
 .control[data-readonly] .track {
-    opacity: var(--panneau-readonly-mark-opacity, 0.55);
+    opacity: 0.55;
 }
 
 .label {

@@ -25,7 +25,7 @@ A form with a read-only text next to a read-only date showed two different thing
 
 ## Consequences
 
-- `@panneau/ui`: the read-only look of the shared control, the `bg-readonly` and `border-color-readonly` tokens of `inputTokens`, `Select` takes `isReadOnly`, `DatePicker` and `NumberInput` give `isReadOnly` to their group, and `Checkbox`, `Switch` and `RadioGroup` fade their mark. A theme can set `--panneau-readonly-mark-opacity`.
+- `@panneau/ui`: the read-only look of the shared control, the `bg-readonly` and `border-color-readonly` tokens of `inputTokens`, `Select` takes `isReadOnly`, `DatePicker` and `NumberInput` give `isReadOnly` to their group, and `Checkbox`, `Switch` and `RadioGroup` fade their mark.
 - `@panneau/fields`: the `select` type gives `readOnly` to its select instead of disabling it.
 - `@panneau/editor`: the rich text field reads the same two tokens.
 - The story `Fields/All types/Read-only` checks that the box of every type is marked and drawn read-only: a new type that forgets the state fails it.
