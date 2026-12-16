@@ -91,7 +91,8 @@ export function NumberInput({
             <Group
                 className={cx(fieldStyles.control, styles.control, controlClassName)}
                 data-invalid={invalid || undefined}
-                data-readonly={isReadOnly || undefined}
+                // The group sets `data-readonly` itself, from this prop only
+                isReadOnly={isReadOnly === true}
             >
                 <Input
                     placeholder={placeholder}

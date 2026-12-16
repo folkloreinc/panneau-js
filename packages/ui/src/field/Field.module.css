@@ -71,6 +71,15 @@
     border-color: var(--panneau-input-border-color-hover, var(--panneau-color-text-muted));
 }
 
+/* A control that shows a value nobody edits here: a sunken box with the line of a separator, which
+ * hovering doesn't change. Its text keeps its color: the value is still read, selected and copied.
+ * It keeps the focus ring, since the keyboard still reaches it. */
+.control[data-readonly],
+.control[readonly] {
+    background-color: var(--panneau-input-bg-readonly, var(--panneau-color-surface-sunken));
+    border-color: var(--panneau-input-border-color-readonly, var(--panneau-color-border));
+}
+
 .control[data-focused],
 .control[data-focus-within],
 .control[data-focus-visible],
@@ -96,9 +105,11 @@
     background-color: var(--panneau-color-surface-sunken);
 }
 
-.control[data-readonly],
-.control[readonly] {
-    background-color: var(--panneau-color-surface-sunken);
+/* A control without a read-only state of its own (a button that opens a list) is disabled to be
+ * read-only: it looks read-only, not faded. */
+.control[data-readonly][data-disabled] {
+    cursor: default;
+    opacity: 1;
 }
 
 /* An input inside a control (with adornments, segments or buttons): the control draws the box. */

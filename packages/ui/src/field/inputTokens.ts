@@ -14,6 +14,10 @@ export const inputTokens = defineComponentTokens('input', {
     radius: 'var(--panneau-radius-md)',
     /** Border color of a hovered input. */
     'border-color-hover': 'var(--panneau-color-text-muted)',
+    /** Background of a read-only input. */
+    'bg-readonly': 'var(--panneau-color-surface-sunken)',
+    /** Border color of a read-only input. */
+    'border-color-readonly': 'var(--panneau-color-border)',
     /** Border color of a focused input. */
     'border-color-focus': 'var(--panneau-color-focus)',
     /** Ring around a focused input, as a `box-shadow`: thicker, softer, or `none`. */

@@ -66,6 +66,12 @@
     outline-offset: var(--panneau-focus-offset);
 }
 
+/* The circle of a choice nobody changes here is faded, as a disabled one, and its label isn't: it
+ * is still read. */
+.radio[data-readonly] .circle {
+    opacity: var(--panneau-readonly-mark-opacity, 0.55);
+}
+
 .text {
     display: flex;
     flex-direction: column;

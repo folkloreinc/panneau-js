@@ -173,4 +173,26 @@ describe('Select', () => {
         rerender(<Select label="Status" options={OPTIONS} errors={['Pick a status.']} />);
         expect(trigger).toHaveAttribute('data-invalid', 'true');
     });
+
+    it('shows its value read-only, without opening its list', async () => {
+        const onChange = vi.fn();
+        render(
+            <PanneauRoot>
+                <Select
+                    label="Status"
+                    options={OPTIONS}
+                    value="draft"
+                    onChange={onChange}
+                    isReadOnly
+                />
+            </PanneauRoot>,
+        );
+        const button = screen.getByRole('button', { name: /Status/ });
+        expect(button).toHaveTextContent('Draft');
+        expect(button).toBeDisabled();
+        // Drawn as read-only rather than faded as a disabled control
+        expect(button).toHaveAttribute('data-readonly', 'true');
+        await userEvent.click(button);
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
 });

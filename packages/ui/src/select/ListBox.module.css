@@ -169,6 +169,11 @@
     cursor: pointer;
 }
 
+/* A select nobody changes here shows its value alone, without the arrow that opens the list. */
+.trigger[data-readonly] .chevron {
+    display: none;
+}
+
 .value {
     flex: 1 1 auto;
     min-width: 0;

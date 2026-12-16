@@ -52,4 +52,11 @@ describe('NumberInput', () => {
         render(<NumberInput label="Quantity" value={2} isReadOnly />);
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
+
+    it('marks its box as read-only, without steppers', () => {
+        render(<NumberInput label="Quantity" value={4} isReadOnly />);
+        expect(screen.getByRole('group')).toHaveAttribute('data-readonly', 'true');
+        expect(screen.getByRole('textbox', { name: 'Quantity' })).toHaveAttribute('readonly');
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
 });

@@ -83,7 +83,6 @@ export function SelectField(props: SelectFieldProps) {
         errorsClassName,
         ...(props['aria-label'] !== undefined ? { 'aria-label': props['aria-label'] } : {}),
     };
-    const locked = disabled === true || readOnly === true;
 
     if (props.multiple === true) {
         const selected = props.value ?? [];
@@ -140,7 +139,8 @@ export function SelectField(props: SelectFieldProps) {
                 value={selected}
                 onChange={change}
                 isRequired={required}
-                isDisabled={locked}
+                isDisabled={disabled}
+                isReadOnly={readOnly}
                 {...(placeholder !== undefined ? { placeholder } : {})}
                 {...(name !== undefined ? { name } : {})}
                 {...(id !== undefined ? { id } : {})}
@@ -175,7 +175,8 @@ export function SelectField(props: SelectFieldProps) {
             value={props.value ?? null}
             onChange={(value) => props.onChange?.(value)}
             isRequired={required}
-            isDisabled={locked}
+            isDisabled={disabled}
+            isReadOnly={readOnly}
             {...(placeholder !== undefined ? { placeholder } : {})}
             {...(name !== undefined ? { name } : {})}
             {...(id !== undefined ? { id } : {})}

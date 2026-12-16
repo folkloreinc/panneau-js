@@ -73,6 +73,12 @@
     cursor: default;
 }
 
+/* The box of a checkbox nobody changes here is faded, as a disabled one, and its label isn't: it
+ * is still read. */
+.control[data-readonly] .box {
+    opacity: var(--panneau-readonly-mark-opacity, 0.55);
+}
+
 .label {
     line-height: var(--panneau-line-height);
     overflow-wrap: anywhere;

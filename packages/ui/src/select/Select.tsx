@@ -48,6 +48,11 @@ export interface SelectBaseProps extends FieldChromeProps {
     placeholder?: string;
     isRequired?: boolean;
     isDisabled?: boolean;
+    /**
+     * Shows the value without a way to change it: the button doesn't open its list, and looks
+     * read-only rather than disabled.
+     */
+    isReadOnly?: boolean;
     name?: string;
     autoFocus?: boolean;
     onBlur?: () => void;
@@ -123,7 +128,7 @@ export function Select(props: SelectProps) {
         description,
         errors = [],
         isRequired = false,
-        isDisabled,
+        isReadOnly = false,
         name,
         autoFocus,
         onBlur,
@@ -139,12 +144,14 @@ export function Select(props: SelectProps) {
         clearLabel,
         labelInside = false,
     } = props;
+    // A button has no read-only state: it is disabled, and drawn as read-only
+    const isDisabled = props.isDisabled === true || isReadOnly;
     const box = useRef<HTMLDivElement>(null);
     const hasValue =
         props.multiple === true
             ? (props.value ?? []).length > 0
             : props.value !== undefined && props.value !== null;
-    const clearable = onClear !== undefined && hasValue && isDisabled !== true;
+    const clearable = onClear !== undefined && hasValue && !isDisabled;
     const placeholder =
         // As a default value did: only when the prop is left out, not when it is `null`.
         props.placeholder === undefined
@@ -195,6 +202,7 @@ export function Select(props: SelectProps) {
                     // The box shows the error, as the box of a text input does
                     data-invalid={invalid || undefined}
                     data-clearable={clearable || undefined}
+                    data-readonly={isReadOnly || undefined}
                     className={cx(
                         appearance === 'bare' ? styles.bareTrigger : fieldStyles.control,
                         styles.trigger,

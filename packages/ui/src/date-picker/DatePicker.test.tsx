@@ -128,4 +128,27 @@ describe('DatePicker', () => {
         render(<DatePicker label="Published on" errors={['Too early.']} />);
         expect(screen.getByText('Too early.')).toBeInTheDocument();
     });
+
+    it('marks its box as read-only, without the button of the calendar', async () => {
+        const onChange = vi.fn();
+        render(
+            <PanneauRoot locale="en-US">
+                <DatePicker
+                    label="Cancelled at"
+                    granularity="minute"
+                    value={new CalendarDateTime(2026, 10, 15, 9, 30)}
+                    onChange={onChange}
+                    isReadOnly
+                />
+            </PanneauRoot>,
+        );
+        const group = screen.getByRole('group', { name: 'Cancelled at' });
+        expect(group).toHaveAttribute('data-readonly', 'true');
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        const [month] = within(group).getAllByRole('spinbutton');
+        expect(month).toHaveAttribute('aria-readonly', 'true');
+        await userEvent.click(month as Element);
+        await userEvent.keyboard('{ArrowUp}5');
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });

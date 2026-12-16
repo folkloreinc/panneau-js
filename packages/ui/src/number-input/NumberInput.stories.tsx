@@ -35,3 +35,21 @@ export const Currency: Story = {
 };
 
 export const WithErrors: Story = { args: { errors: ['This value must be at least 1.'] } };
+
+/** A number nobody edits here: a sunken box without steppers. A disabled one is faded. */
+export const ReadOnlyAndDisabled: Story = {
+    args: { defaultValue: 30 },
+    render: (args) => (
+        <div style={{ display: 'grid', gap: '1rem' }}>
+            <NumberInput {...args} label="Read-only" isReadOnly />
+            <NumberInput {...args} label="Disabled" isDisabled />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const [readOnly, disabled] = canvas.getAllByRole('group');
+        await expect(readOnly).toHaveAttribute('data-readonly', 'true');
+        await expect(within(readOnly as HTMLElement).queryByRole('button')).toBeNull();
+        await expect(getComputedStyle(disabled as Element).cursor).toBe('not-allowed');
+    },
+};
