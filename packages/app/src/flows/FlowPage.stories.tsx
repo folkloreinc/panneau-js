@@ -135,7 +135,10 @@ export const Cancel: Story = {
         await waitFor(() =>
             expect(dialog.getByRole('button', { name: 'Keep them' })).toHaveFocus(),
         );
-        await expect(dialog.getByRole('button', { name: 'Delete them' })).toBeVisible();
+        // The dialog fades in: its buttons aren't visible on its first frame
+        await waitFor(() =>
+            expect(dialog.getByRole('button', { name: 'Delete them' })).toBeVisible(),
+        );
         await userEvent.click(dialog.getByRole('button', { name: 'Back to the flow' }));
     },
 };
