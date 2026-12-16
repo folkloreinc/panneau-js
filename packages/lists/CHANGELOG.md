@@ -1,5 +1,19 @@
 # @panneau/lists
 
+## 5.0.0-alpha.82
+
+### Patch Changes
+
+- 35b3ac9: Tabs and the yes/no marks of lists are easier to read. The selected tab is tinted with the accent (`accent-subtle` behind it, the accent as its text, over its indicator), the other tabs are darker than muted text, and a tab under the pointer gets a background: `Tabs` has the tokens `tab-radius`, `tab-color-hover`, `tab-bg-hover` and `tab-bg-selected`, and `tab-color-selected` is now the accent as text. In lists, a `boolean` display shows yes as a bold check in a disc tinted with the success color, and no as a dot instead of a dash.
+- Updated dependencies [683ea20]
+- Updated dependencies [5469121]
+- Updated dependencies [35b3ac9]
+  - @panneau/intl@5.0.0-alpha.82
+  - @panneau/fields@5.0.0-alpha.82
+  - @panneau/ui@5.0.0-alpha.82
+  - @panneau/core@5.0.0-alpha.82
+  - @panneau/protocol@5.0.0-alpha.82
+
 ## 5.0.0-alpha.81
 
 ### Patch Changes

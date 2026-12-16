@@ -1,5 +1,22 @@
 # @panneau/app
 
+## 5.0.0-alpha.82
+
+### Patch Changes
+
+- Updated dependencies [683ea20]
+- Updated dependencies [5469121]
+- Updated dependencies [35b3ac9]
+  - @panneau/forms@5.0.0-alpha.82
+  - @panneau/intl@5.0.0-alpha.82
+  - @panneau/fields@5.0.0-alpha.82
+  - @panneau/ui@5.0.0-alpha.82
+  - @panneau/lists@5.0.0-alpha.82
+  - @panneau/actions@5.0.0-alpha.82
+  - @panneau/core@5.0.0-alpha.82
+  - @panneau/data@5.0.0-alpha.82
+  - @panneau/protocol@5.0.0-alpha.82
+
 ## 5.0.0-alpha.81
 
 ### Patch Changes
