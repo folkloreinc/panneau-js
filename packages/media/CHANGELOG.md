@@ -1,5 +1,17 @@
 # @panneau/media
 
+## 5.0.0-alpha.80
+
+### Patch Changes
+
+- Updated dependencies [b40e68d]
+  - @panneau/ui@5.0.0-alpha.80
+  - @panneau/fields@5.0.0-alpha.80
+  - @panneau/core@5.0.0-alpha.80
+  - @panneau/data@5.0.0-alpha.80
+  - @panneau/intl@5.0.0-alpha.80
+  - @panneau/protocol@5.0.0-alpha.80
+
 ## 5.0.0-alpha.79
 
 ### Patch Changes
