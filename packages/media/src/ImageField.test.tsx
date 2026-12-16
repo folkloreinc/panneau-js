@@ -226,6 +226,8 @@ describe('ImageField', () => {
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
 
         // A pick goes in the value, without the crop step.
+        // On the card of the image, choosing another one is a button with its label
+        expect(screen.getByRole('button', { name: 'Choose image' })).toHaveTextContent('Choose');
         await userEvent.click(screen.getByRole('button', { name: 'Choose image' }));
         const picker = within(screen.getByRole('dialog', { name: 'Choose image' }));
         await userEvent.click(await picker.findByRole('row', { name: 'autumn forest' }));

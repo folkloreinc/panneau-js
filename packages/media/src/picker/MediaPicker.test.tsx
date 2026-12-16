@@ -185,6 +185,21 @@ describe('MediaPicker', () => {
         await waitFor(() => expect(within(dialog()).getAllByRole('row')).toHaveLength(10));
     });
 
+    it('offers to upload from the library, with a button that opens the upload tab', async () => {
+        open();
+
+        await card('autumn forest');
+        await userEvent.click(within(dialog()).getByRole('button', { name: 'Upload files' }));
+        expect(within(dialog()).getByRole('tab', { name: 'Upload' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        // The upload tab has its own button: the one of the library is gone
+        expect(
+            within(dialog()).queryAllByRole('button', { name: 'Upload files' }).length,
+        ).toBeLessThanOrEqual(1);
+    });
+
     it('makes media of uploads in the library shown, and selects them', async () => {
         const { container, onSelect, media } = open({ multiple: true });
 

@@ -32,6 +32,7 @@ export const mediaMessages = {
         id: 'panneau.media.picker.title',
         defaultMessage: 'Choose media',
     }),
+    choose: defineMessage({ id: 'panneau.media.choose', defaultMessage: 'Choose' }),
     pickerSelect: defineMessage({
         id: 'panneau.media.picker.select',
         defaultMessage: 'Select',

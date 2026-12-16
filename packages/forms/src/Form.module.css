@@ -211,6 +211,37 @@
     }
 }
 
+/*
+ * "Saved" confirms the save: its icon takes the color of a success, comes in a little larger than
+ * it stays, and its check mark is drawn (the last path of the icon, about 12 units long).
+ */
+.statusSaved svg {
+    color: var(--panneau-color-success);
+    animation: saved-icon-in var(--panneau-duration-slow) var(--panneau-ease-out) both;
+}
+
+.statusSaved svg > :last-child {
+    stroke-dasharray: 12;
+    animation: saved-check-in var(--panneau-duration-slow) var(--panneau-ease-out)
+        var(--panneau-duration) both;
+}
+
+@keyframes saved-icon-in {
+    from {
+        transform: scale(0.6);
+    }
+
+    60% {
+        transform: scale(1.2);
+    }
+}
+
+@keyframes saved-check-in {
+    from {
+        stroke-dashoffset: 12;
+    }
+}
+
 .summary:focus {
     outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
     outline-offset: var(--panneau-focus-offset);

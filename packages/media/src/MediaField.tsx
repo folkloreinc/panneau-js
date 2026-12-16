@@ -540,12 +540,15 @@ export function MediaField(props: MediaFieldProps) {
         !multiple && (canPick || canUpload) ? (
             <>
                 {canPick ? (
-                    <IconButton
-                        icon={Images}
+                    // With its label: choosing another media is what a card is used for most
+                    <Button
                         size="sm"
-                        label={intl.formatMessage(chooseLabel)}
+                        icon={Images}
+                        aria-label={intl.formatMessage(chooseLabel)}
                         onPress={() => setPicking(true)}
-                    />
+                    >
+                        {intl.formatMessage(messages.choose)}
+                    </Button>
                 ) : null}
                 {canUpload ? (
                     <FileTrigger
