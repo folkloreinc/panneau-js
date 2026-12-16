@@ -18,6 +18,9 @@ export const formsFr: Record<string, string> = {
     'panneau.forms.saveFailed': 'Les modifications n’ont pas pu être enregistrées.',
     'panneau.forms.retry': 'Réessayer',
     'panneau.forms.fieldCrashed': 'Le champ « {field} » ne peut pas être affiché.',
+    'panneau.forms.fieldNotLoaded':
+        'Le champ « {field} » n’a pas pu être chargé. Réessayez, ou rechargez la page : les modifications non enregistrées seront perdues.',
+    'panneau.forms.reloadPage': 'Recharger la page',
     'panneau.forms.conflictTitle': 'Quelqu’un d’autre a enregistré cet élément',
     'panneau.forms.conflictMessage':
         'Il a changé depuis que vous l’avez ouvert. Chargez la version actuelle, ou enregistrez la vôtre par-dessus.',

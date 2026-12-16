@@ -173,6 +173,11 @@ export interface FieldEntryProps {
 }
 
 // @public
+export class FieldLoadError extends Error {
+    constructor(cause: unknown);
+}
+
+// @public
 export interface FieldProps<V> {
     'aria-label'?: string;
     // (undocumented)

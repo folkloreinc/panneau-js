@@ -1,7 +1,7 @@
 export { DefinitionField, NestedField, type NestedFieldProps } from './shared/DefinitionField';
 export { builtInFields, fieldsPlugin } from './shared/builtIn';
 export { useFormatRuleFailure } from './shared/formatRuleFailure';
-export { lazyFieldEntry } from './shared/lazy';
+export { FieldLoadError, lazyFieldEntry } from './shared/lazy';
 export {
     type BoundFieldProps,
     type FieldBinding,

@@ -879,6 +879,10 @@ export const formsMessages: {
     fieldCrashed: PanneauMessage<    {
     field: string;
     }>;
+    fieldNotLoaded: PanneauMessage<    {
+    field: string;
+    }>;
+    reloadPage: PanneauMessage<Record<never, never>>;
     conflictTitle: PanneauMessage<Record<never, never>>;
     conflictMessage: PanneauMessage<Record<never, never>>;
     conflictChanges: PanneauMessage<Record<never, never>>;
