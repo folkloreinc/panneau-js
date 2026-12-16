@@ -20,14 +20,32 @@
 .boolean {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    vertical-align: middle;
 }
 
+/* Yes: a bold check in a disc tinted with the success color. */
 .true {
     color: var(--panneau-color-success);
+    background-color: color-mix(in srgb, var(--panneau-color-success) 15%, transparent);
+    border-radius: 50%;
 }
 
-.false {
-    color: var(--panneau-color-text-muted);
+.true svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    stroke-width: 3.25;
+}
+
+/* No: a dot, which leaves the column to the yeses. */
+.false::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    content: '';
+    background-color: var(--panneau-color-border-control);
+    border-radius: 50%;
 }
 
 .number {
