@@ -28,6 +28,6 @@ export const segmentedControlTokens = defineComponentTokens('segmented-control',
      */
     'segment-bg-selected':
         'light-dark(var(--panneau-color-surface-raised), color-mix(in srgb, var(--panneau-color-text) 30%, var(--panneau-color-surface-raised)))',
-    /** Shadow of the selected segment. */
-    'segment-shadow-selected': 'var(--panneau-shadow-sm)',
+    /** Shadow of the selected segment: a thin line around it, which sets it apart from the track. */
+    'segment-shadow-selected': '0 0 0 var(--panneau-border-width) var(--panneau-color-border)',
 });
