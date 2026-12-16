@@ -75,4 +75,37 @@ export const WithErrors: Story = {
     },
 };
 
-export const ReadOnly: Story = { args: { readOnly: true } };
+/** The background of read-only controls, read from the tokens of the story's scheme. */
+function readOnlyBackground(element: Element): string {
+    const probe = element.ownerDocument.createElement('span');
+    probe.style.backgroundColor =
+        'var(--panneau-input-bg-readonly, var(--panneau-color-surface-sunken))';
+    element.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+}
+
+/**
+ * Every type shows that nobody edits it here, the same way: the box of a control is sunken, and no
+ * control offers to change the value.
+ */
+export const ReadOnly: Story = {
+    args: { readOnly: true },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const boxes = [...canvasElement.querySelectorAll('.panneau-field-control')];
+        await expect(boxes.length).toBeGreaterThan(20);
+        const background = readOnlyBackground(canvasElement.firstElementChild ?? canvasElement);
+        for (const box of boxes) {
+            await expect(box.matches('[data-readonly], [readonly]'), box.outerHTML).toBe(true);
+            const style = getComputedStyle(box);
+            await expect(style.backgroundColor, box.outerHTML).toBe(background);
+            // Never faded: the value is still read
+            await expect(style.opacity, box.outerHTML).toBe('1');
+        }
+        // No calendar, stepper or list to open
+        await expect(canvas.queryByRole('button', { name: /Calendar/ })).not.toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: /Increase/ })).not.toBeInTheDocument();
+    },
+};

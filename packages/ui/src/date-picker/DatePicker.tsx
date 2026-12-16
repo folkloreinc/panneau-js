@@ -188,7 +188,8 @@ export function DatePicker({
             </FieldLabel>
             <Group
                 className={cx(fieldStyles.control, styles.control, controlClassName)}
-                data-readonly={isReadOnly || undefined}
+                // The group sets `data-readonly` itself, from this prop only
+                isReadOnly={isReadOnly === true}
             >
                 <DateInput className={styles.input}>
                     {(segment) => <DateSegment segment={segment} className={styles.segment} />}

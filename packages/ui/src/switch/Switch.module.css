@@ -80,6 +80,12 @@
     outline-offset: var(--panneau-focus-offset);
 }
 
+/* The track of a switch nobody changes here is faded, as a disabled one, and its label isn't: it
+ * is still read. */
+.control[data-readonly] .track {
+    opacity: 0.55;
+}
+
 .label {
     overflow-wrap: anywhere;
 }

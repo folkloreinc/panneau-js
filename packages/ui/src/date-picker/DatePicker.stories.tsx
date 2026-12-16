@@ -43,3 +43,42 @@ export const DateAndTime: Story = {
 };
 
 export const WithErrors: Story = { args: { errors: ['This date is too early.'] } };
+
+/** The background of read-only controls, read from the tokens of the story's scheme. */
+function readOnlyBackground(element: Element): string {
+    const probe = element.ownerDocument.createElement('span');
+    probe.style.backgroundColor =
+        'var(--panneau-input-bg-readonly, var(--panneau-color-surface-sunken))';
+    element.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+}
+
+/**
+ * A date nobody edits here: its box is sunken, as the box of a read-only text, without the button
+ * of the calendar. A disabled one is faded.
+ */
+export const ReadOnlyAndDisabled: Story = {
+    args: {
+        granularity: 'minute',
+        defaultValue: new CalendarDateTime(2026, 10, 15, 9, 30),
+    },
+    render: (args) => (
+        <div style={{ display: 'grid', gap: '1rem' }}>
+            <DatePicker {...args} label="Read-only" isReadOnly />
+            <DatePicker {...args} label="Disabled" isDisabled />
+            <DatePicker {...args} label="Editable" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const readOnly = canvas.getByRole('group', { name: 'Read-only' });
+        await expect(readOnly).toHaveAttribute('data-readonly', 'true');
+        await expect(getComputedStyle(readOnly).backgroundColor).toBe(readOnlyBackground(readOnly));
+        await expect(within(readOnly).queryByRole('button')).not.toBeInTheDocument();
+        const disabled = canvas.getByRole('group', { name: 'Disabled' });
+        await expect(getComputedStyle(disabled).cursor).toBe('not-allowed');
+        await expect(within(disabled).getByRole('button', { name: /Calendar/ })).toBeDisabled();
+    },
+};

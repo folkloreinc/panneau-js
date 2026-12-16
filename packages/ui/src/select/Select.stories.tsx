@@ -255,3 +255,25 @@ export const ManyDescribedOptions: Story = {
         await userEvent.keyboard('{Escape}');
     },
 };
+
+/**
+ * A choice nobody changes here: its value in a sunken box, without the arrow, at its full
+ * contrast. A disabled select is faded.
+ */
+export const ReadOnlyAndDisabled: Story = {
+    render: () => (
+        <div style={{ display: 'grid', gap: '1rem' }}>
+            <Select label="Read-only" options={OPTIONS} value="review" isReadOnly />
+            <Select label="Disabled" options={OPTIONS} value="review" isDisabled />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const readOnly = canvas.getByRole('button', { name: /Read-only/ });
+        await expect(readOnly).toBeDisabled();
+        await expect(getComputedStyle(readOnly).opacity).toBe('1');
+        await expect(getComputedStyle(readOnly).cursor).toBe('default');
+        const disabled = canvas.getByRole('button', { name: /Disabled/ });
+        await expect(getComputedStyle(disabled).cursor).toBe('not-allowed');
+    },
+};

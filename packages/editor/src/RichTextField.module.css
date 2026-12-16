@@ -21,6 +21,12 @@
     border-color: var(--panneau-input-border-color-hover, var(--panneau-color-text-muted));
 }
 
+/* Read-only, as the other controls: a sunken box with the line of a separator, hovered or not. */
+.editor[data-readonly] {
+    background-color: var(--panneau-input-bg-readonly, var(--panneau-color-surface-sunken));
+    border-color: var(--panneau-input-border-color-readonly, var(--panneau-color-border));
+}
+
 .editor:has(.content:focus) {
     border-color: var(--panneau-input-border-color-focus, var(--panneau-color-focus));
     box-shadow: var(--panneau-input-focus-ring, 0 0 0 1px var(--panneau-color-focus));
@@ -39,8 +45,7 @@
     opacity: 0.6;
 }
 
-.editor[data-disabled],
-.editor[data-readonly] {
+.editor[data-disabled] {
     background-color: var(--panneau-color-surface-sunken);
 }
 
