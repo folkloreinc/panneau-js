@@ -32,10 +32,16 @@
     padding: 0 var(--panneau-tabs-tab-padding-x, var(--panneau-space-3));
     font-size: var(--panneau-font-size-md);
     font-weight: var(--panneau-tabs-tab-font-weight, var(--panneau-font-weight-medium));
-    color: var(--panneau-tabs-tab-color, var(--panneau-color-text-muted));
+    color: var(
+        --panneau-tabs-tab-color,
+        color-mix(in srgb, var(--panneau-color-text), var(--panneau-color-text-muted))
+    );
     white-space: nowrap;
     cursor: pointer;
+    border-radius: var(--panneau-tabs-tab-radius, var(--panneau-radius-md))
+        var(--panneau-tabs-tab-radius, var(--panneau-radius-md)) 0 0;
     outline: none;
+    transition: background-color var(--panneau-duration) var(--panneau-ease-out);
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -46,15 +52,24 @@
     height: var(--panneau-tabs-indicator-height, 2px);
     content: '';
     background-color: transparent;
-    border-radius: 2px 2px 0 0;
 }
 
+/* A tab under the pointer shows that it can be chosen. */
 .tab[data-hovered] {
-    color: var(--panneau-tabs-tab-color-selected, var(--panneau-color-text));
+    color: var(--panneau-tabs-tab-color-hover, var(--panneau-color-text));
+    background-color: var(--panneau-tabs-tab-bg-hover, var(--panneau-color-hover));
 }
 
+/*
+ * The selected tab is tinted with the accent, over its indicator: it reads as the tab in front
+ * without the borders of a folder tab.
+ */
 .tab[data-selected] {
-    color: var(--panneau-tabs-tab-color-selected, var(--panneau-color-text));
+    color: var(
+        --panneau-tabs-tab-color-selected,
+        var(--panneau-color-accent-strong, var(--panneau-color-accent))
+    );
+    background-color: var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle));
 }
 
 .tab[data-selected]::after {
@@ -72,7 +87,6 @@
 .tab[data-focus-visible] {
     outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
     outline-offset: calc(-1 * var(--panneau-focus-width));
-    border-radius: var(--panneau-radius-sm);
 }
 
 .panel {

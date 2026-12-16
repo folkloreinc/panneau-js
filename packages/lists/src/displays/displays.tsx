@@ -1,4 +1,4 @@
-import { Check, File, FileText, Globe, Hash, Mail, Minus, Phone } from 'lucide-react';
+import { Check, File, FileText, Globe, Hash, Mail, Phone } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState } from 'react';
 
 import { useFieldsContext, useRelationReferences } from '@panneau/fields';
@@ -172,20 +172,25 @@ export function NumberDisplay({ value, field }: DisplayProps) {
     );
 }
 
-/** Yes or no, as an icon with its label. */
+/** Yes or no, as a mark with its label. */
 export function BooleanDisplay({ value }: DisplayProps) {
     const intl = usePanneauIntl();
     if (value === null || value === undefined) {
         return <EmptyValue />;
     }
     const checked = value === true || value === 1 || value === 'true' || value === '1';
-    return (
-        <span className={`${styles.boolean} ${checked ? styles.true : styles.false}`}>
-            <Icon
-                icon={checked ? Check : Minus}
-                label={intl.formatMessage(checked ? messages.yes : messages.no)}
-            />
+    // Yes is a check in a tinted disc, no a dot: a column of them reads at a glance, and the eye
+    // goes to the yeses.
+    return checked ? (
+        <span className={`${styles.boolean} ${styles.true}`}>
+            <Icon icon={Check} label={intl.formatMessage(messages.yes)} />
         </span>
+    ) : (
+        <span
+            className={`${styles.boolean} ${styles.false}`}
+            role="img"
+            aria-label={intl.formatMessage(messages.no)}
+        />
     );
 }
 
