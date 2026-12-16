@@ -1,5 +1,15 @@
 # @panneau/editor
 
+## 5.0.0-alpha.81
+
+### Patch Changes
+
+- Updated dependencies [f2dd10e]
+  - @panneau/ui@5.0.0-alpha.81
+  - @panneau/fields@5.0.0-alpha.81
+  - @panneau/intl@5.0.0-alpha.81
+  - @panneau/protocol@5.0.0-alpha.81
+
 ## 5.0.0-alpha.80
 
 ### Patch Changes
