@@ -1086,6 +1086,7 @@ export interface NumberInputProps extends Omit<NumberFieldProps, 'className' | '
     onChange?: (value: number | null) => void;
     // (undocumented)
     placeholder?: string;
+    prefix?: ReactNode;
     suffix?: ReactNode;
     value?: number | null;
 }

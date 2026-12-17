@@ -1,11 +1,13 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderField } from '../__fixtures__/render';
+import { PanneauRoot } from '@panneau/ui';
+
+import { Controlled, renderField } from '../__fixtures__/render';
 import { DefinitionField } from '../shared/DefinitionField';
 import { MoneyField } from './MoneyField';
-import { formatMoney, toMoneyValue } from './money';
+import { type MoneyFieldValue, formatMoney, toMoneyValue } from './money';
 
 describe('MoneyField', () => {
     it('reads and writes minor units, in the currency format of the locale', async () => {
@@ -19,7 +21,13 @@ describe('MoneyField', () => {
             />,
         );
         const input = screen.getByRole('textbox', { name: 'Price' });
-        expect(input).toHaveValue('CA$12.50');
+        // The input holds the number; the symbol is next to it, before it in English.
+        expect(input).toHaveValue('12.50');
+        expect(input).toHaveAccessibleDescription(/Canadian dollar/i);
+        const symbol = screen.getByText('CA$');
+        expect(
+            symbol.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
         await userEvent.clear(input);
         await userEvent.type(input, '19.99');
         await userEvent.tab();
@@ -78,6 +86,62 @@ describe('MoneyField', () => {
         await userEvent.type(screen.getByRole('textbox', { name: 'Price' }), '5');
         await userEvent.tab();
         expect(onChange).toHaveBeenLastCalledWith({ amount: 500, currency: null });
+    });
+
+    it('shows the symbol after the amount in French, and types its decimal comma with .', async () => {
+        const onChange = vi.fn();
+        render(
+            <PanneauRoot locale="fr-CA">
+                <Controlled<MoneyFieldValue | null> initial={null} onChange={onChange}>
+                    {(value, setValue) => (
+                        <MoneyField label="Prix" currency="CAD" value={value} onChange={setValue} />
+                    )}
+                </Controlled>
+            </PanneauRoot>,
+        );
+        const input = screen.getByRole('textbox', { name: 'Prix' });
+        const symbol = screen.getByText('$');
+        expect(
+            symbol.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_PRECEDING,
+        ).toBeTruthy();
+        await userEvent.type(input, '12.5');
+        expect(input).toHaveValue('12,5');
+        await userEvent.tab();
+        expect(input).toHaveValue('12,50');
+        expect(onChange).toHaveBeenLastCalledWith({ amount: 1250, currency: 'CAD' });
+    });
+
+    it('erases the last digit with Backspace, not the symbol', async () => {
+        const onChange = vi.fn();
+        render(
+            <PanneauRoot locale="fr-CA">
+                <MoneyField
+                    label="Prix"
+                    currency="CAD"
+                    value={{ amount: 22995, currency: 'CAD' }}
+                    onChange={onChange}
+                />
+            </PanneauRoot>,
+        );
+        const input = screen.getByRole('textbox', { name: 'Prix' });
+        expect(input).toHaveValue('229,95');
+        await userEvent.click(input);
+        await userEvent.keyboard('{End}{Backspace}');
+        expect(input).toHaveValue('229,9');
+        await userEvent.tab();
+        expect(onChange).toHaveBeenLastCalledWith({ amount: 22990, currency: 'CAD' });
+    });
+
+    it('shows no symbol besides the menu of currencies', () => {
+        renderField(
+            <MoneyField
+                label="Price"
+                currencies={['CAD', 'EUR']}
+                value={{ amount: 1250, currency: 'CAD' }}
+            />,
+        );
+        expect(screen.getByRole('textbox', { name: 'Price' })).toHaveValue('12.50');
+        expect(screen.queryByText('CA$')).not.toBeInTheDocument();
     });
 
     it('formats amounts for lists', () => {

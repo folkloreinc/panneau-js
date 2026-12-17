@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { fromMinorUnits } from '@panneau/protocol/runtime';
 import { NumberInput, Select, usePanneauIntl } from '@panneau/ui';
@@ -9,8 +9,9 @@ import type { FieldEntryProps, FieldProps } from '../shared/types';
 import {
     CURRENCY_CODES,
     type MoneyFieldValue,
+    getCurrencyAffix,
     getCurrencyName,
-    getMoneyFormatOptions,
+    getMoneyInputFormatOptions,
     isMoneyValue,
     toMoneyValue,
 } from './money';
@@ -35,8 +36,11 @@ export interface MoneyFieldProps extends FieldProps<MoneyFieldValue> {
 /**
  * An amount and its currency, `{ amount, currency }`, with the amount in minor units (decision
  * 0053): typed in the currency format of the locale, with the digits of the currency, and turned
- * into minor units without floating point errors. A fixed `currency` shows in the amount; otherwise
+ * into minor units without floating point errors. A fixed `currency` shows next to the amount; otherwise
  * a menu after the amount picks it. Clearing the amount gives `null`.
+ *
+ * The input holds the number only: a fixed currency shows its symbol next to it, before or after
+ * as the locale writes it (`$ 12.50`, `12,50 $`), so that editing the amount never runs into it.
  */
 export function MoneyField({
     value,
@@ -64,6 +68,22 @@ export function MoneyField({
         fixed ?? (current !== null ? current.currency : (picked ?? currencies?.[0] ?? null));
     const hasMenu = choices.length > 0;
     const toMajor = (amount: number) => fromMinorUnits(amount, currency ?? '');
+    // With a menu, the menu shows the currency: no symbol besides.
+    const affix = hasMenu ? null : getCurrencyAffix(currency, intl.locale);
+    // The symbol is drawn; the input is described by the name of the currency (`dollar canadien`).
+    const currencyId = useId();
+    const currencyName = getCurrencyName(currency ?? '', intl.locale);
+    const symbol =
+        affix !== null ? (
+            <>
+                <span aria-hidden="true" title={currencyName}>
+                    {affix.symbol}
+                </span>
+                <span id={currencyId} hidden>
+                    {currencyName}
+                </span>
+            </>
+        ) : undefined;
 
     const menu = hasMenu ? (
         <Select
@@ -94,10 +114,13 @@ export function MoneyField({
             {...props}
             value={current !== null ? toMajor(current.amount) : null}
             onChange={(next) => onChange?.(next === null ? null : toMoneyValue(next, currency))}
-            formatOptions={getMoneyFormatOptions(currency, hasMenu ? 'narrowSymbol' : 'symbol')}
+            formatOptions={getMoneyInputFormatOptions(currency)}
             {...(min !== undefined ? { minValue: toMajor(min) } : {})}
             {...(max !== undefined ? { maxValue: toMajor(max) } : {})}
             {...(menu !== undefined ? { suffix: menu } : {})}
+            {...(affix !== null
+                ? { [affix.position]: symbol, 'aria-describedby': currencyId }
+                : {})}
             isDisabled={disabled}
             isReadOnly={readOnly}
             isRequired={required}
