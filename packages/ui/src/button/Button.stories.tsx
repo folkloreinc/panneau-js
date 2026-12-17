@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowRight, Plus, Trash } from 'lucide-react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { Container } from '../container/Container';
+import { ThemeScope } from '../root/ThemeScope';
 import { Button } from './Button';
+import { LinkButton } from './LinkButton';
 
 const meta = {
     title: 'UI/Button',
@@ -80,4 +83,84 @@ export const Pending: Story = {
 
 export const FullWidth: Story = {
     args: { tone: 'accent', fullWidth: true },
+};
+
+/**
+ * `fullWidth` by breakpoint, like the props of `Stack`: full width in a narrow container (a phone),
+ * the width of its content from `md` up. The breakpoints are those of the nearest container.
+ */
+export const ResponsiveFullWidth: Story = {
+    render: () => (
+        <div style={{ display: 'grid', gap: '2rem' }}>
+            {[
+                ['narrow', '30rem'],
+                ['wide', '60rem'],
+            ].map(([name, width]) => (
+                <Container key={name} size="full" flush style={{ maxWidth: width }}>
+                    <div style={{ display: 'grid', gap: '0.5rem' }}>
+                        <Button
+                            data-testid={`${String(name)}-button`}
+                            tone="accent"
+                            fullWidth={{ base: true, md: false }}
+                        >
+                            Save
+                        </Button>
+                        <LinkButton
+                            data-testid={`${String(name)}-link`}
+                            href="/save"
+                            fullWidth={{ base: true, md: false }}
+                        >
+                            Save
+                        </LinkButton>
+                    </div>
+                </Container>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const narrow = canvas.getByTestId('narrow-button');
+        const wide = canvas.getByTestId('wide-button');
+        await expect(narrow.getBoundingClientRect().width).toBe(
+            narrow.parentElement?.getBoundingClientRect().width,
+        );
+        await expect(wide.getBoundingClientRect().width).toBeLessThan(
+            (wide.parentElement?.getBoundingClientRect().width ?? 0) / 2,
+        );
+        const link = canvas.getByTestId('narrow-link');
+        await expect(link.getBoundingClientRect().width).toBe(
+            link.parentElement?.getBoundingClientRect().width,
+        );
+        await expect(canvas.getByTestId('wide-link').getBoundingClientRect().width).toBeLessThan(
+            (wide.parentElement?.getBoundingClientRect().width ?? 0) / 2,
+        );
+    },
+};
+
+/**
+ * A button taller than the others, without a `size`: in a `ThemeScope` with the `touch` density,
+ * it gets the control height of touch screens (2.75rem instead of 2.25rem). There is no large size.
+ */
+export const TouchDensity: Story = {
+    render: () => (
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <ThemeScope density="comfortable" style={{ display: 'contents' }}>
+                <Button data-testid="regular" tone="accent">
+                    Save
+                </Button>
+            </ThemeScope>
+            <ThemeScope density="touch" style={{ display: 'contents' }}>
+                <Button data-testid="touch" tone="accent">
+                    Save
+                </Button>
+            </ThemeScope>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const regular = canvas.getByTestId('regular').getBoundingClientRect().height;
+        const touch = canvas.getByTestId('touch').getBoundingClientRect().height;
+        await expect(touch).toBeGreaterThan(regular);
+        await expect(touch).toBe(44);
+    },
 };

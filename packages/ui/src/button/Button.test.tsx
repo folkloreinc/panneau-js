@@ -59,4 +59,30 @@ describe('Button', () => {
         render(<Button className="custom">Save</Button>);
         expect(screen.getByRole('button')).toHaveClass('custom');
     });
+
+    it('keeps a boolean fullWidth as it was, without variables', () => {
+        render(<Button fullWidth>Save</Button>);
+        const button = screen.getByRole('button');
+        expect(button.getAttribute('style')).toBeNull();
+        expect(button.className).toMatch(/fullWidth/);
+    });
+
+    it('sets a variable for each breakpoint of a responsive fullWidth', () => {
+        render(<Button fullWidth={{ base: true, md: false }}>Save</Button>);
+        const button = screen.getByRole('button');
+        expect(button.style.getPropertyValue('--_panneau-button-full-width-base')).toBe('1');
+        expect(button.style.getPropertyValue('--_panneau-button-full-width-md')).toBe('0');
+        expect(button.style.getPropertyValue('--_panneau-button-full-width-sm')).toBe('');
+    });
+
+    it('keeps its own style next to the variables', () => {
+        render(
+            <Button fullWidth={{ base: true }} style={{ color: 'red' }}>
+                Save
+            </Button>,
+        );
+        const button = screen.getByRole('button');
+        expect(button.style.color).toBe('red');
+        expect(button.style.getPropertyValue('--_panneau-button-full-width-base')).toBe('1');
+    });
 });

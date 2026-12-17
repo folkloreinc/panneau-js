@@ -60,6 +60,60 @@
 }
 
 /*
+ * A responsive `fullWidth` (`{ base: true, md: false }`): the inline variables `--_panneau-button-
+ * full-width-<breakpoint>` hold 1 or 0, and each container query reads the nearest one set at or
+ * below its width. `--_full` is 1 or 0; `width` and `display` follow it.
+ */
+.responsiveWidth {
+    --_full: var(--_panneau-button-full-width-base, 0);
+    display: inline-flex;
+    width: calc(100% * var(--_full));
+    min-width: min-content;
+}
+
+@container (min-width: 40rem) {
+    .responsiveWidth {
+        --_full: var(--_panneau-button-full-width-sm, var(--_panneau-button-full-width-base, 0));
+    }
+}
+
+@container (min-width: 48rem) {
+    .responsiveWidth {
+        --_full: var(
+            --_panneau-button-full-width-md,
+            var(--_panneau-button-full-width-sm, var(--_panneau-button-full-width-base, 0))
+        );
+    }
+}
+
+@container (min-width: 64rem) {
+    .responsiveWidth {
+        --_full: var(
+            --_panneau-button-full-width-lg,
+            var(
+                --_panneau-button-full-width-md,
+                var(--_panneau-button-full-width-sm, var(--_panneau-button-full-width-base, 0))
+            )
+        );
+    }
+}
+
+@container (min-width: 80rem) {
+    .responsiveWidth {
+        --_full: var(
+            --_panneau-button-full-width-xl,
+            var(
+                --_panneau-button-full-width-lg,
+                var(
+                    --_panneau-button-full-width-md,
+                    var(--_panneau-button-full-width-sm, var(--_panneau-button-full-width-base, 0))
+                )
+            )
+        );
+    }
+}
+
+/*
  * Appearances (decision 0024): each one reads the --panneau-tone-* variables of the tone class on
  * the same element, so every tone, built-in or added by a theme, works with every appearance.
  */
