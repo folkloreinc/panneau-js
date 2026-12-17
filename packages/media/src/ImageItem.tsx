@@ -170,15 +170,25 @@ export function ImageItem({
                 </Button>
             )
         ) : null;
+    // In a card, with its label, as the other buttons; a tile has the room of an icon
     const remove =
-        onRemove !== null ? (
+        onRemove === null ? null : tile ? (
             <IconButton
                 icon={Trash2}
                 size="sm"
                 label={intl.formatMessage(fieldsMessages.removeFile, { name })}
                 onPress={onRemove}
             />
-        ) : null;
+        ) : (
+            <Button
+                size="sm"
+                icon={Trash2}
+                aria-label={intl.formatMessage(fieldsMessages.removeFile, { name })}
+                onPress={onRemove}
+            >
+                {intl.formatMessage(fieldsMessages.remove)}
+            </Button>
+        );
 
     if (tile) {
         const content = (
