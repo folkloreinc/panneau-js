@@ -348,13 +348,14 @@ section.panel > .panelTitle {
     min-width: 0;
 }
 
-/* Collapsed, the content is hidden with its space. */
-.panelHeading + .panelContent {
+/* The space under the title is inside the content: collapsed, the content is hidden
+   (`hidden="until-found"`, which keeps the box of the panel itself), and so is its space. */
+.panelInner {
     padding-top: var(--panneau-space-3);
 }
 
 /* Before the content of a narrow layout, the title of a panel that the button of the aside already
    names (`hidden`): not repeated, nor read twice. The content still has it for its name (#503). */
-.panelTitleShown + .panelContent {
+.panelTitleShown + .panelContent > .panelInner {
     padding-top: 0;
 }
