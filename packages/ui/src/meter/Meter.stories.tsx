@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
+import { Button } from '../button/Button';
 import { Card } from '../card/Card';
 import { PanneauRoot } from '../root/PanneauRoot';
 import { Stack } from '../stack/Stack';
-import { Meter } from './Meter';
+import { Meter, type MeterProps } from './Meter';
 
 const meta = {
     title: 'UI/Meter',
@@ -72,4 +74,33 @@ export const Dark: Story = {
             </div>
         </PanneauRoot>
     ),
+};
+
+function ChangingMeter(args: MeterProps) {
+    const [value, setValue] = useState(args.value);
+    return (
+        <div style={{ maxWidth: '16rem' }}>
+            <Card>
+                <Stack gap={3}>
+                    <Meter {...args} value={value} />
+                    <Button size="sm" onPress={() => setValue(850)}>
+                        Log a session
+                    </Button>
+                </Stack>
+            </Card>
+        </div>
+    );
+}
+
+/** The bar moves to its new value with a short transition, which reduced motion turns off. */
+export const ChangingValue: Story = {
+    render: (args) => <ChangingMeter {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const meter = canvas.getByRole('meter', { name: 'Budget' });
+        await expect(meter).toHaveAttribute('aria-valuetext', '620 of 1,000');
+        await userEvent.click(canvas.getByRole('button', { name: 'Log a session' }));
+        await expect(meter).toHaveAttribute('aria-valuetext', '850 of 1,000');
+        await expect(meter).toHaveAttribute('aria-valuenow', '850');
+    },
 };
