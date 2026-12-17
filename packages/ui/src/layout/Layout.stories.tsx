@@ -124,3 +124,76 @@ export const StacksAndRows: Story = {
         await expect(getComputedStyle(canvas.getByTestId('inner')).rowGap).toBe('16px');
     },
 };
+
+function expectPlainList(element: Element) {
+    const style = getComputedStyle(element);
+    return Promise.all([
+        expect(style.listStyleType).toBe('none'),
+        expect(style.marginTop).toBe('0px'),
+        expect(style.marginLeft).toBe('0px'),
+        expect(style.paddingLeft).toBe('0px'),
+        expect(style.paddingTop).toBe('0px'),
+    ]);
+}
+
+/** Rendered as a list, a stack has no bullets, margin or padding. */
+export const StackAsList: Story = {
+    render: () => (
+        <Stack as="ul" data-testid="list" gap={2}>
+            <li>Pages</li>
+            <li>Articles</li>
+        </Stack>
+    ),
+    play: async ({ canvasElement }) => {
+        await expectPlainList(within(canvasElement).getByTestId('list'));
+    },
+};
+
+/** Rendered as an ordered list, a row has no numbers, margin or padding. */
+export const InlineAsList: Story = {
+    render: () => (
+        <Inline as="ol" data-testid="list" gap={2}>
+            <li>Pages</li>
+            <li>Articles</li>
+        </Inline>
+    ),
+    play: async ({ canvasElement }) => {
+        await expectPlainList(within(canvasElement).getByTestId('list'));
+    },
+};
+
+/** A grid of cards rendered as a list sits flush with its container, without bullets. */
+export const GridAsList: Story = {
+    render: () => (
+        <Grid as="ul" data-testid="list" columns={2}>
+            <GridItem as="li">
+                <Cell>Pages</Cell>
+            </GridItem>
+            <GridItem as="li">
+                <Cell>Articles</Cell>
+            </GridItem>
+        </Grid>
+    ),
+    play: async ({ canvasElement }) => {
+        await expectPlainList(within(canvasElement).getByTestId('list'));
+    },
+};
+
+/** A grid rendered as a description list: the same reset. */
+export const GridAsDescriptionList: Story = {
+    render: () => (
+        <Grid as="dl" data-testid="list" columns={2}>
+            <div>
+                <dt>Pages</dt>
+                <dd>12</dd>
+            </div>
+            <div>
+                <dt>Articles</dt>
+                <dd>48</dd>
+            </div>
+        </Grid>
+    ),
+    play: async ({ canvasElement }) => {
+        await expectPlainList(within(canvasElement).getByTestId('list'));
+    },
+};

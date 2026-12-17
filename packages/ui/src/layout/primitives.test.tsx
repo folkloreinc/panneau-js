@@ -53,6 +53,21 @@ describe('Inline', () => {
     });
 });
 
+describe('Lists', () => {
+    it('render their root as the element asked for', () => {
+        render(
+            <>
+                <Stack as="ul" data-testid="stack" />
+                <Inline as="ol" data-testid="inline" />
+                <Grid as="dl" data-testid="grid" />
+            </>,
+        );
+        expect(screen.getByTestId('stack').nodeName).toBe('UL');
+        expect(screen.getByTestId('inline').nodeName).toBe('OL');
+        expect(screen.getByTestId('grid').nodeName).toBe('DL');
+    });
+});
+
 describe('Grid', () => {
     it('takes columns per breakpoint, or a minimum cell width', () => {
         render(
