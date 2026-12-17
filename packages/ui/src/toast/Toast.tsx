@@ -16,11 +16,13 @@ import {
     UNSTABLE_ToastContent as AriaToastContent,
     UNSTABLE_ToastQueue as AriaToastQueue,
     UNSTABLE_ToastRegion as AriaToastRegion,
+    RouterProvider,
     Text,
 } from 'react-aria-components';
 import { flushSync } from 'react-dom';
 
 import { Button } from '../button/Button';
+import { LinkButton } from '../button/LinkButton';
 import { IconButton } from '../icon-button/IconButton';
 import { Icon, type IconComponent } from '../icon/Icon';
 import { messages } from '../intl/messages';
@@ -44,11 +46,20 @@ export interface ToastContent {
      */
     tone?: Tone;
     /**
-     * A button in the toast that leads to the result ("Open", "Show", "Download") or undoes what was
-     * done ("Undo"). The toast closes when it is pressed.
+     * The next step, as a button in the toast that leads to the result ("Open", "Show",
+     * "Download") or undoes what was done ("Undo"): `{ label, onAction }`, which closes the toast
+     * when it is pressed. Or as a link, `{ label, href }`, that goes through the app's router and
+     * that the person can open in a new tab ("Reload the page", "Open my connections"): it closes
+     * the toast when it opens in the same tab. `external` opens it in a new tab, without access to
+     * the admin, as `LinkButton` does.
      */
-    action?: { label: string; onAction: () => void };
+    action?: ToastAction;
 }
+
+/** The action of a toast: a button that runs `onAction`, or a link to `href`. */
+export type ToastAction =
+    | { label: string; onAction: () => void; href?: never; external?: never }
+    | { label: string; href: string; external?: boolean; onAction?: never };
 
 export interface ToastOptions {
     /**
@@ -116,9 +127,14 @@ const TONE_ICONS: Partial<Record<Tone, IconComponent | null>> = {
 /** Tones that color the edge of a toast: what needs a look. */
 const EDGE_TONES = new Set<Tone>(['warning', 'danger']);
 
+/** Opens a path of the app with its router. */
+type Navigate = (href: string) => void;
+
 interface ToastContextValue extends Toasts {
     /** Sets how far toasts rise above what sticks to the bottom of the page, by who sets it. */
     setOffset(id: object, height: number | null): void;
+    /** Sets the router of the links of toasts, by who sets it: the last one set wins. */
+    setNavigate(id: object, navigate: Navigate | null): void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -200,6 +216,29 @@ export function useUndoToast():
         pending.current.set(shown, token);
         return shown;
     };
+}
+
+/**
+ * Gives the links of toasts the router of a component under the `PanneauRoot`, while it is mounted:
+ * the toasts render in the root, above a `RouterProvider` that it renders itself, as the shell of
+ * the app does. An app whose `RouterProvider` wraps the `PanneauRoot` doesn't need it. Without a
+ * router, the link of a toast is an ordinary link: the browser loads its page.
+ */
+export function useToastNavigate(navigate: (href: string) => void): void {
+    const toasts = use(ToastContext);
+    // The latest one, without registering again on each render
+    const latest = useRef(navigate);
+    useEffect(() => {
+        latest.current = navigate;
+    });
+    useEffect(() => {
+        if (toasts === null) {
+            return undefined;
+        }
+        const id = {};
+        toasts.setNavigate(id, (href) => latest.current(href));
+        return () => toasts.setNavigate(id, null);
+    }, [toasts]);
 }
 
 /** How far from the bottom of the viewport an element can end and still stick to it (the frame's gutter). */
@@ -289,6 +328,7 @@ export function wrapToastUpdate(update: () => void): void {
 function createToasts(
     queue: AriaToastQueue<ToastContent>,
     setOffsets: Dispatch<SetStateAction<ReadonlyMap<object, number>>>,
+    setNavigates: Dispatch<SetStateAction<ReadonlyMap<object, Navigate>>>,
 ): ToastContextValue {
     // The toast shown for each key given to show(), and back.
     const shown = new Map<string, string>();
@@ -325,6 +365,17 @@ function createToasts(
         },
         close(key) {
             queue.close(shown.get(key) ?? key);
+        },
+        setNavigate(id, navigate) {
+            setNavigates((current) => {
+                const next = new Map(current);
+                if (navigate === null) {
+                    next.delete(id);
+                } else {
+                    next.set(id, navigate);
+                }
+                return next;
+            });
         },
         setOffset(id, height) {
             setOffsets((current) => {
@@ -369,75 +420,107 @@ export function ToastProvider({
             }),
     );
     const [offsets, setOffsets] = useState<ReadonlyMap<object, number>>(() => new Map());
-    const [toasts] = useState(() => createToasts(queue, setOffsets));
+    const [navigates, setNavigates] = useState<ReadonlyMap<object, Navigate>>(() => new Map());
+    const [toasts] = useState(() => createToasts(queue, setOffsets, setNavigates));
     const offset = Math.max(0, ...offsets.values());
+    const navigate = [...navigates.values()].at(-1);
+    const region = (
+        <AriaToastRegion
+            queue={queue}
+            aria-label={intl.formatMessage(messages.notifications)}
+            className={cx('panneau-toast-region', regionClassName, styles.region)}
+            data-placement={placement}
+            style={{ '--panneau-frame-bottom': `${offset}px` } as CSSProperties}
+            {...regionProps}
+        >
+            {({ toast }) => {
+                const tone = toast.content.tone ?? 'neutral';
+                const icon = TONE_ICONS[tone] ?? null;
+                const { action } = toast.content;
+                return (
+                    <AriaToast
+                        toast={toast}
+                        style={{ viewTransitionName: `panneau-toast-${toast.key}` }}
+                        className={cx(
+                            'panneau-toast',
+                            styles.toast,
+                            toneClass(tone),
+                            EDGE_TONES.has(tone) && styles.edge,
+                        )}
+                    >
+                        {icon !== null ? (
+                            <span className={styles.icon}>
+                                <Icon icon={icon} size="md" />
+                            </span>
+                        ) : null}
+                        <AriaToastContent className={styles.content}>
+                            <Text slot="title" className={styles.title}>
+                                {toast.content.title}
+                            </Text>
+                            {toast.content.description !== undefined ? (
+                                <Text slot="description" className={styles.description}>
+                                    {toast.content.description}
+                                </Text>
+                            ) : null}
+                        </AriaToastContent>
+                        <div className={styles.actions}>
+                            {action?.href !== undefined ? (
+                                <LinkButton
+                                    href={action.href}
+                                    external={action.external ?? false}
+                                    size="sm"
+                                    tone="accent"
+                                    appearance="ghost"
+                                    onPress={(event) => {
+                                        // A link opened in another tab leaves the page as it
+                                        // is, toast included: it closes on its own timer.
+                                        const elsewhere =
+                                            action.external === true ||
+                                            event.metaKey ||
+                                            event.ctrlKey ||
+                                            event.shiftKey ||
+                                            event.altKey;
+                                        if (!elsewhere) {
+                                            queue.close(toast.key);
+                                        }
+                                    }}
+                                >
+                                    {action.label}
+                                </LinkButton>
+                            ) : action !== undefined ? (
+                                <Button
+                                    size="sm"
+                                    tone="accent"
+                                    appearance="ghost"
+                                    onPress={() => {
+                                        action.onAction();
+                                        queue.close(toast.key);
+                                    }}
+                                >
+                                    {action.label}
+                                </Button>
+                            ) : null}
+                            <IconButton
+                                slot="close"
+                                icon={X}
+                                size="sm"
+                                label={intl.formatMessage(messages.close)}
+                                showTooltip={false}
+                            />
+                        </div>
+                    </AriaToast>
+                );
+            }}
+        </AriaToastRegion>
+    );
     return (
         <ToastContext value={toasts}>
             {children}
-            <AriaToastRegion
-                queue={queue}
-                aria-label={intl.formatMessage(messages.notifications)}
-                className={cx('panneau-toast-region', regionClassName, styles.region)}
-                data-placement={placement}
-                style={{ '--panneau-frame-bottom': `${offset}px` } as CSSProperties}
-                {...regionProps}
-            >
-                {({ toast }) => {
-                    const tone = toast.content.tone ?? 'neutral';
-                    const icon = TONE_ICONS[tone] ?? null;
-                    const { action } = toast.content;
-                    return (
-                        <AriaToast
-                            toast={toast}
-                            style={{ viewTransitionName: `panneau-toast-${toast.key}` }}
-                            className={cx(
-                                'panneau-toast',
-                                styles.toast,
-                                toneClass(tone),
-                                EDGE_TONES.has(tone) && styles.edge,
-                            )}
-                        >
-                            {icon !== null ? (
-                                <span className={styles.icon}>
-                                    <Icon icon={icon} size="md" />
-                                </span>
-                            ) : null}
-                            <AriaToastContent className={styles.content}>
-                                <Text slot="title" className={styles.title}>
-                                    {toast.content.title}
-                                </Text>
-                                {toast.content.description !== undefined ? (
-                                    <Text slot="description" className={styles.description}>
-                                        {toast.content.description}
-                                    </Text>
-                                ) : null}
-                            </AriaToastContent>
-                            <div className={styles.actions}>
-                                {action !== undefined ? (
-                                    <Button
-                                        size="sm"
-                                        tone="accent"
-                                        appearance="ghost"
-                                        onPress={() => {
-                                            action.onAction();
-                                            queue.close(toast.key);
-                                        }}
-                                    >
-                                        {action.label}
-                                    </Button>
-                                ) : null}
-                                <IconButton
-                                    slot="close"
-                                    icon={X}
-                                    size="sm"
-                                    label={intl.formatMessage(messages.close)}
-                                    showTooltip={false}
-                                />
-                            </div>
-                        </AriaToast>
-                    );
-                }}
-            </AriaToastRegion>
+            {navigate !== undefined ? (
+                <RouterProvider navigate={navigate}>{region}</RouterProvider>
+            ) : (
+                region
+            )}
         </ToastContext>
     );
 }

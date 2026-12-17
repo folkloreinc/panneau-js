@@ -1799,11 +1799,21 @@ export interface TimeInputProps extends Omit<TimeFieldProps<TimeValue>, 'classNa
 }
 
 // @public
+export type ToastAction = {
+    label: string;
+    onAction: () => void;
+    href?: never;
+    external?: never;
+} | {
+    label: string;
+    href: string;
+    external?: boolean;
+    onAction?: never;
+};
+
+// @public
 export interface ToastContent {
-    action?: {
-        label: string;
-        onAction: () => void;
-    };
+    action?: ToastAction;
     // (undocumented)
     description?: string;
     // (undocumented)

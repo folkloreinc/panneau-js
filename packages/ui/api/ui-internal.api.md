@@ -86,6 +86,9 @@ export function useReorderMoves(): ReorderMoves;
 export function useShortcutHelp(): (() => void) | null;
 
 // @public
+export function useToastNavigate(navigate: (href: string) => void): void;
+
+// @public
 export function useUndoToast(): ((content: UndoToastContent, options?: Pick<ToastOptions, 'key'>) => string) | null;
 
 // (No @packageDocumentation comment for this package)
