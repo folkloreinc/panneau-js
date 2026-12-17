@@ -38,14 +38,42 @@ export const WithErrorCount: Story = {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('tab', { name: /SEO/ }));
         await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Meta title');
-        // The selected tab reaches the line under the list, which its indicator covers: the list
-        // scrolls, so an indicator drawn past its edge, over a border, would be cut, above the line.
+        // The selected tab stands on the line under the list, which goes on under it: its fill
+        // stops above the line, drawn by the list (which scrolls), without a second line.
         const list = canvas.getByRole('tablist');
         const selected = canvas.getByRole('tab', { selected: true });
         await expect(getComputedStyle(list).borderBottomWidth).toBe('0px');
         await expect(selected.getBoundingClientRect().bottom).toBe(
             list.getBoundingClientRect().bottom,
         );
-        await expect(getComputedStyle(selected, '::after').bottom).toBe('0px');
+        await expect(getComputedStyle(selected).backgroundClip).toBe('padding-box');
+        await expect(getComputedStyle(selected).borderBottomColor).toBe('rgba(0, 0, 0, 0)');
+        await expect(getComputedStyle(selected, '::after').content).toBe('none');
     },
+};
+
+/** The sections of a long form: the selected tab stands on the line, filled with a tint of the accent. */
+export const FormSections: Story = {
+    render: (args) => (
+        <Tabs {...args} defaultSelectedKey="classification">
+            <TabList aria-label="Sections of the film">
+                <Tab id="film">Film</Tab>
+                <Tab id="images">Images and trailer</Tab>
+                <Tab id="classification">Classification</Tab>
+                <Tab id="credits">Credits</Tab>
+                <Tab id="access">Access</Tab>
+            </TabList>
+            <TabPanel id="film">
+                <TextInput label="Title" />
+            </TabPanel>
+            <TabPanel id="images">Images and trailer</TabPanel>
+            <TabPanel id="classification">
+                <TextInput label="Categories" />
+            </TabPanel>
+            <TabPanel id="credits">
+                <TextInput label="Filmmakers" />
+            </TabPanel>
+            <TabPanel id="access">Access</TabPanel>
+        </Tabs>
+    ),
 };

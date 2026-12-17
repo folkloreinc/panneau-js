@@ -6,15 +6,18 @@
 }
 
 /*
- * The line under the tabs is drawn inside the list, under its tabs: the list scrolls, and clips what
- * would reach over a border, as the indicator of the selected tab must.
+ * The line under the tabs, a tint of the accent, is drawn inside the list: the list scrolls. The
+ * selected tab stands on it, filled with a tint of the accent, without a second line under it.
  */
 .list {
     display: flex;
     gap: var(--panneau-space-1);
     overflow-x: auto;
     box-shadow: inset 0 calc(-1 * var(--panneau-border-width)) 0
-        var(--panneau-tabs-border-color, var(--panneau-color-border));
+        var(
+            --panneau-tabs-border-color,
+            color-mix(in srgb, var(--panneau-color-accent) 30%, transparent)
+        );
     scrollbar-width: none;
 }
 
@@ -30,6 +33,9 @@
     gap: var(--panneau-space-2);
     min-height: var(--panneau-control-height);
     padding: 0 var(--panneau-tabs-tab-padding-x, var(--panneau-space-3));
+    /* The backgrounds stop above the line, which goes on under every tab. */
+    background-clip: padding-box;
+    border-bottom: var(--panneau-border-width) solid transparent;
     font-size: var(--panneau-font-size-md);
     font-weight: var(--panneau-tabs-tab-font-weight, var(--panneau-font-weight-medium));
     color: var(
@@ -41,42 +47,34 @@
     border-radius: var(--panneau-tabs-tab-radius, var(--panneau-radius-md))
         var(--panneau-tabs-tab-radius, var(--panneau-radius-md)) 0 0;
     outline: none;
-    transition: background-color var(--panneau-duration) var(--panneau-ease-out);
+    transition:
+        background-color var(--panneau-duration) var(--panneau-ease-out),
+        color var(--panneau-duration) var(--panneau-ease-out);
     -webkit-tap-highlight-color: transparent;
 }
 
-.tab::after {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: var(--panneau-tabs-indicator-height, 2px);
-    content: '';
-    background-color: transparent;
-}
-
-/* A tab under the pointer shows that it can be chosen. */
+/* A tab under the pointer shows that it can be chosen, with half of the fill of the selected tab:
+ * choosing it deepens its fill, even when the accent is a gray (whose tint is lighter than the
+ * hover color). */
 .tab[data-hovered] {
     color: var(--panneau-tabs-tab-color-hover, var(--panneau-color-text));
-    background-color: var(--panneau-tabs-tab-bg-hover, var(--panneau-color-hover));
+    background-color: var(
+        --panneau-tabs-tab-bg-hover,
+        color-mix(
+            in srgb,
+            var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle)) 50%,
+            transparent
+        )
+    );
 }
 
-/*
- * The selected tab is tinted with the accent, over its indicator: it reads as the tab in front
- * without the borders of a folder tab.
- */
+/* The selected tab: the accent as text, over its fill. */
 .tab[data-selected] {
     color: var(
         --panneau-tabs-tab-color-selected,
         var(--panneau-color-accent-strong, var(--panneau-color-accent))
     );
     background-color: var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle));
-}
-
-.tab[data-selected]::after {
-    background-color: var(
-        --panneau-tabs-indicator-color,
-        var(--panneau-selected-bg, var(--panneau-color-accent))
-    );
 }
 
 .tab[data-disabled] {
