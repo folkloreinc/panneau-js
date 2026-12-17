@@ -1,5 +1,5 @@
 import { Check, File, FileText, Globe, Hash, Mail, Phone } from 'lucide-react';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Component, type ReactNode, useEffect, useState } from 'react';
 
 import { useFieldsContext, useRelationReferences } from '@panneau/fields';
 import { formatAddress } from '@panneau/fields/address';
@@ -25,6 +25,7 @@ import { formatMoney } from '@panneau/fields/money';
 import { fieldsMessages } from '@panneau/intl/internal';
 import { getImageUrl } from '@panneau/protocol/runtime';
 import { Badge, Icon, type Tone, usePanneauIntl } from '@panneau/ui';
+import { CodeLoadError, lazyComponent } from '@panneau/ui/internal';
 
 import { messages } from '../messages';
 import type { DisplayEntry, DisplayProps } from '../types';
@@ -781,17 +782,40 @@ export function FileDisplay({ value }: DisplayProps) {
     );
 }
 
-const LoadedTelDisplay = lazy(async () => ({ default: (await import('./TelDisplay')).TelDisplay }));
+const LoadedTelDisplay = lazyComponent(async () => (await import('./TelDisplay')).TelDisplay);
+
+/**
+ * Shows `fallback` in place of a display whose code didn't load, instead of taking the list down:
+ * the display loads again the next time the list shows it. Other errors go up.
+ */
+class DisplayLoadBoundary extends Component<
+    { fallback: ReactNode; children?: ReactNode },
+    { failed: boolean }
+> {
+    override state = { failed: false };
+
+    static getDerivedStateFromError(error: unknown) {
+        if (error instanceof CodeLoadError) {
+            return { failed: true };
+        }
+        throw error;
+    }
+
+    override render() {
+        return this.state.failed ? this.props.fallback : this.props.children;
+    }
+}
 
 /**
  * `tel` in the registry: the metadata of phone numbers loads with the first number shown (#346).
- * Until then, the number shows as it is.
+ * Until then, and if it doesn't load, the number shows as it is.
  */
 function LazyTelDisplay(props: DisplayProps) {
+    const text = <TextDisplay {...props} />;
     return (
-        <Suspense fallback={<TextDisplay {...props} />}>
-            <LoadedTelDisplay {...props} />
-        </Suspense>
+        <DisplayLoadBoundary fallback={text}>
+            <LoadedTelDisplay fallback={text} {...props} />
+        </DisplayLoadBoundary>
     );
 }
 

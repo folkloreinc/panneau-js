@@ -803,6 +803,16 @@ export const appMessages = {
         id: 'panneau.app.pageErrorText',
         defaultMessage: 'This page ran into a problem. Try again, or go back to the home page.',
     }),
+    pageNotLoaded: defineMessage({
+        id: 'panneau.app.pageNotLoaded',
+        defaultMessage: 'This page couldn’t be loaded',
+    }),
+    pageNotLoadedText: defineMessage({
+        id: 'panneau.app.pageNotLoadedText',
+        defaultMessage:
+            'Part of the app didn’t load: the connection failed, or the app was updated since this page was opened. Try again, or reload the page.',
+    }),
+    reloadPage: defineMessage({ id: 'panneau.app.reloadPage', defaultMessage: 'Reload the page' }),
     offline: defineMessage({ id: 'panneau.app.offline', defaultMessage: 'You’re offline' }),
     offlineText: defineMessage({
         id: 'panneau.app.offlineText',

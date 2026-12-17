@@ -1,7 +1,6 @@
-import { Suspense, lazy } from 'react';
-
 import type { Option } from '@panneau/protocol';
 import { Checkbox, Fieldset, type OptionValue, RadioGroup, Select } from '@panneau/ui';
+import { lazyComponent } from '@panneau/ui/internal';
 
 import { getFieldProps, getSetting, isBoolean, isString } from '../shared/entry';
 import type { FieldEntryProps, FieldProps } from '../shared/types';
@@ -11,9 +10,9 @@ import styles from './SelectField.module.css';
 const SELECT_SEARCH_THRESHOLD = 10;
 
 // Loaded with the first searchable select: the first page of most apps has none.
-const SearchableSelect = lazy(async () => ({
-    default: (await import('./SearchableSelect')).SearchableSelect,
-}));
+const SearchableSelect = lazyComponent(
+    async () => (await import('./SearchableSelect')).SearchableSelect,
+);
 
 export type { OptionValue };
 
@@ -188,23 +187,22 @@ export function SelectField(props: SelectFieldProps) {
     if (props.search ?? options.length > SELECT_SEARCH_THRESHOLD) {
         // The dropdown looks the same closed, until the combo box loads
         return (
-            <Suspense fallback={dropdown}>
-                <SearchableSelect
-                    {...chrome}
-                    options={options}
-                    value={props.value ?? null}
-                    onChange={(value) => props.onChange?.(value)}
-                    required={required}
-                    disabled={disabled}
-                    readOnly={readOnly}
-                    placeholder={placeholder}
-                    name={name}
-                    id={id}
-                    autoFocus={autoFocus}
-                    {...(onBlur !== undefined ? { onBlur } : {})}
-                    controlClassName={controlClassName}
-                />
-            </Suspense>
+            <SearchableSelect
+                fallback={dropdown}
+                {...chrome}
+                options={options}
+                value={props.value ?? null}
+                onChange={(value) => props.onChange?.(value)}
+                required={required}
+                disabled={disabled}
+                readOnly={readOnly}
+                placeholder={placeholder}
+                name={name}
+                id={id}
+                autoFocus={autoFocus}
+                {...(onBlur !== undefined ? { onBlur } : {})}
+                controlClassName={controlClassName}
+            />
         );
     }
     return dropdown;

@@ -8,6 +8,7 @@ import {
 import { type FieldBindingProps, FieldLoadError } from '@panneau/fields';
 import { getFieldLabel, getFieldParts, getNestedShape } from '@panneau/protocol/runtime';
 import { Alert, Button, usePanneauIntl } from '@panneau/ui';
+import { CodeLoadError } from '@panneau/ui/internal';
 
 import { FieldErrorBoundary } from './FieldErrorBoundary';
 import styles from './Form.module.css';
@@ -52,7 +53,8 @@ export function FormBinding({ field, path, parentPath, render }: FieldBindingPro
                 fallback={(retry, error) => {
                     // The code of the field didn't load: trying again loads it, unless the page
                     // is older than the files on the server, which only reloading it fixes
-                    const notLoaded = error instanceof FieldLoadError;
+                    const notLoaded =
+                        error instanceof FieldLoadError || error instanceof CodeLoadError;
                     return (
                         <Alert
                             tone="danger"

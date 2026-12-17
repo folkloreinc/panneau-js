@@ -1,14 +1,13 @@
-import { Suspense, lazy } from 'react';
-
 import { asksConfirmation } from '@panneau/core';
+import { lazyComponent } from '@panneau/ui/internal';
 
 import type { ListActionEvent, ListActionPreview } from '../types';
 
 // The dialog loads when a confirmation first opens: lists and the header of an item render
 // `ConfirmDialog` on every page, closed, and the first page doesn't need its code (#346).
-const ConfirmDialogContent = lazy(async () => ({
-    default: (await import('./ConfirmDialogContent')).ConfirmDialogContent,
-}));
+const ConfirmDialogContent = lazyComponent(
+    async () => (await import('./ConfirmDialogContent')).ConfirmDialogContent,
+);
 
 /**
  * Whether an action needs a confirmation: it asks for one, or it is undoable but runs on more items
@@ -56,9 +55,5 @@ export function ConfirmDialog({ event, ...props }: ConfirmDialogProps) {
     if (event === null) {
         return null;
     }
-    return (
-        <Suspense fallback={null}>
-            <ConfirmDialogContent event={event} {...props} />
-        </Suspense>
-    );
+    return <ConfirmDialogContent event={event} {...props} />;
 }

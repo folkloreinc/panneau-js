@@ -426,6 +426,9 @@ export const appMessages: {
     serverErrorText: PanneauMessage<Record<never, never>>;
     pageError: PanneauMessage<Record<never, never>>;
     pageErrorText: PanneauMessage<Record<never, never>>;
+    pageNotLoaded: PanneauMessage<Record<never, never>>;
+    pageNotLoadedText: PanneauMessage<Record<never, never>>;
+    reloadPage: PanneauMessage<Record<never, never>>;
     offline: PanneauMessage<Record<never, never>>;
     offlineText: PanneauMessage<Record<never, never>>;
     unreachable: PanneauMessage<Record<never, never>>;

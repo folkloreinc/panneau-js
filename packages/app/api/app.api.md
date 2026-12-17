@@ -35,7 +35,7 @@ export const dockTokens: ComponentTokens<"dock", "panneau-dock-border" | "pannea
 export function ErrorPage(input: ErrorPageProps): JSX.Element;
 
 // @public
-export type ErrorPageKind = 'not-found' | 'forbidden' | 'server-error' | 'offline' | 'error';
+export type ErrorPageKind = 'not-found' | 'forbidden' | 'server-error' | 'offline' | 'error' | 'not-loaded';
 
 // @public (undocumented)
 export interface ErrorPageProps {

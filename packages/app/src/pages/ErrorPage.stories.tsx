@@ -61,6 +61,17 @@ export const Offline: Story = {
     },
 };
 
+/** Code of the page didn't load, after a deploy or a failed connection: it can be reloaded. */
+export const NotLoaded: Story = {
+    args: { kind: 'not-loaded' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole('alert')).toHaveTextContent('This page couldn’t be loaded');
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeVisible();
+        await expect(canvas.getByRole('button', { name: 'Reload the page' })).toBeVisible();
+    },
+};
+
 /** A page that threw while it rendered. */
 export const PageError: Story = {
     args: { kind: 'error' },
