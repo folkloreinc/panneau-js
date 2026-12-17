@@ -298,7 +298,6 @@ export interface ButtonProps extends ButtonStyleProps, Omit<ButtonProps_2, 'clas
     children?: ReactNode;
     // (undocumented)
     className?: string;
-    // (undocumented)
     style?: CSSProperties;
 }
 
@@ -1292,7 +1291,7 @@ export interface SegmentedControlProps {
     // (undocumented)
     className?: string;
     defaultValue?: string;
-    fullWidth?: boolean;
+    fullWidth?: Responsive<boolean>;
     hideLabels?: boolean;
     // (undocumented)
     isDisabled?: boolean;
