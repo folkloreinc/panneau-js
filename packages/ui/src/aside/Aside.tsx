@@ -1,5 +1,6 @@
-import { ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Maximize2, Minimize2, X } from 'lucide-react';
 import {
+    type FocusEvent,
     type KeyboardEvent,
     type ReactNode,
     type Ref,
@@ -194,9 +195,20 @@ export interface AsideProps {
     label: string;
     /** Title in its header. */
     title?: ReactNode;
+    /**
+     * Right after the title, on its line: the state of what the aside shows, such as a `Badge`.
+     * Before the content of a narrow layout, after the title on the button of the aside, unless a
+     * `summary` replaces the title there.
+     */
+    titleEnd?: ReactNode;
+    /** Under the title, in the header. Not shown before the content of a narrow layout. */
+    subtitle?: ReactNode;
     /** Heading level of the title. Defaults to 2. */
     headingLevel?: HeadingLevel;
-    /** Its title loads: a skeleton of a line in its place (decision 0034). */
+    /**
+     * What it shows loads: a skeleton of a line in place of its title, without `titleEnd` and
+     * `subtitle` (decision 0034).
+     */
     isLoading?: boolean;
     /** Under the header: the actions of what the aside shows. */
     toolbar?: ReactNode;
@@ -206,6 +218,16 @@ export interface AsideProps {
     isWidenable?: boolean;
     /** Shows a close button, also run by Escape. */
     onClose?: () => void;
+    /**
+     * Shows the previous of what the aside shows, such as the item before in its list. With
+     * `onPrevious` or `onNext`, the header has a previous and a next button, before the close
+     * button: the one without its callback is disabled, at the first or the last item. ↑ runs it
+     * too, while the focus is on the aside itself, not on a control inside it; the aside can then
+     * take the focus (`tabIndex` -1 by default).
+     */
+    onPrevious?: () => void;
+    /** Shows the next of what the aside shows, also run by ↓. See `onPrevious`. */
+    onNext?: () => void;
     /**
      * The key under which the browser remembers its width and its collapsed panels:
      * `panneau:<key>-size` and `panneau:<key>-panel-<id>`. Without one, they last as long as the
@@ -226,7 +248,10 @@ export interface AsideProps {
      */
     isExpanded?: boolean;
     onExpandedChange?: (isExpanded: boolean) => void;
-    /** `-1` makes it focusable, to move the focus to it when it shows something else. */
+    /**
+     * `-1` makes it focusable, to move the focus to it when it shows something else. Defaults to
+     * `-1` with `onPrevious` or `onNext`, for their keys.
+     */
     tabIndex?: number;
     ref?: Ref<HTMLElement>;
     className?: string;
@@ -240,12 +265,16 @@ export interface AsideProps {
 export function Aside({
     label,
     title,
+    titleEnd,
+    subtitle,
     headingLevel = 2,
     isLoading = false,
     toolbar,
     children,
     isWidenable = false,
     onClose,
+    onPrevious,
+    onNext,
     storageKey,
     summary,
     summaryEnd,
@@ -272,13 +301,61 @@ export function Aside({
     );
     const wide = isWidenable && size === 'wide';
     const hasTitle = title !== undefined && title !== null;
-    const hasHeader = hasTitle || isLoading || isWidenable || onClose !== undefined;
+    const hasTitleEnd = !isLoading && titleEnd !== undefined && titleEnd !== null;
+    const hasSubtitle = !isLoading && subtitle !== undefined && subtitle !== null;
+    const hasPrevious = onPrevious !== undefined;
+    const hasNext = onNext !== undefined;
+    const isBrowsable = hasPrevious || hasNext;
+    const hasHeader = hasTitle || isLoading || isWidenable || isBrowsable || onClose !== undefined;
     const toggleText = summary ?? (hasTitle ? title : label);
 
+    // At the first or the last item, the button that led there is disabled, and the browser drops
+    // its focus: the aside takes it, where ↑ and ↓ still work.
+    const focused = useRef<{ target: EventTarget; aside: HTMLElement } | null>(null);
+    const onFocus = (event: FocusEvent<HTMLElement>) => {
+        focused.current = { target: event.target, aside: event.currentTarget };
+    };
+    useLayoutEffect(() => {
+        const last = focused.current;
+        if (
+            (hasPrevious && hasNext) ||
+            last === null ||
+            !(last.target instanceof HTMLButtonElement) ||
+            !last.target.disabled
+        ) {
+            return;
+        }
+        const active = document.activeElement;
+        if (active === null || active === last.target || active === document.body) {
+            last.aside.focus();
+        }
+    }, [hasPrevious, hasNext]);
+
     const onKeyDown = (event: KeyboardEvent) => {
-        if (onClose !== undefined && event.key === 'Escape' && !event.defaultPrevented) {
+        if (event.defaultPrevented) {
+            return;
+        }
+        if (onClose !== undefined && event.key === 'Escape') {
             event.preventDefault();
             onClose();
+            return;
+        }
+        // Only on the aside itself: a field, a menu, a dialog or a list inside it, even in a
+        // portal, uses the arrows for itself, and its events bubble here with it as their target.
+        if (
+            event.target !== event.currentTarget ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+        ) {
+            return;
+        }
+        const move =
+            event.key === 'ArrowUp' ? onPrevious : event.key === 'ArrowDown' ? onNext : undefined;
+        if (move !== undefined) {
+            event.preventDefault();
+            move();
         }
     };
 
@@ -286,11 +363,12 @@ export function Aside({
         <section
             ref={ref}
             aria-label={label}
-            tabIndex={tabIndex}
+            tabIndex={tabIndex ?? (isBrowsable ? -1 : undefined)}
             className={cx('panneau-aside', styles.aside, className)}
             data-wide={wide || undefined}
             data-before={isBefore || undefined}
             onKeyDown={onKeyDown}
+            onFocus={isBrowsable ? onFocus : undefined}
         >
             {isBefore ? (
                 <AriaHeading level={headingLevel} className={styles.toggleHeading}>
@@ -301,6 +379,7 @@ export function Aside({
                         onPress={() => setExpanded(!expanded)}
                     >
                         <span className={styles.toggleText}>{toggleText}</span>
+                        {summary === undefined && hasTitle && hasTitleEnd ? <> {titleEnd}</> : null}
                         {summaryEnd}
                         <Icon icon={ChevronRight} className={styles.chevron} />
                     </AriaButton>
@@ -308,16 +387,40 @@ export function Aside({
             ) : null}
             {hasHeader && !isBefore ? (
                 <header className={styles.header}>
-                    {hasTitle ? (
-                        <Heading level={headingLevel} className={styles.title}>
-                            {title}
-                        </Heading>
-                    ) : isLoading ? (
-                        <Skeleton className={styles.titleSkeleton} width="60%" />
-                    ) : (
-                        <span />
-                    )}
+                    <div className={styles.heading}>
+                        {hasTitle ? (
+                            <div className={styles.titleLine}>
+                                <Heading level={headingLevel} className={styles.title}>
+                                    {title}
+                                </Heading>
+                                {hasTitleEnd ? (
+                                    <div className={styles.titleEnd}>{titleEnd}</div>
+                                ) : null}
+                            </div>
+                        ) : isLoading ? (
+                            <Skeleton className={styles.titleSkeleton} width="60%" />
+                        ) : null}
+                        {hasSubtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
+                    </div>
                     <div className={styles.headerButtons}>
+                        {isBrowsable ? (
+                            <>
+                                <IconButton
+                                    icon={ChevronUp}
+                                    label={intl.formatMessage(messages.previousItem)}
+                                    size="sm"
+                                    isDisabled={!hasPrevious}
+                                    {...(onPrevious !== undefined ? { onPress: onPrevious } : {})}
+                                />
+                                <IconButton
+                                    icon={ChevronDown}
+                                    label={intl.formatMessage(messages.nextItem)}
+                                    size="sm"
+                                    isDisabled={!hasNext}
+                                    {...(onNext !== undefined ? { onPress: onNext } : {})}
+                                />
+                            </>
+                        ) : null}
                         {isWidenable ? (
                             <IconButton
                                 icon={wide ? Minimize2 : Maximize2}

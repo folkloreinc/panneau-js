@@ -202,9 +202,40 @@
     gap: var(--panneau-space-1);
 }
 
+/* The title, what follows it on its line (a badge), and the subtitle under them. */
+.heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--panneau-space-1);
+    min-width: 0;
+}
+
+.titleLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--panneau-space-1) var(--panneau-space-2);
+    min-width: 0;
+}
+
 .title {
     min-width: 0;
     margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.titleEnd {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--panneau-space-1);
+}
+
+.subtitle {
+    min-width: 0;
+    font-size: var(--panneau-font-size-sm);
+    color: var(--panneau-color-text-muted);
     overflow-wrap: anywhere;
 }
 

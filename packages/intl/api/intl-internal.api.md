@@ -1453,6 +1453,8 @@ export const uiMessages: {
     moreActions: PanneauMessage<Record<never, never>>;
     widenAside: PanneauMessage<Record<never, never>>;
     narrowAside: PanneauMessage<Record<never, never>>;
+    previousItem: PanneauMessage<Record<never, never>>;
+    nextItem: PanneauMessage<Record<never, never>>;
     time: PanneauMessage<Record<never, never>>;
     rangeStart: PanneauMessage<Record<never, never>>;
     rangeEnd: PanneauMessage<Record<never, never>>;
