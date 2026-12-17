@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -83,10 +83,13 @@ describe('the links of items in a list', () => {
     });
 
     it('load nothing when the pointer leaves before the delay', async () => {
-        const user = userEvent.setup();
         const { link, requests } = await renderList();
-        await user.hover(link);
-        await user.unhover(link);
+        // The pointer enters and leaves in the same task: with `user.hover` then `user.unhover`,
+        // more than the delay could pass between the two on a busy runner
+        act(() => {
+            fireEvent.pointerEnter(link, { pointerType: 'mouse' });
+            fireEvent.pointerLeave(link, { pointerType: 'mouse' });
+        });
         await wait(AFTER_DELAY);
         expect(requests).toHaveLength(0);
     });
