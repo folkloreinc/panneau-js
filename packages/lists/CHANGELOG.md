@@ -1,5 +1,17 @@
 # @panneau/lists
 
+## 5.0.0-alpha.84
+
+### Patch Changes
+
+- 28d392e: In lists, a `boolean` display is a check in a gray disc for "yes" and a lighter cross in a fainter disc for "no", instead of a dark disc: a column of them no longer pulls the eye. A selected tile of the gallery, and the current card of the cards layout, have one even border again: the ring that thickens it is drawn outside the border, where the image no longer covers it at the top and sides.
+- Updated dependencies [9499e6b]
+  - @panneau/ui@5.0.0-alpha.84
+  - @panneau/fields@5.0.0-alpha.84
+  - @panneau/core@5.0.0-alpha.84
+  - @panneau/intl@5.0.0-alpha.84
+  - @panneau/protocol@5.0.0-alpha.84
+
 ## 5.0.0-alpha.83
 
 ### Patch Changes

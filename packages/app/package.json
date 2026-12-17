@@ -1,6 +1,6 @@
 {
     "name": "@panneau/app",
-    "version": "5.0.0-alpha.83",
+    "version": "5.0.0-alpha.84",
     "description": "The Panneau admin panel: the app entry (createPanneauApp), the shell with its sidebar, and the pages of resources.",
     "type": "module",
     "license": "MIT",
@@ -39,15 +39,15 @@
         "react-intl": "^12.0.0"
     },
     "dependencies": {
-        "@panneau/actions": "5.0.0-alpha.83",
-        "@panneau/core": "5.0.0-alpha.83",
-        "@panneau/data": "5.0.0-alpha.83",
-        "@panneau/fields": "5.0.0-alpha.83",
-        "@panneau/forms": "5.0.0-alpha.83",
-        "@panneau/intl": "5.0.0-alpha.83",
-        "@panneau/lists": "5.0.0-alpha.83",
-        "@panneau/protocol": "5.0.0-alpha.83",
-        "@panneau/ui": "5.0.0-alpha.83",
+        "@panneau/actions": "5.0.0-alpha.84",
+        "@panneau/core": "5.0.0-alpha.84",
+        "@panneau/data": "5.0.0-alpha.84",
+        "@panneau/fields": "5.0.0-alpha.84",
+        "@panneau/forms": "5.0.0-alpha.84",
+        "@panneau/intl": "5.0.0-alpha.84",
+        "@panneau/lists": "5.0.0-alpha.84",
+        "@panneau/protocol": "5.0.0-alpha.84",
+        "@panneau/ui": "5.0.0-alpha.84",
         "lucide-react": "^1.57.0"
     }
 }
