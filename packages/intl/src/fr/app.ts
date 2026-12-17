@@ -269,6 +269,10 @@ export const appFr: Record<string, string> = {
     'panneau.app.pageError': 'Une erreur est survenue',
     'panneau.app.pageErrorText':
         'Cette page a rencontré un problème. Réessayez, ou retournez à l’accueil.',
+    'panneau.app.pageNotLoaded': 'Cette page n’a pas pu être chargée',
+    'panneau.app.pageNotLoadedText':
+        'Une partie de l’application ne s’est pas chargée : la connexion a échoué, ou l’application a été mise à jour depuis l’ouverture de cette page. Réessayez, ou rechargez la page.',
+    'panneau.app.reloadPage': 'Recharger la page',
     'panneau.app.offline': 'Vous êtes hors ligne',
     'panneau.app.offlineText':
         'Vérifiez votre connexion. La page se recharge dès que vous êtes de nouveau en ligne.',

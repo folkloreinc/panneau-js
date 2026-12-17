@@ -1,4 +1,6 @@
-import { type ComponentProps, Suspense, lazy } from 'react';
+import type { ComponentProps } from 'react';
+
+import { lazyComponent } from '@panneau/ui/internal';
 
 import { AuthSkeleton } from './auth/AuthLayout';
 import type { InvitationPage as InvitationPageComponent } from './auth/InvitationPage';
@@ -23,130 +25,92 @@ import { PageSkeleton } from './pages/PageSkeleton';
 // while their code loads (#346): the auth pages, the account page and the dashboards, with the grid
 // of widgets of the summaries above lists. The components below take the props of what they load.
 
-const LazyLoginPage = lazy(async () => ({
-    default: (await import('./auth/LoginPage')).LoginPage,
-}));
-const LazyResetPasswordPage = lazy(async () => ({
-    default: (await import('./auth/ResetPasswordPage')).ResetPasswordPage,
-}));
-const LazyInvitationPage = lazy(async () => ({
-    default: (await import('./auth/InvitationPage')).InvitationPage,
-}));
-const LazyTwoFactorRequiredPage = lazy(async () => ({
-    default: (await import('./auth/TwoFactorRequiredPage')).TwoFactorRequiredPage,
-}));
-const LazyVerifyEmailPage = lazy(async () => ({
-    default: (await import('./auth/VerifyEmailPage')).VerifyEmailPage,
-}));
-const LazyEmailVerificationLinkPage = lazy(async () => ({
-    default: (await import('./auth/VerifyEmailPage')).EmailVerificationLinkPage,
-}));
-const LazyDashboard = lazy(async () => ({
-    default: (await import('./dashboard/Dashboard')).Dashboard,
-}));
-const LazyDashboardGrid = lazy(async () => ({
-    default: (await import('./dashboard/Dashboard')).DashboardGrid,
-}));
-const LazyAccountPage = lazy(async () => ({
-    default: (await import('./pages/AccountPage')).AccountPage,
-}));
-const LazyFlowRoutePage = lazy(async () => ({
-    default: (await import('./flows/FlowPage')).FlowRoutePage,
-}));
-const LazyPasskeySuggestion = lazy(async () => ({
-    default: (await import('./auth/PasskeySuggestion')).PasskeySuggestion,
-}));
+const LazyLoginPage = lazyComponent(async () => (await import('./auth/LoginPage')).LoginPage);
+const LazyResetPasswordPage = lazyComponent(
+    async () => (await import('./auth/ResetPasswordPage')).ResetPasswordPage,
+);
+const LazyInvitationPage = lazyComponent(
+    async () => (await import('./auth/InvitationPage')).InvitationPage,
+);
+const LazyTwoFactorRequiredPage = lazyComponent(
+    async () => (await import('./auth/TwoFactorRequiredPage')).TwoFactorRequiredPage,
+);
+const LazyVerifyEmailPage = lazyComponent(
+    async () => (await import('./auth/VerifyEmailPage')).VerifyEmailPage,
+);
+const LazyEmailVerificationLinkPage = lazyComponent(
+    async () => (await import('./auth/VerifyEmailPage')).EmailVerificationLinkPage,
+);
+const LazyDashboard = lazyComponent(async () => (await import('./dashboard/Dashboard')).Dashboard);
+const LazyDashboardGrid = lazyComponent(
+    async () => (await import('./dashboard/Dashboard')).DashboardGrid,
+);
+const LazyAccountPage = lazyComponent(
+    async () => (await import('./pages/AccountPage')).AccountPage,
+);
+const LazyFlowRoutePage = lazyComponent(
+    async () => (await import('./flows/FlowPage')).FlowRoutePage,
+);
+const LazyPasskeySuggestion = lazyComponent(
+    async () => (await import('./auth/PasskeySuggestion')).PasskeySuggestion,
+);
 
 export function LoginPage(props: ComponentProps<typeof LoginPageComponent>) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyLoginPage {...props} />
-        </Suspense>
-    );
+    return <LazyLoginPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function ResetPasswordPage(props: ComponentProps<typeof ResetPasswordPageComponent>) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyResetPasswordPage {...props} />
-        </Suspense>
-    );
+    return <LazyResetPasswordPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function InvitationPage(props: ComponentProps<typeof InvitationPageComponent>) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyInvitationPage {...props} />
-        </Suspense>
-    );
+    return <LazyInvitationPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function TwoFactorRequiredPage(
     props: ComponentProps<typeof TwoFactorRequiredPageComponent>,
 ) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyTwoFactorRequiredPage {...props} />
-        </Suspense>
-    );
+    return <LazyTwoFactorRequiredPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function VerifyEmailPage(props: ComponentProps<typeof VerifyEmailPageComponent>) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyVerifyEmailPage {...props} />
-        </Suspense>
-    );
+    return <LazyVerifyEmailPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function EmailVerificationLinkPage(
     props: ComponentProps<typeof EmailVerificationLinkPageComponent>,
 ) {
-    return (
-        <Suspense fallback={<AuthSkeleton />}>
-            <LazyEmailVerificationLinkPage {...props} />
-        </Suspense>
-    );
+    return <LazyEmailVerificationLinkPage fallback={<AuthSkeleton />} {...props} />;
 }
 
 export function AccountPage(props: ComponentProps<typeof AccountPageComponent>) {
-    return (
-        <Suspense fallback={<PageSkeleton width="narrow" />}>
-            <LazyAccountPage {...props} />
-        </Suspense>
-    );
+    return <LazyAccountPage fallback={<PageSkeleton width="narrow" />} {...props} />;
 }
 
 /** The suggestion of a passkey after a login (decision 0125): nothing shows while its code loads. */
 export function PasskeySuggestion(props: ComponentProps<typeof PasskeySuggestionComponent>) {
-    return (
-        <Suspense fallback={null}>
-            <LazyPasskeySuggestion {...props} />
-        </Suspense>
-    );
+    return <LazyPasskeySuggestion {...props} />;
 }
 
 export function Dashboard(props: ComponentProps<typeof DashboardComponent>) {
     return (
-        <Suspense fallback={<DashboardSkeleton definition={props.definition} page={props.page} />}>
-            <LazyDashboard {...props} />
-        </Suspense>
+        <LazyDashboard
+            fallback={<DashboardSkeleton definition={props.definition} page={props.page} />}
+            {...props}
+        />
     );
 }
 
 export function DashboardGrid(props: ComponentProps<typeof DashboardGridComponent>) {
     return (
-        <Suspense fallback={<DashboardGridSkeleton widgets={props.widgets} />}>
-            <LazyDashboardGrid {...props} />
-        </Suspense>
+        <LazyDashboardGrid
+            fallback={<DashboardGridSkeleton widgets={props.widgets} />}
+            {...props}
+        />
     );
 }
 
 /** The routes of a flow and of its runs (decision 0132), loaded on first use. */
 export function FlowRoutePage(props: ComponentProps<typeof FlowRoutePageComponent>) {
-    return (
-        <Suspense fallback={<PageSkeleton width="narrow" />}>
-            <LazyFlowRoutePage {...props} />
-        </Suspense>
-    );
+    return <LazyFlowRoutePage fallback={<PageSkeleton width="narrow" />} {...props} />;
 }

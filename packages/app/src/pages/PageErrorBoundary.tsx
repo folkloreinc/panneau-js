@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from 'react';
 
+import { CodeLoadError } from '@panneau/ui/internal';
+
 import { ErrorPage } from './ErrorPage';
 
 interface PageErrorBoundaryProps {
@@ -12,23 +14,26 @@ interface PageErrorBoundaryProps {
 
 interface PageErrorBoundaryState {
     failed: boolean;
+    /** Code of the page didn't load: the page says so, and offers to reload. */
+    notLoaded: boolean;
 }
 
 /**
  * Keeps a page that throws while it renders from taking the shell down: the error page takes its
- * place, with the sidebar still there. "Try again", or going to another path, renders it again.
+ * place, with the sidebar still there. "Try again", or going to another path, renders it again,
+ * which loads again the code that didn't load.
  * Without a `key`: a list keeps its state while the panel of an item opens and closes.
  */
 export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBoundaryState> {
-    override state: PageErrorBoundaryState = { failed: false };
+    override state: PageErrorBoundaryState = { failed: false, notLoaded: false };
 
-    static getDerivedStateFromError(): PageErrorBoundaryState {
-        return { failed: true };
+    static getDerivedStateFromError(error: unknown): PageErrorBoundaryState {
+        return { failed: true, notLoaded: error instanceof CodeLoadError };
     }
 
     override componentDidUpdate(previous: PageErrorBoundaryProps) {
         if (this.state.failed && previous.path !== this.props.path) {
-            this.setState({ failed: false });
+            this.setState({ failed: false, notLoaded: false });
         }
     }
 
@@ -36,9 +41,9 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
         if (this.state.failed) {
             return (
                 <ErrorPage
-                    kind="error"
+                    kind={this.state.notLoaded ? 'not-loaded' : 'error'}
                     homeHref={this.props.homeHref}
-                    onRetry={() => this.setState({ failed: false })}
+                    onRetry={() => this.setState({ failed: false, notLoaded: false })}
                 />
             );
         }

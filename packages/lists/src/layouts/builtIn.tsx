@@ -1,6 +1,5 @@
-import { Suspense, lazy } from 'react';
-
 import { LoadingRegion, Skeleton, usePanneauIntl } from '@panneau/ui';
+import { lazyComponent } from '@panneau/ui/internal';
 
 import { messages } from '../messages';
 import type { ListLayoutEntry, ListLayoutProps } from '../types';
@@ -8,9 +7,9 @@ import { CardsLayout } from './CardsLayout';
 import { GalleryLayout } from './GalleryLayout';
 import { TableLayout } from './TableLayout';
 
-const LoadedCalendarLayout = lazy(async () => ({
-    default: (await import('./CalendarLayout')).CalendarLayout,
-}));
+const LoadedCalendarLayout = lazyComponent(
+    async () => (await import('./CalendarLayout')).CalendarLayout,
+);
 
 /**
  * The calendar, loaded when a list shows it: few lists have one, and the first page of an app
@@ -19,15 +18,14 @@ const LoadedCalendarLayout = lazy(async () => ({
 function CalendarLayout(props: ListLayoutProps) {
     const intl = usePanneauIntl();
     return (
-        <Suspense
+        <LoadedCalendarLayout
             fallback={
                 <LoadingRegion label={intl.formatMessage(messages.loading)}>
                     <Skeleton shape="rect" height="30rem" />
                 </LoadingRegion>
             }
-        >
-            <LoadedCalendarLayout {...props} />
-        </Suspense>
+            {...props}
+        />
     );
 }
 

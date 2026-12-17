@@ -4,11 +4,19 @@
 
 ```ts
 
+import { ComponentType } from 'react';
+import { ReactNode } from 'react';
+
 // @public
 export interface ActionsFit {
     className: string | undefined;
     inline: boolean;
     ref: (buttons: HTMLElement | null) => void;
+}
+
+// @public
+export class CodeLoadError extends Error {
+    constructor(cause: unknown);
 }
 
 // @public
@@ -24,6 +32,9 @@ export interface FormattedShortcut {
 export function isReorderDrag(types: {
     has: (type: string) => boolean;
 }): boolean;
+
+// @public
+export function lazyComponent<Props extends object>(load: () => Promise<ComponentType<Props>>): (props: Props & LazyFallbackProps) => ReactNode;
 
 // @public
 export function prefersReducedMotion(): boolean;

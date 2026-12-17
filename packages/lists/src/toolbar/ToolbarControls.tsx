@@ -1,8 +1,9 @@
 import { Ellipsis, ListChecks } from 'lucide-react';
-import { type ReactNode, Suspense, lazy } from 'react';
+import type { ReactNode } from 'react';
 
 import type { Action } from '@panneau/protocol';
 import { usePanneauIntl } from '@panneau/ui';
+import { lazyComponent } from '@panneau/ui/internal';
 
 import { ActionButton } from '../actions/ActionButton';
 import type { ActionIcons } from '../actions/icons';
@@ -38,7 +39,7 @@ export interface ToolbarControlsProps {
     children?: ReactNode;
 }
 
-const MoreMenu = lazy(async () => ({ default: (await import('./MoreMenu')).MoreMenu }));
+const MoreMenu = lazyComponent(async () => (await import('./MoreMenu')).MoreMenu);
 
 function SelectButton({ isSelecting, onPress }: { isSelecting: boolean; onPress: () => void }) {
     const intl = usePanneauIntl();
@@ -104,15 +105,14 @@ export function ToolbarControls({
             {selection !== null ? <SelectButton {...selection} /> : null}
             {hasMore ? (
                 // Only phones show it: loaded when one does, out of the first page's code
-                <Suspense fallback={<ToolbarButton icon={Ellipsis} label={moreLabel} />}>
-                    <MoreMenu
-                        sort={sort}
-                        columns={columns}
-                        actions={actions}
-                        onAction={onAction}
-                        icons={icons}
-                    />
-                </Suspense>
+                <MoreMenu
+                    fallback={<ToolbarButton icon={Ellipsis} label={moreLabel} />}
+                    sort={sort}
+                    columns={columns}
+                    actions={actions}
+                    onAction={onAction}
+                    icons={icons}
+                />
             ) : null}
             {children}
         </div>

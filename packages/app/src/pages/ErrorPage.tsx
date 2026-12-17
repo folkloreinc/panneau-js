@@ -1,4 +1,12 @@
-import { CloudOff, Lock, SearchX, ServerCrash, TriangleAlert, WifiOff } from 'lucide-react';
+import {
+    CloudOff,
+    Lock,
+    RefreshCw,
+    SearchX,
+    ServerCrash,
+    TriangleAlert,
+    WifiOff,
+} from 'lucide-react';
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
 import { ForbiddenError, NetworkError, NotFoundError } from '@panneau/data';
@@ -16,9 +24,12 @@ import styles from './ErrorPage.module.css';
  * - `forbidden`: the user can't see it (`403`, or a resource they can't list);
  * - `server-error`: the server failed (`5xx`, or an answer the app can't read);
  * - `offline`: the request got no answer, the browser being offline or the server unreachable;
- * - `error`: the page itself failed while it rendered.
+ * - `error`: the page itself failed while it rendered;
+ * - `not-loaded`: code of the page that loads on first use didn't load, the connection having
+ *   failed or the app being newer on the server than in the page: reloading the page gets it.
  */
-export type ErrorPageKind = 'not-found' | 'forbidden' | 'server-error' | 'offline' | 'error';
+export type ErrorPageKind =
+    'not-found' | 'forbidden' | 'server-error' | 'offline' | 'error' | 'not-loaded';
 
 /** The kind of error page for an error of the data adapter. */
 export function getErrorPageKind(error: unknown): ErrorPageKind {
@@ -54,6 +65,7 @@ const ICONS: Record<ErrorPageKind, IconComponent> = {
     'server-error': ServerCrash,
     offline: WifiOff,
     error: TriangleAlert,
+    'not-loaded': RefreshCw,
 };
 
 function subscribeToOnline(onChange: () => void) {
@@ -95,13 +107,15 @@ export function ErrorPage({ kind, onRetry, homeHref, className }: ErrorPageProps
             ? { title: appMessages.unreachable, text: appMessages.unreachableText }
             : { title: appMessages.offline, text: appMessages.offlineText },
         error: { title: appMessages.pageError, text: appMessages.pageErrorText },
+        'not-loaded': { title: appMessages.pageNotLoaded, text: appMessages.pageNotLoadedText },
     };
     const { title, text } = messages[kind];
     const heading = intl.formatMessage(title);
     useDocumentTitle([heading]);
     // Failures that happen on a page already shown are announced; the others come with the
     // navigation, which moves focus to the title.
-    const announced = kind === 'server-error' || kind === 'offline' || kind === 'error';
+    const announced =
+        kind === 'server-error' || kind === 'offline' || kind === 'error' || kind === 'not-loaded';
     // What is missing or forbidden stays so
     const canRetry = onRetry !== undefined && kind !== 'not-found' && kind !== 'forbidden';
     return (
@@ -111,11 +125,16 @@ export function ErrorPage({ kind, onRetry, homeHref, className }: ErrorPageProps
             </span>
             <Heading level={1}>{heading}</Heading>
             <p className={styles.text}>{intl.formatMessage(text)}</p>
-            {canRetry || homeHref !== undefined ? (
+            {canRetry || homeHref !== undefined || kind === 'not-loaded' ? (
                 <div className={styles.buttons}>
                     {canRetry ? (
                         <Button tone="accent" onPress={onRetry}>
                             {intl.formatMessage(appMessages.retry)}
+                        </Button>
+                    ) : null}
+                    {kind === 'not-loaded' ? (
+                        <Button onPress={() => window.location.reload()}>
+                            {intl.formatMessage(appMessages.reloadPage)}
                         </Button>
                     ) : null}
                     {homeHref !== undefined ? (

@@ -1,15 +1,14 @@
-import { type ReactNode, Suspense, lazy, use, useEffect, useState } from 'react';
+import { type ReactNode, use, useEffect, useState } from 'react';
 
 import { messages } from '../intl/messages';
 import { usePanneauIntl } from '../intl/usePanneauIntl';
+import { lazyComponent } from '../utils/lazy';
 import { readPreference, writePreference } from '../utils/preference';
 import { type ShortcutRegistry, createShortcutRegistry } from './registry';
 import { ShortcutContext, type ShortcutContextValue, useShortcut } from './useShortcut';
 
 // The help is loaded when it first opens
-const ShortcutHelp = lazy(async () => ({
-    default: (await import('./ShortcutHelp')).ShortcutHelp,
-}));
+const ShortcutHelp = lazyComponent(async () => (await import('./ShortcutHelp')).ShortcutHelp);
 
 /** The preference of single-key shortcuts (`panneau:single-key-shortcuts`). */
 export const SINGLE_KEYS_PREFERENCE = 'single-key-shortcuts';
@@ -64,11 +63,7 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
         <ShortcutContext value={value}>
             <HelpShortcut onOpen={value.openHelp} />
             {children}
-            {helpLoaded ? (
-                <Suspense fallback={null}>
-                    <ShortcutHelp isOpen={helpOpen} onOpenChange={setHelpOpen} />
-                </Suspense>
-            ) : null}
+            {helpLoaded ? <ShortcutHelp isOpen={helpOpen} onOpenChange={setHelpOpen} /> : null}
         </ShortcutContext>
     );
 }

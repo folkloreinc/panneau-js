@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react';
-import { type ReactNode, Suspense, lazy } from 'react';
+import type { ReactNode } from 'react';
 
 import { isFilled } from '@panneau/protocol/runtime';
 import { Fieldset, Icon, SegmentedControl, usePanneauIntl } from '@panneau/ui';
+import { lazyComponent } from '@panneau/ui/internal';
 
 import { NestedField } from '../shared/DefinitionField';
 import { useFieldLocale } from '../shared/contentLocale';
@@ -18,9 +19,7 @@ import { useLocaleName } from './localeName';
 export { useLocaleName } from './localeName';
 
 // "Copy from …" loads with its first empty locale: the first page of an app doesn't need it.
-const CopyFromLocale = lazy(async () => ({
-    default: (await import('./CopyFromLocale')).CopyFromLocale,
-}));
+const CopyFromLocale = lazyComponent(async () => (await import('./CopyFromLocale')).CopyFromLocale);
 
 /** A localized value: a value per locale (`{ fr: 'Été', en: 'Summer' }`). */
 export type LocalizedValue<V> = Partial<Record<string, V | null>>;
@@ -159,9 +158,7 @@ export function LocalizedField<V>({
                 locales.length > 1 ? (
                     <span className={styles.end}>
                         {sources.length > 0 ? (
-                            <Suspense fallback={null}>
-                                <CopyFromLocale sources={sources} onCopy={copyFrom} />
-                            </Suspense>
+                            <CopyFromLocale sources={sources} onCopy={copyFrom} />
                         ) : null}
                         <SegmentedControl
                             size="sm"
