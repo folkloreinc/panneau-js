@@ -26,6 +26,8 @@ export const uiMessages = {
         id: 'panneau.ui.narrowAside',
         defaultMessage: 'Narrow the panel',
     }),
+    previousItem: defineMessage({ id: 'panneau.ui.previousItem', defaultMessage: 'Previous item' }),
+    nextItem: defineMessage({ id: 'panneau.ui.nextItem', defaultMessage: 'Next item' }),
     time: defineMessage({ id: 'panneau.ui.time', defaultMessage: 'Time' }),
     rangeStart: defineMessage({ id: 'panneau.ui.rangeStart', defaultMessage: 'Start' }),
     rangeEnd: defineMessage({ id: 'panneau.ui.rangeEnd', defaultMessage: 'End' }),

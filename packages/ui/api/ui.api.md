@@ -131,13 +131,17 @@ export interface AsideProps {
     onClose?: () => void;
     // (undocumented)
     onExpandedChange?: (isExpanded: boolean) => void;
+    onNext?: () => void;
+    onPrevious?: () => void;
     // (undocumented)
     ref?: Ref<HTMLElement>;
     storageKey?: string;
+    subtitle?: ReactNode;
     summary?: ReactNode;
     summaryEnd?: ReactNode;
     tabIndex?: number;
     title?: ReactNode;
+    titleEnd?: ReactNode;
     toolbar?: ReactNode;
 }
 

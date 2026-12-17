@@ -11,6 +11,8 @@ export const uiFr: Record<string, string> = {
     'panneau.ui.moreActions': 'Plus d’actions',
     'panneau.ui.widenAside': 'Élargir le panneau',
     'panneau.ui.narrowAside': 'Rétrécir le panneau',
+    'panneau.ui.previousItem': 'Élément précédent',
+    'panneau.ui.nextItem': 'Élément suivant',
     'panneau.ui.time': 'Heure',
     'panneau.ui.tags': 'Étiquettes : {label}',
     'panneau.ui.commandPalette': 'Rechercher',

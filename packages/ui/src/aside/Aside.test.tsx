@@ -1,7 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Button } from '../button/Button';
+import { Menu, MenuItem, MenuTrigger } from '../menu/Menu';
+import { PanneauRoot } from '../root/PanneauRoot';
+import { TextInput } from '../text-input/TextInput';
 import { Aside, AsideLayout, AsidePanel, useAsidePanelShown } from './Aside';
 
 afterEach(() => {
@@ -54,6 +60,163 @@ describe('Aside', () => {
         window.localStorage.setItem('panneau:item-panel-size', 'wide');
         render(<Aside label="Details" isWidenable storageKey="item-panel" />);
         expect(screen.getByRole('region')).toHaveAttribute('data-wide', 'true');
+    });
+
+    it('shows what follows its title and its subtitle in its header', () => {
+        render(
+            <Aside
+                label="Details"
+                title="Hello"
+                titleEnd={<span>Expired</span>}
+                subtitle="Edited yesterday"
+            />,
+        );
+        const header = screen.getByRole('region').querySelector('header');
+        expect(header).toHaveTextContent('HelloExpiredEdited yesterday');
+        expect(screen.getByRole('heading', { level: 2 })).toHaveProperty('textContent', 'Hello');
+    });
+
+    it('draws only the skeleton of its title while it loads, without what goes around it', () => {
+        render(
+            <Aside
+                label="Details"
+                isLoading
+                titleEnd={<span>Expired</span>}
+                subtitle="Edited yesterday"
+            />,
+        );
+        expect(document.querySelector('.panneau-skeleton')).not.toBeNull();
+        expect(screen.queryByText('Expired')).not.toBeInTheDocument();
+        expect(screen.queryByText('Edited yesterday')).not.toBeInTheDocument();
+    });
+
+    it('goes to the previous and the next item with its buttons', async () => {
+        const onPrevious = vi.fn();
+        const onNext = vi.fn();
+        render(
+            <Aside
+                label="Details"
+                title="Hello"
+                onPrevious={onPrevious}
+                onNext={onNext}
+                onClose={vi.fn()}
+            />,
+        );
+        const buttons = screen.getAllByRole('button');
+        expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+            'Previous item',
+            'Next item',
+            'Close',
+        ]);
+        await userEvent.click(screen.getByRole('button', { name: 'Previous item' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Next item' }));
+        expect(onPrevious).toHaveBeenCalledTimes(1);
+        expect(onNext).toHaveBeenCalledTimes(1);
+    });
+
+    it('disables the button without its callback, which keeps its label', () => {
+        render(<Aside label="Details" onNext={vi.fn()} />);
+        expect(screen.getByRole('button', { name: 'Previous item' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Next item' })).toBeEnabled();
+    });
+
+    it('takes the focus from the button that gets disabled at the last item', async () => {
+        function Browse() {
+            const [index, setIndex] = useState(0);
+            return (
+                <Aside
+                    label="Details"
+                    title={`Item ${String(index)}`}
+                    {...(index > 0 ? { onPrevious: () => setIndex(index - 1) } : {})}
+                    {...(index < 1 ? { onNext: () => setIndex(index + 1) } : {})}
+                />
+            );
+        }
+        render(<Browse />);
+        await userEvent.click(screen.getByRole('button', { name: 'Next item' }));
+        expect(screen.getByRole('heading')).toHaveTextContent('Item 1');
+        expect(screen.getByRole('button', { name: 'Next item' })).toBeDisabled();
+        expect(screen.getByRole('region')).toHaveFocus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('heading')).toHaveTextContent('Item 0');
+    });
+
+    it('has no previous and next buttons without their callbacks', () => {
+        render(<Aside label="Details" title="Hello" />);
+        expect(screen.queryByRole('button', { name: 'Previous item' })).not.toBeInTheDocument();
+        expect(screen.getByRole('region')).not.toHaveAttribute('tabindex');
+    });
+
+    it('goes to the previous and the next item with ↑ and ↓ on itself', async () => {
+        const onPrevious = vi.fn();
+        const onNext = vi.fn();
+        render(<Aside label="Details" onPrevious={onPrevious} onNext={onNext} />);
+        const region = screen.getByRole('region');
+        expect(region).toHaveAttribute('tabindex', '-1');
+        region.focus();
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
+        expect(onNext).toHaveBeenCalledTimes(2);
+        expect(onPrevious).toHaveBeenCalledTimes(1);
+        // With a modifier, the key is someone else's
+        await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+        expect(onNext).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the tabIndex it is given', () => {
+        render(<Aside label="Details" onNext={vi.fn()} tabIndex={0} />);
+        expect(screen.getByRole('region')).toHaveAttribute('tabindex', '0');
+    });
+
+    it('leaves the arrows to the controls inside it', async () => {
+        const onPrevious = vi.fn();
+        const onNext = vi.fn();
+        render(
+            <PanneauRoot>
+                <Aside label="Details" onPrevious={onPrevious} onNext={onNext}>
+                    <TextInput label="Name" />
+                    <MenuTrigger>
+                        <Button>Actions</Button>
+                        <Menu aria-label="Actions">
+                            <MenuItem id="edit">Edit</MenuItem>
+                            <MenuItem id="delete">Delete</MenuItem>
+                        </Menu>
+                    </MenuTrigger>
+                </Aside>
+            </PanneauRoot>,
+        );
+        const region = screen.getByRole('region');
+        await userEvent.click(screen.getByRole('textbox', { name: 'Name' }));
+        await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+        await userEvent.click(screen.getByRole('button', { name: 'Previous item' }));
+        expect(onPrevious).toHaveBeenCalledTimes(1);
+        await userEvent.keyboard('{ArrowDown}');
+        // A menu, in a portal, keeps the arrows to itself
+        await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        const menu = await screen.findByRole('menu');
+        expect(region).not.toContainElement(menu);
+        await userEvent.keyboard('{ArrowDown}{ArrowUp}{ArrowDown}');
+        expect(onNext).not.toHaveBeenCalled();
+        expect(onPrevious).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the arrows to what it shows in a portal, whose events bubble to it', async () => {
+        const onNext = vi.fn();
+        const onKeyDown = vi.fn();
+        render(
+            <div onKeyDown={onKeyDown}>
+                <Aside label="Details" onNext={onNext}>
+                    {createPortal(
+                        <div role="dialog" aria-label="Preview" tabIndex={-1} />,
+                        document.body,
+                    )}
+                </Aside>
+            </div>,
+        );
+        screen.getByRole('dialog').focus();
+        await userEvent.keyboard('{ArrowDown}');
+        // The event went through the aside, which left it alone
+        expect(onKeyDown).toHaveBeenCalledTimes(1);
+        expect(onNext).not.toHaveBeenCalled();
     });
 
     it('has no header without a title or buttons', () => {
@@ -225,6 +388,33 @@ describe('AsideLayout', () => {
             await userEvent.click(toggle);
             expect(toggle).toHaveAttribute('aria-expanded', 'true');
             expect(screen.getByRole('textbox', { name: 'Date' })).toBeVisible();
+        });
+
+        it('shows what follows its title on its button, and takes ↑ and ↓ there', async () => {
+            width = 400;
+            const onNext = vi.fn();
+            render(
+                <AsideLayout
+                    narrow="before"
+                    aside={
+                        <Aside
+                            label="Sidebar"
+                            title="Article"
+                            titleEnd={<span>Expired</span>}
+                            subtitle="Edited yesterday"
+                            onNext={onNext}
+                        />
+                    }
+                >
+                    <input aria-label="Title" />
+                </AsideLayout>,
+            );
+            expect(screen.getByRole('button', { name: 'Article Expired' })).toBeInTheDocument();
+            expect(screen.queryByText('Edited yesterday')).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Next item' })).toBeNull();
+            screen.getByRole('region', { name: 'Sidebar' }).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            expect(onNext).toHaveBeenCalledTimes(1);
         });
 
         it('does not repeat the title of a panel that its button names (#503)', async () => {
