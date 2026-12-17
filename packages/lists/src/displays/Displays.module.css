@@ -39,12 +39,13 @@
     stroke-width: 3.25;
 }
 
-/* No: a dot, which leaves the column to the yeses. */
+/* No: an empty ring, a little smaller and lighter than the disc: the column stays to the yeses. */
 .false::before {
-    width: 0.375rem;
-    height: 0.375rem;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
     content: '';
-    background-color: var(--panneau-color-border-control);
+    border: 1.5px solid color-mix(in srgb, var(--panneau-color-border-control) 70%, transparent);
     border-radius: 50%;
 }
 
