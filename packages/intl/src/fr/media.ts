@@ -12,6 +12,7 @@ export const mediaFr: Record<string, string> = {
     'panneau.media.uploadFiles': 'Téléverser des fichiers',
     'panneau.media.picker.title': 'Choisir un média',
     'panneau.media.choose': 'Choisir',
+    'panneau.media.upload': 'Téléverser',
     'panneau.media.picker.select': 'Choisir',
     'panneau.media.picker.cancel': 'Annuler',
     'panneau.media.picker.libraries': 'Médiathèques',

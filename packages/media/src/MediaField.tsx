@@ -540,7 +540,7 @@ export function MediaField(props: MediaFieldProps) {
         !multiple && (canPick || canUpload) ? (
             <>
                 {canPick ? (
-                    // With its label: choosing another media is what a card is used for most
+                    // The buttons of a card have their labels: an icon alone says too little
                     <Button
                         size="sm"
                         icon={Images}
@@ -562,11 +562,13 @@ export function MediaField(props: MediaFieldProps) {
                             }
                         }}
                     >
-                        <IconButton
-                            icon={Upload}
+                        <Button
                             size="sm"
-                            label={intl.formatMessage(uploadLabel)}
-                        />
+                            icon={Upload}
+                            aria-label={intl.formatMessage(uploadLabel)}
+                        >
+                            {intl.formatMessage(messages.upload)}
+                        </Button>
                     </FileTrigger>
                 ) : null}
             </>
@@ -656,15 +658,29 @@ export function MediaField(props: MediaFieldProps) {
                                             {reorderable ? <ReorderMenu /> : null}
                                             {replace}
                                             {canUpload || canPick ? (
-                                                <IconButton
-                                                    icon={X}
-                                                    size="sm"
-                                                    label={intl.formatMessage(
-                                                        fieldsMessages.removeFile,
-                                                        { name },
-                                                    )}
-                                                    onPress={() => remove(item)}
-                                                />
+                                                multiple ? (
+                                                    <IconButton
+                                                        icon={X}
+                                                        size="sm"
+                                                        label={intl.formatMessage(
+                                                            fieldsMessages.removeFile,
+                                                            { name },
+                                                        )}
+                                                        onPress={() => remove(item)}
+                                                    />
+                                                ) : (
+                                                    <Button
+                                                        size="sm"
+                                                        icon={X}
+                                                        aria-label={intl.formatMessage(
+                                                            fieldsMessages.removeFile,
+                                                            { name },
+                                                        )}
+                                                        onPress={() => remove(item)}
+                                                    >
+                                                        {intl.formatMessage(fieldsMessages.remove)}
+                                                    </Button>
+                                                )
                                             ) : null}
                                         </>
                                     ) : undefined

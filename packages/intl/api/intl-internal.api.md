@@ -1209,6 +1209,7 @@ export const mediaMessages: {
     uploadFiles: PanneauMessage<Record<never, never>>;
     pickerTitle: PanneauMessage<Record<never, never>>;
     choose: PanneauMessage<Record<never, never>>;
+    upload: PanneauMessage<Record<never, never>>;
     pickerSelect: PanneauMessage<Record<never, never>>;
     pickerCancel: PanneauMessage<Record<never, never>>;
     pickerLibraries: PanneauMessage<Record<never, never>>;
