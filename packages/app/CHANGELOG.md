@@ -1,5 +1,30 @@
 # @panneau/app
 
+## 5.0.0-alpha.83
+
+### Patch Changes
+
+- 6b5058f: Code that loads on first use loads again after a failed load, everywhere: the pages off the path of lists and forms (login, account, dashboards, flows), the calendar layout, the menus and dialogs of lists, the searchable select, the locale tools of forms and the help of the shortcuts. As for the fields in alpha.82, a tab left open across a deploy kept the failure for the life of the page, and "Try again" could do nothing. A page whose code didn't load now says so, with "Try again" and "Reload the page" (`ErrorPage` has the kind `not-loaded`), a field says it couldn't be loaded for a part of it too, and a phone number in a list shows as text when its display doesn't load.
+- c1acf92: The `action` of a toast takes a link, `{ label, href }`, next to `{ label, onAction }`: "Reload the page", "Open my connections". It looks like the action button, goes through the app's router, and can be opened in a new tab. It closes the toast when it opens in the same tab; a link opened in a new tab (with a modifier key, or `external: true`, which opens it in a new tab without access to the admin, as `LinkButton` does) leaves the toast to its timer. A toast with a link stays as long as one with a button. The new `ToastAction` type names both. An app whose router is its own wraps `PanneauRoot` in its `RouterProvider`, since the toasts render in the root; the app's shell gives its router to the toasts itself.
+- Updated dependencies [af8749c]
+- Updated dependencies [7a5b247]
+- Updated dependencies [74d2646]
+- Updated dependencies [79f622f]
+- Updated dependencies [0e25c0b]
+- Updated dependencies [6b5058f]
+- Updated dependencies [451161f]
+- Updated dependencies [0a64893]
+- Updated dependencies [c1acf92]
+  - @panneau/ui@5.0.0-alpha.83
+  - @panneau/intl@5.0.0-alpha.83
+  - @panneau/lists@5.0.0-alpha.83
+  - @panneau/fields@5.0.0-alpha.83
+  - @panneau/forms@5.0.0-alpha.83
+  - @panneau/actions@5.0.0-alpha.83
+  - @panneau/core@5.0.0-alpha.83
+  - @panneau/data@5.0.0-alpha.83
+  - @panneau/protocol@5.0.0-alpha.83
+
 ## 5.0.0-alpha.82
 
 ### Patch Changes

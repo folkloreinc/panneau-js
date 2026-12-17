@@ -1,5 +1,24 @@
 # @panneau/ui
 
+## 5.0.0-alpha.83
+
+### Minor Changes
+
+- af8749c: `Aside` goes through a list without closing: with `onPrevious` or `onNext`, its header has a previous and a next button before the close button, and ↑ and ↓ run them while the focus is on the aside itself, never on a field, a menu or a dialog inside it. The button without its callback is disabled, at the first or the last item, and the aside takes the focus of the button that led there. The aside can take the focus (`tabIndex` -1 by default). Its header also takes `titleEnd`, right after the title, for the state of the item (a `Badge`), and `subtitle`, under it; both wait while `isLoading`. Before the content of a narrow layout, `titleEnd` follows the title on the aside's button. New messages: `panneau.ui.previousItem` and `panneau.ui.nextItem`.
+- 74d2646: `fullWidth` of `Button` and `LinkButton` can change by breakpoint, like the props of `Stack` and `Grid`: `fullWidth={{ base: true, md: false }}` is full width on a phone and the width of its content from `md` up. A plain `fullWidth` works as before. `size` stays `sm` or `md`: for one taller button, put it in a `ThemeScope` with `density="touch"`.
+- c1acf92: The `action` of a toast takes a link, `{ label, href }`, next to `{ label, onAction }`: "Reload the page", "Open my connections". It looks like the action button, goes through the app's router, and can be opened in a new tab. It closes the toast when it opens in the same tab; a link opened in a new tab (with a modifier key, or `external: true`, which opens it in a new tab without access to the admin, as `LinkButton` does) leaves the toast to its timer. A toast with a link stays as long as one with a button. The new `ToastAction` type names both. An app whose router is its own wraps `PanneauRoot` in its `RouterProvider`, since the toasts render in the root; the app's shell gives its router to the toasts itself.
+
+### Patch Changes
+
+- 79f622f: `Grid` takes a `fit` prop next to `minItemWidth`: `stretch` (the default, as before) grows the cells to fill the row when there are few of them, and `keep` leaves the empty columns, so a cell has the same width whatever the number of cells.
+- 0e25c0b: `Stack`, `Inline` and `Grid` rendered as a list (`as="ul"`, `as="ol"`, and `dl` for `Grid`) no longer show bullets, margin or the left padding of the browser.
+- 6b5058f: Code that loads on first use loads again after a failed load, everywhere: the pages off the path of lists and forms (login, account, dashboards, flows), the calendar layout, the menus and dialogs of lists, the searchable select, the locale tools of forms and the help of the shortcuts. As for the fields in alpha.82, a tab left open across a deploy kept the failure for the life of the page, and "Try again" could do nothing. A page whose code didn't load now says so, with "Try again" and "Reload the page" (`ErrorPage` has the kind `not-loaded`), a field says it couldn't be loaded for a part of it too, and a phone number in a list shows as text when its display doesn't load.
+- 0a64893: The bar of a `Meter` moves to its new value with a short transition on its width, instead of jumping. Nothing moves on the first render, and `prefers-reduced-motion: reduce` turns the transition off.
+- Updated dependencies [af8749c]
+- Updated dependencies [6b5058f]
+- Updated dependencies [451161f]
+  - @panneau/intl@5.0.0-alpha.83
+
 ## 5.0.0-alpha.82
 
 ### Patch Changes
