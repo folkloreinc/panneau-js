@@ -110,10 +110,10 @@ export const GridFit: Story = {
         const canvas = within(canvasElement);
         // 48rem fits 3 columns of 12rem with the gap: two cells leave one empty column.
         await expect(columnCount(canvas.getByTestId('keep'))).toBe(3);
-        await expect(columnCount(canvas.getByTestId('stretch'))).toBe(2);
         const width = (id: string) =>
             (canvas.getByTestId(id).firstElementChild as Element).getBoundingClientRect().width;
-        await expect(width('keep')).toBeLessThan(width('stretch'));
+        // Two cells share the row when stretched, and a third of it when kept (less the gaps).
+        await expect(width('keep')).toBeLessThan(width('stretch') * 0.75);
     },
 };
 
