@@ -1,4 +1,4 @@
-import { Check, File, FileText, Globe, Hash, Mail, Phone } from 'lucide-react';
+import { Check, File, FileText, Globe, Hash, Mail, Phone, X } from 'lucide-react';
 import { Component, type ReactNode, useEffect, useState } from 'react';
 
 import { useFieldsContext, useRelationReferences } from '@panneau/fields';
@@ -180,18 +180,16 @@ export function BooleanDisplay({ value }: DisplayProps) {
         return <EmptyValue />;
     }
     const checked = value === true || value === 1 || value === 'true' || value === '1';
-    // Yes is a check in a tinted disc, no an empty ring: a column of them reads at a glance, and
-    // the eye goes to the yeses.
+    // Yes is a check in a dark disc, no a cross in a pale one: the two line up in a column, and the
+    // eye goes to the yeses.
     return checked ? (
         <span className={`${styles.boolean} ${styles.true}`}>
             <Icon icon={Check} label={intl.formatMessage(messages.yes)} />
         </span>
     ) : (
-        <span
-            className={`${styles.boolean} ${styles.false}`}
-            role="img"
-            aria-label={intl.formatMessage(messages.no)}
-        />
+        <span className={`${styles.boolean} ${styles.false}`}>
+            <Icon icon={X} label={intl.formatMessage(messages.no)} />
+        </span>
     );
 }
 

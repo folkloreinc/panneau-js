@@ -24,29 +24,25 @@
     width: 1.25rem;
     height: 1.25rem;
     vertical-align: middle;
-}
-
-/* Yes: a bold check in a disc tinted with the success color. */
-.true {
-    color: var(--panneau-color-success);
-    background-color: color-mix(in srgb, var(--panneau-color-success) 15%, transparent);
     border-radius: 50%;
 }
 
-.true svg {
+.boolean svg {
     width: 0.8125rem;
     height: 0.8125rem;
-    stroke-width: 3.25;
+    stroke-width: 3;
 }
 
-/* No: an empty ring, a little smaller and lighter than the disc: the column stays to the yeses. */
-.false::before {
-    box-sizing: border-box;
-    width: 1rem;
-    height: 1rem;
-    content: '';
-    border: 1.5px solid color-mix(in srgb, var(--panneau-color-border-control) 70%, transparent);
-    border-radius: 50%;
+/* Yes: a check in a disc of the color of the text, without a status color. */
+.true {
+    color: var(--panneau-color-bg);
+    background-color: var(--panneau-color-text);
+}
+
+/* No: a cross in a pale disc of the same size: the column stays to the yeses. */
+.false {
+    color: var(--panneau-color-text-muted);
+    background-color: color-mix(in srgb, var(--panneau-color-text) 10%, transparent);
 }
 
 .number {

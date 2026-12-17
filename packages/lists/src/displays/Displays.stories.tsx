@@ -51,6 +51,7 @@ const entries: Entry[] = [
     { name: 'TextDisplay', Display: TextDisplay, value: 'The river festival returns' },
     { name: 'NumberDisplay', Display: NumberDisplay, value: 12345.5 },
     { name: 'BooleanDisplay', Display: BooleanDisplay, value: true },
+    { name: 'BooleanDisplay (no)', Display: BooleanDisplay, value: false },
     { name: 'DateDisplay', Display: DateDisplay, value: '2026-10-15' },
     { name: 'DateTimeDisplay', Display: DateTimeDisplay, value: '2026-10-15T13:30:00' },
     { name: 'TimeDisplay', Display: TimeDisplay, value: '14:30' },
@@ -236,6 +237,9 @@ export const Values: Story = {
         await expect(value('NumberDisplay')).toHaveTextContent('12,345.5');
         await expect(
             within(value('BooleanDisplay')).getByRole('img', { name: 'Yes' }),
+        ).toBeVisible();
+        await expect(
+            within(value('BooleanDisplay (no)')).getByRole('img', { name: 'No' }),
         ).toBeVisible();
         await expect(value('DateDisplay')).toHaveTextContent('Oct 15, 2026');
         await expect(value('DateDisplay').querySelector('time')).toHaveAttribute(
