@@ -1,5 +1,17 @@
 # @panneau/intl
 
+## 5.0.0-alpha.83
+
+### Minor Changes
+
+- af8749c: `Aside` goes through a list without closing: with `onPrevious` or `onNext`, its header has a previous and a next button before the close button, and ↑ and ↓ run them while the focus is on the aside itself, never on a field, a menu or a dialog inside it. The button without its callback is disabled, at the first or the last item, and the aside takes the focus of the button that led there. The aside can take the focus (`tabIndex` -1 by default). Its header also takes `titleEnd`, right after the title, for the state of the item (a `Badge`), and `subtitle`, under it; both wait while `isLoading`. Before the content of a narrow layout, `titleEnd` follows the title on the aside's button. New messages: `panneau.ui.previousItem` and `panneau.ui.nextItem`.
+
+### Patch Changes
+
+- 6b5058f: Code that loads on first use loads again after a failed load, everywhere: the pages off the path of lists and forms (login, account, dashboards, flows), the calendar layout, the menus and dialogs of lists, the searchable select, the locale tools of forms and the help of the shortcuts. As for the fields in alpha.82, a tab left open across a deploy kept the failure for the life of the page, and "Try again" could do nothing. A page whose code didn't load now says so, with "Try again" and "Reload the page" (`ErrorPage` has the kind `not-loaded`), a field says it couldn't be loaded for a part of it too, and a phone number in a list shows as text when its display doesn't load.
+- 451161f: Every button of the card of a media has its label: "Upload" and "Remove" join "Edit" and "Choose", where they were an icon alone. The tiles of a gallery and the rows of several files keep their icons, for the room they have.
+- @panneau/protocol@5.0.0-alpha.83
+
 ## 5.0.0-alpha.82
 
 ### Patch Changes

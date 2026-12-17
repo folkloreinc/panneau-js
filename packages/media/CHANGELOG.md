@@ -1,5 +1,25 @@
 # @panneau/media
 
+## 5.0.0-alpha.83
+
+### Patch Changes
+
+- 451161f: Every button of the card of a media has its label: "Upload" and "Remove" join "Edit" and "Choose", where they were an icon alone. The tiles of a gallery and the rows of several files keep their icons, for the room they have.
+- Updated dependencies [af8749c]
+- Updated dependencies [74d2646]
+- Updated dependencies [79f622f]
+- Updated dependencies [0e25c0b]
+- Updated dependencies [6b5058f]
+- Updated dependencies [451161f]
+- Updated dependencies [0a64893]
+- Updated dependencies [c1acf92]
+  - @panneau/ui@5.0.0-alpha.83
+  - @panneau/intl@5.0.0-alpha.83
+  - @panneau/fields@5.0.0-alpha.83
+  - @panneau/core@5.0.0-alpha.83
+  - @panneau/data@5.0.0-alpha.83
+  - @panneau/protocol@5.0.0-alpha.83
+
 ## 5.0.0-alpha.82
 
 ### Patch Changes

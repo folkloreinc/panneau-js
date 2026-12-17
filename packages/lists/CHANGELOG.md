@@ -1,5 +1,25 @@
 # @panneau/lists
 
+## 5.0.0-alpha.83
+
+### Patch Changes
+
+- 7a5b247: In lists, a `boolean` display is a check in a dark disc for "yes" and a cross in a pale disc of the same size for "no", instead of a check in a green tint and a small dot: the two line up in a column, the yeses stand out without a status color, and no reads as no.
+- 6b5058f: Code that loads on first use loads again after a failed load, everywhere: the pages off the path of lists and forms (login, account, dashboards, flows), the calendar layout, the menus and dialogs of lists, the searchable select, the locale tools of forms and the help of the shortcuts. As for the fields in alpha.82, a tab left open across a deploy kept the failure for the life of the page, and "Try again" could do nothing. A page whose code didn't load now says so, with "Try again" and "Reload the page" (`ErrorPage` has the kind `not-loaded`), a field says it couldn't be loaded for a part of it too, and a phone number in a list shows as text when its display doesn't load.
+- Updated dependencies [af8749c]
+- Updated dependencies [74d2646]
+- Updated dependencies [79f622f]
+- Updated dependencies [0e25c0b]
+- Updated dependencies [6b5058f]
+- Updated dependencies [451161f]
+- Updated dependencies [0a64893]
+- Updated dependencies [c1acf92]
+  - @panneau/ui@5.0.0-alpha.83
+  - @panneau/intl@5.0.0-alpha.83
+  - @panneau/fields@5.0.0-alpha.83
+  - @panneau/core@5.0.0-alpha.83
+  - @panneau/protocol@5.0.0-alpha.83
+
 ## 5.0.0-alpha.82
 
 ### Patch Changes
