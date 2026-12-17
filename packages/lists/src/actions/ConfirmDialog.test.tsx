@@ -5,6 +5,7 @@ import { fr } from '@panneau/intl';
 import type { Action } from '@panneau/protocol';
 import { PanneauRoot } from '@panneau/ui';
 
+import '../__fixtures__/lazyChunks';
 import { pages, publish, remove } from '../__fixtures__/pages';
 import type { ListActionEvent } from '../types';
 import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';

@@ -12,6 +12,7 @@ import { lucideIconLoader } from '@panneau/ui/named-icons';
 
 import { List } from './List';
 import { ListView } from './ListView';
+import './__fixtures__/lazyChunks';
 import {
     columns,
     edit,
@@ -1214,14 +1215,11 @@ describe('ListView toolbar controls', () => {
         expect(controls()).toEqual(['Select', 'More options']);
         expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument();
 
-        // The menu's code loads on phones only: its import can take more than the default second
-        // on a busy machine
-        await waitFor(
-            () =>
-                expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
-                    'aria-haspopup',
-                ),
-            { timeout: 5000 },
+        // The menu's code loads on phones only (loaded before the tests by `lazyChunks`)
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
+                'aria-haspopup',
+            ),
         );
         await user.click(screen.getByRole('button', { name: 'More options' }));
         const menu = await screen.findByRole('menu', { name: 'More options' });
