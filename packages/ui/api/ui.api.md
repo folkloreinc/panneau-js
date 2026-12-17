@@ -305,10 +305,9 @@ export interface ButtonProps extends ButtonStyleProps, Omit<ButtonProps_2, 'clas
 // @public
 export interface ButtonStyleProps {
     appearance?: ButtonAppearance;
-    fullWidth?: boolean;
+    fullWidth?: Responsive<boolean>;
     icon?: IconComponent;
     iconEnd?: IconComponent;
-    // (undocumented)
     size?: 'sm' | 'md';
     tone?: Tone;
     variant?: keyof ButtonVariants & string;

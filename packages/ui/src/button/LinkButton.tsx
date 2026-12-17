@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link as AriaLink, type LinkProps as AriaLinkProps } from 'react-aria-components';
 
-import { ButtonContent, type ButtonStyleProps, getButtonClassName } from './Button';
+import { ButtonContent, type ButtonStyleProps, getButtonClassName, getButtonStyle } from './Button';
 
 export interface LinkButtonProps
     extends ButtonStyleProps, Omit<AriaLinkProps, 'className' | 'style' | 'children'> {
@@ -33,12 +33,14 @@ export function LinkButton({
     external = false,
     children,
     className,
+    style,
     ...props
 }: LinkButtonProps) {
     return (
         <AriaLink
             {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             {...props}
+            style={getButtonStyle(fullWidth, style)}
             className={getButtonClassName({
                 tone,
                 appearance,

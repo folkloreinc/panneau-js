@@ -59,4 +59,15 @@ describe('LinkButton', () => {
         await userEvent.click(screen.getByRole('link', { name: 'Create' }));
         expect(navigate).toHaveBeenCalledWith('/pages/new', undefined);
     });
+
+    it('sets a variable for each breakpoint of a responsive fullWidth', () => {
+        render(
+            <LinkButton href="/save" fullWidth={{ base: true, lg: false }}>
+                Save
+            </LinkButton>,
+        );
+        const link = screen.getByRole('link');
+        expect(link.style.getPropertyValue('--_panneau-button-full-width-base')).toBe('1');
+        expect(link.style.getPropertyValue('--_panneau-button-full-width-lg')).toBe('0');
+    });
 });
