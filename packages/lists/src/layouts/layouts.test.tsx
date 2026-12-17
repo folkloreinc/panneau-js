@@ -8,6 +8,7 @@ import { getImageUrl } from '@panneau/protocol/runtime';
 
 import { List } from '../List';
 import { ListView } from '../ListView';
+import '../__fixtures__/lazyChunks';
 import { columns, pages, publish } from '../__fixtures__/pages';
 import { renderList } from '../__fixtures__/render';
 import type { ListItem } from '../types';
