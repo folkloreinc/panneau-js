@@ -8,6 +8,6 @@ export { type FormattedShortcut } from './shortcuts/keys';
 export { useFormatShortcut, useShortcutHelp } from './shortcuts/useShortcut';
 export { type UndoToastContent, useUndoToast } from './toast/Toast';
 export { cx } from './utils/cx';
-export { CodeLoadError, lazyComponent } from './utils/lazy';
+export { CodeLoadError, type LazyFallbackProps, lazyComponent } from './utils/lazy';
 export { prefersReducedMotion } from './utils/motion';
 export { usePreference } from './utils/preference';

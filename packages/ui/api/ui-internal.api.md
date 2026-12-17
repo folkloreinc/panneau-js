@@ -37,6 +37,11 @@ export function isReorderDrag(types: {
 export function lazyComponent<Props extends object>(load: () => Promise<ComponentType<Props>>): (props: Props & LazyFallbackProps) => ReactNode;
 
 // @public
+export interface LazyFallbackProps {
+    fallback?: ReactNode;
+}
+
+// @public
 export function prefersReducedMotion(): boolean;
 
 // @public
