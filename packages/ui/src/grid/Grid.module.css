@@ -4,6 +4,14 @@
     display: grid;
     min-width: 0;
 }
+
+/* Rendered as a list: no bullets, margin or padding. Specificity is that of a class, so an
+   app's styles on a bare list element lose, and a class of the app's own wins by order. */
+.grid:where(ul, ol, dl) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 /* Responsive values are set inline; children reset them so that they aren't inherited. */
 .grid > * {
     --_panneau-grid-columns-base: initial;
