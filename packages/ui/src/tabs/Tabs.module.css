@@ -54,22 +54,15 @@
 }
 
 /* A tab under the pointer shows that it can be chosen, with half of the fill of the selected tab:
- * choosing it deepens its fill, even when the accent is a gray. */
+ * choosing it deepens its fill, even when the accent is a gray (whose tint is lighter than the
+ * hover color). */
 .tab[data-hovered] {
     color: var(--panneau-tabs-tab-color-hover, var(--panneau-color-text));
     background-color: var(
         --panneau-tabs-tab-bg-hover,
         color-mix(
             in srgb,
-            var(
-                    --panneau-tabs-tab-bg-selected,
-                    color-mix(
-                        in srgb,
-                        var(--panneau-color-accent) 10%,
-                        var(--panneau-color-accent-subtle)
-                    )
-                )
-                50%,
+            var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle)) 50%,
             transparent
         )
     );
@@ -81,10 +74,7 @@
         --panneau-tabs-tab-color-selected,
         var(--panneau-color-accent-strong, var(--panneau-color-accent))
     );
-    background-color: var(
-        --panneau-tabs-tab-bg-selected,
-        color-mix(in srgb, var(--panneau-color-accent) 10%, var(--panneau-color-accent-subtle))
-    );
+    background-color: var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle));
 }
 
 .tab[data-disabled] {

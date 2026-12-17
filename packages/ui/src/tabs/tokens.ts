@@ -21,13 +21,9 @@ export const tabsTokens = defineComponentTokens('tabs', {
      * deepens its fill.
      */
     'tab-bg-hover':
-        'color-mix(in srgb, var(--panneau-tabs-tab-bg-selected, color-mix(in srgb, var(--panneau-color-accent) 10%, var(--panneau-color-accent-subtle))) 50%, transparent)',
+        'color-mix(in srgb, var(--panneau-tabs-tab-bg-selected, var(--panneau-color-accent-subtle)) 50%, transparent)',
     /** Text color of the selected tab: the accent as text. */
     'tab-color-selected': 'var(--panneau-color-accent-strong, var(--panneau-color-accent))',
-    /**
-     * Background of the selected tab, which stands on the line: the tint of the accent, a little
-     * deeper, to stand apart from the surface when the accent is a gray.
-     */
-    'tab-bg-selected':
-        'color-mix(in srgb, var(--panneau-color-accent) 10%, var(--panneau-color-accent-subtle))',
+    /** Background of the selected tab, which stands on the line: a tint of the accent. */
+    'tab-bg-selected': 'var(--panneau-color-accent-subtle)',
 });
