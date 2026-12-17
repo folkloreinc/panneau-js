@@ -21,6 +21,13 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
      * It replaces `columns`.
      */
     minItemWidth?: string;
+    /**
+     * What the columns do when there are fewer cells than columns that fit. `stretch` (the default)
+     * drops the empty columns, so the cells grow to fill the row; `keep` keeps them
+     * (`auto-fill`), so a cell has the same width whatever the number of cells. It only has an
+     * effect with `minItemWidth`.
+     */
+    fit?: 'stretch' | 'keep';
     /** Space between cells, from the space scale. Defaults to the `--panneau-grid-gap` token. */
     gap?: Responsive<Space>;
     /** Vertical alignment of the cells in their row. Defaults to `stretch`. */
@@ -32,6 +39,7 @@ export function Grid({
     as: Element = 'div',
     columns,
     minItemWidth,
+    fit = 'stretch',
     gap,
     align,
     className,
@@ -45,6 +53,7 @@ export function Grid({
                 'panneau-grid',
                 styles.grid,
                 minItemWidth !== undefined && styles.auto,
+                minItemWidth !== undefined && fit === 'keep' && styles.keep,
                 className,
             )}
             style={withVariables(

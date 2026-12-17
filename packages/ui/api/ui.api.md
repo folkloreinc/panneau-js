@@ -830,6 +830,7 @@ export interface GridProps extends HTMLAttributes<HTMLElement> {
     align?: Responsive<'start' | 'center' | 'end' | 'stretch'>;
     as?: 'div' | 'section' | 'ul' | 'ol' | 'dl';
     columns?: Responsive<number>;
+    fit?: 'stretch' | 'keep';
     gap?: Responsive<Space>;
     minItemWidth?: string;
 }
