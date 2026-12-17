@@ -144,9 +144,11 @@ export const ResponsiveFullWidth: Story = {
 export const TouchDensity: Story = {
     render: () => (
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <Button data-testid="regular" tone="accent">
-                Save
-            </Button>
+            <ThemeScope density="comfortable" style={{ display: 'contents' }}>
+                <Button data-testid="regular" tone="accent">
+                    Save
+                </Button>
+            </ThemeScope>
             <ThemeScope density="touch" style={{ display: 'contents' }}>
                 <Button data-testid="touch" tone="accent">
                     Save
