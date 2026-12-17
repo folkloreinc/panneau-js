@@ -128,6 +128,12 @@ export const mediaFr: Record<string, string> = {
     'panneau.media.editor.cropFrameRole': 'cadre de recadrage',
     'panneau.media.editor.cropHint':
         'Faites glisser le cadre ou ses coins. Au clavier : les flèches le déplacent, Maj + flèches le redimensionnent.',
+    'panneau.media.editor.rotateGroup': 'Pivoter',
+    'panneau.media.editor.left': 'À gauche',
+    'panneau.media.editor.right': 'À droite',
+    'panneau.media.editor.flipGroup': 'Miroir',
+    'panneau.media.editor.horizontal': 'Horizontal',
+    'panneau.media.editor.vertical': 'Vertical',
     'panneau.media.editor.rotateLeft': 'Pivoter à gauche',
     'panneau.media.editor.rotateRight': 'Pivoter à droite',
     'panneau.media.editor.flipHorizontal': 'Miroir horizontal',

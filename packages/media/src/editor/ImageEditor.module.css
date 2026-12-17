@@ -260,6 +260,11 @@
     gap: var(--panneau-space-2) var(--panneau-space-3);
 }
 
+.buttonGroup {
+    display: flex;
+    flex-direction: column;
+}
+
 .buttons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
