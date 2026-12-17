@@ -84,6 +84,22 @@ describe('Grid', () => {
         expect(auto.style.getPropertyValue('--_panneau-grid-min-item-width')).toBe('16rem');
     });
 
+    it('keeps the empty columns with fit="keep", only with a minimum cell width', () => {
+        render(
+            <>
+                <Grid data-testid="stretch" minItemWidth="16rem" />
+                <Grid data-testid="keep" minItemWidth="16rem" fit="keep" />
+                <Grid data-testid="columns" columns={2} fit="keep" />
+            </>,
+        );
+        expect(screen.getByTestId('stretch')).not.toHaveClass(String(gridStyles.keep));
+        expect(screen.getByTestId('keep')).toHaveClass(
+            String(gridStyles.auto),
+            String(gridStyles.keep),
+        );
+        expect(screen.getByTestId('columns')).not.toHaveClass(String(gridStyles.keep));
+    });
+
     it('has items that span columns', () => {
         render(<GridItem data-testid="item" span={{ base: 'full', md: 2 }} />);
         const item = screen.getByTestId('item');

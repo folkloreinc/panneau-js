@@ -180,3 +180,11 @@
         minmax(min(var(--_panneau-grid-min-item-width), 100%), 1fr)
     );
 }
+
+/* With fit="keep", the empty columns stay: repeat(auto-fill, minmax(...)). */
+.auto.keep {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--_panneau-grid-min-item-width), 100%), 1fr)
+    );
+}

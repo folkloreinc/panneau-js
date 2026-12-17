@@ -89,6 +89,34 @@ export const AutoFitGrid: Story = {
     },
 };
 
+/**
+ * With few cells, `stretch` (the default) grows them to fill the row and `keep` leaves the empty
+ * columns, so a cell has the width it has with a full row.
+ */
+export const GridFit: Story = {
+    render: () => (
+        <Container size="md" flush>
+            <Stack gap={4}>
+                {(['stretch', 'keep'] as const).map((fit) => (
+                    <Grid key={fit} data-testid={fit} minItemWidth="12rem" fit={fit}>
+                        <Cell>Pages</Cell>
+                        <Cell>Articles</Cell>
+                    </Grid>
+                ))}
+            </Stack>
+        </Container>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        // 48rem fits 3 columns of 12rem with the gap: two cells leave one empty column.
+        await expect(columnCount(canvas.getByTestId('keep'))).toBe(3);
+        await expect(columnCount(canvas.getByTestId('stretch'))).toBe(2);
+        const width = (id: string) =>
+            (canvas.getByTestId(id).firstElementChild as Element).getBoundingClientRect().width;
+        await expect(width('keep')).toBeLessThan(width('stretch'));
+    },
+};
+
 /** Stacks and rows nest: a value set on one doesn't reach those inside it. */
 export const StacksAndRows: Story = {
     render: () => (
