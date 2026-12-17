@@ -7,6 +7,7 @@ import { type PageProps, type PanneauPlugin, definePlugin } from '@panneau/core'
 import { createRestAdapter } from '@panneau/data';
 import { type DefinitionInput, validateBootConfig } from '@panneau/protocol';
 import { createMockBackend } from '@panneau/protocol/mock';
+import { Button, useToast } from '@panneau/ui';
 
 import { Panneau } from './Panneau';
 import { createBootConfig, createDefinition } from './__fixtures__/definition';
@@ -555,6 +556,37 @@ describe('the app shell', () => {
         await waitFor(() =>
             expect(window.location.pathname).toMatch(/^\/panneau\/resources\/authors\/[^/]+/),
         );
+    });
+
+    it("follows the link of a toast with the app's router, without loading the page", async () => {
+        const user = userEvent.setup();
+        function Report() {
+            const toasts = useToast();
+            return (
+                <Button
+                    onPress={() =>
+                        toasts.show({
+                            title: 'The report is ready',
+                            action: { label: 'Open the pages', href: '/panneau/resources/pages' },
+                        })
+                    }
+                >
+                    Notify
+                </Button>
+            );
+        }
+        window.history.replaceState(null, '', '/panneau/pages/report');
+        renderApp({ pages: { report: { component: 'report', label: 'Report' } } }, [
+            definePlugin({ id: 'reports', pages: { report: Report } }),
+        ]);
+        await user.click(await screen.findByRole('button', { name: 'Notify' }));
+        const toast = await screen.findByRole('alertdialog', { name: /The report is ready/ });
+        const link = within(toast).getByRole('link', { name: 'Open the pages' });
+        expect(link).toHaveAttribute('href', '/panneau/resources/pages');
+        // jsdom doesn't load the page of an ordinary link: only the router changes the path.
+        await user.click(link);
+        await waitFor(() => expect(window.location.pathname).toBe('/panneau/resources/pages'));
+        expect(screen.queryByText('The report is ready')).not.toBeInTheDocument();
     });
 
     it('says "Saved" in the footer of a form, not in a toast, after it starts over', async () => {

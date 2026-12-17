@@ -6,7 +6,7 @@ export { isReorderDrag } from './reorder/reorder';
 export { usePortalContainer } from './root/PanneauRoot';
 export { type FormattedShortcut } from './shortcuts/keys';
 export { useFormatShortcut, useShortcutHelp } from './shortcuts/useShortcut';
-export { type UndoToastContent, useUndoToast } from './toast/Toast';
+export { type UndoToastContent, useToastNavigate, useUndoToast } from './toast/Toast';
 export { cx } from './utils/cx';
 export { CodeLoadError, type LazyFallbackProps, lazyComponent } from './utils/lazy';
 export { prefersReducedMotion } from './utils/motion';

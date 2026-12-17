@@ -27,6 +27,7 @@ import {
     toSearchParams,
 } from '@panneau/protocol/runtime';
 import { Alert, usePanneauIntl, useToast } from '@panneau/ui';
+import { useToastNavigate } from '@panneau/ui/internal';
 
 import { CurrentPageProvider } from './currentPage';
 import { DocumentTitle } from './documentTitle';
@@ -327,6 +328,8 @@ export function Shell({
             window.location.assign(url);
         }
     };
+    // The links of toasts, which render in the root, above the RouterProvider below
+    useToastNavigate(go);
     // Like leaving the page: unsaved changes ask first.
     const logOut =
         onLogOut !== undefined

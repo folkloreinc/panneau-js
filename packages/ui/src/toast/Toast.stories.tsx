@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { RouterProvider } from 'react-aria-components';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../button/Button';
 import { PanneauRoot } from '../root/PanneauRoot';
@@ -33,6 +34,21 @@ const EXAMPLES: Example[] = [
             description: 'Check your connection, then try again.',
             tone: 'danger',
             action: { label: 'Retry', onAction: () => undefined },
+        },
+    ],
+    [
+        'Expired',
+        {
+            title: 'Your session expired',
+            tone: 'warning',
+            action: { label: 'Reload the page', href: '/contests/spring' },
+        },
+    ],
+    [
+        'Released',
+        {
+            title: 'A new version is out',
+            action: { label: 'Release notes', href: 'https://example.com/notes', external: true },
         },
     ],
     ['Warning', { title: 'Someone else is editing “Spring contest”', tone: 'warning' }],
@@ -243,5 +259,53 @@ export const TopEnd: Story = {
         const region = regions.find((element) => element.dataset.placement === 'top-end');
         await expect(region).toBeDefined();
         await expect(region?.getBoundingClientRect().top).toBeLessThan(100);
+    },
+};
+
+const navigate = fn();
+
+/**
+ * A link as the action: it goes through the app's router, and closes the toast when it opens in
+ * the same tab. An external link opens in a new tab.
+ */
+export const LinkAction: Story = {
+    args: { timeout: null },
+    decorators: [
+        (Story) => (
+            // Above the root, which renders the toasts: its router is the one of their links.
+            <RouterProvider navigate={navigate}>
+                <PanneauRoot>
+                    <Story />
+                </PanneauRoot>
+            </RouterProvider>
+        ),
+    ],
+    beforeEach: () => {
+        navigate.mockClear();
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(canvas.getByRole('button', { name: 'Released' }));
+        const released = await body.findByRole('alertdialog', { name: /A new version is out/ });
+        const notes = within(released).getByRole('link', { name: 'Release notes' });
+        await expect(notes).toHaveAttribute('href', 'https://example.com/notes');
+        await expect(notes).toHaveAttribute('target', '_blank');
+        await expect(notes).toHaveAttribute('rel', 'noopener noreferrer');
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Expired' }));
+        // Announced by its title, with the link as its next step.
+        const toast = await body.findByRole('alertdialog', { name: /Your session expired/ });
+        const link = within(toast).getByRole('link', { name: 'Reload the page' });
+        await expect(link).toHaveAttribute('href', '/contests/spring');
+        await expect(link).not.toHaveAttribute('target');
+        // Reached with the keyboard from the toast, and followed with Enter.
+        toast.focus();
+        await userEvent.tab();
+        await expect(link).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await expect(navigate).toHaveBeenCalledWith('/contests/spring', undefined);
+        await waitFor(() => expect(body.queryByText('Your session expired')).toBeNull());
+        await expect(body.getByText('A new version is out')).toBeInTheDocument();
     },
 };

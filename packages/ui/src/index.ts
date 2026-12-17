@@ -188,6 +188,7 @@ export {
 } from './tile/Tile';
 export { TimeInput, type TimeInputProps } from './time-input/TimeInput';
 export {
+    type ToastAction,
     type ToastContent,
     type ToastOptions,
     type ToastPlacement,

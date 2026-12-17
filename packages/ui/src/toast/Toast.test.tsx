@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
+import { RouterProvider } from 'react-aria-components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '../button/Button';
@@ -11,6 +12,7 @@ import {
     getToastOffset,
     getToastTimeout,
     useToast,
+    useToastNavigate,
     useToastOffset,
     useUndoToast,
     wrapToastUpdate,
@@ -54,6 +56,99 @@ describe('Toast', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
         expect(onAction).toHaveBeenCalled();
         expect(screen.queryByText('Network error')).not.toBeInTheDocument();
+    });
+
+    it("renders a link action that goes through the app's router and closes", async () => {
+        const navigate = vi.fn();
+        render(
+            <RouterProvider navigate={navigate}>
+                <PanneauRoot>
+                    <Show
+                        content={{
+                            title: 'Your session expired',
+                            tone: 'warning',
+                            action: { label: 'Reload the page', href: '/pages' },
+                        }}
+                    />
+                </PanneauRoot>
+            </RouterProvider>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Show' }));
+        const link = await screen.findByRole('link', { name: 'Reload the page' });
+        expect(link).toHaveAttribute('href', '/pages');
+        expect(link).not.toHaveAttribute('target');
+        expect(screen.queryByRole('button', { name: 'Reload the page' })).toBeNull();
+        await userEvent.click(link);
+        expect(navigate).toHaveBeenCalledWith('/pages', undefined);
+        expect(screen.queryByText('Your session expired')).not.toBeInTheDocument();
+    });
+
+    it('takes the router that a component under the root gives it', async () => {
+        const navigate = vi.fn();
+        function Shell() {
+            useToastNavigate(navigate);
+            return (
+                <Show
+                    content={{ title: 'Report ready', action: { label: 'Open', href: '/report' } }}
+                />
+            );
+        }
+        render(
+            <PanneauRoot>
+                <Shell />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Show' }));
+        await userEvent.click(await screen.findByRole('link', { name: 'Open' }));
+        expect(navigate).toHaveBeenCalledWith('/report');
+    });
+
+    it('keeps the toast when its link opens in another tab', async () => {
+        const navigate = vi.fn();
+        render(
+            <RouterProvider navigate={navigate}>
+                <PanneauRoot>
+                    <Show
+                        content={{
+                            title: 'This connection needs to be renewed',
+                            action: { label: 'Open my connections', href: '/connections' },
+                        }}
+                    />
+                    <Show
+                        content={{
+                            title: 'A new version is out',
+                            action: {
+                                label: 'Release notes',
+                                href: 'https://example.com/notes',
+                                external: true,
+                            },
+                        }}
+                    />
+                </PanneauRoot>
+            </RouterProvider>,
+        );
+        const [first, second] = screen.getAllByRole('button', { name: 'Show' });
+        await userEvent.click(first as HTMLElement);
+        await userEvent.click(second as HTMLElement);
+        // An external link opens in a new tab, without access to the admin.
+        const notes = await screen.findByRole('link', { name: 'Release notes' });
+        expect(notes).toHaveAttribute('href', 'https://example.com/notes');
+        expect(notes).toHaveAttribute('target', '_blank');
+        expect(notes).toHaveAttribute('rel', 'noopener noreferrer');
+        // jsdom doesn't open the tab; the toast stays.
+        notes.addEventListener('click', (event) => event.preventDefault());
+        await userEvent.click(notes);
+        expect(screen.getByText('A new version is out')).toBeInTheDocument();
+        // A link of the app opened in a new tab with the modifier key: the page stays, and so does
+        // the toast.
+        const connections = screen.getByRole('link', { name: 'Open my connections' });
+        connections.addEventListener('click', (event) => event.preventDefault());
+        const user = userEvent.setup();
+        await user.keyboard('{Meta>}');
+        await user.click(connections);
+        await user.keyboard('{/Meta}');
+        expect(navigate).not.toHaveBeenCalled();
+        expect(screen.getByText('This connection needs to be renewed')).toBeInTheDocument();
     });
 
     it('closes by itself after its timeout', async () => {
@@ -285,6 +380,18 @@ describe('getToastTimeout', () => {
                 action: { label: 'Undo', onAction() {} },
             }),
         ).toBe(10000);
+    });
+
+    it('gives a link the time of a button', () => {
+        const action = { label: 'Open my connections' };
+        expect(
+            getToastTimeout({ title: 'Renew the connection', action: { ...action, href: '/c' } }),
+        ).toBe(
+            getToastTimeout({
+                title: 'Renew the connection',
+                action: { ...action, onAction() {} },
+            }),
+        );
     });
 
     it('gives no timeout to an error', () => {
