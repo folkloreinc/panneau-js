@@ -28,6 +28,7 @@ The server side of each convention, with `laravel-panneau`, is in its own [`docs
 - [ ] [A "View" action](#a-view-action) on the items that have a page on the site, from their `siteUrl`.
 - [ ] [Filters that match the dashboard's links](#filters-that-match-the-dashboards-links), and sorts.
 - [ ] [Thumbnails in lists and search](#thumbnails-in-lists-and-search) for the resources whose items usually have an image.
+- [ ] [A subtitle for items titled by a number](#a-subtitle-for-items-titled-by-a-number): who or what each order, invoice or ticket is for.
 
 ## Home is a dashboard
 
@@ -474,3 +475,31 @@ The backend answers [the check](protocol.md#checking-a-field) of the field with 
 ```
 
 **Story.** **List** (the posters, and a placeholder for the film without one; switch to the cards to see them larger), **Search With Thumbnails** (the films with their poster in "Go to…").
+
+## A subtitle for items titled by a number
+
+**What.** `itemSubtitle` names the field shown under the title of each item, on one line: in its list (the table, the cards, the gallery), in the results of "Go to…", in relation pickers and the cards of related items, and in the `list` widgets of dashboards ([decision 0140](decisions/0140-the-subtitle-of-items-wherever-they-are-named.md)). A long one is cut with an ellipsis, its whole text in a tooltip.
+
+**When.** Always for a resource whose title is an identifier that says nothing to a person: an order number, an invoice, a ticket, a booking code. Keep the identifier as the title, since it is what people quote and search for, and make the subtitle say who or what the item is for: the customer, the organization and the person, the place. Also for items whose title is ambiguous alone: the director of a film, the email of a person, the URL of a page. Not for a subtitle that repeats a column people don't need to pick an item: it shows everywhere the item is named.
+
+- **Several values** ("Northside College · Ada Lovelace"): the backend gives them as one field, out of forms (`notInForm`), and searches it with the title, so that typing the name of the customer finds the order.
+- **Length.** Keep it under about 60 characters: the table widens the column of titles for it up to a limit, then cuts it.
+
+**Definition.**
+
+```jsonc
+{
+    "id": "orders",
+    "itemTitle": "number",
+    "itemSubtitle": "customer_label",
+    "fields": [
+        { "name": "number", "type": "text", "label": "Number", "readOnly": true },
+        // "Northside College · Ada Lovelace", computed by the backend
+        { "name": "customer_label", "type": "text", "label": "Customer", "notInForm": true },
+        /* … */
+    ],
+    "list": { "search": true /* … */ },
+}
+```
+
+**Story.** **Lists/List › Table With Subtitles** (orders with long customers, cut on one line), **Cards With Subtitles**.

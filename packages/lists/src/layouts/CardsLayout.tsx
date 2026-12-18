@@ -9,7 +9,7 @@ import { cx } from '../cx';
 import { messages } from '../messages';
 import type { ListColumn, ListItem, ListLayoutProps } from '../types';
 import styles from './CardsLayout.module.css';
-import { ItemTitle } from './ItemTitle';
+import { ItemTitle, hasContent, subtitleText } from './ItemTitle';
 import highlight from './highlight.module.css';
 import { getRowClickProps } from './rowClick';
 
@@ -50,6 +50,7 @@ export function CardsLayout({
     getItemHref,
     onItemIntent,
     getItemImage,
+    getItemSubtitle,
     getItemFileKind,
     isItemUnpublished,
     isCurrent,
@@ -88,6 +89,7 @@ export function CardsLayout({
                         const opens = selectable || href !== null;
                         const image = getItemImage?.(item) ?? null;
                         const kind = getItemFileKind?.(item) ?? null;
+                        const subtitle = getItemSubtitle?.(item);
                         const itemChips = chips.filter((column) => hasValue(item, column));
                         const itemFlags = flags.filter((column) => hasValue(item, column));
                         const itemValues = values.filter((column) => hasValue(item, column));
@@ -142,6 +144,14 @@ export function CardsLayout({
                                                     ? renderValue(item, title)
                                                     : getItemLabel(item)}
                                             </ItemTitle>
+                                            {hasContent(subtitle) ? (
+                                                <span
+                                                    className={styles.subtitle}
+                                                    title={subtitleText(subtitle)}
+                                                >
+                                                    {subtitle}
+                                                </span>
+                                            ) : null}
                                         </div>
                                         {selectable ? (
                                             <Checkbox

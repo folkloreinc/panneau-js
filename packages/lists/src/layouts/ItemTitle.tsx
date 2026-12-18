@@ -12,6 +12,19 @@ import styles from './link.module.css';
  */
 export const INTENT_DELAY = 100;
 
+/** Whether an item has a subtitle to show (`getItemSubtitle` of the layout): not empty. */
+export function hasContent(node: ReactNode): boolean {
+    return node !== null && node !== undefined && node !== false && node !== '';
+}
+
+/**
+ * The whole subtitle of an item, for the tooltip of its line, which a long one is cut on: only
+ * text has one.
+ */
+export function subtitleText(node: ReactNode): string | undefined {
+    return typeof node === 'string' ? node : undefined;
+}
+
 /**
  * The title of an item, as a link to it when the list has one. Links go through React Aria, so an
  * app's `RouterProvider` handles them with its router.

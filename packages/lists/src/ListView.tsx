@@ -229,6 +229,11 @@ export interface ListViewProps {
     /** The field that titles items, for their label (`itemTitle` of the resource). */
     itemTitle?: string;
     /**
+     * The field shown under the title of items, on one line (`itemSubtitle` of the resource,
+     * decision 0140): who or what an item is, when its title is a code or a number.
+     */
+    itemSubtitle?: string | undefined;
+    /**
      * The labels of the resource, to name items in the confirmations of actions: "Delete 3
      * articles?" (the `label` of the resource).
      */
@@ -329,6 +334,7 @@ export function ListView({
     selectable: selectableProp,
     actions: actionOptions = NO_OPTIONS,
     itemTitle,
+    itemSubtitle,
     resourceLabel,
     itemImage,
     itemStatus,
@@ -842,6 +848,7 @@ export function ListView({
                     sort={sort}
                     label={label}
                     withImages={itemImage !== undefined}
+                    withSubtitles={itemSubtitle !== undefined}
                 />
             );
         }
@@ -880,6 +887,11 @@ export function ListView({
                 getItemLabel={getItemLabel}
                 getItemHref={getItemHref}
                 onItemIntent={onItemIntent}
+                getItemSubtitle={
+                    itemSubtitle !== undefined
+                        ? (item) => toText(item[itemSubtitle], intl.locale) || null
+                        : undefined
+                }
                 getItemImage={
                     itemImage !== undefined
                         ? (item) => getImageUrl(getItemImageValue(item[itemImage], intl.locale))

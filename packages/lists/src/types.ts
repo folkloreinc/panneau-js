@@ -265,6 +265,12 @@ export interface ListLayoutProps {
      */
     getItemImage?: ((item: ListItem) => string | null) | undefined;
     /**
+     * The line under the title of an item (`itemSubtitle` of the resource, decision 0140), as
+     * text, or `null` for an item without one: the table, the cards and the gallery show it under
+     * the title, on one line. `undefined` when items have no subtitle.
+     */
+    getItemSubtitle?: ((item: ListItem) => ReactNode) | undefined;
+    /**
      * The kind of the file of an item's image (`itemImage`), from its media `type` or `mime`: an
      * item without an image to show (a PDF) shows the icon of its kind, never a broken image.
      */

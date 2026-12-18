@@ -9,6 +9,7 @@ import {
     useResourceList,
     useWidgetData,
 } from '@panneau/data/query';
+import { toText } from '@panneau/lists/internal';
 import type {
     BreakdownWidgetData,
     Definition,
@@ -77,8 +78,8 @@ function badgeFieldOf(resource: Resource): Field | undefined {
 
 /**
  * The fields that a built-in `list` or `stat` widget reads of the items of its list (decision
- * 0136): a `list` shows their title and their badge, a `stat` only counts them, so its one item
- * has its title only. `undefined` for every field: a widget whose query names its own `fields`,
+ * 0136): a `list` shows their title, their subtitle and their badge, a `stat` only counts them, so
+ * its one item has its title only. `undefined` for every field: a widget whose query names its own `fields`,
  * another type, or nothing to ask for.
  */
 function getWidgetListFields(
@@ -90,9 +91,12 @@ function getWidgetListFields(
         return undefined;
     }
     const title = resource.itemTitle;
+    const subtitle = type === 'list' ? resource.itemSubtitle : undefined;
     const badge = type === 'list' ? badgeFieldOf(resource)?.name : undefined;
     const fields = new Set(
-        [title, badge].filter((name): name is string => name !== undefined && name !== ''),
+        [title, subtitle, badge].filter(
+            (name): name is string => name !== undefined && name !== '',
+        ),
     );
     return (type === 'stat' || type === 'list') && fields.size > 0 ? [...fields].sort() : undefined;
 }
@@ -146,6 +150,11 @@ function fromList(
     return {
         items: list.data.slice(0, WIDGET_LIST_MAX_ITEMS).map((item) => ({
             title: getItemTitle(item, resource.itemTitle, locale) ?? untitled(item.id),
+            // Its subtitle, as the description of the item (decision 0140)
+            description:
+                resource.itemSubtitle !== undefined
+                    ? toText(item[resource.itemSubtitle], locale) || null
+                    : null,
             url: getItemPath(resource, item, basePath, '', definition),
             badge: badgeOf(resource, item),
         })),

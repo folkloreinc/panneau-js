@@ -266,6 +266,8 @@ export function CommandPalette({
                                                     <Text
                                                         slot="description"
                                                         className={styles.description}
+                                                        // Cut on one line: the whole of it
+                                                        title={item.description}
                                                     >
                                                         {item.description}
                                                     </Text>

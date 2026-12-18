@@ -520,6 +520,116 @@ export const TableWithThumbnailsOnAPhone: Story = {
     ],
 };
 
+const CUSTOMERS = [
+    'Northside College · Ada Lovelace',
+    'Riverside and Lakeshore Municipal Library Network · Mary Kenneth Keller',
+    null,
+    'Harbour Film Society · Grace Hopper',
+    'Eastern Townships Regional Secondary School Board · Edsger Dijkstra',
+    'Old Port Cinema Club · Alan Turing',
+];
+
+/** Orders, whose title is their number: their subtitle says who placed them (decision 0140). */
+const orders: ListItem[] = CUSTOMERS.map((customer, index) => ({
+    id: String(index + 1),
+    number: `ORD-2026-${String(195 + index).padStart(4, '0')}`,
+    customer,
+    placed_on: `2026-11-${String(index + 3).padStart(2, '0')}`,
+    films: String((index % 3) + 1),
+    total: `${String(120 + index * 45)}.00 $`,
+}));
+
+const orderColumns: ListColumn[] = [
+    { id: 'number', label: 'Number', sortable: true },
+    { id: 'placed_on', label: 'Placed', display: 'date', sortable: true },
+    { id: 'films', label: 'Films', align: 'end' },
+    { id: 'total', label: 'Total', align: 'end' },
+];
+
+/** The line under a title: one line, no wider than its limit, its whole text in its tooltip. */
+async function expectOneLineSubtitle(canvasElement: HTMLElement, maxWidth: number | null) {
+    const long = within(canvasElement).getByText(CUSTOMERS[1] as string);
+    await expect(long).toBeVisible();
+    await expect(long).toHaveAttribute('title', CUSTOMERS[1]);
+    const lineHeight = Number.parseFloat(getComputedStyle(long).lineHeight);
+    await expect(long.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+    // Cut: its text takes more than its line
+    await expect(long.scrollHeight).toBeGreaterThan(long.clientHeight);
+    if (maxWidth !== null) {
+        await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(maxWidth + 1);
+    }
+}
+
+/** 24rem, the widest the subtitle widens the column of titles for. */
+function subtitleMaxWidth(element: HTMLElement): number {
+    return 24 * Number.parseFloat(getComputedStyle(element.ownerDocument.documentElement).fontSize);
+}
+
+/**
+ * Orders, titled by their number: under it, the subtitle of each one (`itemSubtitle`, decision
+ * 0140) says who placed it, on one line. A long one widens the column up to a limit, then is cut
+ * with an ellipsis, its whole text in its tooltip. An order without one shows its number only.
+ */
+export const TableWithSubtitles: Story = {
+    args: {
+        'aria-label': 'Orders',
+        columns: orderColumns,
+        items: orders,
+        itemTitle: 'number',
+        itemSubtitle: 'customer',
+        filters: [],
+        search: false,
+        layouts: { available: ['table', 'cards'] },
+        getItemHref: (item) => `#/orders/${item.id}`,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const table = canvas.getByRole('table', { name: 'Orders' });
+        const rows = within(table).getAllByRole('row').slice(1);
+        await expect(
+            within(rows[0] as HTMLElement).getByText(CUSTOMERS[0] as string),
+        ).toBeVisible();
+        // The link keeps the number as its name
+        await expect(canvas.getByRole('link', { name: 'ORD-2026-0195' })).toBeVisible();
+        await expect(within(rows[2] as HTMLElement).getAllByRole('cell')[0]).toHaveTextContent(
+            /ORD-2026-0197$/,
+        );
+        await expectOneLineSubtitle(canvasElement, subtitleMaxWidth(canvasElement));
+        // The other columns stay in the list: the table is no wider than it
+        const scroller = table.parentElement as HTMLElement;
+        await expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(
+            scroller.clientWidth + 1,
+        );
+    },
+};
+
+/** At the width of a tablet, the long subtitles are cut sooner, and the table still fits. */
+export const TableWithSubtitlesOnATablet: Story = {
+    ...TableWithSubtitles,
+    decorators: [
+        (Story) => (
+            <div style={{ width: 768 }}>
+                <Story />
+            </div>
+        ),
+    ],
+};
+
+/** The cards show the subtitle of each item under its title, on one line too. */
+export const CardsWithSubtitles: Story = {
+    args: { ...TableWithSubtitles.args, layouts: { available: ['cards', 'table'] } },
+    decorators: [
+        (Story) => (
+            <div style={{ maxWidth: 360 }}>
+                <Story />
+            </div>
+        ),
+    ],
+    play: async ({ canvasElement }) => {
+        await expectOneLineSubtitle(canvasElement, null);
+    },
+};
+
 /**
  * The calendar: the members on the day they joined, in March (decision 0044). It asks for the
  * days around the month through the `joined_on` filter, and moves from month to month.

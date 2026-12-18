@@ -11,6 +11,7 @@ const MAX_ROWS = 10;
 const WIDTHS = ['72%', '48%', '64%', '40%', '56%', '80%'];
 
 const none = () => null;
+const subtitle = () => <Skeleton width="40%" />;
 const nothing = () => undefined;
 
 export interface ListSkeletonProps {
@@ -22,6 +23,8 @@ export interface ListSkeletonProps {
     label: string;
     /** Whether items have an image: the table draws the placeholder of their thumbnails. */
     withImages?: boolean;
+    /** Whether items have a subtitle: the layout draws a shorter line under each title. */
+    withSubtitles?: boolean;
 }
 
 /**
@@ -37,6 +40,7 @@ export function ListSkeleton({
     sort,
     label,
     withImages = false,
+    withSubtitles = false,
 }: ListSkeletonProps) {
     const intl = usePanneauIntl();
     const rows = Math.max(1, Math.min(perPage ?? MAX_ROWS, MAX_ROWS));
@@ -57,6 +61,7 @@ export function ListSkeleton({
                     getItemLabel={(item) => item.id}
                     getItemHref={none}
                     getItemImage={withImages ? none : undefined}
+                    getItemSubtitle={withSubtitles ? subtitle : undefined}
                     isCurrent={() => false}
                     selectable={false}
                     isSelected={() => false}

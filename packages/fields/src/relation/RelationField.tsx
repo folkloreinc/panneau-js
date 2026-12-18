@@ -545,7 +545,12 @@ function RelationCards({
                     <Tile
                         key={reference.id}
                         title={<span title={reference.label}>{reference.label}</span>}
-                        description={reference.description}
+                        // One line, cut: its whole text is its tooltip
+                        description={
+                            reference.description !== undefined ? (
+                                <span title={reference.description}>{reference.description}</span>
+                            ) : undefined
+                        }
                         // Through React Aria: an app's `RouterProvider` opens it with its router
                         href={getHref(reference) ?? undefined}
                         external={external}
