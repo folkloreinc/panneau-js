@@ -57,3 +57,9 @@ node_modules
 /storybook-static
 /playground-dist
 *.tsbuildinfo
+
+# Screenshots: the references are made by CI on Linux (docs/decisions/0139); another system keeps
+# its own locally, and the differences of a run go to .vitest-attachments.
+**/__screenshots__/**/*-darwin.png
+**/__screenshots__/**/*-win32.png
+/.vitest-attachments

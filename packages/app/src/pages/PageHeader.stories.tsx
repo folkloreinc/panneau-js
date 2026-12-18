@@ -77,6 +77,7 @@ const ITEM_ACTIONS = (
  * and the actions stay at the end of its row.
  */
 export const LongTitle: Story = {
+    tags: ['visual'],
     render: () => (
         <PageLayout>
             <section data-testid="short" aria-label="A short title">
@@ -117,6 +118,7 @@ export const LongTitle: Story = {
 
 /** On a phone (below 48rem of the root), the actions go under the title. */
 export const ActionsOnANarrowRoot: Story = {
+    tags: ['visual'],
     render: () => (
         <div
             style={{ containerType: 'inline-size', containerName: 'panneau-root', width: '22rem' }}
@@ -235,6 +237,7 @@ export const Breadcrumbs: Story = {
 
 /** Below 48rem of the root, the breadcrumbs give way to a link to the nearest parent. */
 export const BreadcrumbsOnANarrowRoot: Story = {
+    tags: ['visual'],
     render: () => (
         <div
             style={{ containerType: 'inline-size', containerName: 'panneau-root', width: '30rem' }}

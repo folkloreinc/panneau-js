@@ -46,13 +46,21 @@ function CompleteAdmin({ path }: { path: string }) {
     );
 }
 
-/** A laptop, wide enough for the sidebar, the form and its aside side by side. */
+/**
+ * A laptop, wide enough for the sidebar, the form and its aside side by side, and a phone, for the
+ * stories that set it.
+ */
 const LAPTOP = {
     options: {
         laptop: {
             name: 'Laptop',
             styles: { width: '1280px', height: '800px' },
             type: 'desktop',
+        },
+        phone: {
+            name: 'Phone',
+            styles: { width: '390px', height: '844px' },
+            type: 'mobile',
         },
     },
 };
@@ -116,6 +124,28 @@ const top = (element: Element) => Math.round(element.getBoundingClientRect().top
 /** The aside of a form: its panels. */
 const asideOf = (canvasElement: HTMLElement) =>
     within(within(canvasElement).getByRole('region', { name: 'Sidebar' }));
+
+/**
+ * Once the icons of the page have loaded (they load by name, as they are first shown) and its images
+ * are decoded: the page as it stays, for its screenshot.
+ */
+const pageSettled = async (canvasElement: HTMLElement) => {
+    await waitFor(
+        () => expect(canvasElement.ownerDocument.querySelector('svg[data-loading]')).toBeNull(),
+        { timeout: 10000 },
+    );
+    await Promise.all(
+        [...canvasElement.ownerDocument.images].map((image) =>
+            image.decode().catch(() => undefined),
+        ),
+    );
+};
+
+/** Whether the page fits the width of the window: nothing makes it scroll sideways. */
+const fitsTheWindow = (canvasElement: HTMLElement) => {
+    const document = canvasElement.ownerDocument;
+    return document.documentElement.scrollWidth <= (document.defaultView ?? window).innerWidth;
+};
 
 /** The colors of the theme's accent, light and dark. */
 const ACCENTS = ['#0f766e', '#5eead4'];
@@ -202,6 +232,7 @@ export const FromTheDashboard: Story = {
  * a placeholder for the film that has none yet.
  */
 export const List: Story = {
+    tags: ['visual'],
     args: { path: '/panneau/resources/films' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -243,6 +274,7 @@ export const List: Story = {
         }
         // The rest is behind "More filters"
         await expect(canvas.getByRole('button', { name: /More filters/ })).toBeVisible();
+        await pageSettled(canvasElement);
     },
 };
 
@@ -253,6 +285,7 @@ export const List: Story = {
  * a choice among several sites in checkboxes. "View on site" in its header opens its page.
  */
 export const Form: Story = {
+    tags: ['visual'],
     args: { path: '/panneau/resources/films/1/edit' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -301,6 +334,54 @@ export const Form: Story = {
         // The tabs hold the rest of the fields
         await userEvent.click(tabs.getByRole('tab', { name: 'Credits' }));
         await expect(canvas.getByRole('textbox', { name: 'Director' })).toHaveValue('Mira Okafor');
+        await pageSettled(canvasElement);
+    },
+};
+
+/**
+ * The list of films on a phone: the search and one "Filters" button, then the films, and nothing
+ * wider than the screen.
+ */
+export const ListOnAPhone: Story = {
+    tags: ['visual'],
+    args: { path: '/panneau/resources/films' },
+    globals: { viewport: { value: 'phone', isRotated: false } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(
+            await canvas.findByRole('heading', { name: 'Films', level: 1 }, { timeout: 10000 }),
+        ).toBeVisible();
+        await expect(
+            await canvas.findByRole('link', { name: 'The Long Shore' }, { timeout: 10000 }),
+        ).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: /^Filters/ })).toBeVisible();
+        await waitFor(() => expect(fitsTheWindow(canvasElement)).toBe(true));
+        await pageSettled(canvasElement);
+    },
+};
+
+/**
+ * The form of a film on a phone: one column, its aside with the fields, and nothing wider than the
+ * screen.
+ */
+export const FormOnAPhone: Story = {
+    tags: ['visual'],
+    args: { path: '/panneau/resources/films/1/edit' },
+    globals: { viewport: { value: 'phone', isRotated: false } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(
+            await canvas.findByRole(
+                'heading',
+                { name: 'The Long Shore', level: 1 },
+                { timeout: 10000 },
+            ),
+        ).toBeVisible();
+        await expect(canvas.getByRole('textbox', { name: 'Year' })).toHaveValue('2026');
+        // (Some types of fields load as they are first shown.)
+        await expect(await canvas.findByRole('combobox', { name: 'Country' })).toBeInTheDocument();
+        await waitFor(() => expect(fitsTheWindow(canvasElement)).toBe(true));
+        await pageSettled(canvasElement);
     },
 };
 

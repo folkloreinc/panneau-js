@@ -130,11 +130,40 @@ export const MoreFilters: Story = {
 };
 
 /**
+ * "More filters" open: the other filters in a popover under the button, from its start, stacked.
+ */
+export const MoreFiltersOpen: Story = {
+    tags: ['visual'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const button = canvas.getByRole('button', { name: 'More filters' });
+        await userEvent.click(button);
+        const more = await body.findByRole('group', { name: 'More filters' });
+        await waitFor(() => expect(more).toBeVisible());
+        await expect(within(more).getByRole('button', { name: /Section/ })).toBeVisible();
+        await expect(within(more).getByRole('textbox', { name: 'Author' })).toBeVisible();
+        // Under the button, from its start (`bottom start`)
+        const popover = more.closest('.panneau-popover') ?? more;
+        // Once it has popped in: it grows from a smaller scale
+        await waitFor(() => expect(popover).not.toHaveAttribute('data-entering'));
+        await expect(Math.abs(rect(popover).left - rect(button).left)).toBeLessThanOrEqual(1);
+        await expect(rect(popover).top).toBeGreaterThanOrEqual(rect(button).bottom);
+        // Its filters inside it, without scrolling sideways
+        await expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth);
+        for (const chip of more.querySelectorAll('[data-toolbar-filter]')) {
+            await expect(isInside(chip, popover)).toBe(true);
+        }
+    },
+};
+
+/**
  * When everything fits, one line (#519): the search, the filters, and the controls of the list at its
  * end. Each filter holds its label (`Status: Any`), is as high as the search, and sized to its
  * content.
  */
 export const OnOneLine: Story = {
+    tags: ['visual'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const { toolbar, search, control, end, chips } = toolbarParts(canvasElement);
@@ -172,6 +201,7 @@ export const OnOneLine: Story = {
  * grows with its value moves none of the first row.
  */
 export const OnTwoRows: Story = {
+    tags: ['visual'],
     args: { filters: filters.map((filter) => ({ ...filter, primary: true })) },
     decorators: [
         (Story) => (
@@ -205,6 +235,86 @@ export const OnTwoRows: Story = {
         ).toBeVisible();
         await expect(rect(search)).toEqual(first);
         await expect(toolbar).toHaveAttribute('data-rows', '2');
+    },
+};
+
+/** The options of a status, with long labels. */
+const longStatuses = [
+    { value: 'draft', label: 'Draft, waiting for a second reading' },
+    { value: 'published', label: 'Published on the site and in the newsletter' },
+];
+
+/** Nine filters shown first, most with long labels, two of them with a long value. */
+const manyFilters: Filter[] = [
+    {
+        id: 'status',
+        type: 'select',
+        label: 'Publication status',
+        options: longStatuses,
+        primary: true,
+    },
+    {
+        id: 'section',
+        type: 'select',
+        label: 'Section of the magazine',
+        options: sections,
+        primary: true,
+    },
+    { id: 'featured', type: 'toggle', label: 'Featured on the home page', primary: true },
+    { id: 'city', type: 'text', label: 'City of the venue', primary: true },
+    { id: 'author', type: 'text', label: 'Author or contributor', primary: true },
+    { id: 'region', type: 'text', label: 'Administrative region', primary: true },
+    {
+        id: 'language',
+        type: 'select',
+        label: 'Language of the article',
+        options: [
+            { value: 'en', label: 'English' },
+            { value: 'fr', label: 'French' },
+        ],
+        primary: true,
+    },
+    { id: 'young', type: 'toggle', label: 'For young audiences', primary: true },
+    { id: 'day', type: 'date', label: 'Day of publication', primary: true },
+];
+
+/**
+ * Many filters with long labels and values, in a wide list: they wrap under the search, on as
+ * many lines as they need, and none goes past the end of the toolbar.
+ */
+export const ManyFiltersWithLongLabels: Story = {
+    tags: ['visual'],
+    args: {
+        filters: manyFilters,
+        router: createMemoryRouter('filter[status]=published&filter[section]=news'),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const { toolbar, search, end, chips } = toolbarParts(canvasElement);
+        await waitFor(() => expect(toolbar).toHaveAttribute('data-rows', '2'));
+        await expect(chips).toHaveLength(manyFilters.length);
+        const shown = within(canvas.getByRole('group', { name: 'Filters' }));
+        await expect(
+            shown.getByRole('button', { name: /^(?!Clear).*Publication status/ }),
+        ).toHaveTextContent('Published on the site and in the newsletter');
+        // The first row: the search up to the controls, at its end
+        const first = rect(search);
+        await expect(Math.abs(rect(end).top - first.top)).toBeLessThan(first.height);
+        await expect(Math.abs(rect(end).right - rect(toolbar).right)).toBeLessThan(1);
+        // Every filter under it, the first at its start, on more than one line
+        for (const chip of chips) {
+            await expect(rect(chip).top).toBeGreaterThanOrEqual(first.bottom);
+        }
+        await expect(Math.abs(rect(chips[0] as Element).left - first.left)).toBeLessThan(1);
+        const lines = new Set(chips.map((chip) => Math.round(rect(chip).top)));
+        await expect(lines.size).toBeGreaterThan(1);
+        // None past the end of the toolbar, and nothing of a filter out of its box
+        await expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
+        for (const chip of chips) {
+            await expect(rect(chip).left).toBeGreaterThanOrEqual(rect(toolbar).left - 1);
+            await expect(rect(chip).right).toBeLessThanOrEqual(rect(toolbar).right + 1);
+            await expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth + 1);
+        }
     },
 };
 
@@ -311,6 +421,7 @@ export const SortedBy: Story = {
  * active ones, so the first items show on the first screen. The filters open in a sheet.
  */
 export const OnAPhone: Story = {
+    tags: ['visual'],
     args: { router: createMemoryRouter('filter[section]=news') },
     decorators: [
         (Story) => (
@@ -381,6 +492,7 @@ const everyType: Filter[] = [
  * next to the value without covering it.
  */
 export const EveryFilterType: Story = {
+    tags: ['visual'],
     args: {
         filters: everyType,
         router: createMemoryRouter(
