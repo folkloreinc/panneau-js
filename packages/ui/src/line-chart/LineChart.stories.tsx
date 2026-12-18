@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Card } from '../card/Card';
 import { PanneauRoot } from '../root/PanneauRoot';
@@ -243,5 +243,55 @@ export const Loading: Story = {
     play: async ({ canvasElement }) => {
         await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
         await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Loading…');
+    },
+};
+
+/** Long month names used to overlap at both ends of a twelve-month chart. */
+export const Monthly: Story = {
+    args: {
+        points: Array.from({ length: 12 }, (_, month) => ({
+            label: new Date(Date.UTC(2026, month, 1)).toLocaleDateString('fr-CA', {
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC',
+            }),
+            value: month,
+        })),
+    },
+    render: (args) => (
+        <div style={{ maxWidth: '500px' }}>
+            <LineChart {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const chart = within(canvasElement).getByRole('figure');
+        const dates = [...chart.querySelectorAll<HTMLElement>('[data-chart-date]')];
+        const visible = () =>
+            dates.filter((date) => getComputedStyle(date).visibility !== 'hidden');
+        const check = async () => {
+            const labels = visible();
+            await expect(labels[0]).toBe(dates[0]);
+            await expect(labels.at(-1)).toBe(dates.at(-1));
+            for (const [i, label] of labels.entries()) {
+                const next = labels[i + 1];
+                if (next)
+                    await expect(label.getBoundingClientRect().right + 7).toBeLessThanOrEqual(
+                        next.getBoundingClientRect().left,
+                    );
+            }
+        };
+        await check();
+        if (chart.clientWidth < 400) return;
+        const count = visible().length;
+        chart.style.width = '210px';
+        await waitFor(async () => {
+            await expect(visible().length).toBeLessThan(count);
+            await check();
+        });
+        chart.style.width = '';
+        await waitFor(async () => {
+            await expect(visible()).toHaveLength(count);
+            await check();
+        });
     },
 };

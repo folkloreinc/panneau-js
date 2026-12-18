@@ -135,6 +135,30 @@ describe('Dashboard', () => {
         expect(widget('per-day').getAllByText('137').length).toBeGreaterThan(0);
     });
 
+    it.each([2026, 2027])(
+        'shows the year once only for months in the same year (ending in %i)',
+        async (year) => {
+            renderDashboard({
+                widgets: {
+                    ...DASHBOARD_DATA,
+                    'per-day': {
+                        period: 'month',
+                        points: [
+                            { date: '2026-01-01', value: 1 },
+                            { date: `${year}-12-01`, value: 2 },
+                        ],
+                    },
+                },
+            });
+            const chart = widget('per-day');
+            const table = await chart.findByRole('table');
+            expect(table).toHaveTextContent('January 2026');
+            expect(table).toHaveTextContent(`December ${year}`);
+            expect(chart.getByText(year === 2026 ? 'Jan' : 'Jan 2026')).toBeInTheDocument();
+            expect(chart.queryByText('2026') !== null).toBe(year === 2026);
+        },
+    );
+
     it('lists the first items of a resource with the badge of their first select column', async () => {
         renderDashboard();
         const latest = widget('latest');

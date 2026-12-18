@@ -13,7 +13,7 @@
     gap: var(--panneau-space-1);
     min-width: 0;
     margin: 0;
-    container: panneau-line-chart / inline-size;
+
     font-size: var(--panneau-line-chart-label-font-size, var(--panneau-font-size-xs));
     line-height: 1.5;
 }
@@ -270,6 +270,7 @@
 }
 
 .dates {
+    overflow: clip;
     position: relative;
     grid-column: -2 / -1;
     height: 1.5em;
@@ -278,6 +279,10 @@
 
 /* Centered under its point, the first and last kept inside the width of the plot */
 .date {
+    width: max-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     position: absolute;
     white-space: nowrap;
     transform: translateX(-50%);
@@ -291,14 +296,10 @@
     transform: translateX(-100%);
 }
 
-.minor {
-    display: none;
-}
-
-@container panneau-line-chart (min-width: 28rem) {
-    .minor {
-        display: inline;
-    }
+/* Before measurement, keep alternate dates out of a narrow chart. */
+.body:not([data-measured]) .minor,
+.date[data-hidden] {
+    visibility: hidden;
 }
 
 .visuallyHidden {
