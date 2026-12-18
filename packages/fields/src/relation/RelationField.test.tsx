@@ -76,6 +76,10 @@ function createFullSource({ failCreate = false }: { failCreate?: boolean } = {})
 }
 
 describe('RelationField', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('searches the source and picks a reference', async () => {
         const { source, search } = createSource();
         const onChange = vi.fn();
@@ -473,7 +477,9 @@ describe('RelationField', () => {
     });
 
     it('searches only for the picker that is about to be used, in a form of relations', async () => {
-        const user = userEvent.setup();
+        // Fake timers before the render, so no debounce of a search escapes the pause below.
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
         const list = vi.fn(async (_resource: string, query?: ListQuery) => ({
             data: AUTHORS.filter(
                 (author) =>
@@ -524,7 +530,9 @@ describe('RelationField', () => {
         const pickers = screen.getAllByRole('combobox', { name: 'Author' });
         expect(pickers).toHaveLength(6);
         // Longer than the debounce of a search: nothing went
-        await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(300);
+        });
         expect(list).not.toHaveBeenCalled();
 
         // The focus on one picker: its search, at once, and its options when it opens

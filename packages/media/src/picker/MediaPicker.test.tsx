@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Field } from '@panneau/protocol';
 
@@ -40,6 +40,10 @@ const dialog = () => screen.getByRole('dialog', { name: /media/i });
 const card = async (name: string) => within(dialog()).findByRole('row', { name });
 
 describe('MediaPicker', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('draws the cards of its skeleton while the library loads', () => {
         open({
             sources: [
@@ -445,6 +449,9 @@ describe('MediaPicker', () => {
     });
 
     it('searches once the user stops typing, and at once on Enter', async () => {
+        // Fake timers before anything is typed, so no debounce of a search escapes the pause below.
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
         const media = createMemorySource({ id: 'media', label: 'Media', items: libraryMedia });
         const list = vi.spyOn(media, 'list');
         open({ sources: [media] });
@@ -453,16 +460,19 @@ describe('MediaPicker', () => {
             list.mock.calls.map(([query]) => query.q).filter((q) => q !== undefined);
         const search = within(dialog()).getByRole('searchbox', { name: 'Search media' });
 
-        await userEvent.type(search, 'lake');
+        await user.type(search, 'lake');
         expect(searches()).toEqual([]);
         await waitFor(() => expect(searches()).toEqual(['lake']));
 
-        await userEvent.clear(search);
-        await userEvent.type(search, 'forest{Enter}');
+        await user.clear(search);
+        await user.type(search, 'forest{Enter}');
         expect(searches()).toEqual(['lake', 'forest']);
         expect(await card('autumn forest')).toBeInTheDocument();
         // The pause after Enter searches nothing more.
-        await new Promise((done) => setTimeout(done, 350));
+        // Longer than the debounce of `useDraft` (300 ms)
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(350);
+        });
         expect(searches()).toEqual(['lake', 'forest']);
     });
 

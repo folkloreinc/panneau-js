@@ -166,6 +166,28 @@ function lefts(table: HTMLTableElement): number[] {
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
+/**
+ * Scrolls `box` sideways to `left` at once, and waits until both boxes of the table are there.
+ * Every scroll event of either box on the way already finds it there: neither box went through
+ * the positions of an animation.
+ */
+async function scrollBothTo(box: HTMLElement, other: HTMLElement, left: number) {
+    const positions: number[] = [];
+    const record = (event: Event) => positions.push((event.target as HTMLElement).scrollLeft);
+    for (const element of [box, other]) {
+        element.addEventListener('scroll', record);
+    }
+    box.scrollTo({ left, behavior: 'instant' });
+    await waitFor(() => {
+        expect(Math.abs(box.scrollLeft - left)).toBeLessThan(1);
+        expect(Math.abs(other.scrollLeft - left)).toBeLessThan(1);
+    });
+    for (const element of [box, other]) {
+        element.removeEventListener('scroll', record);
+    }
+    await expect(positions.filter((position) => Math.abs(position - left) >= 1)).toEqual([]);
+}
+
 /** Scrolls the page to `top`, and waits a frame. */
 async function scrollPage(canvasElement: HTMLElement, top: number) {
     const scroller = canvasElement.ownerDocument.scrollingElement as HTMLElement;
@@ -369,16 +391,9 @@ export const UnderSmoothScrolling: Story = {
             box.style.scrollBehavior = 'smooth';
         }
         const target = Math.min(150, wrapper.scrollWidth - wrapper.clientWidth);
-        wrapper.scrollTo({ left: target, behavior: 'instant' });
-        // Long enough for a smooth scroll to end
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await expect(Math.abs(wrapper.scrollLeft - target)).toBeLessThan(1);
-        await expect(Math.abs(copy.scrollLeft - target)).toBeLessThan(1);
+        await scrollBothTo(wrapper, copy, target);
         await expect(lefts(copyTable)).toEqual(lefts(table));
-        copy.scrollTo({ left: 20, behavior: 'instant' });
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await expect(Math.abs(copy.scrollLeft - 20)).toBeLessThan(1);
-        await expect(Math.abs(wrapper.scrollLeft - 20)).toBeLessThan(1);
+        await scrollBothTo(copy, wrapper, 20);
         // The style of each box, as it was
         await expect(wrapper.style.scrollBehavior).toBe('smooth');
         await expect(copy.style.scrollBehavior).toBe('smooth');

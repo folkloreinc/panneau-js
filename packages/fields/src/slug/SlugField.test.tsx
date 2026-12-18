@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Controlled, renderField } from '../__fixtures__/render';
 import { DefinitionField } from '../shared/DefinitionField';
@@ -16,6 +16,10 @@ describe('slugify', () => {
 });
 
 describe('SlugField', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('cleans up typed text on blur', async () => {
         const onChange = vi.fn();
         renderField(<SlugField label="Slug" value="Hello World" onChange={onChange} />);
@@ -301,6 +305,8 @@ describe('SlugField', () => {
     });
 
     it("doesn't check a slug inside a group or a block", async () => {
+        // Fake timers before the render, so the debounce of a check can't escape the pause below.
+        vi.useFakeTimers({ shouldAdvanceTime: true });
         const check = vi.fn<FieldCheckSource['check']>();
         renderField(
             <DefinitionField
@@ -311,7 +317,10 @@ describe('SlugField', () => {
             />,
             { checkSource: { check } },
         );
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        // Longer than the default `checkDelay` (300 ms)
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(400);
+        });
         expect(check).not.toHaveBeenCalled();
     });
 });
