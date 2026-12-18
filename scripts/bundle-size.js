@@ -55,7 +55,9 @@ const work = resolve(root, '.tmp/bundle-size');
 // 1570 / 518 KB: the items that go with an item (0137) measure 1561 / 514 KB, just over: the
 // confirmation of a list's delete lists them with their checkboxes, asks the dry run first, and
 // carries their messages; the toast says what went with the items.
-const BUDGET = { minified: 1570 * 1024, gzip: 518 * 1024 };
+// 1575 / 520 KB: the decimal key of a number input and the currency beside the money field (#756)
+// measure 1570 / 517 KB with v5.x, just over: number inputs are on the first page of a form.
+const BUDGET = { minified: 1575 * 1024, gzip: 520 * 1024 };
 
 const report = process.argv.includes('--report');
 
