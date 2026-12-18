@@ -85,6 +85,13 @@ const meta = {
     },
     globals: { viewport: { value: 'laptop', isRotated: false } },
     args: { path: '/panneau' },
+    // The dashboard loads on first use (`lazyPages.tsx`): loaded before the story, its code isn't
+    // part of the wait for the first widget.
+    loaders: [
+        async () => {
+            await import('../dashboard/Dashboard');
+        },
+    ],
     beforeEach: () => {
         const previous = `${window.location.pathname}${window.location.search}`;
         window.localStorage.removeItem('panneau:nav-group:Settings');
@@ -107,17 +114,13 @@ const navigationOf = (canvasElement: HTMLElement) =>
  * looked up again on each try: the page replaces its skeleton.
  */
 const findWidgetLink = (canvasElement: HTMLElement, id: string, name?: string) =>
-    waitFor(
-        () => {
-            const widget = canvasElement.querySelector(`[data-widget="${id}"]`);
-            if (!(widget instanceof HTMLElement)) {
-                throw new Error(`No widget ${id}.`);
-            }
-            return within(widget).getByRole('link', name !== undefined ? { name } : {});
-        },
-        // The first story of a run waits for the app's modules
-        { timeout: 10000 },
-    );
+    waitFor(() => {
+        const widget = canvasElement.querySelector(`[data-widget="${id}"]`);
+        if (!(widget instanceof HTMLElement)) {
+            throw new Error(`No widget ${id}.`);
+        }
+        return within(widget).getByRole('link', name !== undefined ? { name } : {});
+    });
 
 const top = (element: Element) => Math.round(element.getBoundingClientRect().top);
 
@@ -130,9 +133,8 @@ const asideOf = (canvasElement: HTMLElement) =>
  * are decoded: the page as it stays, for its screenshot.
  */
 const pageSettled = async (canvasElement: HTMLElement) => {
-    await waitFor(
-        () => expect(canvasElement.ownerDocument.querySelector('svg[data-loading]')).toBeNull(),
-        { timeout: 10000 },
+    await waitFor(() =>
+        expect(canvasElement.ownerDocument.querySelector('svg[data-loading]')).toBeNull(),
     );
     await Promise.all(
         [...canvasElement.ownerDocument.images].map((image) =>
@@ -178,7 +180,6 @@ export const Home: Story = {
         await expect(
             await findWidgetLink(canvasElement, 'orders-by-status', 'Approved'),
         ).toHaveAttribute('href', '/panneau/resources/orders?filter%5Bstatus%5D=approved');
-
         // The secondary resources, collapsed
         const navigation = navigationOf(canvasElement);
         await expect(navigation.getByRole('button', { name: 'Settings' })).toHaveAttribute(
@@ -237,11 +238,7 @@ export const List: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const rowOf = async (title: string) =>
-            within(
-                (await canvas.findByRole('link', { name: title }, { timeout: 10000 })).closest(
-                    'tr',
-                ) as HTMLElement,
-            );
+            within((await canvas.findByRole('link', { name: title })).closest('tr') as HTMLElement);
         const published = await rowOf('The Long Shore');
         const view = published.getByRole('link', { name: 'View on site: The Long Shore' });
         await expect(view).toHaveAttribute('href', `${SITE_URL}/en/films/the-long-shore`);
@@ -290,11 +287,7 @@ export const Form: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(
-            await canvas.findByRole(
-                'heading',
-                { name: 'The Long Shore', level: 1 },
-                { timeout: 10000 },
-            ),
+            await canvas.findByRole('heading', { name: 'The Long Shore', level: 1 }),
         ).toBeVisible();
         // Tabs for a long form
         const tabs = within(canvas.getByRole('tablist'));
@@ -348,11 +341,9 @@ export const ListOnAPhone: Story = {
     globals: { viewport: { value: 'phone', isRotated: false } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { name: 'Films', level: 1 })).toBeVisible();
         await expect(
-            await canvas.findByRole('heading', { name: 'Films', level: 1 }, { timeout: 10000 }),
-        ).toBeVisible();
-        await expect(
-            await canvas.findByRole('link', { name: 'The Long Shore' }, { timeout: 10000 }),
+            await canvas.findByRole('link', { name: 'The Long Shore' }),
         ).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Filters/ })).toBeVisible();
         await waitFor(() => expect(fitsTheWindow(canvasElement)).toBe(true));
@@ -371,11 +362,7 @@ export const FormOnAPhone: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(
-            await canvas.findByRole(
-                'heading',
-                { name: 'The Long Shore', level: 1 },
-                { timeout: 10000 },
-            ),
+            await canvas.findByRole('heading', { name: 'The Long Shore', level: 1 }),
         ).toBeVisible();
         await expect(canvas.getByRole('textbox', { name: 'Year' })).toHaveValue('2026');
         // (Some types of fields load as they are first shown.)
@@ -394,11 +381,7 @@ export const ShortForm: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(
-            await canvas.findByRole(
-                'heading',
-                { name: 'North Wind', level: 1 },
-                { timeout: 10000 },
-            ),
+            await canvas.findByRole('heading', { name: 'North Wind', level: 1 }),
         ).toBeVisible();
         await expect(canvas.queryByRole('tablist')).toBeNull();
         await expect(top(canvas.getByText('Ends'))).toBe(top(canvas.getByText('Starts')));
@@ -419,7 +402,7 @@ export const StatusInTheAside: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(
-            await canvas.findByRole('heading', { name: 'Kenji Ito', level: 1 }, { timeout: 10000 }),
+            await canvas.findByRole('heading', { name: 'Kenji Ito', level: 1 }),
         ).toBeVisible();
         const aside = asideOf(canvasElement);
         await expect(aside.getByRole('button', { name: /Status/ })).toHaveTextContent('Approved');
@@ -439,11 +422,7 @@ export const UsedIn: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(
-            await canvas.findByRole(
-                'heading',
-                { name: 'Grand Hall', level: 1 },
-                { timeout: 10000 },
-            ),
+            await canvas.findByRole('heading', { name: 'Grand Hall', level: 1 }),
         ).toBeVisible();
         const aside = asideOf(canvasElement);
         const trigger = aside.getByRole('button', { name: 'Used in' });
@@ -484,14 +463,11 @@ export const SearchWithThumbnails: Story = {
         await userEvent.click(canvas.getByRole('button', { name: 'Go to…' }));
         await userEvent.type(await body.findByRole('searchbox', { name: 'Go to…' }), 'shore');
         // The film among the results (the recent items may also list it, without its image)
-        await waitFor(
-            () => {
-                const images = body
-                    .getAllByRole('menuitem', { name: 'The Long Shore' })
-                    .map((item) => item.querySelector('img')?.getAttribute('src') ?? null);
-                return expect(images).toContainEqual(expect.stringMatching(/^data:image\/svg/));
-            },
-            { timeout: 5000 },
-        );
+        await waitFor(() => {
+            const images = body
+                .getAllByRole('menuitem', { name: 'The Long Shore' })
+                .map((item) => item.querySelector('img')?.getAttribute('src') ?? null);
+            return expect(images).toContainEqual(expect.stringMatching(/^data:image\/svg/));
+        });
     },
 };
