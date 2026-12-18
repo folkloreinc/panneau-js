@@ -222,6 +222,12 @@
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
 }
 
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--panneau-space-3);
+}
+
 .shortcuts {
     display: flex;
     flex-wrap: wrap;

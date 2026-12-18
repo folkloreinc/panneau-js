@@ -25,6 +25,7 @@ export const uiFr: Record<string, string> = {
     'panneau.ui.rangeStart': 'Début',
     'panneau.ui.rangeEnd': 'Fin',
     'panneau.ui.calendar': 'Calendrier',
+    'panneau.ui.dateDone': 'OK',
     'panneau.ui.dateShortcuts': 'Raccourcis',
     'panneau.ui.barChartOther': 'Autres',
     'panneau.ui.meterTarget': 'Cible',
