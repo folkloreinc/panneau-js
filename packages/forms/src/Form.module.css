@@ -2,21 +2,21 @@
     container: panneau-form / inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--panneau-space-6);
+    gap: calc(var(--panneau-spacing-fields) + var(--panneau-space-1));
     min-width: 0;
 }
 
 .stack {
     display: flex;
     flex-direction: column;
-    gap: var(--panneau-space-5);
+    gap: var(--panneau-spacing-fields);
     min-width: 0;
 }
 
 .row {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--panneau-space-5) var(--panneau-space-4);
+    gap: var(--panneau-spacing-fields) var(--panneau-space-4);
     min-width: 0;
 }
 
@@ -29,7 +29,7 @@
 .flow {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: var(--panneau-space-5) var(--panneau-space-4);
+    gap: var(--panneau-spacing-fields) var(--panneau-space-4);
     min-width: 0;
 }
 
@@ -296,7 +296,7 @@
 
 .skeletonTabs {
     display: flex;
-    gap: var(--panneau-space-5);
+    gap: var(--panneau-spacing-fields);
     padding-block: var(--panneau-space-2);
     border-bottom: var(--panneau-border-width) solid var(--panneau-color-border);
 }

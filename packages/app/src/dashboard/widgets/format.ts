@@ -18,10 +18,15 @@ export function formatPointDate(
     date: string,
     period: SeriesWidgetData['period'],
     length: 'long' | 'short',
+    sharedYear = false,
 ): string {
     const value = new Date(`${date}T00:00:00Z`);
     return period === 'month'
-        ? intl.formatDate(value, { month: length, year: 'numeric', timeZone: 'UTC' })
+        ? intl.formatDate(value, {
+              month: length,
+              ...((length === 'long' || !sharedYear) && { year: 'numeric' }),
+              timeZone: 'UTC',
+          })
         : intl.formatDate(value, {
               month: length,
               day: 'numeric',

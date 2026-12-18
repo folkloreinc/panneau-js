@@ -7,7 +7,11 @@ import styles from '../Dashboard.module.css';
 import { type BodyProps, SERIES_INTERACTIVE_POINTS, formatOf, formatPointDate } from './format';
 
 /** The lines of a series with several (decision 0089), on the dates of all of them. */
-function seriesLines(intl: ReturnType<typeof usePanneauIntl>, data: SeriesWidgetData) {
+function seriesLines(
+    intl: ReturnType<typeof usePanneauIntl>,
+    data: SeriesWidgetData,
+    sharedYear: boolean,
+) {
     const lines = data.series ?? [];
     const dates = [
         ...new Set(lines.flatMap((line) => line.points.map((point) => point.date))),
@@ -19,7 +23,7 @@ function seriesLines(intl: ReturnType<typeof usePanneauIntl>, data: SeriesWidget
             tone: (line.tone ?? undefined) as Tone | undefined,
             points: dates.map((date) => ({
                 label: formatPointDate(intl, date, data.period, 'long'),
-                shortLabel: formatPointDate(intl, date, data.period, 'short'),
+                shortLabel: formatPointDate(intl, date, data.period, 'short', sharedYear),
                 value: values.get(date) ?? 0,
             })),
         };
@@ -31,11 +35,22 @@ function SeriesBody({ widget, data, currency }: BodyProps<SeriesWidgetData>) {
     const format = formatOf(widget, data, currency);
     const formatValue = (value: number) => intl.formatNumber(value, format);
     const lines = data.series ?? [];
+    const monthlyPoints =
+        data.period === 'month'
+            ? lines.length > 0
+                ? lines.flatMap((line) => line.points)
+                : data.points
+            : [];
+    const first = monthlyPoints[0]?.date;
+    const year =
+        first && monthlyPoints.every((point) => point.date.slice(0, 4) === first.slice(0, 4))
+            ? intl.formatDate(new Date(first + 'T00:00:00Z'), { year: 'numeric', timeZone: 'UTC' })
+            : undefined;
     if (lines.length > 0) {
-        const chart = seriesLines(intl, data);
+        const chart = seriesLines(intl, data, year !== undefined);
         const label = widget.label ?? intl.formatMessage(appMessages.widgetTotal);
         return (
-            <Card title={widget.label} className={styles.widget}>
+            <Card title={widget.label} actions={year} className={styles.widget}>
                 <div className={styles.series}>
                     {data.total !== undefined && data.total !== null ? (
                         <Stat
@@ -88,7 +103,7 @@ function SeriesBody({ widget, data, currency }: BodyProps<SeriesWidgetData>) {
         );
     }
     return (
-        <Card title={widget.label} className={styles.widget}>
+        <Card title={widget.label} actions={year} className={styles.widget}>
             <div className={styles.series}>
                 {data.total !== undefined && data.total !== null ? (
                     <Stat
@@ -101,7 +116,13 @@ function SeriesBody({ widget, data, currency }: BodyProps<SeriesWidgetData>) {
                     label={widget.label ?? intl.formatMessage(appMessages.widgetTotal)}
                     points={data.points.map((point) => ({
                         label: formatPointDate(intl, point.date, data.period, 'long'),
-                        shortLabel: formatPointDate(intl, point.date, data.period, 'short'),
+                        shortLabel: formatPointDate(
+                            intl,
+                            point.date,
+                            data.period,
+                            'short',
+                            year !== undefined,
+                        ),
                         value: point.value,
                     }))}
                     formatValue={(value) => intl.formatNumber(value, format)}

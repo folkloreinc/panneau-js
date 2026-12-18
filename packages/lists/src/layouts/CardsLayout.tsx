@@ -1,13 +1,15 @@
-import { ImageOff } from 'lucide-react';
+import { ChevronDown, ImageOff } from 'lucide-react';
+import { useState } from 'react';
 
 import { FileThumbnail } from '@panneau/fields';
-import { Checkbox, Icon, usePanneauIntl } from '@panneau/ui';
+import { Checkbox, Icon, Skeleton, usePanneauIntl } from '@panneau/ui';
 
 import { RowActionsFit, fitContent, useRowActionsFit } from '../actions/fit';
 import { getColumnLabel } from '../columns';
 import { cx } from '../cx';
 import { messages } from '../messages';
 import type { ListColumn, ListItem, ListLayoutProps } from '../types';
+import { getColumnValue } from '../values';
 import styles from './CardsLayout.module.css';
 import { ItemTitle, hasContent, subtitleText } from './ItemTitle';
 import highlight from './highlight.module.css';
@@ -25,26 +27,122 @@ function isEmpty(value: unknown): boolean {
     );
 }
 
-/**
- * Whether a column has something to show for an item. A column that renders itself always shows,
- * and so does one the item says nothing about: a skeleton, whose items only have an id.
- */
-function hasValue(item: ListItem, column: ListColumn): boolean {
+/** Keep groups of tags or relations intact. A long group can be read in full in the details. */
+function cardFields(
+    item: ListItem,
+    columns: ListColumn[],
+    locale: string,
+    loading: boolean,
+    publication: ListLayoutProps['itemPublication'],
+    live: boolean,
+) {
+    const fields = columns.filter(
+        (column) =>
+            loading ||
+            column.render !== undefined ||
+            !isEmpty(getColumnValue(item, column, locale)),
+    );
+    const chips: ListColumn[] = [];
+    const flags: ListColumn[] = [];
+    const values: ListColumn[] = [];
+    const details: ListColumn[] = [];
+    const publishedAt =
+        live && publication?.by === 'flag'
+            ? fields.find(
+                  (column) =>
+                      (column.field?.name ?? column.id) === publication.publishedAt &&
+                      (column.display === 'date' || column.display === 'datetime') &&
+                      !column.render,
+              )
+            : undefined;
+    if (publishedAt) values.push(publishedAt);
+    let remaining = 2;
+    for (const column of fields) {
+        if (column === publishedAt) continue;
+        if (column.display === 'boolean') {
+            // The date already says the item is published. Keep other flags, including false.
+            if (
+                publishedAt &&
+                !column.render &&
+                (column.field?.name ?? column.id) === publication?.published
+            )
+                continue;
+            if (flags.length === 0) {
+                flags.push(column);
+                continue;
+            }
+        } else if (CHIP_DISPLAYS.has(column.display ?? '')) {
+            const value = getColumnValue(item, column, locale);
+            const size = Array.isArray(value) ? value.length : 1;
+            if (size <= remaining) {
+                chips.push(column);
+                remaining -= size;
+                continue;
+            }
+        } else if (values.length < 2) {
+            values.push(column);
+            continue;
+        }
+        details.push(column);
+    }
+    return { chips, flags, values, details };
+}
+
+function CardFields({
+    item,
+    fields,
+    renderValue,
+}: {
+    item: ListItem;
+    fields: ListColumn[];
+    renderValue: ListLayoutProps['renderValue'];
+}) {
     return (
-        column.render !== undefined || !Object.hasOwn(item, column.id) || !isEmpty(item[column.id])
+        <dl className={styles.values}>
+            {fields.map((column) => (
+                <div key={column.id} className={styles.value}>
+                    <dt>{getColumnLabel(column)}</dt>
+                    <dd>{renderValue(item, column)}</dd>
+                </div>
+            ))}
+        </dl>
     );
 }
 
-/**
- * Items as cards. The first column is the title, over the image of the item when the resource has
- * one (`itemImage`). The other columns follow by what they hold: what an item is (a select, a
- * relation, tags, a yes or no) as chips, whose label is only for assistive technologies, except
- * for a yes or no, which is its label; the rest (a date, a text) as labelled values. A column
- * without a value for an item is left out of its card. The actions stay on the card, at its foot, as icons.
- */
+/** Mount the remaining displays only when the user asks for them. */
+function CardDetails({
+    item,
+    fields,
+    renderValue,
+    label,
+}: {
+    item: ListItem;
+    fields: ListColumn[];
+    renderValue: ListLayoutProps['renderValue'];
+    label: string;
+}) {
+    const intl = usePanneauIntl();
+    const [expanded, setExpanded] = useState(false);
+    return (
+        <div className={styles.details} data-row-control>
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+                <Icon icon={ChevronDown} size="sm" />
+                {expanded
+                    ? intl.formatMessage(messages.cardLess)
+                    : intl.formatMessage(messages.cardMore, { count: fields.length })}
+                <span className={styles.hidden}>{label}</span>
+            </button>
+            {expanded ? <CardFields item={item} fields={fields} renderValue={renderValue} /> : null}
+        </div>
+    );
+}
+
+/** The first column names the card. Extra fields stay in column order in its disclosure. */
 export function CardsLayout({
     items,
     columns,
+    isLoading = false,
+    itemPublication,
     renderValue,
     getItemLabel,
     getItemHref,
@@ -65,11 +163,6 @@ export function CardsLayout({
 }: ListLayoutProps) {
     const intl = usePanneauIntl();
     const [title, ...others] = columns;
-    const flags = others.filter((column) => column.display === 'boolean');
-    const chips = others.filter((column) => CHIP_DISPLAYS.has(column.display ?? ''));
-    const values = others.filter(
-        (column) => column.display !== 'boolean' && !CHIP_DISPLAYS.has(column.display ?? ''),
-    );
     const withImages = getItemImage !== undefined;
     const [fitLevel, measureList] = useRowActionsFit(fitContent(items, columns));
     return (
@@ -90,9 +183,19 @@ export function CardsLayout({
                         const image = getItemImage?.(item) ?? null;
                         const kind = getItemFileKind?.(item) ?? null;
                         const subtitle = getItemSubtitle?.(item);
-                        const itemChips = chips.filter((column) => hasValue(item, column));
-                        const itemFlags = flags.filter((column) => hasValue(item, column));
-                        const itemValues = values.filter((column) => hasValue(item, column));
+                        const {
+                            chips: itemChips,
+                            flags: itemFlags,
+                            values: itemValues,
+                            details,
+                        } = cardFields(
+                            item,
+                            others,
+                            intl.locale,
+                            isLoading,
+                            itemPublication,
+                            isItemUnpublished !== undefined && !unpublished,
+                        );
                         return (
                             <li
                                 key={item.id}
@@ -130,20 +233,25 @@ export function CardsLayout({
                                 <div className={styles.body}>
                                     <div className={styles.header}>
                                         <div className={styles.title} data-item-title>
-                                            <ItemTitle
-                                                href={href}
-                                                onIntent={
-                                                    onItemIntent !== undefined
-                                                        ? () => onItemIntent(item)
-                                                        : undefined
-                                                }
-                                                current={current}
-                                                unpublished={unpublished}
+                                            <div
+                                                className={styles.heading}
+                                                title={getItemLabel(item)}
                                             >
-                                                {title !== undefined
-                                                    ? renderValue(item, title)
-                                                    : getItemLabel(item)}
-                                            </ItemTitle>
+                                                <ItemTitle
+                                                    href={href}
+                                                    onIntent={
+                                                        onItemIntent !== undefined
+                                                            ? () => onItemIntent(item)
+                                                            : undefined
+                                                    }
+                                                    current={current}
+                                                    unpublished={unpublished}
+                                                >
+                                                    {title !== undefined
+                                                        ? renderValue(item, title)
+                                                        : getItemLabel(item)}
+                                                </ItemTitle>
+                                            </div>
                                             {hasContent(subtitle) ? (
                                                 <span
                                                     className={styles.subtitle}
@@ -185,14 +293,23 @@ export function CardsLayout({
                                         </dl>
                                     ) : null}
                                     {itemValues.length > 0 ? (
-                                        <dl className={styles.values}>
-                                            {itemValues.map((column) => (
-                                                <div key={column.id} className={styles.value}>
-                                                    <dt>{getColumnLabel(column)}</dt>
-                                                    <dd>{renderValue(item, column)}</dd>
-                                                </div>
-                                            ))}
-                                        </dl>
+                                        <CardFields
+                                            item={item}
+                                            fields={itemValues}
+                                            renderValue={renderValue}
+                                        />
+                                    ) : null}
+                                    {details.length > 0 ? (
+                                        isLoading ? (
+                                            <Skeleton width="48%" />
+                                        ) : (
+                                            <CardDetails
+                                                item={item}
+                                                fields={details}
+                                                renderValue={renderValue}
+                                                label={getItemLabel(item)}
+                                            />
+                                        )
                                     ) : null}
                                 </div>
                                 {actions !== null ? (

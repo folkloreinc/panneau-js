@@ -134,6 +134,12 @@
     --panneau-shadow-lg: 0 4px 8px rgb(0 0 0 / 0.08), 0 16px 40px rgb(0 0 0 / 0.16);
 
     /* Controls and rows: the comfortable density. Other densities redefine these tokens. */
+    --panneau-font-size-navigation: 0.8125rem;
+    --panneau-font-size-title: 1.75rem;
+    --panneau-spacing-fields: 1.25rem;
+    --panneau-panel-padding: 1rem;
+    --panneau-thumbnail-size: 2.5rem;
+    --panneau-size-icon-md: 1rem;
     --panneau-control-height: 2.25rem;
     --panneau-control-height-sm: 1.875rem;
     --panneau-control-padding-x: 0.75rem;
@@ -365,6 +371,16 @@
  */
 /* A ThemeScope with its own density (.density) takes the comfortable values back. */
 :where(.density[data-density='comfortable'], .density[data-density='auto']) {
+    --panneau-font-size-xs: 0.75rem;
+    --panneau-font-size-sm: 0.8125rem;
+    --panneau-font-size-md: 0.875rem;
+    --panneau-font-size-lg: 1rem;
+    --panneau-font-size-navigation: 0.8125rem;
+    --panneau-font-size-title: 1.75rem;
+    --panneau-spacing-fields: 1.25rem;
+    --panneau-panel-padding: 1rem;
+    --panneau-thumbnail-size: 2.5rem;
+    --panneau-size-icon-md: 1rem;
     --panneau-control-height: 2.25rem;
     --panneau-control-height-sm: 1.875rem;
     --panneau-font-size-control: 0.875rem;
@@ -374,6 +390,16 @@
 }
 
 :where(.root[data-density='compact'], .density[data-density='compact']) {
+    --panneau-font-size-xs: 0.75rem;
+    --panneau-font-size-sm: 0.75rem;
+    --panneau-font-size-md: 0.8125rem;
+    --panneau-font-size-lg: 0.9375rem;
+    --panneau-font-size-navigation: 0.8125rem;
+    --panneau-font-size-title: 1.5rem;
+    --panneau-spacing-fields: 0.75rem;
+    --panneau-panel-padding: 0.75rem;
+    --panneau-thumbnail-size: 2rem;
+    --panneau-size-icon-md: 1rem;
     --panneau-control-height: 2rem;
     --panneau-control-height-sm: 1.625rem;
     --panneau-font-size-control: 0.8125rem;
@@ -383,20 +409,40 @@
 }
 
 :where(.root[data-density='touch'], .density[data-density='touch']) {
+    --panneau-font-size-xs: 0.8125rem;
+    --panneau-font-size-sm: 0.875rem;
+    --panneau-font-size-md: 1rem;
+    --panneau-font-size-lg: 1.125rem;
+    --panneau-font-size-navigation: 0.9375rem;
+    --panneau-font-size-title: 1.875rem;
+    --panneau-spacing-fields: 1.5rem;
+    --panneau-panel-padding: 1.25rem;
+    --panneau-thumbnail-size: 3rem;
+    --panneau-size-icon-md: 1.25rem;
     --panneau-control-height: 2.75rem;
     --panneau-control-height-sm: 2.25rem;
     --panneau-font-size-control: 1rem;
-    --panneau-control-padding-x: 0.75rem;
+    --panneau-control-padding-x: 0.875rem;
     --panneau-row-padding-y: 0.75rem;
     --panneau-target-size: 2.75rem;
 }
 
 @media (pointer: coarse) {
     :where(.root[data-density='auto'], .density[data-density='auto']) {
+        --panneau-font-size-xs: 0.8125rem;
+        --panneau-font-size-sm: 0.875rem;
+        --panneau-font-size-md: 1rem;
+        --panneau-font-size-lg: 1.125rem;
+        --panneau-font-size-navigation: 0.9375rem;
+        --panneau-font-size-title: 1.875rem;
+        --panneau-spacing-fields: 1.5rem;
+        --panneau-panel-padding: 1.25rem;
+        --panneau-thumbnail-size: 3rem;
+        --panneau-size-icon-md: 1.25rem;
         --panneau-control-height: 2.75rem;
         --panneau-control-height-sm: 2.25rem;
         --panneau-font-size-control: 1rem;
-        --panneau-control-padding-x: 0.75rem;
+        --panneau-control-padding-x: 0.875rem;
         --panneau-row-padding-y: 0.75rem;
         --panneau-target-size: 2.75rem;
     }

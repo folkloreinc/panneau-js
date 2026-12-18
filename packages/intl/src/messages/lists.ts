@@ -131,6 +131,14 @@ export const listsMessages = {
         id: 'panneau.lists.resetColumns',
         defaultMessage: 'Reset columns',
     }),
+    cardMore: defineMessage<{ count: number }>({
+        id: 'panneau.lists.cardMore',
+        defaultMessage: '{count, plural, one {Show # more field} other {Show # more fields}}',
+    }),
+    cardLess: defineMessage({
+        id: 'panneau.lists.cardLess',
+        defaultMessage: 'Hide details',
+    }),
     unpublishedItem: defineMessage({
         id: 'panneau.lists.unpublishedItem',
         defaultMessage: 'Not published',

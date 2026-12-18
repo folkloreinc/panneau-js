@@ -902,6 +902,7 @@ export function ListView({
                         ? (item) => getFileKind(getItemImageValue(item[itemImage], intl.locale))
                         : undefined
                 }
+                itemPublication={itemPublication}
                 isItemUnpublished={
                     itemPublication !== undefined && itemPublication !== null
                         ? (item) => !isItemLive(item, itemPublication)

@@ -33,7 +33,7 @@
         var(--segmented-control-height) - 2 * var(--panneau-segmented-control-padding, 2px) - 2 *
             var(--panneau-border-width)
     );
-    padding: 0 var(--panneau-segmented-control-segment-padding-x, var(--panneau-space-3));
+    padding: 0 var(--panneau-segmented-control-segment-padding-x, var(--panneau-control-padding-x));
     font: inherit;
     font-size: var(--panneau-font-size-control);
     font-weight: var(

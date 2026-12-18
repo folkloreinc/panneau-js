@@ -192,8 +192,8 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--panneau-space-2);
-    padding: var(--panneau-aside-padding, var(--panneau-space-4))
-        var(--panneau-aside-padding, var(--panneau-space-4)) var(--panneau-space-2);
+    padding: var(--panneau-aside-padding, var(--panneau-panel-padding))
+        var(--panneau-aside-padding, var(--panneau-panel-padding)) var(--panneau-space-2);
 }
 
 .headerButtons {
@@ -249,7 +249,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--panneau-space-2);
-    padding: 0 var(--panneau-aside-padding, var(--panneau-space-4)) var(--panneau-space-3);
+    padding: 0 var(--panneau-aside-padding, var(--panneau-panel-padding)) var(--panneau-space-3);
     border-bottom: var(--panneau-border-width) solid var(--panneau-color-border);
 }
 
@@ -258,8 +258,13 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    padding: var(--panneau-aside-padding, var(--panneau-space-4));
+    padding: var(--panneau-aside-padding, var(--panneau-panel-padding));
     overflow-y: auto;
+}
+
+/* A collapsed panel already has a full-height target. */
+.body:has(> .panel:only-child:not([data-expanded]) > .panelHeading > .panelTrigger) {
+    padding-block: var(--panneau-space-2);
 }
 
 /* A block of the aside, under a line when it follows another. */
@@ -278,8 +283,8 @@
 }
 
 .panel:not(:empty, [data-beside-only]) ~ .panel:not(:empty, [data-beside-only]) {
-    margin-top: var(--panneau-aside-padding, var(--panneau-space-4));
-    padding-top: var(--panneau-aside-padding, var(--panneau-space-4));
+    margin-top: var(--panneau-aside-padding, var(--panneau-panel-padding));
+    padding-top: var(--panneau-aside-padding, var(--panneau-panel-padding));
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
 }
 
@@ -289,8 +294,8 @@
     }
 
     .grid:not(.alwaysOverlay) .panel:not(:empty) ~ .panel:not(:empty) {
-        margin-top: var(--panneau-aside-padding, var(--panneau-space-4));
-        padding-top: var(--panneau-aside-padding, var(--panneau-space-4));
+        margin-top: var(--panneau-aside-padding, var(--panneau-panel-padding));
+        padding-top: var(--panneau-aside-padding, var(--panneau-panel-padding));
         border-top: var(--panneau-border-width) solid var(--panneau-color-border);
     }
 }

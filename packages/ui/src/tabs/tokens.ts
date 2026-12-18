@@ -7,7 +7,7 @@ export const tabsTokens = defineComponentTokens('tabs', {
     /** Color of the line under the tab list: a tint of the accent. */
     'border-color': 'color-mix(in srgb, var(--panneau-color-accent) 30%, transparent)',
     /** Horizontal padding of a tab. */
-    'tab-padding-x': 'var(--panneau-space-3)',
+    'tab-padding-x': 'var(--panneau-control-padding-x)',
     /** Font weight of a tab. */
     'tab-font-weight': 'var(--panneau-font-weight-medium)',
     /** Text color of a tab: between the text and the muted text. */

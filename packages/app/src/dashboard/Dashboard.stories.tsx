@@ -167,7 +167,8 @@ export const SeriesByMonth: Story = {
         },
     },
     play: async ({ canvasElement }) => {
-        await expect(await within(canvasElement).findAllByText('Oct 2026')).not.toHaveLength(0);
+        await expect(await within(canvasElement).findByText('2026')).toBeVisible();
+        await expect(within(canvasElement).getByText('Oct')).toBeVisible();
         // The full month in the table
         await expect(
             within(canvasElement).getByRole('row', { name: 'October 2026 280' }),

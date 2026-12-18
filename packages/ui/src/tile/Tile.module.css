@@ -2,10 +2,10 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--panneau-tile-gap, var(--panneau-space-3));
+    gap: var(--panneau-tile-gap, min(var(--panneau-control-padding-x), var(--panneau-space-3)));
     min-width: 0;
-    padding: var(--panneau-tile-padding-y, var(--panneau-space-3))
-        var(--panneau-tile-padding-x, var(--panneau-space-3));
+    padding: var(--panneau-tile-padding-y, var(--panneau-control-padding-x))
+        var(--panneau-tile-padding-x, var(--panneau-control-padding-x));
     color: var(--panneau-color-text);
     border: var(--panneau-border-width) solid transparent;
     border-radius: var(--panneau-tile-radius, var(--panneau-radius-lg));
@@ -14,7 +14,7 @@
 
 .sm {
     gap: var(--panneau-space-2);
-    padding-block: var(--panneau-tile-padding-y-sm, var(--panneau-space-2));
+    padding-block: var(--panneau-tile-padding-y-sm, var(--panneau-row-padding-y));
     font-size: var(--panneau-font-size-sm);
 }
 
@@ -44,8 +44,8 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: var(--panneau-tile-media-size, 2.5rem);
-    height: var(--panneau-tile-media-size, 2.5rem);
+    width: var(--panneau-tile-media-size, var(--panneau-thumbnail-size));
+    height: var(--panneau-tile-media-size, var(--panneau-thumbnail-size));
 }
 
 .sm .media {

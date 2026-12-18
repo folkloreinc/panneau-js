@@ -24,6 +24,90 @@ const eventColumns = [{ id: 'title', label: 'Title' }];
 const calendar = { field: 'published_on', filter: 'published_on' };
 
 describe('the cards', () => {
+    it('keeps groups intact, skips empty fields and opens extra values without following the title', async () => {
+        const user = userEvent.setup();
+        const custom = vi.fn(() => 'Rendered value');
+        renderList(
+            <ListView
+                list={createList()}
+                layouts={{ available: ['cards'] }}
+                columns={[
+                    { id: 'title' },
+                    { id: 'type', display: 'select' },
+                    { id: 'topics', display: 'tags' },
+                    { id: 'extra' },
+                    { id: 'blank' },
+                    { id: 'count' },
+                    { id: 'owner' },
+                    { id: 'active', display: 'boolean' },
+                    { id: 'custom', render: custom },
+                ]}
+                items={[
+                    {
+                        id: '1',
+                        title: 'About',
+                        type: 'Report',
+                        topics: ['Culture', 'Music', 'Radio'],
+                        extra: null,
+                        count: 0,
+                        owner: 'Alex',
+                        active: false,
+                    },
+                    { id: '2', title: 'Contact', topics: [], active: false },
+                ]}
+                getItemHref={(item) => '#' + item.id}
+            />,
+        );
+        const follow = vi.fn();
+        screen.getByRole('link', { name: 'About' }).addEventListener('click', follow);
+        expect(screen.getByText('0')).toBeVisible();
+        expect(screen.getByText('Alex')).toBeVisible();
+        expect(screen.getAllByRole('img', { name: 'No' })).toHaveLength(2);
+        expect(screen.queryByText('Music')).toBeNull();
+        expect(screen.getAllByRole('button', { expanded: false, name: /more field/ })).toHaveLength(
+            1,
+        );
+        const toggle = screen.getByRole('button', { name: /Show 2 more fields.*About/ });
+        await user.click(toggle);
+        expect(follow).not.toHaveBeenCalled();
+        expect(screen.getByText('Music')).toBeVisible();
+        expect(screen.getAllByText('Rendered value')).toHaveLength(2);
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await user.keyboard('{Enter}');
+        expect(toggle).toHaveFocus();
+        expect(screen.queryByText('Music')).toBeNull();
+    });
+
+    it('combines a live publication flag with its date only when both are known', () => {
+        renderList(
+            <ListView
+                list={createList()}
+                layouts={{ available: ['cards'] }}
+                itemPublication={{
+                    by: 'flag',
+                    published: 'live',
+                    publishedAt: 'date',
+                    status: 'state',
+                    publishedStatus: 'published',
+                }}
+                columns={[
+                    { id: 'title' },
+                    { id: 'live', label: 'Published', display: 'boolean' },
+                    { id: 'date', label: 'Published on', display: 'date' },
+                ]}
+                items={[
+                    { id: '1', title: 'Article', live: true, date: '2020-02-01' },
+                    { id: '2', title: 'Draft', live: false, date: null },
+                    { id: '3', title: 'Undated', live: true, date: null },
+                ]}
+            />,
+        );
+        expect(screen.getByText('Published on')).toBeVisible();
+        expect(screen.getAllByText('Published')).toHaveLength(2);
+        expect(screen.getByRole('img', { name: 'No' })).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Yes' })).toBeVisible();
+    });
+
     it('show the image of each item over its card, also of a localized image', () => {
         const { container } = renderList(
             <ListView

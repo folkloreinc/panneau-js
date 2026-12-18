@@ -118,28 +118,31 @@ export function linearPath(points: PlotPoint[]): string {
         .join(' ');
 }
 
-/**
- * The points labeled under a chart: the first, the last, and others at regular steps between them,
- * `count` at most. The ones at odd places are `minor`: hidden when the chart is narrow.
- */
-export function axisLabelIndices(
-    length: number,
-    count: number,
-): { index: number; minor: boolean }[] {
-    if (length === 0) {
-        return [];
-    }
-    if (length === 1) {
-        return [{ index: 0, minor: false }];
-    }
-    const step = Math.max(1, Math.ceil((length - 1) / (count - 1)));
-    const indices: { index: number; minor: boolean }[] = [];
-    for (let index = 0; index < length - 1; index += step) {
-        // Not too close to the last one, which always has its label
-        if (index === 0 || length - 1 - index >= step / 2) {
-            indices.push({ index, minor: (index / step) % 2 === 1 });
+/** Spread candidates across the whole period, including both ends. */
+export function axisLabelIndices(length: number, limit: number): number[] {
+    const count = Math.min(length, limit);
+    return Array.from({ length: count }, (_, i) =>
+        count === 1 ? 0 : Math.round((i * (length - 1)) / (count - 1)),
+    );
+}
+
+/** Reserve the last date before filling the space between the two ends. */
+export function visibleDates(
+    boxes: readonly Pick<DOMRect, 'left' | 'right'>[],
+    gap: number,
+): number[] {
+    const first = boxes[0];
+    const last = boxes.at(-1);
+    if (!first || !last) return [];
+    if (boxes.length === 1 || first.right + gap > last.left) return [0];
+
+    const visible = [0];
+    let right = first.right;
+    boxes.forEach((box, index) => {
+        if (box.left >= right + gap && box.right + gap <= last.left) {
+            visible.push(index);
+            right = box.right;
         }
-    }
-    indices.push({ index: length - 1, minor: false });
-    return indices;
+    });
+    return [...visible, boxes.length - 1];
 }

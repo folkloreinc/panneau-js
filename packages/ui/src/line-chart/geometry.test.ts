@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { axisLabelIndices, linearPath, monotonePath, niceScale } from './geometry';
+import { axisLabelIndices, linearPath, monotonePath, niceScale, visibleDates } from './geometry';
 
 describe('niceScale', () => {
     it('goes from 0 to a round value above the highest, in round steps', () => {
@@ -67,19 +67,21 @@ describe('linearPath', () => {
 });
 
 describe('axisLabelIndices', () => {
-    it('labels the first and last points, and others at regular steps', () => {
-        expect(axisLabelIndices(14, 7)).toEqual([
-            { index: 0, minor: false },
-            { index: 3, minor: true },
-            { index: 6, minor: false },
-            { index: 9, minor: true },
-            { index: 13, minor: false },
-        ]);
+    it('spreads the dates without a short final interval', () => {
+        expect(axisLabelIndices(12, 7)).toEqual([0, 2, 4, 6, 7, 9, 11]);
+        expect(axisLabelIndices(14, 7)).toEqual([0, 2, 4, 7, 9, 11, 13]);
     });
 
     it('labels every point of a short series', () => {
-        expect(axisLabelIndices(3, 7).map(({ index }) => index)).toEqual([0, 1, 2]);
-        expect(axisLabelIndices(1, 7)).toEqual([{ index: 0, minor: false }]);
+        expect(axisLabelIndices(3, 7)).toEqual([0, 1, 2]);
+        expect(axisLabelIndices(1, 7)).toEqual([0]);
         expect(axisLabelIndices(0, 7)).toEqual([]);
     });
+});
+
+it('reserves space for both dates at the edges and drops overlapping dates', () => {
+    const boxes = [0, 54, 120, 180, 218].map((left) => ({ left, right: left + 50 }));
+    expect(visibleDates(boxes, 8)).toEqual([0, 2, 4]);
+    expect(visibleDates(boxes.slice(0, 2), 8)).toEqual([0]);
+    expect(visibleDates([], 8)).toEqual([]);
 });

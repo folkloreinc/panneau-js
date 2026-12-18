@@ -46,7 +46,7 @@ export function Icon({ icon: Component, size = 'md', label, className }: IconPro
         <Component
             size={pixels}
             strokeWidth={2}
-            className={cx('panneau-icon', styles.icon, className)}
+            className={cx('panneau-icon', styles.icon, size === 'md' && styles.medium, className)}
             aria-hidden={label === undefined ? 'true' : undefined}
             aria-label={label}
             role={label !== undefined ? 'img' : undefined}

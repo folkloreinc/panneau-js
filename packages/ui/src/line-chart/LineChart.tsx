@@ -1,4 +1,12 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useId, useState } from 'react';
+import {
+    type CSSProperties,
+    type KeyboardEvent,
+    type PointerEvent,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { messages } from '../intl/messages';
 import { usePanneauIntl } from '../intl/usePanneauIntl';
@@ -8,7 +16,14 @@ import { toneClass } from '../theme/toneClass';
 import type { Tone } from '../theme/tones';
 import { cx } from '../utils/cx';
 import styles from './LineChart.module.css';
-import { type PlotPoint, axisLabelIndices, linearPath, monotonePath, niceScale } from './geometry';
+import {
+    type PlotPoint,
+    axisLabelIndices,
+    linearPath,
+    monotonePath,
+    niceScale,
+    visibleDates,
+} from './geometry';
 
 /** A point of a `LineChart`. */
 export interface LineChartPoint {
@@ -85,11 +100,39 @@ export interface LineChartProps {
     className?: string | undefined;
 }
 
-/** At most this number of labels under the chart, half of them when it is narrow. */
+/** Maximum number of candidate dates under the chart. */
 const MAX_AXIS_LABELS = 7;
 
-/** Closer than this (in percents of the width), the highest value isn't labeled beside the last one. */
-const LABEL_GAP = 12;
+/** Measure the rendered text, including late font loads. Hidden labels keep their boxes. */
+function observeLabels(body: HTMLElement) {
+    const dates = [...body.querySelectorAll<HTMLElement>('[data-chart-date]')];
+    const values = [...body.querySelectorAll<HTMLElement>('[data-chart-value]')];
+    const measure = () => {
+        if (!body.clientWidth) return;
+        const visible = visibleDates(
+            dates.map((date) => date.getBoundingClientRect()),
+            8,
+        );
+        const [peak, end] = values;
+        if (peak && end) {
+            const a = peak.getBoundingClientRect();
+            const b = end.getBoundingClientRect();
+            peak.style.visibility =
+                a.right + 8 > b.left && a.bottom > b.top && b.bottom > a.top ? 'hidden' : '';
+        }
+        body.setAttribute('data-measured', '');
+        dates.forEach((date, index) => {
+            date.toggleAttribute('data-hidden', !visible.includes(index));
+        });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    body.querySelectorAll('[data-chart-dates], [data-chart-date], [data-chart-value]').forEach(
+        (node) => observer.observe(node),
+    );
+    return () => observer.disconnect();
+}
 
 /**
  * A line of values over time, on the categorical chart colors of the theme: a curve and the area
@@ -125,6 +168,11 @@ export function LineChart({
     } as CSSProperties;
     const multiple = series !== undefined && series.length > 1;
     const points = series !== undefined ? (series[0]?.points ?? []) : ownPoints;
+    const inspecting = active !== null;
+    const body = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        if (body.current) return observeLabels(body.current);
+    }, [ownPoints, series, inspecting, showLast, showMax, domain, stacked]);
     if (points === undefined) {
         return (
             <div className={cx('panneau-line-chart', styles.chart, className)} style={style}>
@@ -176,7 +224,7 @@ export function LineChart({
         showMax &&
         maxPoint !== undefined &&
         maxValue > scale.min &&
-        !(labelLast && lastPoint.x - maxPoint.x < LABEL_GAP);
+        !(labelLast && lastIndex - maxIndex <= 1);
     const activePoint = active !== null ? plotted[active] : undefined;
     const activeData = active !== null ? points[active] : undefined;
     const shortLabel = (point: LineChartPoint) => point.shortLabel ?? point.label;
@@ -258,14 +306,22 @@ export function LineChart({
     const placement = (index: number): 'above' | 'below' => {
         const previous = points[index - 1];
         const current = points[index];
-        return previous !== undefined && current !== undefined && previous.value > current.value
+        return previous !== undefined &&
+            current !== undefined &&
+            previous.value > current.value &&
+            y(current.value) < 75
             ? 'below'
             : 'above';
     };
     const valueLabel = (index: number, where: PlotPoint, placedAt: 'above' | 'below') => {
         const data = points[index];
         return data !== undefined ? (
-            <span className={styles.valueLabel} data-placement={placedAt} style={positionOf(where)}>
+            <span
+                data-chart-value=""
+                className={styles.valueLabel}
+                data-placement={placedAt}
+                style={positionOf(where)}
+            >
                 {format(data.value)}
             </span>
         ) : null;
@@ -283,7 +339,7 @@ export function LineChart({
                     {axisLabel}
                 </div>
             ) : null}
-            <div className={styles.body}>
+            <div ref={body} className={styles.body}>
                 {showAxis ? (
                     <div className={styles.scale} aria-hidden="true">
                         {/* The widest graduation gives the width of the column */}
@@ -455,14 +511,18 @@ export function LineChart({
                         ) : null}
                     </div>
                 </div>
-                <div className={styles.dates} aria-hidden="true">
-                    {axisLabelIndices(points.length, MAX_AXIS_LABELS).map(({ index, minor }) => {
+                <div data-chart-dates="" className={styles.dates} aria-hidden="true">
+                    {axisLabelIndices(points.length, MAX_AXIS_LABELS).map((index, position) => {
                         const data = points[index];
                         const where = plotted[index];
                         return data !== undefined && where !== undefined ? (
                             <span
                                 key={index}
-                                className={cx(styles.date, minor && styles.minor)}
+                                data-chart-date=""
+                                className={cx(
+                                    styles.date,
+                                    position % 2 === 1 && index !== lastIndex && styles.minor,
+                                )}
                                 data-edge={
                                     points.length === 1
                                         ? undefined

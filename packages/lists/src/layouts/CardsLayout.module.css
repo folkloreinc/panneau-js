@@ -1,13 +1,22 @@
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    /* 15, 18 or 21rem at the three default row densities. */
+    --_panneau-card-min: calc(12rem + 12 * var(--panneau-row-padding-y));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--_panneau-card-min), 100%), 1fr));
     gap: var(--panneau-space-3);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* A long open card should not stretch the other cards in its row. */
+.cards:has(.details > button[aria-expanded='true']) {
+    align-items: start;
+}
+
 .card {
+    container: panneau-list-card / inline-size;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -51,7 +60,8 @@
     flex: 1;
     flex-direction: column;
     gap: var(--panneau-space-2);
-    padding: var(--panneau-space-3);
+    padding: var(--panneau-control-padding-x);
+    overflow-wrap: anywhere;
 }
 
 .card[data-current] {
@@ -77,6 +87,21 @@
     font-size: var(--panneau-font-size-lg);
     font-weight: var(--panneau-font-weight-bold);
     line-height: var(--panneau-line-height-tight);
+}
+
+/* Reserve room below the title and subtitle together so they stay next to each other. */
+.cards:has(.card:nth-child(2)) .title {
+    min-height: 2lh;
+}
+
+.heading {
+    overflow-wrap: anywhere;
+}
+
+.heading:has(:focus-visible, [data-focus-visible]) {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+    border-radius: var(--panneau-radius-sm);
 }
 
 /* The subtitle of an item, under its title (decision 0140): one line, then cut. */
@@ -152,7 +177,7 @@
 
 .value {
     display: grid;
-    grid-template-columns: minmax(5rem, 40%) 1fr;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
     gap: var(--panneau-space-2);
 }
 
@@ -161,20 +186,78 @@
     color: var(--panneau-color-text);
 }
 
-/* The actions, at the foot of the card: cards of a row line them up. */
+/* Long labels and tag groups must fit even in a single narrow column. */
+.chip dd,
+.flag dt {
+    min-width: 0;
+}
+
+.body :global(.panneau-badge) {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--panneau-badge-height, 1.25rem);
+    line-height: var(--panneau-line-height-tight);
+    white-space: normal;
+}
+
+@container panneau-list-card (max-width: 17rem) {
+    .value {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+    .values {
+        gap: var(--panneau-space-2);
+    }
+}
+
+.details {
+    margin-block-start: auto;
+    font-size: var(--panneau-font-size-sm);
+    cursor: auto;
+}
+
+.details > button {
+    display: flex;
+    align-items: center;
+    gap: var(--panneau-space-1);
+    min-height: var(--panneau-target-size);
+    color: var(--panneau-color-link);
+    font-weight: var(--panneau-font-weight-medium);
+    cursor: pointer;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    text-align: start;
+    border-radius: var(--panneau-radius-sm);
+}
+
+.details > button:focus-visible {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+}
+
+.details > button[aria-expanded='true'] > svg {
+    transform: rotate(180deg);
+}
+
+.details > .values {
+    padding-block-start: var(--panneau-space-2);
+    gap: var(--panneau-space-2);
+}
+
+.details [data-clamp] {
+    display: block;
+    line-clamp: none;
+    -webkit-line-clamp: unset;
+}
+
+/* Keep the actions together at the foot without a second background. */
 .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--panneau-space-1);
-    padding: var(--panneau-space-2) var(--panneau-space-3);
-    background-color: var(--panneau-color-surface-sunken);
+    padding: var(--panneau-space-2) var(--panneau-control-padding-x);
     border-top: var(--panneau-border-width) solid var(--panneau-color-border);
-}
-
-/* On the sunken foot, the buttons keep the color of their tone, with an edge: a neutral one, as
- * sunken as the foot, still stands out. */
-.actions button {
-    box-shadow: inset 0 0 0 var(--panneau-border-width) var(--panneau-color-border);
 }
 
 .pageSelection {
