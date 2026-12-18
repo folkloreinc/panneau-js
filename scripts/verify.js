@@ -129,7 +129,14 @@ if (process.argv.includes('--decisions')) {
     process.exit(problems.length > 0 ? 1 : 0);
 }
 
-const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+// Git sets GIT_DIR for its hooks, to the folder of the worktree in .git/worktrees/ when it runs in
+// a worktree: `changeset status` then finds no changeset on the branch. Git and the checks find the
+// repository from the root instead.
+const gitVariables = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX'];
+const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !gitVariables.includes(name)),
+);
+const git = (...args) => execFileSync('git', args, { cwd: root, env, encoding: 'utf8' }).trim();
 
 const quick = process.argv.includes('--quick');
 const baseIndex = process.argv.indexOf('--base');
@@ -255,7 +262,7 @@ for (const [name, command, args, fix] of checks) {
     const shown = args.length > 12 ? [...args.slice(0, 12), `… (${args.length} arguments)`] : args;
     console.log(`\n=== ${name}: ${command} ${shown.join(' ')}\n`);
     const start = performance.now();
-    const { status } = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+    const { status } = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });
     results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed: status === 0 });
     // The quick checks all run, so that one push shows every failure.
     if (status !== 0 && !quick) {
