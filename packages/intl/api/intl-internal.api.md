@@ -1072,6 +1072,10 @@ export const listsMessages: {
     column: string;
     }>;
     resetColumns: PanneauMessage<Record<never, never>>;
+    cardMore: PanneauMessage<    {
+    count: number;
+    }>;
+    cardLess: PanneauMessage<Record<never, never>>;
     unpublishedItem: PanneauMessage<Record<never, never>>;
     selectItem: PanneauMessage<    {
     item: string;

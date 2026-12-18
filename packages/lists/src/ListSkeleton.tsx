@@ -55,6 +55,7 @@ export function ListSkeleton({
         <LoadingRegion label={intl.formatMessage(messages.loading)}>
             <div inert aria-hidden="true">
                 <Layout
+                    isLoading
                     items={items}
                     columns={columns}
                     renderValue={renderValue}

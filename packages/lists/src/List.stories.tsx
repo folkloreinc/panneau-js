@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-aria-components';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { createList, createMemoryRouter } from '@panneau/core';
+import { panneauMessages } from '@panneau/intl';
 import type { Action, Field } from '@panneau/protocol';
 import { Button } from '@panneau/ui';
 
@@ -458,6 +459,203 @@ function portrait(index: number): string {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="hsl(${String(hue)} 60% 70%)"/><circle cx="2" cy="1.3" r="0.7" fill="hsl(${String(hue)} 40% 40%)"/></svg>`;
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
+
+const articleColumns: ListColumn[] = [
+    { id: 'title', label: 'Title', sortable: true, hideable: false },
+    { id: 'format', label: 'Format', display: 'select' },
+    { id: 'edition', label: 'Edition', display: 'select' },
+    { id: 'published', label: 'Published', display: 'boolean' },
+    { id: 'publishedAt', label: 'Published on', display: 'date', sortable: true },
+    { id: 'author', label: 'Author' },
+    { id: 'topics', label: 'Topics', display: 'tags' },
+    { id: 'reviewers', label: 'Reviewers', display: 'relation' },
+    { id: 'featured', label: 'Featured', display: 'boolean' },
+    { id: 'words', label: 'Word count', display: 'number', sortable: true },
+    { id: 'updated', label: 'Last revision', display: 'date' },
+    { id: 'summary', label: 'Summary' },
+    { id: 'reference', label: 'Archive reference' },
+];
+
+/** Local illustrations keep the grid independent of an image service. */
+function landscape(index: number) {
+    const hue = String((index * 53 + 165) % 360);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="hsl(${hue} 40% 83%)"/>
+        <circle cx="${String(84 + (index % 3) * 100)}" cy="82" r="47" fill="#fff1bf"/>
+        <path d="M0 177 135 59 249 171 343 89 400 143V225H0Z" fill="hsl(${hue} 30% 54%)"/>
+        <path d="M0 158 Q110 221 220 156T400 135V225H0Z" fill="hsl(${hue} 36% 32%)"/>
+        <path d="M0 184 Q95 154 197 200T400 167V225H0Z" fill="hsl(${hue} 42% 20%)"/>
+    </svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const articles: ListItem[] = [
+    'The last ferry',
+    'How volunteers are bringing the night train back to the coast after a generation away',
+    'Orchards in the city',
+    'A field guide to the changing colours of the northern sky',
+    'Under the old bridge',
+    'Listening to the river',
+].map((title, i) => ({
+    id: String(i + 1),
+    title,
+    cover: i === 4 ? null : { media: { thumbnailUrl: landscape(i) } },
+    format: i % 2 ? 'Interview' : 'Report',
+    edition: i % 3 ? 'Atlantic' : 'Pacific',
+    published: i !== 2,
+    publishedAt: i === 2 ? null : `2026-02-1${String(i)}`,
+    author: i === 4 ? null : i % 2 ? 'Alex Chen' : 'Camille Martin',
+    topics:
+        i === 4 ? [] : ['Environment', 'Travel', 'Photography', 'Local history', 'Conservation'],
+    reviewers:
+        i === 4
+            ? []
+            : [
+                  { id: '11', label: 'Morgan Bell' },
+                  { id: '12', label: 'Noor Ali' },
+              ],
+    featured: i === 0,
+    words: 840 + i * 207,
+    updated: '2026-03-18',
+    summary:
+        i === 4
+            ? ''
+            : 'A journey through the landscape and the memories of the people who live there, told in their own words and illustrated with archival photographs.',
+    reference: `ARCHIVE-2026-ORAL-HISTORY-PHOTOGRAPHY-${String(i + 1)}`,
+    abilities: { update: true, delete: true, duplicate: true },
+}));
+
+const articleCards = {
+    'aria-label': 'Articles',
+    columns: articleColumns,
+    items: articles,
+    filters: [],
+    itemImage: 'cover',
+    itemPublication: {
+        by: 'flag',
+        published: 'published',
+        publishedAt: 'publishedAt',
+        status: 'status',
+        publishedStatus: 'published',
+    },
+    layouts: { available: ['cards', 'table'] },
+    getItemHref: (item: ListItem) => `#/articles/${item.id}`,
+    actions: {
+        available: [
+            {
+                id: 'edit',
+                kind: 'link',
+                label: 'Edit',
+                url: '#/articles/{id}',
+                scope: ['item'],
+                placement: ['row'],
+            },
+            {
+                id: 'duplicate',
+                kind: 'server',
+                label: 'Duplicate',
+                scope: ['item'],
+                placement: ['menu'],
+            },
+            {
+                id: 'delete',
+                kind: 'server',
+                label: 'Delete',
+                destructive: true,
+                scope: ['item'],
+                placement: ['menu'],
+            },
+        ],
+        onRun: fn(),
+    },
+} satisfies Story['args'];
+
+/** Thirteen columns, including a draft, empty fields and a missing cover. Try moving columns. */
+export const CardsManyColumns: Story = {
+    args: articleCards,
+    play: async ({ canvasElement }) => {
+        const cards = within(canvasElement).getByRole('list', { name: 'Articles' });
+        const [first, second] = within(cards).getAllByRole('listitem');
+        if (!first || !second) throw new Error('Expected two article cards');
+        const toggle = within(first).getByRole('button', {
+            expanded: false,
+            name: /6 .*The last ferry/,
+        });
+        await userEvent.click(toggle);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(within(second).queryByText('Conservation')).toBeNull();
+        await expect(within(first).getByText('Conservation')).toBeVisible();
+        await userEvent.keyboard('{Enter}');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    },
+};
+
+/** A narrow list beside a panel. Long values wrap below their labels. */
+export const CardsNarrow: Story = {
+    args: {
+        ...articleCards,
+        layouts: { available: ['cards'] },
+        items: articles.slice(0, 3),
+        search: false,
+    },
+    render: (args) => (
+        <div style={{ maxWidth: '16rem' }}>
+            <List {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const list = within(canvasElement).getByRole('list', { name: 'Articles' });
+        const first = within(list).getAllByRole('listitem')[0] as HTMLElement;
+        const toggle = within(first).getByRole('button', {
+            expanded: false,
+            name: /6 .*The last ferry/,
+        });
+        await userEvent.click(toggle);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        for (const element of [first, ...first.querySelectorAll('dd')]) {
+            await expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth + 1);
+        }
+    },
+};
+
+/** Ten columns without images. Subtitles and details remain independent of selection. */
+export const CardsWithSelection: Story = {
+    args: {
+        layouts: { available: ['cards', 'table'] },
+        selectable: true,
+        itemSubtitle: 'team',
+        columns: [
+            ...columns,
+            { id: 'office', label: 'Office' },
+            { id: 'languages', label: 'Languages', display: 'tags' },
+            { id: 'projects', label: 'Projects', display: 'number' },
+            { id: 'manager', label: 'Manager' },
+            { id: 'notes', label: 'Notes' },
+        ],
+        items: members.map((member, index) => ({
+            ...member,
+            team: index % 2 ? 'Research' : 'Editorial',
+            office: 'Montréal',
+            languages: ['English', 'French', 'Spanish'],
+            projects: index,
+            manager: 'Robin Lee',
+            notes: 'Available on weekdays.',
+        })),
+    },
+    play: async ({ canvasElement, globals }) => {
+        const canvas = within(canvasElement);
+        const select =
+            panneauMessages[String(globals.locale)]?.['panneau.lists.startSelection'] ?? 'Select';
+        await userEvent.click(canvas.getByRole('button', { name: select }));
+        const checkbox = canvas.getByRole('checkbox', { name: /Ada Lovelace/ });
+        const toggle = canvas.getByRole('button', { expanded: false, name: /Ada Lovelace/ });
+        await userEvent.click(toggle);
+        await expect(checkbox).not.toBeChecked();
+        await userEvent.click(checkbox);
+        await expect(checkbox).toBeChecked();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    },
+};
 
 /** The gallery, on the `itemImage` of the items (decision 0044). Some members have no photo. */
 export const Gallery: Story = {

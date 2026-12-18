@@ -280,8 +280,10 @@ export interface ListLayoutProps {
     isHighlighted?: ((item: ListItem) => boolean) | undefined;
     isItemUnpublished?: ((item: ListItem) => boolean) | undefined;
     isLeaving?: ((item: ListItem) => boolean) | undefined;
+    isLoading?: boolean;
     // (undocumented)
     isSelected: (item: ListItem) => boolean;
+    itemPublication?: ItemPublication | null | undefined;
     // (undocumented)
     items: readonly ListItem[];
     label: string;

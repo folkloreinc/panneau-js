@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 
+import type { ItemPublication } from '@panneau/core';
 import type { FieldEntry, FileKind } from '@panneau/fields';
 import type {
     Abilities,
@@ -213,6 +214,10 @@ export interface ListColumnFilter {
 }
 
 export interface ListLayoutProps {
+    /** Placeholder rows for the first load. */
+    isLoading?: boolean;
+    /** Which columns describe publication, when known. */
+    itemPublication?: ItemPublication | null | undefined;
     items: readonly ListItem[];
     columns: readonly ListColumn[];
     /** Renders the value of a column for an item, with its display. */
