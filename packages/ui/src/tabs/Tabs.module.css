@@ -6,6 +6,27 @@
 }
 
 /*
+ * The row of tabs and its scroll buttons. When the tabs don't fit, the side that has more of them
+ * fades out, under a button that scrolls it (`data-overflow-left`, `data-overflow-right`).
+ */
+.scroller {
+    --tabs-fade: calc(var(--panneau-control-height) * 1.25);
+    --tabs-fade-left: 0px;
+    --tabs-fade-right: 0px;
+
+    position: relative;
+    min-width: 0;
+}
+
+.scroller[data-overflow-left] {
+    --tabs-fade-left: var(--tabs-fade);
+}
+
+.scroller[data-overflow-right] {
+    --tabs-fade-right: var(--tabs-fade);
+}
+
+/*
  * The line under the tabs, a tint of the accent, is drawn inside the list: the list scrolls. The
  * selected tab stands on it, filled with a tint of the accent, without a second line under it.
  */
@@ -19,10 +40,51 @@
             color-mix(in srgb, var(--panneau-color-accent) 30%, transparent)
         );
     scrollbar-width: none;
+    /* A tab scrolled into view stops clear of the fades. */
+    scroll-padding-inline: var(--tabs-fade);
+}
+
+.scroller:is([data-overflow-left], [data-overflow-right]) .list {
+    mask-image: linear-gradient(
+        to right,
+        transparent calc(var(--tabs-fade-left) * 0.4),
+        #000 var(--tabs-fade-left),
+        #000 calc(100% - var(--tabs-fade-right)),
+        transparent calc(100% - var(--tabs-fade-right) * 0.4)
+    );
 }
 
 .list::-webkit-scrollbar {
     display: none;
+}
+
+.scrollButton {
+    position: absolute;
+    inset-block: 0 var(--panneau-border-width);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--panneau-control-height);
+    padding: 0;
+    color: var(--panneau-color-text-muted);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.scrollButton:hover {
+    color: var(--panneau-color-text);
+}
+
+.scrollLeft {
+    left: 0;
+    justify-content: flex-start;
+}
+
+.scrollRight {
+    right: 0;
+    justify-content: flex-end;
 }
 
 .tab {
