@@ -1,6 +1,6 @@
 # 0136: List requests ask only for the fields they show
 
-- Status: accepted
+- Status: accepted, extended by [0140](0140-the-subtitle-of-items-wherever-they-are-named.md): lists also ask for the `itemSubtitle` of their resource, but in the calendar
 - Date: 2026-12-15
 - Extends: [0067](0067-relation-cards.md) (the cards of relation fields, and where their references come from)
 - Part of: [#6](https://github.com/folkloreinc/panneau-js/issues/6)
