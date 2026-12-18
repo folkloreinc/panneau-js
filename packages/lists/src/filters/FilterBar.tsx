@@ -1,4 +1,5 @@
 import { ListFilter, SlidersHorizontal } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import type { Filter } from '@panneau/protocol';
 import {
@@ -8,6 +9,7 @@ import {
     DialogTrigger,
     Popover,
     PopoverTrigger,
+    Tooltip,
     usePanneauIntl,
 } from '@panneau/ui';
 
@@ -70,7 +72,7 @@ export function HiddenFilterLabels({
 }
 
 /** A button label with the count of the active filters behind it. */
-function CountedLabel({ label, count }: { label: string; count: number }) {
+function CountedLabel({ label, count }: { label: ReactNode; count: number }) {
     const intl = usePanneauIntl();
     return (
         <>
@@ -94,8 +96,9 @@ export type FilterBarProps = Omit<FilterControlsProps, 'stacked' | 'aria-label'>
 
 /**
  * The filters of a list's toolbar: those shown first, as chips with their label inside (#519), and
- * the others behind "More filters", with the count of those that are active. In a narrow list (a phone), every filter is behind one
- * "Filters" button, with the count of the active ones, which opens them in a sheet. The values of
+ * the others behind "More filters", with the count of those that are active. In a narrow list (a
+ * phone), every filter is behind one "Filters" button, only its icon and the count of the active
+ * ones, which opens them in a sheet. The values of
  * every active filter stay visible as chips, under the toolbar.
  */
 export function FilterBar(props: FilterBarProps) {
@@ -134,9 +137,16 @@ export function FilterBar(props: FilterBarProps) {
             </div>
             <div className={styles.compact}>
                 <DialogTrigger>
-                    <Button icon={SlidersHorizontal}>
-                        <CountedLabel label={filtersLabel} count={activeCount} />
-                    </Button>
+                    {/* Only its icon and its count, named and with a tooltip: the search keeps the
+                        width of the row (#770) */}
+                    <Tooltip content={filtersLabel}>
+                        <Button icon={SlidersHorizontal} className={styles.compactButton}>
+                            <CountedLabel
+                                label={<span className={styles.hiddenLabel}>{filtersLabel}</span>}
+                                count={activeCount}
+                            />
+                        </Button>
+                    </Tooltip>
                     <Dialog
                         title={filtersLabel}
                         size="sm"
