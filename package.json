@@ -40,6 +40,8 @@
         "test:types": "node scripts/smoke-types.js",
         "test:icons": "node scripts/smoke-icons.js",
         "test:bundle-size": "node scripts/bundle-size.js",
+        "verify:quick": "node scripts/verify.js --quick",
+        "verify:affected": "node scripts/verify.js --affected",
         "verify": "node scripts/verify.js",
         "playground": "vite --config playground/vite.config.ts",
         "build-playground": "vite build --config playground/vite.config.ts --outDir ../playground-dist --emptyOutDir"
