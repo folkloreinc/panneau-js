@@ -15,14 +15,14 @@ CI is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Its jobs run in
 
 ## What runs when
 
-| Event                                        | What runs                                                                                |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Push to `v5.x`                               | Everything                                                                               |
-| Pull request that changes something shared   | Everything                                                                               |
-| Pull request that only changes some packages | Every job, but the unit tests and the stories only for the affected packages (see below) |
-| Pull request that changes no package (docs…) | Every job, but the unit-test and Storybook jobs stop after the checkout, and succeed     |
+| Event                                        | What runs                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Push to `v5.x`                               | Everything                                                                                        |
+| Pull request that changes something shared   | Everything                                                                                        |
+| Pull request that only changes some packages | Every job, but the unit tests and the stories only for the affected packages (see below)          |
+| Pull request that changes no package (docs…) | Every job, but the unit-test, Storybook and Screenshots jobs stop after the checkout, and succeed |
 
-**Affected packages.** [`scripts/affected.js`](../scripts/affected.js) reads the files that a pull request changes (`git diff` with its base). It selects the packages that the pull request changes, and every package that depends on them through its `@panneau/*` dependencies, `dependencies`, `peerDependencies` or `devDependencies`. The `Test`, `Storybook (interactions and accessibility)` and `Storybook (dark scheme, touch density)` jobs pass the folders of those packages to Vitest as filters. To see what it selects for your branch:
+**Affected packages.** [`scripts/affected.js`](../scripts/affected.js) reads the files that a pull request changes (`git diff` with its base). It selects the packages that the pull request changes, and every package that depends on them through its `@panneau/*` dependencies, `dependencies`, `peerDependencies` or `devDependencies`. The `Test`, `Storybook (interactions and accessibility)`, `Storybook (dark scheme, touch density)` and `Screenshots` jobs pass the folders of those packages to Vitest as filters. To see what it selects for your branch:
 
 ```bash
 node scripts/affected.js --base origin/v5.x
@@ -50,6 +50,27 @@ What it enforces, and what it doesn't:
 - The `API break reviewed:` line is plain text in the description: the author can write it. Only the label, which needs triage access, is a maintainer's.
 - It runs the copy of `scripts/api-breaking.js` and of the workflow that the pull request carries, and reads its `.changeset/pre.json`. A pull request that changes one of them can change what the check does: review those changes as you would a change to the check itself.
 - It doesn't review anything. That a person reviews and approves a pull request depends on the branch rules of `v5.x`, not on this check.
+
+## Screenshots
+
+The `Screenshots` job compares the screenshots of a few chosen stories with their references, so that a layout defect shows in the pull request that brings it ([decision 0139](decisions/0139-screenshots-of-chosen-stories-made-by-ci.md)). Like the Storybook jobs, it only runs the stories of the affected packages on pull requests.
+
+- **Which stories.** Those with the tag `visual` (`tags: ['visual']` on the story). Each one is screenshotted once its play function has passed, the whole page, popovers included. For a phone, the story sets a 390 px viewport. To see the list: `grep -rln "'visual'" packages/*/src --include='*.stories.tsx'`.
+- **The references** are next to the story file, in `__screenshots__/<story file>/<story>-chromium-linux.png`. They come from CI only: the fonts render differently on macOS, so a reference made on a Mac would never match.
+- **When the job fails**, its summary lists the screenshots that changed or are new, and the artifact `screenshots` of the run has, for each, the reference (`-before-`), the new screenshot (`-actual-`) and the difference (`-diff-`, in red). A story tagged without a reference yet fails the same way, with its first screenshot (`-reference-`).
+- **To accept a change you want** (or the first screenshot of a new story), take the screenshots of that run, look at them, and commit them with the change:
+
+    ```bash
+    node scripts/screenshots.js accept <run id or URL>
+    git diff --stat
+    ```
+
+    It needs `gh`, signed in. Don't make references on your machine: they would differ from CI's.
+
+- **Locally**, `npm run test:visual` runs the same stories. On macOS, its first run writes references for macOS (ignored by git), and the next runs compare with them: run it before and after a change to see what it does. It isn't in `npm run verify`, which runs what CI runs the same way: here the references depend on the system.
+- **Stable on purpose.** The browser has a fixed locale, time zone, color scheme and device scale, with reduced motion. `Date` is frozen on 2026-06-15, animations and transitions take no time, the caret is hidden, the pointer moves to the corner of the page, and the screenshot waits for the fonts, the named icons and the images. Not a single pixel may differ. A story that shows something random (an id, the real time) can't be tagged.
+- **A removed or renamed story** leaves its reference: remove the folder of its file in `__screenshots__`, or the one image.
+- **A new Playwright or runner image** can change every screenshot (Chromium, the system fonts). Its pull request accepts them all with the command above.
 
 ## Merging a pull request
 

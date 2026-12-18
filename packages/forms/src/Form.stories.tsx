@@ -124,6 +124,7 @@ const LAYOUT: LayoutNode[] = [
 ];
 
 export const Layout: Story = {
+    tags: ['visual'],
     args: { fields: LAYOUT_FIELDS, layout: LAYOUT, values: { status: 'scheduled' } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -140,6 +141,7 @@ export const Layout: Story = {
  * screen (`env(safe-area-inset-*)`, 0 here).
  */
 export const OnAPhone: Story = {
+    tags: ['visual'],
     decorators: [
         (Story) => (
             <div style={{ width: '375px', maxWidth: '100%' }}>
