@@ -57,6 +57,61 @@ export const Actions: Story = {
     },
 };
 
+/**
+ * Items with long labels, left open: the menu is as wide as they need, from the start of its
+ * trigger, and each label stays inside its item.
+ */
+export const OpenWithLongLabels: Story = {
+    tags: ['visual'],
+    render: (args) => (
+        <MenuTrigger>
+            <PillTrigger>Export</PillTrigger>
+            <Menu {...args} aria-label="Export">
+                <MenuItem id="spreadsheet" icon={Copy} shortcut="Mod+Shift+E">
+                    Export the selected articles as a spreadsheet
+                </MenuItem>
+                <MenuItem
+                    id="newsletter"
+                    icon={Pencil}
+                    description="The articles of this week, with their images and their credits"
+                >
+                    Prepare a newsletter from the published articles
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem id="archive" icon={Trash} isDanger>
+                    Remove the exported files of the previous months
+                </MenuItem>
+            </Menu>
+        </MenuTrigger>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const trigger = canvas.getByRole('button', { name: 'Export' });
+        await userEvent.click(trigger);
+        const menu = await body.findByRole('menu', { name: 'Export' });
+        await waitFor(() => expect(menu).toBeVisible());
+        const box = (element: Element) => element.getBoundingClientRect();
+        // Under its trigger, from its start (`bottom start`)
+        const popover = menu.closest('.panneau-popover') ?? menu;
+        // Once it has popped in: it grows from a smaller scale
+        await waitFor(() => expect(popover).not.toHaveAttribute('data-entering'));
+        await expect(Math.abs(box(popover).left - box(trigger).left)).toBeLessThanOrEqual(1);
+        await expect(box(popover).top).toBeGreaterThanOrEqual(box(trigger).bottom);
+        // Nothing scrolls sideways, and each item is inside the menu, its label inside the item
+        await expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth);
+        const items = within(menu).getAllByRole('menuitem');
+        await expect(items).toHaveLength(3);
+        for (const item of items) {
+            await expect(box(item).left).toBeGreaterThanOrEqual(box(popover).left);
+            await expect(box(item).right).toBeLessThanOrEqual(box(popover).right);
+            await expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth);
+            const label = within(item).getByText(/^(Export|Prepare|Remove) /);
+            await expect(box(label).right).toBeLessThanOrEqual(box(item).right);
+        }
+    },
+};
+
 const GROUPS = [1, 2, 3];
 const GROUP_ITEMS = Array.from({ length: 10 }, (_, index) => index + 1);
 

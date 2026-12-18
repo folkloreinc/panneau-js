@@ -214,6 +214,64 @@ export const InAScrolledPage: Story = {
     },
 };
 
+const LONG_OPTIONS: SelectOption[] = [
+    { value: 'draft', label: 'Draft, waiting for a second reading' },
+    {
+        value: 'review',
+        label: 'In review by the editor in chief and the legal team',
+        description: 'Until both have approved it',
+    },
+    { value: 'published', label: 'Published on the site and in the newsletter of the week' },
+];
+
+/**
+ * Options with labels longer than the select is wide, left open: the options from the start of the
+ * select, as wide as they need, and each label inside its option.
+ */
+export const OpenWithLongOptions: Story = {
+    tags: ['visual'],
+    args: { options: LONG_OPTIONS },
+    render: function Render(args) {
+        const [value, setValue] = useState<OptionValue | null>('draft');
+        return (
+            <div style={{ width: '14rem' }}>
+                <Select {...args} multiple={false} value={value} onChange={setValue} />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const trigger = canvas.getByRole('button', { name: /Status/ });
+        // Opened from the keyboard: a pointer left on the button shows its hover state or not,
+        // depending on when the browser notices the popover over it, which its screenshot can't.
+        trigger.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        const listBox = await body.findByRole('listbox');
+        await waitFor(() => expect(listBox).toBeVisible());
+        const box = (element: Element) => element.getBoundingClientRect();
+        // Under the select, from its start
+        const popover = listBox.closest('.panneau-popover') ?? listBox;
+        // Once it has popped in: it grows from a smaller scale
+        await waitFor(() => expect(popover).not.toHaveAttribute('data-entering'));
+        await expect(Math.abs(box(popover).left - box(trigger).left)).toBeLessThanOrEqual(1);
+        await expect(box(popover).top).toBeGreaterThanOrEqual(box(trigger).bottom);
+        // Nothing scrolls sideways, and each label is inside its option
+        await expect(popover.scrollWidth).toBeLessThanOrEqual(popover.clientWidth);
+        await expect(listBox.scrollWidth).toBeLessThanOrEqual(listBox.clientWidth);
+        for (const { label } of LONG_OPTIONS) {
+            const option = within(listBox).getByRole('option', {
+                name: (name) => name.startsWith(label),
+            });
+            await expect(box(option).right).toBeLessThanOrEqual(box(popover).right);
+            await expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth);
+            await expect(box(within(option).getByText(label)).right).toBeLessThanOrEqual(
+                box(option).right,
+            );
+        }
+    },
+};
+
 const MANY_OPTIONS: SelectOption[] = Array.from({ length: 30 }, (_, index) => ({
     value: `section-${index + 1}`,
     label: `Section ${index + 1}`,

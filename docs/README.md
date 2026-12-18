@@ -45,7 +45,7 @@ Read [AGENTS.md](../AGENTS.md) first, then [architecture.md](architecture.md), [
 | [admin-checklist.md](admin-checklist.md) | What a complete admin has, when each convention applies, and its definition |
 | [roadmap.md](roadmap.md)                 | Phases, what ships in 5.0 and what comes in 5.x, open questions             |
 | [migration.md](migration.md)             | Migration strategy and order for current projects                           |
-| [ci.md](ci.md)                           | What CI runs and when, and how to turn on the merge queue                   |
+| [ci.md](ci.md)                           | What CI runs and when, and how a pull request merges                        |
 | [v4-audit.md](v4-audit.md)               | Audit of `panneau-js` v4 and of how projects use Panneau 4 (October 2026)   |
 | [decisions/](decisions/)                 | Architecture decision records                                               |
 

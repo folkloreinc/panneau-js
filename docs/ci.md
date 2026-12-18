@@ -1,18 +1,28 @@
-# CI and the merge queue
+# CI and merging
 
 CI is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Its jobs run in parallel, so the wait is the longest job, not the sum of them. `npm run verify` runs the same checks locally, one after the other.
 
+## The pre-push hook
+
+[`.githooks/pre-push`](../.githooks/pre-push) runs `node scripts/verify.js --quick` before each `git push`: the quick checks of the `Format, lint and changeset` job, which catch most of the failures of that job before CI does.
+
+- **What it checks:** Prettier and ESLint on the files that the branch adds or changes since it left `origin/v5.x` (on every file when the config of Prettier or ESLint, or the lockfile, changes, or without `origin/v5.x`), the decisions of `docs/decisions`, the layers, the dependencies of the packages, and the changeset. Types, tests, the build and Storybook are left to `npm run verify` and CI.
+- **How long:** about 4 seconds for a branch that changes 29 files, about 35 seconds when it checks every file.
+- **When it fails,** it runs every quick check, then prints the command that fixes each failure: `npm run format`, `npx eslint --fix <files>`, `npx changeset` (or `npx changeset --empty`). Fix, commit, and push again.
+- **Turning it on:** `npm install` runs the `prepare` script, [`scripts/install-hooks.js`](../scripts/install-hooks.js), which sets `core.hooksPath` to `.githooks` in the clone's config, so it holds for every worktree. It does nothing in CI, outside a git checkout, or when `core.hooksPath` already names another folder. The Release workflow installs with `--ignore-scripts`, and publishing a package doesn't run the root `prepare`.
+- **Skipping it:** `git push --no-verify`. It also lets through a push that only deletes branches, and skips its checks, with a message, when `node_modules` is missing.
+- It reads `origin/v5.x` as it is locally, like `npm run verify`. `--base <ref>` compares with another ref, for a branch stacked on another.
+
 ## What runs when
 
-| Event                                        | What runs                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Push to `v5.x`                               | Everything                                                                                 |
-| Merge queue (`merge_group`)                  | Everything, on the result of merging the queued pull requests, without the changeset check |
-| Pull request that changes something shared   | Everything                                                                                 |
-| Pull request that only changes some packages | Every job, but the unit tests and the stories only for the affected packages (see below)   |
-| Pull request that changes no package (docs…) | Every job, but the unit-test and Storybook jobs stop after the checkout, and succeed       |
+| Event                                        | What runs                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Push to `v5.x`                               | Everything                                                                                        |
+| Pull request that changes something shared   | Everything                                                                                        |
+| Pull request that only changes some packages | Every job, but the unit tests and the stories only for the affected packages (see below)          |
+| Pull request that changes no package (docs…) | Every job, but the unit-test, Storybook and Screenshots jobs stop after the checkout, and succeed |
 
-**Affected packages.** [`scripts/affected.js`](../scripts/affected.js) reads the files that a pull request changes (`git diff` with its base). It selects the packages that the pull request changes, and every package that depends on them through its `@panneau/*` dependencies, `dependencies`, `peerDependencies` or `devDependencies`. The `Test`, `Storybook (interactions and accessibility)` and `Storybook (dark scheme, touch density)` jobs pass the folders of those packages to Vitest as filters. To see what it selects for your branch:
+**Affected packages.** [`scripts/affected.js`](../scripts/affected.js) reads the files that a pull request changes (`git diff` with its base). It selects the packages that the pull request changes, and every package that depends on them through its `@panneau/*` dependencies, `dependencies`, `peerDependencies` or `devDependencies`. The `Test`, `Storybook (interactions and accessibility)`, `Storybook (dark scheme, touch density)` and `Screenshots` jobs pass the folders of those packages to Vitest as filters. To see what it selects for your branch:
 
 ```bash
 node scripts/affected.js --base origin/v5.x
@@ -23,15 +33,15 @@ node scripts/affected.js --base origin/v5.x
 - **The playground's tests** run when the playground or a package changes.
 - The other jobs (format and lint, typecheck, build and API reports, Storybook build, package template, smoke tests) always run in full.
 
-Pushes to `v5.x` and the merge queue run everything, so a dependency that the script misses (an import that is not in a `package.json`) is still caught before the change reaches `v5.x`.
+Pushes to `v5.x` run everything, so a dependency that the script misses (an import that is not in a `package.json`) is still caught, once the change is on `v5.x`.
 
 **Layers.** The format and lint job runs `npm run check:layers` ([`scripts/check-layers.js`](../scripts/check-layers.js)) on every event. It fails when a package depends on a package that its row in the [table of target packages](packages.md#target-packages) doesn't allow, and when a package has no row. Undeclared imports are the job of `scripts/check-dependencies.js`. See [Checking the layers](packages.md#checking-the-layers).
 
 **Shared setup.** [`.github/actions/setup`](../.github/actions/setup/action.yml) restores `node_modules` (and the `node_modules` of packages that have their own) from a cache keyed by the lockfile and `.nvmrc`, and runs `npm ci` only when the cache misses. It then saves `node_modules` at once, before a job adds anything to it.
 
-**Cancelled runs.** A new push to a pull request cancels the run of its previous commit. Runs on `v5.x` and in the merge queue always finish.
+**Cancelled runs.** A new push to a pull request cancels the run of its previous commit. Runs on `v5.x` always finish.
 
-**Breaking changes.** The `API breaking changes` workflow ([`api-breaking.yml`](../.github/workflows/api-breaking.yml)) runs `scripts/api-breaking.js` on pull requests, and again when a label or the description changes, without running CI. The merge queue skips it. It does nothing while `v5.x` is in pre-release mode; see "Breaking changes" in [`packages.md`](packages.md#breaking-changes). Once 5.0.0 is out, a maintainer adds its job, `Breaking changes in the public API`, to the required checks below.
+**Breaking changes.** The `API breaking changes` workflow ([`api-breaking.yml`](../.github/workflows/api-breaking.yml)) runs `scripts/api-breaking.js` on pull requests, and again when a label or the description changes, without running CI. It does nothing while `v5.x` is in pre-release mode; see "Breaking changes" in [`packages.md`](packages.md#breaking-changes). Once 5.0.0 is out, a maintainer adds its job, `Breaking changes in the public API`, to the required checks below.
 
 What it enforces, and what it doesn't:
 
@@ -41,50 +51,48 @@ What it enforces, and what it doesn't:
 - It runs the copy of `scripts/api-breaking.js` and of the workflow that the pull request carries, and reads its `.changeset/pre.json`. A pull request that changes one of them can change what the check does: review those changes as you would a change to the check itself.
 - It doesn't review anything. That a person reviews and approves a pull request depends on the branch rules of `v5.x`, not on this check.
 
-## The merge queue
+## Screenshots
 
-Pull requests to `v5.x` merge through GitHub's merge queue. The workflow runs on `merge_group`, and the changeset check, the only step that reads the pull request, only runs on `pull_request` events. The Release workflow only runs on pushes to `v5.x` (and by hand). The queue's temporary branches (`gh-readonly-queue/v5.x/…`) don't start it, and the push to `v5.x` at the end of a queued merge starts it as any merge does.
+The `Screenshots` job compares the screenshots of a few chosen stories with their references, so that a layout defect shows in the pull request that brings it ([decision 0139](decisions/0139-screenshots-of-chosen-stories-made-by-ci.md)). Like the Storybook jobs, it only runs the stories of the affected packages on pull requests.
 
-### Merging a pull request
+- **Which stories.** Those with the tag `visual` (`tags: ['visual']` on the story). Each one is screenshotted once its play function has passed, the whole page, popovers included. For a phone, the story sets a 390 px viewport. To see the list: `grep -rln "'visual'" packages/*/src --include='*.stories.tsx'`.
+- **The references** are next to the story file, in `__screenshots__/<story file>/<story>-chromium-linux.png`. They come from CI only: the fonts render differently on macOS, so a reference made on a Mac would never match.
+- **When the job fails**, its summary lists the screenshots that changed or are new, and the artifact `screenshots` of the run has, for each, the reference (`-before-`), the new screenshot (`-actual-`) and the difference (`-diff-`, in red). A story tagged without a reference yet fails the same way, with its first screenshot (`-reference-`).
+- **To accept a change you want** (or the first screenshot of a new story), take the screenshots of that run, look at them, and commit them with the change:
 
-- `gh pr merge <number>`, or **Merge when ready** on the pull request, adds it to the queue instead of merging it. The queue tests it on top of `v5.x` and of the pull requests ahead of it, and merges it when that run is green.
-- The bot's "Version packages" pull request has no CI run until a maintainer approves its workflows ("Approve and run workflows" on the pull request). A maintainer either approves them and, once its checks are green, adds it to the queue, or merges it with the admin bypass: `gh pr merge <number> --merge --admin`.
+    ```bash
+    node scripts/screenshots.js accept <run id or URL>
+    git diff --stat
+    ```
 
-### How the queue is configured
+    It needs `gh`, signed in. Don't make references on your machine: they would differ from CI's.
 
-The ruleset `v5.x` merge queue (**Settings → Rules → Rulesets**) is active. Changing it is a change to the repository's settings, done by a maintainer.
+- **Locally**, `npm run test:visual` runs the same stories. On macOS, its first run writes references for macOS (ignored by git), and the next runs compare with them: run it before and after a change to see what it does. It isn't in `npm run verify`, which runs what CI runs the same way: here the references depend on the system.
+- **Stable on purpose.** The browser has a fixed locale, time zone, color scheme and device scale, with reduced motion. `Date` is frozen on 2026-06-15, animations and transitions take no time, the caret is hidden, the pointer moves to the corner of the page, and the screenshot waits for the fonts, the named icons and the images. Not a single pixel may differ. A story that shows something random (an id, the real time) can't be tagged.
+- **A removed or renamed story** leaves its reference: remove the folder of its file in `__screenshots__`, or the one image.
+- **A new Playwright or runner image** can change every screenshot (Chromium, the system fonts). Its pull request accepts them all with the command above.
 
-- Target branch: `v5.x`. Bypass list: the organization admins, who can merge without the queue.
-- **Require status checks to pass**, with these checks, by the exact names of the jobs (source: GitHub Actions):
-    - `Format, lint and changeset`
-    - `Typecheck`
-    - `Test`
-    - `Build, API reports and Storybook build`
-    - `Package template`
-    - `Storybook (interactions and accessibility)`
-    - `Storybook (dark scheme, touch density)`
-    - `Smoke tests (webpack app, types under NodeNext, icons and size of Vite bundles)`
+## Merging a pull request
 
-    **Require branches to be up to date before merging** is off: the queue tests each pull request on top of the ones before it, which is what that option was for.
+`v5.x` has no merge queue: a pull request merges once its required checks are green. The rulesets of `v5.x` (**Settings → Rules → Rulesets**) require a pull request, forbid force pushes and deletion, and require these checks, by the exact names of the jobs (source: GitHub Actions):
 
-- **Require merge queue:**
-    - Merge method: **Merge commit**.
-    - Build concurrency: **5**.
-    - Minimum group size: **1**. Maximum group size: **5**. Wait time to meet minimum group size: the default; with a minimum of 1, a pull request never waits for others.
-    - Require all queue entries to pass required checks: **on** (_all green_). A group that fails is split and its pull requests are tested again without the one that broke it.
-    - Status check timeout: **30 minutes** (a full run takes about 4 minutes, more while runners are queued).
-- The other rulesets (deletion, force pushes, pull requests) are unchanged.
+- `Format, lint and changeset`
+- `Typecheck`
+- `Test`
+- `Build, API reports and Storybook build`
+- `Package template`
+- `Storybook (interactions and accessibility)`
+- `Storybook (dark scheme, touch density)`
+- `Smoke tests (webpack app, types under NodeNext, icons and size of Vite bundles)`
 
-### What to expect from a queued merge
+**Require branches to be up to date before merging** is off. Changing the rulesets is a change to the repository's settings, done by a maintainer.
 
-- The pull request shows **Merge when ready** instead of **Merge pull request**. Once added, it shows its place in the queue.
-- In Actions, a CI run starts with the event `merge_group`, on a branch `gh-readonly-queue/v5.x/pr-<number>-<sha>`. All eight jobs run in full: "Select the packages to test" is skipped, the stories run for every package, and "Check for a changeset" is skipped.
-- When that run is green, `v5.x` moves to the merge commit, the pull request is closed as merged, and the queue's branch is deleted.
-- That push starts a CI run on `v5.x` (`push`), which runs everything and isn't cancelled by the next merge, and a Release run, which opens or updates the "Version packages" pull request.
-- If the run fails, the pull request leaves the queue with a comment, and `v5.x` doesn't move.
-- In the merge-group run, "Restore node_modules" should find the cache of `v5.x`. If it misses, the jobs install with `npm ci` (about 25 seconds more each), and the run is still correct.
-- Queue a second pull request while the first is still in the queue: its run is tested on top of the first.
+- Auto-merge isn't allowed on the repository: wait for the checks, then merge with `gh pr merge <number> --squash --delete-branch` (or **Squash and merge**). Pull requests land on `v5.x` as one commit, titled after the pull request.
+- A pull request is tested on its own base, not on top of what merged since. The run of the push to `v5.x` after each merge runs everything, and is the one that tells whether `v5.x` is green: check it after a merge, and fix `v5.x` first when it fails.
+- That push also starts a Release run, which opens or updates the "Version packages" pull request.
+- The bot's "Version packages" pull request has no CI run until a maintainer approves its workflows ("Approve and run workflows" on the pull request). A maintainer either approves them and merges it once its checks are green, or merges it with the admin bypass: `gh pr merge <number> --merge --admin`. Merging it releases (see "Releases" in [`AGENTS.md`](../AGENTS.md#workflow)).
+- `ci.yml` and `api-breaking.yml` still list the `merge_group` event, from when `v5.x` had a merge queue (from 2026-11 to 2026-12): nothing starts it now.
 
 ## Durations
 
-Measured on 20 runs on 2026-11-24 (issue [#459](https://github.com/folkloreinc/panneau-js/issues/459)), before this setup. A run took 3 to 3.5 minutes once it started. When several pull requests were pushed together, the jobs waited up to 7 minutes for a runner, which is most of the "ten minutes" a pull request seemed to take. The longest jobs were the two Storybook jobs and the unit tests (about 2.5 minutes each), then the smoke tests (2.3 minutes). The setup (Node, `npm ci`, Chromium) took about 25 seconds in each of the eight jobs.
+Measured on 20 runs on 2026-11-24 (issue [#459](https://github.com/folkloreinc/panneau-js/issues/459)), before the parallel jobs. A run took 3 to 3.5 minutes once it started. When several pull requests were pushed together, the jobs waited up to 7 minutes for a runner, which is most of the "ten minutes" a pull request seemed to take. The longest jobs were the two Storybook jobs and the unit tests (about 2.5 minutes each), then the smoke tests (2.3 minutes). The setup (Node, `npm ci`, Chromium) took about 25 seconds in each of the eight jobs.

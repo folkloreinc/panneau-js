@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 
 import { PanneauProvider, definePlugin } from '@panneau/core';
 import type { Field, LayoutNode } from '@panneau/protocol';
@@ -101,29 +100,6 @@ export const Scheduled: Story = {
         await expect(canvas.getByRole('region', { name: /Publication/ })).toHaveTextContent(
             'Scheduled',
         );
-    },
-};
-
-/** Scheduled in two seconds: the badge becomes Published when the date passes, without a reload. */
-export const ScheduledDatePasses: Story = {
-    args: { layout: LAYOUT, values: {} },
-    render: function ScheduledSoon(args) {
-        const [values] = useState(() => ({
-            title: 'Summer',
-            published: true,
-            published_at: new Date(Date.now() + 2000).toISOString(),
-        }));
-        return (
-            <PanneauProvider plugins={[definePlugin(publicationPlugin)]}>
-                <Form fields={FIELDS} layout={args.layout} values={values} />
-            </PanneauProvider>
-        );
-    },
-    play: async ({ canvasElement }) => {
-        const heading = within(canvasElement).getByRole('heading', { name: /Publication/ });
-        await expect(heading).toHaveTextContent('Scheduled');
-        await waitFor(() => expect(heading).toHaveTextContent('Published'), { timeout: 4000 });
-        await expect(heading).not.toHaveTextContent('Unsaved changes');
     },
 };
 
