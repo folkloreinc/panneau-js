@@ -72,9 +72,17 @@ export const RichContent: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const title = canvas.getByRole('heading', { name: 'Publishing a page' });
-        await expect(getComputedStyle(title).fontSize).toBe('28px');
+        const reference = document.createElement('span');
+        reference.style.fontSize = 'var(--panneau-font-size-title)';
+        title.append(reference);
+        const expectedSize = getComputedStyle(reference).fontSize;
+        reference.remove();
+        await expect(getComputedStyle(title).fontSize).toBe(expectedSize);
         const list = canvas.getByText('Add a title and a summary.').closest('ul');
-        await expect(getComputedStyle(list as Element).paddingInlineStart).toBe('21px');
+        const listStyle = getComputedStyle(list as Element);
+        await expect(parseFloat(listStyle.paddingInlineStart)).toBe(
+            1.5 * parseFloat(listStyle.fontSize),
+        );
         // Outside of Prose, lists keep the reset of the root.
         const outside = canvas.getByText('Panneau styles no element outside of it.').closest('ul');
         await expect(getComputedStyle(outside as Element).paddingInlineStart).toBe('0px');

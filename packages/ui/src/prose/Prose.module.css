@@ -22,7 +22,7 @@
 }
 
 .prose :where(h1) {
-    font-size: var(--panneau-heading-1-font-size, 1.75rem);
+    font-size: var(--panneau-heading-1-font-size, var(--panneau-font-size-title));
     font-weight: var(--panneau-heading-1-font-weight, var(--panneau-font-weight-bold));
     line-height: var(--panneau-heading-1-line-height, var(--panneau-line-height-tight));
     letter-spacing: var(--panneau-heading-1-letter-spacing, -0.015em);

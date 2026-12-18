@@ -8,3 +8,8 @@
     vertical-align: middle;
     stroke-width: var(--panneau-icon-stroke-width, 2);
 }
+
+:where(.medium) {
+    width: var(--panneau-size-icon-md, 1rem);
+    height: var(--panneau-size-icon-md, 1rem);
+}

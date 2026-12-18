@@ -15,5 +15,5 @@ export const asideTokens = defineComponentTokens('aside', {
     /** Shadow, beside or below the content. Over it, the shadow of overlays. */
     shadow: 'var(--panneau-shadow-sm)',
     /** Space inside, around the header, the toolbar and the panels. */
-    padding: 'var(--panneau-space-4)',
+    padding: 'var(--panneau-panel-padding)',
 });

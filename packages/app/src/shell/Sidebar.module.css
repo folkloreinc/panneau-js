@@ -50,7 +50,7 @@
     background: var(--panneau-color-surface);
     color: var(--panneau-color-text-muted);
     font: inherit;
-    font-size: var(--panneau-font-size-sm);
+    font-size: var(--panneau-font-size-navigation);
     text-align: start;
     cursor: pointer;
     outline: none;
@@ -177,7 +177,7 @@
     border: var(--panneau-border-width) solid transparent;
     border-radius: var(--panneau-sidebar-link-radius, var(--panneau-radius-md));
     color: var(--panneau-sidebar-link-color, var(--panneau-color-text-muted));
-    font-size: var(--panneau-font-size-sm);
+    font-size: var(--panneau-font-size-navigation);
     font-weight: var(--panneau-font-weight-medium);
     text-decoration: none;
     outline: none;
@@ -296,7 +296,7 @@
 
 .userName {
     overflow: hidden;
-    font-size: var(--panneau-font-size-sm);
+    font-size: var(--panneau-font-size-navigation);
     font-weight: var(--panneau-font-weight-medium);
     text-overflow: ellipsis;
 }

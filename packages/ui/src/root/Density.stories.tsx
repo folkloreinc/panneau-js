@@ -3,13 +3,14 @@ import { expect, within } from 'storybook/test';
 
 import { Button } from '../button/Button';
 import { Checkbox } from '../checkbox/Checkbox';
+import { Heading } from '../heading/Heading';
 import { Inline } from '../inline/Inline';
 import { Select } from '../select/Select';
 import { Stack } from '../stack/Stack';
 import { TagsInput } from '../tags-input/TagsInput';
 import { TextInput } from '../text-input/TextInput';
-import { Text } from '../text/Text';
 import type { Density } from '../theme/theme';
+import { Tile } from '../tile/Tile';
 import { PanneauRoot } from './PanneauRoot';
 
 const meta = {
@@ -28,7 +29,7 @@ export const Densities: Story = {
             {DENSITIES.map((density) => (
                 <PanneauRoot key={density} density={density} style={{ width: '16rem' }}>
                     <Stack gap={3}>
-                        <Text weight="bold">{density}</Text>
+                        <Heading level={1}>{density}</Heading>
                         <TextInput label={`Title (${density})`} defaultValue="Spring issue" />
                         <Select
                             label={`Status (${density})`}
@@ -43,6 +44,10 @@ export const Densities: Story = {
                             label={`Topics (${density})`}
                             value={['culture']}
                             onChange={() => undefined}
+                        />
+                        <Tile
+                            title="Spring issue"
+                            media={<span data-testid={`thumbnail-${density}`} />}
                         />
                         <Inline gap={2}>
                             <Button size="sm">{`Preview (${density})`}</Button>
@@ -71,6 +76,27 @@ export const Densities: Story = {
         await expect(row('Featured (touch)')).toBe(44);
         // The tags input is as tall as a text input, with its tags inside
         for (const density of DENSITIES) {
+            const heading = canvas.getByRole('heading', { name: density });
+            await expect(getComputedStyle(heading).fontSize).toBe(
+                { compact: '24px', comfortable: '28px', touch: '30px' }[density],
+            );
+            const field = canvas.getByRole('textbox', { name: `Title (${density})` });
+            const size = { compact: '13px', comfortable: '14px', touch: '16px' }[density];
+            await expect(getComputedStyle(field).fontSize).toBe(size);
+            await expect(getComputedStyle(canvas.getByText(`Title (${density})`)).fontSize).toBe(
+                size,
+            );
+            await expect(
+                getComputedStyle(canvas.getByRole('button', { name: `Save (${density})` }))
+                    .fontSize,
+            ).toBe(size);
+            await expect(getComputedStyle(field).paddingLeft).toBe(
+                { compact: '8px', comfortable: '12px', touch: '14px' }[density],
+            );
+            const thumbnail = canvas.getByTestId(`thumbnail-${density}`).parentElement;
+            await expect(thumbnail?.getBoundingClientRect().width).toBe(
+                { compact: 32, comfortable: 40, touch: 48 }[density],
+            );
             const box = (element: HTMLElement) =>
                 (element.parentElement ?? element).getBoundingClientRect().height;
             await expect(box(canvas.getByRole('textbox', { name: `Topics (${density})` }))).toBe(

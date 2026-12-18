@@ -11,7 +11,7 @@ export const segmentedControlTokens = defineComponentTokens('segmented-control',
     /** Space between the group's border and its segments. */
     padding: '2px',
     /** Horizontal padding of a segment. */
-    'segment-padding-x': 'var(--panneau-space-3)',
+    'segment-padding-x': 'var(--panneau-control-padding-x)',
     /** Font weight of a segment. */
     'segment-font-weight': 'var(--panneau-font-weight-medium)',
     /** Text color of a segment. */

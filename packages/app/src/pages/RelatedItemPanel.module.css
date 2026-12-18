@@ -42,7 +42,7 @@
    on the background of the panel, not of the page, and down to the bottom of the panel, over the
    padding of its body, clear of the home indicator on a phone (the form's footer keeps it). */
 .footer.footer {
-    --_panneau-related-padding: var(--panneau-aside-padding, var(--panneau-space-4));
+    --_panneau-related-padding: var(--panneau-aside-padding, var(--panneau-panel-padding));
 
     bottom: calc(-1 * var(--_panneau-related-padding));
     margin-inline: calc(-1 * var(--_panneau-related-padding));

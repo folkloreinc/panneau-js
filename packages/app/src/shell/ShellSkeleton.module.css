@@ -38,7 +38,7 @@
 
 /* The title of the page: a line of the size of a level 1 heading. */
 .title {
-    font-size: var(--panneau-heading-1-font-size, 1.75rem);
+    font-size: var(--panneau-heading-1-font-size, var(--panneau-font-size-title));
     line-height: var(--panneau-heading-1-line-height, var(--panneau-line-height-tight));
 }
 

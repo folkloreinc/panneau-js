@@ -42,7 +42,12 @@ export const Sizes: Story = {
         const canvas = within(canvasElement);
         const display = canvas.getByRole('heading', { name: 'Display 1' });
         await expect(getComputedStyle(display).fontSize).toBe('48px');
-        await expect(getComputedStyle(canvas.getByText('Size 4')).fontSize).toBe('16px');
+        const reference = document.createElement('span');
+        reference.style.fontSize = 'var(--panneau-font-size-lg)';
+        canvas.getByText('Size 4').append(reference);
+        const expectedSize = getComputedStyle(reference).fontSize;
+        reference.remove();
+        await expect(getComputedStyle(canvas.getByText('Size 4')).fontSize).toBe(expectedSize);
     },
 };
 

@@ -3,13 +3,13 @@ import { defineComponentTokens } from '../theme/componentTokens';
 /** Tokens of Tile and TileGroup. */
 export const tileTokens = defineComponentTokens('tile', {
     /** Space between the media, the text and the actions. */
-    gap: 'var(--panneau-space-3)',
+    gap: 'min(var(--panneau-control-padding-x), var(--panneau-space-3))',
     /** Horizontal padding. */
-    'padding-x': 'var(--panneau-space-3)',
+    'padding-x': 'var(--panneau-control-padding-x)',
     /** Vertical padding of `md`. */
-    'padding-y': 'var(--panneau-space-3)',
+    'padding-y': 'var(--panneau-control-padding-x)',
     /** Vertical padding of `sm`. */
-    'padding-y-sm': 'var(--panneau-space-2)',
+    'padding-y-sm': 'var(--panneau-row-padding-y)',
     /** Corner radius of a tile, and of an outlined group. */
     radius: 'var(--panneau-radius-lg)',
     /** Color of the border of `outline`, and of the lines of a group. */
@@ -19,7 +19,7 @@ export const tileTokens = defineComponentTokens('tile', {
     /** Background of a tile with a link, on hover. */
     'hover-bg': 'var(--panneau-color-hover)',
     /** Size of the media of `md`. */
-    'media-size': '2.5rem',
+    'media-size': 'var(--panneau-thumbnail-size)',
     /** Size of the media of `sm`. */
     'media-size-sm': '2rem',
     /** Background of the square around an icon. */

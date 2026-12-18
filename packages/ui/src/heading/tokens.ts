@@ -12,7 +12,7 @@ export const headingTokens = defineComponentTokens('heading', {
     /** Text color. */
     color: 'inherit',
     /** Font size of the level 1. */
-    '1-font-size': '1.75rem',
+    '1-font-size': 'var(--panneau-font-size-title)',
     /** Font weight of the level 1. */
     '1-font-weight': 'var(--panneau-font-weight-bold)',
     /** Line height of the level 1. */

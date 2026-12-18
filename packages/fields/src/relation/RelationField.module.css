@@ -5,6 +5,17 @@
     gap: var(--panneau-space-2);
 }
 
+/* Leave room for short names next to the drag handle and large thumbnails in a sidebar. */
+.multiple {
+    container-type: inline-size;
+}
+
+@container (max-width: 20rem) {
+    .multiple .card {
+        --panneau-tile-gap: var(--panneau-space-2);
+    }
+}
+
 /* The title of a card has the room first (#518): its buttons show while they fit next to it at
  * this width, and are a menu when they don't (decision 0114). It is cut with an ellipsis only past
  * it, whole in its tooltip. */

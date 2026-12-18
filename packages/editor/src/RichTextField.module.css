@@ -131,7 +131,7 @@
 /* The text: the elements of rich content, as `Prose` styles them. */
 .content {
     min-height: 8rem;
-    padding: var(--panneau-space-3);
+    padding: var(--panneau-control-padding-x);
     font-size: var(--panneau-font-size-control);
     line-height: var(--panneau-prose-line-height, 1.6);
     overflow-wrap: break-word;
@@ -160,7 +160,7 @@
 }
 
 .content :where(h1) {
-    font-size: var(--panneau-heading-1-font-size, 1.75rem);
+    font-size: var(--panneau-heading-1-font-size, var(--panneau-font-size-title));
 }
 
 .content :where(h2) {
