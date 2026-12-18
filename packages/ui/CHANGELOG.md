@@ -1,5 +1,16 @@
 # @panneau/ui
 
+## 5.0.0-alpha.85
+
+### Patch Changes
+
+- bcc612b: A collapsed panel of the aside (Publication, Settings, Used in) keeps no space under its title: the space between the title and the content is now inside the content, which is hidden with it.
+- 0f2a70e: Add a Done button to the popover of a date and time picker, to close it once the time is set.
+- 57c96fb: MoneyField: the input holds the number only, and a fixed currency shows its symbol next to it, before or after as the locale writes it, so that Backspace at the end erases a digit instead of running into the symbol. NumberInput takes a `prefix`, and in a locale whose decimal separator is `,` (French), the `.` key types it.
+- Updated dependencies [0f2a70e]
+- Updated dependencies [f08c2da]
+  - @panneau/intl@5.0.0-alpha.85
+
 ## 5.0.0-alpha.84
 
 ### Patch Changes

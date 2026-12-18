@@ -1,5 +1,13 @@
 # @panneau/intl
 
+## 5.0.0-alpha.85
+
+### Patch Changes
+
+- 0f2a70e: Add a Done button to the popover of a date and time picker, to close it once the time is set.
+- f08c2da: Group the rotate and flip buttons of the image editor under short "Rotate" and "Flip" labels.
+- @panneau/protocol@5.0.0-alpha.85
+
 ## 5.0.0-alpha.84
 
 ### Patch Changes

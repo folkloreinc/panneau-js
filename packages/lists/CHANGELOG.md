@@ -1,5 +1,19 @@
 # @panneau/lists
 
+## 5.0.0-alpha.85
+
+### Patch Changes
+
+- Updated dependencies [bcc612b]
+- Updated dependencies [0f2a70e]
+- Updated dependencies [f08c2da]
+- Updated dependencies [57c96fb]
+  - @panneau/ui@5.0.0-alpha.85
+  - @panneau/intl@5.0.0-alpha.85
+  - @panneau/fields@5.0.0-alpha.85
+  - @panneau/core@5.0.0-alpha.85
+  - @panneau/protocol@5.0.0-alpha.85
+
 ## 5.0.0-alpha.84
 
 ### Patch Changes
