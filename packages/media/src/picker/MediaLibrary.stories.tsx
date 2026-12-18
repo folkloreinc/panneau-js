@@ -91,7 +91,3 @@ export const Empty: Story = {
 export const Phone: Story = {
     globals: { viewport: { value: 'phone', isRotated: false } },
 };
-
-export const Dark: Story = {
-    globals: { colorScheme: 'dark' },
-};

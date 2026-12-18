@@ -4,7 +4,6 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { Button } from '../button/Button';
 import { Card } from '../card/Card';
-import { PanneauRoot } from '../root/PanneauRoot';
 import { Stack } from '../stack/Stack';
 import { Meter, type MeterProps } from './Meter';
 
@@ -61,19 +60,6 @@ export const Tones: Story = {
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getAllByRole('meter')).toHaveLength(4);
     },
-};
-
-/** In the dark color scheme. */
-export const Dark: Story = {
-    render: (args) => (
-        <PanneauRoot colorScheme="dark" style={{ padding: '1rem' }}>
-            <div style={{ maxWidth: '16rem' }}>
-                <Card>
-                    <Meter {...args} />
-                </Card>
-            </div>
-        </PanneauRoot>
-    ),
 };
 
 function ChangingMeter(args: MeterProps) {

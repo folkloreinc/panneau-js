@@ -271,8 +271,3 @@ export const Phone: Story = {
     args: { sources: [media(), documents()] },
     globals: { viewport: { value: 'phone', isRotated: false } },
 };
-
-export const Dark: Story = {
-    args: { multiple: true },
-    globals: { colorScheme: 'dark' },
-};
