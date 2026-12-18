@@ -1,11 +1,13 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode, useContext, useMemo } from 'react';
 import {
     type NumberFieldProps as AriaNumberFieldProps,
     Button,
     Group,
     Input,
     NumberField,
+    NumberFieldStateContext,
+    useLocale,
 } from 'react-aria-components';
 
 import {
@@ -39,6 +41,8 @@ export interface NumberInputProps
     /** Called with the number, or `null` when the input is cleared. */
     onChange?: (value: number | null) => void;
     placeholder?: string;
+    /** Content before the number, inside the control: a unit, a currency symbol. */
+    prefix?: ReactNode;
     /** Content after the number, inside the control: a unit. */
     suffix?: ReactNode;
     controlClassName?: string;
@@ -50,8 +54,62 @@ function toAria(value: number | null | undefined): number | undefined {
 }
 
 /**
+ * The decimal separator of a locale, when the `.` key should type it instead: the locale's isn't
+ * `.`, and `.` doesn't group its digits either (`,` in French, but not in German, where `.` groups
+ * thousands). `null` otherwise.
+ */
+function getDecimalForPeriod(locale: string): string | null {
+    try {
+        const format = new Intl.NumberFormat(locale);
+        const decimal = format.formatToParts(1.5).find((part) => part.type === 'decimal')?.value;
+        const group = format.formatToParts(10000).find((part) => part.type === 'group')?.value;
+        return decimal !== undefined && decimal !== '.' && group !== '.' ? decimal : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * The input of the number field. The `.` key types the decimal separator of the locale when it
+ * isn't `.`: through `execCommand`, as the keyboard would (undo, `beforeinput`, which the field
+ * validates), else (jsdom) through the state of the field, if it accepts the text.
+ */
+function NumberFieldInput({ placeholder, className }: { placeholder?: string; className: string }) {
+    const { locale } = useLocale();
+    const state = useContext(NumberFieldStateContext);
+    const decimal = useMemo(() => getDecimalForPeriod(locale), [locale]);
+    const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (
+            decimal === null ||
+            event.key !== '.' ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey
+        ) {
+            return;
+        }
+        event.preventDefault();
+        const input = event.currentTarget;
+        if (
+            typeof document.execCommand === 'function' &&
+            document.execCommand('insertText', false, decimal)
+        ) {
+            return;
+        }
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? start;
+        const next = input.value.slice(0, start) + decimal + input.value.slice(end);
+        if (state !== null && state.validate(next)) {
+            state.setInputValue(next);
+        }
+    };
+    return <Input placeholder={placeholder} onKeyDown={onKeyDown} className={className} />;
+}
+
+/**
  * A number input, formatted for the locale, with steppers and arrow keys. An empty input is
- * `null`, not `NaN`.
+ * `null`, not `NaN`. In a locale whose decimal separator isn't `.` (`,` in French), the `.` key
+ * types the locale's separator, as on the number pad.
  */
 export function NumberInput({
     label,
@@ -61,6 +119,7 @@ export function NumberInput({
     defaultValue,
     onChange,
     placeholder,
+    prefix,
     suffix,
     className,
     labelClassName,
@@ -94,8 +153,11 @@ export function NumberInput({
                 // The group sets `data-readonly` itself, from this prop only
                 isReadOnly={isReadOnly === true}
             >
-                <Input
-                    placeholder={placeholder}
+                {prefix !== undefined && prefix !== null ? (
+                    <span className={fieldStyles.adornment}>{prefix}</span>
+                ) : null}
+                <NumberFieldInput
+                    {...(placeholder !== undefined ? { placeholder } : {})}
                     className={cx(fieldStyles.bare, styles.input, inputClassName)}
                 />
                 {suffix !== undefined ? (

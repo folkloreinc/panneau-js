@@ -54,6 +54,48 @@ export function getMoneyFormatOptions(
 }
 
 /**
+ * The format of an amount as it is typed: the number only, with the digits of the currency
+ * (`12,50` for 12.50 CAD in French, `1,250` for JPY). The currency shows next to the input
+ * (`getCurrencyAffix()`), so that editing the text never runs into its symbol.
+ */
+export function getMoneyInputFormatOptions(currency: string | null): Intl.NumberFormatOptions {
+    const digits = getCurrencyDigits(currency ?? '');
+    return { minimumFractionDigits: digits, maximumFractionDigits: digits };
+}
+
+/**
+ * The symbol of a currency in a locale, and whether the locale writes it before the amount
+ * (`$` before in English, after in French). `null` for a value that isn't a currency code.
+ */
+export function getCurrencyAffix(
+    currency: string | null,
+    locale: string,
+    currencyDisplay: Intl.NumberFormatOptions['currencyDisplay'] = 'symbol',
+): { symbol: string; position: 'prefix' | 'suffix' } | null {
+    if (currency === null || !isCurrencyCode(currency)) {
+        return null;
+    }
+    try {
+        const parts = new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency,
+            currencyDisplay,
+        }).formatToParts(1);
+        const symbol = parts.findIndex((part) => part.type === 'currency');
+        const integer = parts.findIndex((part) => part.type === 'integer');
+        if (symbol === -1) {
+            return null;
+        }
+        return {
+            symbol: parts[symbol]?.value ?? currency,
+            position: integer !== -1 && symbol > integer ? 'suffix' : 'prefix',
+        };
+    } catch {
+        return { symbol: currency, position: 'suffix' };
+    }
+}
+
+/**
  * An amount in minor units with its currency, in the format of the locale: `1 250,00 $` for
  * `{ "amount": 125000, "currency": "CAD" }` in French. `null` for a value that isn't money.
  */
