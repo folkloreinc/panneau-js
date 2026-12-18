@@ -1,5 +1,12 @@
 # @panneau/intl
 
+## 5.0.0-alpha.87
+
+### Patch Changes
+
+- 8cc9c6b: Cards now show a short summary with an expandable list of remaining fields. Empty fields are skipped, long groups of tags stay together and publication dates can replace redundant live indicators. Card widths follow the interface density.
+- @panneau/protocol@5.0.0-alpha.87
+
 ## 5.0.0-alpha.86
 
 ### Patch Changes
