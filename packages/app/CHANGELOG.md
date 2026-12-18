@@ -1,5 +1,24 @@
 # @panneau/app
 
+## 5.0.0-alpha.87
+
+### Patch Changes
+
+- 8cc9c6b: Line charts now fit dates and peak values to the available space. Monthly dashboards show a shared year once and keep full dates in the accessible table and tooltips.
+- 8cc9c6b: Compact and Large now adjust text, icons, form spacing, panel padding and relation thumbnails alongside input sizes. Themes can customize these sizes for each density.
+- Updated dependencies [8cc9c6b]
+- Updated dependencies [8cc9c6b]
+- Updated dependencies [8cc9c6b]
+  - @panneau/ui@5.0.0-alpha.87
+  - @panneau/forms@5.0.0-alpha.87
+  - @panneau/fields@5.0.0-alpha.87
+  - @panneau/lists@5.0.0-alpha.87
+  - @panneau/intl@5.0.0-alpha.87
+  - @panneau/actions@5.0.0-alpha.87
+  - @panneau/core@5.0.0-alpha.87
+  - @panneau/data@5.0.0-alpha.87
+  - @panneau/protocol@5.0.0-alpha.87
+
 ## 5.0.0-alpha.86
 
 ### Minor Changes
