@@ -12,6 +12,14 @@
 // agree: the same state, and the same decisions that amend, extend or supersede it. And that a
 // record a later one changes says so: its status names every record whose `Amends:`, `Changes:`,
 // `Extends:` or `Supersedes:` line names it.
+//
+//     node scripts/verify.js --quick
+//
+// only runs the quick checks of the first CI job, in a few seconds: the pre-push hook
+// (.githooks/pre-push) runs it. Prettier and ESLint only read the files that the branch changes
+// since it left origin/v5.x (all of them when their config changes, or without origin/v5.x).
+// It runs every quick check, even after one fails, and says which command fixes each failure.
+// `--base <ref>` compares with another ref than origin/v5.x (a branch stacked on another).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -121,48 +129,136 @@ if (process.argv.includes('--decisions')) {
     process.exit(problems.length > 0 ? 1 : 0);
 }
 
-const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root })
-    .toString()
-    .trim();
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+
+const quick = process.argv.includes('--quick');
+const baseIndex = process.argv.indexOf('--base');
+const baseRef = baseIndex > 0 ? process.argv[baseIndex + 1] : 'origin/v5.x';
+const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 // Like CI: v5.x itself and "Version packages" branches need no changeset.
 const needsChangeset = branch !== 'v5.x' && !branch.startsWith('changeset-release/');
 
-const checks = [
-    ['Format', 'npm', ['run', 'format:check']],
-    ['Decisions', 'node', ['scripts/verify.js', '--decisions']],
-    ['Lint', 'npm', ['run', 'lint']],
-    ['Layers', 'npm', ['run', 'check:layers']],
-    ['Dependencies', 'node', ['scripts/check-dependencies.js']],
-    ...(needsChangeset
-        ? [['Changeset', 'npx', ['changeset', 'status', '--since=origin/v5.x']]]
-        : []),
-    ['Typecheck (root)', 'npx', ['tsc', '-p', 'tsconfig.json']],
-    ['Typecheck (packages)', 'npm', ['run', 'typecheck']],
-    ['Test', 'npm', ['test']],
-    ['Build', 'npm', ['run', 'build']],
-    ['API reports', 'node', ['scripts/api-report.js', '--workspaces', '--check']],
-    ['API breaking changes', 'node', ['scripts/api-breaking.js']],
-    ['Package template', 'npm', ['run', 'test:create-package']],
-    ['Storybook tests', 'npm', ['run', 'test:storybook', '--', '--project', 'storybook']],
-    [
-        'Storybook dark, touch',
-        'npm',
-        ['run', 'test:storybook', '--', '--project', 'storybook-dark-touch'],
-    ],
-    ['Storybook build', 'npm', ['run', 'build-storybook', '--', '--quiet']],
-    ['Smoke test', 'npm', ['run', 'test:smoke']],
-    ['Types (NodeNext)', 'npm', ['run', 'test:types']],
-    ['Icons in bundles', 'npm', ['run', 'test:icons']],
-    ['Bundle size', 'npm', ['run', 'test:bundle-size']],
-];
+/**
+ * The files that the branch adds or changes since it left the base (origin/v5.x) and that still
+ * exist, or `null` to check every file: without the base, or when the config of Prettier or ESLint, or
+ * the dependencies, change.
+ */
+function changedFiles() {
+    let base;
+    try {
+        base = git('merge-base', 'HEAD', baseRef);
+    } catch {
+        return null;
+    }
+    const files = git('diff', '--name-only', '--diff-filter=d', base, 'HEAD')
+        .split('\n')
+        .filter((file) => file !== '' && existsSync(resolve(root, file)));
+    const shared =
+        /^(\.prettierrc.*|prettier\.config\..*|\.prettierignore|eslint\.config\..*|package-lock\.json)$/;
+    return files.some((file) => shared.test(file)) ? null : files;
+}
+
+const changeset = needsChangeset
+    ? [
+          [
+              'Changeset',
+              'npx',
+              ['changeset', 'status', `--since=${baseRef}`],
+              'npx changeset (or npx changeset --empty for a change that ships nothing)',
+          ],
+      ]
+    : [];
+
+let checks;
+if (quick) {
+    const files = changedFiles();
+    const linted = files?.filter((file) => /\.[cm]?[jt]sx?$/.test(file));
+    checks = [
+        files === null
+            ? ['Format', 'npm', ['run', 'format:check'], 'npm run format']
+            : files.length > 0 && [
+                  'Format',
+                  'npx',
+                  [
+                      'prettier',
+                      '--check',
+                      '--ignore-unknown',
+                      '--no-error-on-unmatched-pattern',
+                      ...files,
+                  ],
+                  'npm run format',
+              ],
+        [
+            'Decisions',
+            'node',
+            ['scripts/verify.js', '--decisions'],
+            'make the table of docs/decisions/README.md and the "- Status:" lines of the records agree',
+        ],
+        linted === undefined
+            ? ['Lint', 'npm', ['run', 'lint'], 'npx eslint --fix ., then the rest by hand']
+            : linted.length > 0 && [
+                  'Lint',
+                  'npx',
+                  ['eslint', '--no-warn-ignored', ...linted],
+                  `npx eslint --fix ${linted.join(' ')}, then the rest by hand`,
+              ],
+        [
+            'Layers',
+            'npm',
+            ['run', 'check:layers'],
+            'remove the dependency, or change the row of the package in docs/packages.md',
+        ],
+        [
+            'Dependencies',
+            'node',
+            ['scripts/check-dependencies.js'],
+            'declare what the package imports in its package.json',
+        ],
+        ...(files?.length === 0 ? [] : changeset),
+    ].filter(Boolean);
+} else {
+    checks = [
+        ['Format', 'npm', ['run', 'format:check'], 'npm run format'],
+        ['Decisions', 'node', ['scripts/verify.js', '--decisions']],
+        ['Lint', 'npm', ['run', 'lint']],
+        ['Layers', 'npm', ['run', 'check:layers']],
+        ['Dependencies', 'node', ['scripts/check-dependencies.js']],
+        ...changeset,
+        ['Typecheck (root)', 'npx', ['tsc', '-p', 'tsconfig.json']],
+        ['Typecheck (packages)', 'npm', ['run', 'typecheck']],
+        ['Test', 'npm', ['test']],
+        ['Build', 'npm', ['run', 'build']],
+        [
+            'API reports',
+            'node',
+            ['scripts/api-report.js', '--workspaces', '--check'],
+            'npm run api',
+        ],
+        ['API breaking changes', 'node', ['scripts/api-breaking.js']],
+        ['Package template', 'npm', ['run', 'test:create-package']],
+        ['Storybook tests', 'npm', ['run', 'test:storybook', '--', '--project', 'storybook']],
+        [
+            'Storybook dark, touch',
+            'npm',
+            ['run', 'test:storybook', '--', '--project', 'storybook-dark-touch'],
+        ],
+        ['Storybook build', 'npm', ['run', 'build-storybook', '--', '--quiet']],
+        ['Smoke test', 'npm', ['run', 'test:smoke']],
+        ['Types (NodeNext)', 'npm', ['run', 'test:types']],
+        ['Icons in bundles', 'npm', ['run', 'test:icons']],
+        ['Bundle size', 'npm', ['run', 'test:bundle-size']],
+    ];
+}
 
 const results = [];
-for (const [name, command, args] of checks) {
-    console.log(`\n=== ${name}: ${command} ${args.join(' ')}\n`);
+for (const [name, command, args, fix] of checks) {
+    const shown = args.length > 12 ? [...args.slice(0, 12), `… (${args.length} arguments)`] : args;
+    console.log(`\n=== ${name}: ${command} ${shown.join(' ')}\n`);
     const start = performance.now();
     const { status } = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
-    results.push({ name, seconds: (performance.now() - start) / 1000, passed: status === 0 });
-    if (status !== 0) {
+    results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed: status === 0 });
+    // The quick checks all run, so that one push shows every failure.
+    if (status !== 0 && !quick) {
         break;
     }
 }
@@ -172,6 +268,9 @@ for (const { name, seconds, passed } of results) {
     console.log(`${passed ? 'ok  ' : 'FAIL'}  ${name.padEnd(22)} ${seconds.toFixed(1)} s`);
 }
 const total = results.reduce((sum, { seconds }) => sum + seconds, 0);
-const failed = results.some(({ passed }) => !passed);
-console.log(`\n${failed ? 'Failed' : 'All checks passed'} in ${total.toFixed(1)} s.`);
-process.exitCode = failed ? 1 : 0;
+const failures = results.filter(({ passed }) => !passed);
+console.log(`\n${failures.length > 0 ? 'Failed' : 'All checks passed'} in ${total.toFixed(1)} s.`);
+for (const { name, fix } of failures.filter(({ fix }) => fix)) {
+    console.log(`To fix ${name}: ${fix}`);
+}
+process.exitCode = failures.length > 0 ? 1 : 0;

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs the quick checks of CI before a push, in a few seconds: formatting and lint of the files the
+# branch changes, the decisions, the layers, the dependencies and the changeset
+# (`node scripts/verify.js --quick`). The rest (types, tests, build, Storybook) is left to
+# `npm run verify` and CI. Skip it with `git push --no-verify`.
+#
+# `npm install` turns it on (scripts/install-hooks.js sets core.hooksPath to .githooks).
+
+# Nothing to check when the push only deletes branches or tags.
+pushes=no
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    case "$local_sha" in
+        *[!0]*) pushes=yes ;;
+    esac
+done
+[ "$pushes" = yes ] || exit 0
+
+if ! command -v node >/dev/null 2>&1 || [ ! -d node_modules ]; then
+    echo "pre-push: skipped the quick checks: run npm install first." >&2
+    exit 0
+fi
+
+node scripts/verify.js --quick && exit 0
+echo >&2
+echo "pre-push: the push was stopped. Fix the checks above, commit, and push again." >&2
+echo "To push anyway (CI will run the same checks): git push --no-verify" >&2
+exit 1
