@@ -1005,6 +1005,9 @@ describe('ListView', () => {
     });
 
     it('shows the icons that actions name, and those given by action id', async () => {
+        // A named icon is a chunk of its own, after the chunk of Lucide's list of names: load it
+        // first, so the test doesn't depend on how long its first import takes on a busy runner.
+        await lucideIconLoader('file-down');
         renderList(
             <ListView
                 list={createList()}
@@ -1017,14 +1020,10 @@ describe('ListView', () => {
                 }}
             />,
         );
-        // The icon is a chunk of its own, and loading Lucide's list of icons can take more than a
-        // second on a busy CI runner.
-        await waitFor(
-            () =>
-                expect(
-                    screen.getByRole('button', { name: 'Export' }).querySelector('svg'),
-                ).toHaveClass('lucide-file-down'),
-            { timeout: 5000 },
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Export' }).querySelector('svg')).toHaveClass(
+                'lucide-file-down',
+            ),
         );
         expect(
             screen.getByRole('button', { name: 'Delete: Contact' }).querySelector('svg'),
@@ -1272,13 +1271,11 @@ describe('ListView toolbar controls', () => {
                 actions={{ available: [site] }}
             />,
         );
-        // The import of the menu's code, as above
-        await waitFor(
-            () =>
-                expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
-                    'aria-haspopup',
-                ),
-            { timeout: 5000 },
+        // The menu's code, loaded before the tests by `lazyChunks`
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'More options' })).toHaveAttribute(
+                'aria-haspopup',
+            ),
         );
         await user.click(screen.getByRole('button', { name: 'More options' }));
         const item = await screen.findByRole('menuitem', { name: 'Site' });
