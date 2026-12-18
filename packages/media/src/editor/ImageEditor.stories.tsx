@@ -221,12 +221,6 @@ export const ProductTool: Story = {
     },
 };
 
-/** In the dark scheme. */
-export const Dark: Story = {
-    args: { value: harbourBanner },
-    globals: { colorScheme: 'dark' },
-};
-
 /** In a narrow panel: the image on top, the tools under it, as on a phone. */
 export const InANarrowPanel: Story = {
     args: { value: harbourBanner, ratios: ['16:9', '1:1'], enforceRatios: true },

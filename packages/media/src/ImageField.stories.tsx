@@ -407,12 +407,6 @@ export const ReadOnly: Story = {
     },
 };
 
-/** In the dark scheme. */
-export const Dark: Story = {
-    render: () => <Cover initial={cover} />,
-    globals: { colorScheme: 'dark' },
-};
-
 /** On a phone. */
 export const PhoneWithImage: Story = {
     render: () => <Cover initial={cover} />,
