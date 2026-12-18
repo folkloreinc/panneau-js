@@ -57,7 +57,11 @@ const work = resolve(root, '.tmp/bundle-size');
 // carries their messages; the toast says what went with the items.
 // 1575 / 520 KB: the decimal key of a number input and the currency beside the money field (#756)
 // measure 1570 / 517 KB with v5.x, just over: number inputs are on the first page of a form.
-const BUDGET = { minified: 1575 * 1024, gzip: 520 * 1024 };
+// 1600 KB minified, gzip unchanged: the tabs that show they scroll (#773, +2.1 / +0.8 KB) and the
+// list toolbar on one row on a phone (#772, +0.3 / +0.1 KB) each fit alone, and together measure
+// 1575.2 / 518.5 KB, just over the minified budget. Nothing in them should load with import(): tabs
+// and the toolbar are on the first page of a form and a list.
+const BUDGET = { minified: 1600 * 1024, gzip: 520 * 1024 };
 
 const report = process.argv.includes('--report');
 
