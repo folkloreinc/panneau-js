@@ -32,6 +32,8 @@ export const uiMessages = {
     rangeStart: defineMessage({ id: 'panneau.ui.rangeStart', defaultMessage: 'Start' }),
     rangeEnd: defineMessage({ id: 'panneau.ui.rangeEnd', defaultMessage: 'End' }),
     calendar: defineMessage({ id: 'panneau.ui.calendar', defaultMessage: 'Calendar' }),
+    /** The button that closes the calendar of a date and time, once the time is set. */
+    dateDone: defineMessage({ id: 'panneau.ui.dateDone', defaultMessage: 'Done' }),
     dateShortcuts: defineMessage({ id: 'panneau.ui.dateShortcuts', defaultMessage: 'Shortcuts' }),
     barChartOther: defineMessage({ id: 'panneau.ui.barChartOther', defaultMessage: 'Other' }),
     meterTarget: defineMessage({ id: 'panneau.ui.meterTarget', defaultMessage: 'Target' }),

@@ -38,7 +38,7 @@ import { cx } from '../utils/cx';
 import styles from './DatePicker.module.css';
 
 /** The time of a date and time, under the calendar: the calendar alone can't set it. */
-function CalendarTime() {
+function CalendarTime({ hourCycle }: { hourCycle?: 12 | 24 | undefined }) {
     const intl = usePanneauIntl();
     const state = use(DatePickerStateContext);
     if (state === null || !state.hasTime) {
@@ -46,17 +46,29 @@ function CalendarTime() {
     }
     const granularity = state.granularity === 'day' ? 'minute' : state.granularity;
     return (
-        <TimeInput
-            label={intl.formatMessage(messages.time)}
-            value={state.timeValue}
-            onChange={(value) => {
-                if (value !== null) {
-                    state.setTimeValue(value);
-                }
-            }}
-            granularity={granularity}
-            className={styles.time}
-        />
+        <div className={styles.time}>
+            <TimeInput
+                label={intl.formatMessage(messages.time)}
+                value={state.timeValue}
+                onChange={(value) => {
+                    if (value !== null) {
+                        state.setTimeValue(value);
+                    }
+                }}
+                granularity={granularity}
+                {...(hourCycle !== undefined ? { hourCycle } : {})}
+            />
+            {/* The popover stays open after a day is picked, for the time: this closes it. The date
+                picker gives its context to the buttons inside it, for the one that opens the
+                calendar. */}
+            <ButtonContext value={null}>
+                <div className={styles.footer}>
+                    <PanneauButton size="sm" onPress={() => state.close()}>
+                        {intl.formatMessage(messages.dateDone)}
+                    </PanneauButton>
+                </div>
+            </ButtonContext>
+        </div>
     );
 }
 
@@ -237,7 +249,7 @@ export function DatePicker({
                             </CalendarGridBody>
                         </CalendarGrid>
                     </Calendar>
-                    <CalendarTime />
+                    <CalendarTime hourCycle={props.hourCycle} />
                 </Dialog>
             </PopoverSurface>
         </AriaDatePicker>
