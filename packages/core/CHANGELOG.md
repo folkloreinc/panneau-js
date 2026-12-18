@@ -1,5 +1,12 @@
 # @panneau/core
 
+## 5.0.0-alpha.86
+
+### Patch Changes
+
+- Updated dependencies [fe5da0d]
+  - @panneau/protocol@5.0.0-alpha.86
+
 ## 5.0.0-alpha.85
 
 ### Patch Changes
