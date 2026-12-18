@@ -101,14 +101,22 @@
     }
 }
 
+/* A narrow list (a phone): one row, never two (#770). The search takes what the filters' button and
+ * the controls at the end leave; those are buttons, which don't shrink. */
 @container panneau-list (max-width: 40rem) {
+    .toolbar,
     .toolbarStart,
     .toolbarEnd {
-        flex-basis: 100%;
+        flex-wrap: nowrap;
     }
 
-    .toolbarEnd {
-        margin-inline-start: 0;
+    .toolbar,
+    .toolbarStart {
+        gap: var(--panneau-space-2);
+    }
+
+    .toolbarStart {
+        flex: 1 1 0;
     }
 
     .selectionActions {

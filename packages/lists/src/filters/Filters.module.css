@@ -19,6 +19,21 @@
     display: none;
 }
 
+/* The button of every filter, on a phone: only its icon, and the count of the active ones. */
+.compactButton.compactButton {
+    min-width: var(--panneau-control-height);
+    padding-inline: var(--panneau-space-2);
+}
+
+.hiddenLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .more {
     min-width: 14rem;
     max-width: min(24rem, 90vw);

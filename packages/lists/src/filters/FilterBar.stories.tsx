@@ -440,11 +440,19 @@ export const OnAPhone: Story = {
             canvas.getByRole('button', { name: /^More filters/, hidden: true }),
         ).not.toBeVisible();
         await expect(canvas.getByRole('textbox', { name: 'City', hidden: true })).not.toBeVisible();
-        // The search and the button on one row
-        const top = (element: Element) => element.getBoundingClientRect().top;
-        await expect(Math.abs(top(search) - top(button))).toBeLessThan(
-            button.getBoundingClientRect().height,
-        );
+        // The search, the button and the controls at the end on one row (#770), the search taking
+        // what they leave, up to the end of the toolbar
+        const { toolbar, end } = toolbarParts(canvasElement);
+        const middle = (element: Element) => rect(element).top + rect(element).height / 2;
+        for (const element of [button, end]) {
+            await expect(Math.abs(middle(element) - middle(search))).toBeLessThan(2);
+        }
+        await expect(Math.abs(rect(end).right - rect(toolbar).right)).toBeLessThan(1);
+        await expect(rect(search).width).toBeGreaterThan(rect(toolbar).width / 3);
+        // Only the icon of the button and its count, with its name in a tooltip
+        await userEvent.hover(button);
+        await expect(await body.findByRole('tooltip')).toHaveTextContent('Filters');
+        await userEvent.unhover(button);
 
         await userEvent.click(button);
         const sheet = await body.findByRole('dialog', { name: 'Filters' });

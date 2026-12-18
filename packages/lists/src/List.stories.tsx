@@ -791,8 +791,8 @@ export const EditInPlace: Story = {
 };
 
 /**
- * On a phone (#406): the search and the "Filters" button, then one row of controls, with the sort
- * and the actions of the list in a menu, so that the first items show on the first screen. The
+ * On a phone (#406): one row, with the search, the "Filters" button and the controls, the sort and
+ * the actions of the list in a menu, so that the first items show on the first screen (#770). The
  * table shows each row as a card, with the labels of its values: the layout switch leaves out the
  * cards, and here has no other layout.
  */
@@ -822,11 +822,11 @@ export const OnAPhone: Story = {
         const more = canvas.getByRole('button', { name: 'More options' });
         await expect(more.getBoundingClientRect().top).toBe(select.getBoundingClientRect().top);
         await expect(canvas.queryByRole('button', { name: 'Export' })).toBeNull();
-        // Two rows of controls, then the first item
+        // One row of controls, the search's (#770), then the first item
         const search = canvas.getByRole('searchbox', { name: 'Search' });
-        await expect(select.getBoundingClientRect().top).toBeGreaterThan(
-            search.getBoundingClientRect().top,
-        );
+        const middle = (element: Element) =>
+            element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2;
+        await expect(Math.abs(middle(select) - middle(search))).toBeLessThan(2);
         await expect(
             table.getBoundingClientRect().top - search.getBoundingClientRect().top,
         ).toBeLessThan(160);
