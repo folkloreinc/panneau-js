@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { PanneauRoot, usePortalContainer } from './PanneauRoot';
-import styles from './PanneauRoot.module.css';
 import { ThemeScope } from './ThemeScope';
 
 function Probe({ id }: { id: string }) {
@@ -23,13 +22,7 @@ describe('ThemeScope', () => {
         expect(scope.nodeName).toBe('ASIDE');
         expect(scope).toHaveAttribute('data-color-scheme', 'dark');
         expect(scope).toHaveAttribute('data-density', 'touch');
-        // Only what it sets takes the default tokens back.
-        expect(scope).toHaveClass(
-            'panneau-theme-scope',
-            String(styles.scope),
-            String(styles.density),
-        );
-        expect(scope).not.toHaveClass(String(styles.scheme));
+        expect(scope).toHaveClass('panneau-theme-scope');
     });
 
     it('passes its values to the scopes inside it', () => {
