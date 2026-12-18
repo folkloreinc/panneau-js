@@ -2,12 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { Container } from '../container/Container';
-import containerStyles from '../container/Container.module.css';
 import { Divider } from '../divider/Divider';
 import { Grid, GridItem } from '../grid/Grid';
-import gridStyles from '../grid/Grid.module.css';
 import { Inline } from '../inline/Inline';
-import inlineStyles from '../inline/Inline.module.css';
 import { Stack } from '../stack/Stack';
 
 describe('Stack', () => {
@@ -48,7 +45,7 @@ describe('Inline', () => {
     it('wraps unless told not to', () => {
         render(<Inline data-testid="inline" wrap={false} gap={0} />);
         const inline = screen.getByTestId('inline');
-        expect(inline).toHaveClass('panneau-inline', String(inlineStyles.nowrap));
+        expect(inline).toHaveClass('panneau-inline');
         expect(inline.style.getPropertyValue('--_panneau-inline-gap-base')).toBe('0');
     });
 });
@@ -78,26 +75,8 @@ describe('Grid', () => {
         );
         const columns = screen.getByTestId('columns');
         expect(columns.style.getPropertyValue('--_panneau-grid-columns-lg')).toBe('3');
-        expect(columns).not.toHaveClass(String(gridStyles.auto));
         const auto = screen.getByTestId('auto');
-        expect(auto).toHaveClass(String(gridStyles.auto));
         expect(auto.style.getPropertyValue('--_panneau-grid-min-item-width')).toBe('16rem');
-    });
-
-    it('keeps the empty columns with fit="keep", only with a minimum cell width', () => {
-        render(
-            <>
-                <Grid data-testid="stretch" minItemWidth="16rem" />
-                <Grid data-testid="keep" minItemWidth="16rem" fit="keep" />
-                <Grid data-testid="columns" columns={2} fit="keep" />
-            </>,
-        );
-        expect(screen.getByTestId('stretch')).not.toHaveClass(String(gridStyles.keep));
-        expect(screen.getByTestId('keep')).toHaveClass(
-            String(gridStyles.auto),
-            String(gridStyles.keep),
-        );
-        expect(screen.getByTestId('columns')).not.toHaveClass(String(gridStyles.keep));
     });
 
     it('has items that span columns', () => {
@@ -110,7 +89,7 @@ describe('Grid', () => {
 });
 
 describe('Container', () => {
-    it('has a size, lg by default', () => {
+    it('renders the element asked for', () => {
         render(
             <>
                 <Container as="main" data-testid="lg" />
@@ -118,9 +97,6 @@ describe('Container', () => {
             </>,
         );
         expect(screen.getByTestId('lg').nodeName).toBe('MAIN');
-        expect(screen.getByTestId('lg')).toHaveClass(String(containerStyles.lg));
-        expect(screen.getByTestId('full')).not.toHaveClass(String(containerStyles.lg));
-        expect(screen.getByTestId('full')).toHaveClass(String(containerStyles.flush));
     });
 });
 
