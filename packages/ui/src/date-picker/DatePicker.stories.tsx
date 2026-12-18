@@ -38,7 +38,8 @@ export const DateAndTime: Story = {
         const dialog = await body.findByRole('dialog');
         await userEvent.click(within(dialog).getByRole('button', { name: /October 20, 2026/ }));
         await expect(within(dialog).getByRole('group', { name: 'Time' })).toBeVisible();
-        await userEvent.keyboard('{Escape}');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
     },
 };
 

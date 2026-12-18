@@ -456,6 +456,30 @@ export const mediaMessages = {
         defaultMessage:
             'Drag the frame or its corners. Keyboard: arrow keys move it, Shift + arrow keys resize it.',
     }),
+    editorRotateGroup: defineMessage({
+        id: 'panneau.media.editor.rotateGroup',
+        defaultMessage: 'Rotate',
+    }),
+    editorLeft: defineMessage({
+        id: 'panneau.media.editor.left',
+        defaultMessage: 'Left',
+    }),
+    editorRight: defineMessage({
+        id: 'panneau.media.editor.right',
+        defaultMessage: 'Right',
+    }),
+    editorFlipGroup: defineMessage({
+        id: 'panneau.media.editor.flipGroup',
+        defaultMessage: 'Flip',
+    }),
+    editorHorizontal: defineMessage({
+        id: 'panneau.media.editor.horizontal',
+        defaultMessage: 'Horizontal',
+    }),
+    editorVertical: defineMessage({
+        id: 'panneau.media.editor.vertical',
+        defaultMessage: 'Vertical',
+    }),
     editorRotateLeft: defineMessage({
         id: 'panneau.media.editor.rotateLeft',
         defaultMessage: 'Rotate left',

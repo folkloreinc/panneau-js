@@ -1,5 +1,27 @@
 # @panneau/fields
 
+## 5.0.0-alpha.85
+
+### Patch Changes
+
+- 57c96fb: MoneyField: the input holds the number only, and a fixed currency shows its symbol next to it, before or after as the locale writes it, so that Backspace at the end erases a digit instead of running into the symbol. NumberInput takes a `prefix`, and in a locale whose decimal separator is `,` (French), the `.` key types it.
+- Updated dependencies [bcc612b]
+- Updated dependencies [0f2a70e]
+- Updated dependencies [f08c2da]
+- Updated dependencies [57c96fb]
+  - @panneau/ui@5.0.0-alpha.85
+  - @panneau/intl@5.0.0-alpha.85
+  - @panneau/protocol@5.0.0-alpha.85
+
+## 5.0.0-alpha.84
+
+### Patch Changes
+
+- Updated dependencies [9499e6b]
+  - @panneau/ui@5.0.0-alpha.84
+  - @panneau/intl@5.0.0-alpha.84
+  - @panneau/protocol@5.0.0-alpha.84
+
 ## 5.0.0-alpha.83
 
 ### Patch Changes

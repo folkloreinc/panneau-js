@@ -42,6 +42,31 @@ export const FixedCurrency: Story = {
     },
 };
 
+/**
+ * In French: the symbol after the amount, and the `.` key types the decimal comma. Backspace at
+ * the end erases a digit, never the symbol.
+ */
+export const French: Story = {
+    globals: { locale: 'fr' },
+    args: { label: 'Prix' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const input = canvas.getByRole('textbox', { name: 'Prix' });
+        await expect(input).toHaveValue('12,50');
+        await userEvent.click(input);
+        // At the end: user-event's click leaves the caret at the start.
+        (input as HTMLInputElement).setSelectionRange(5, 5);
+        await userEvent.keyboard('{Backspace}{Backspace}{Backspace}');
+        await expect(input).toHaveValue('12');
+        // The comma goes in through `execCommand`, which user-event doesn't see: it can't type
+        // after it, a real keyboard can.
+        await userEvent.keyboard('.');
+        await expect(input).toHaveValue('12,');
+        await userEvent.tab();
+        await expect(canvas.getByText('{"amount":1200,"currency":"CAD"}')).toBeVisible();
+    },
+};
+
 /** Currencies to pick from, in a menu after the amount. */
 export const ChosenCurrency: Story = {
     args: { currency: null, currencies: ['CAD', 'USD', 'EUR'] },

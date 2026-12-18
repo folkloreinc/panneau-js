@@ -2,6 +2,17 @@
 
 CI is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Its jobs run in parallel, so the wait is the longest job, not the sum of them. `npm run verify` runs the same checks locally, one after the other.
 
+## The pre-push hook
+
+[`.githooks/pre-push`](../.githooks/pre-push) runs `node scripts/verify.js --quick` before each `git push`: the quick checks of the `Format, lint and changeset` job, which catch most of the failures of that job before CI does.
+
+- **What it checks:** Prettier and ESLint on the files that the branch adds or changes since it left `origin/v5.x` (on every file when the config of Prettier or ESLint, or the lockfile, changes, or without `origin/v5.x`), the decisions of `docs/decisions`, the layers, the dependencies of the packages, and the changeset. Types, tests, the build and Storybook are left to `npm run verify` and CI.
+- **How long:** about 4 seconds for a branch that changes 29 files, about 35 seconds when it checks every file.
+- **When it fails,** it runs every quick check, then prints the command that fixes each failure: `npm run format`, `npx eslint --fix <files>`, `npx changeset` (or `npx changeset --empty`). Fix, commit, and push again.
+- **Turning it on:** `npm install` runs the `prepare` script, [`scripts/install-hooks.js`](../scripts/install-hooks.js), which sets `core.hooksPath` to `.githooks` in the clone's config, so it holds for every worktree. It does nothing in CI, outside a git checkout, or when `core.hooksPath` already names another folder. The Release workflow installs with `--ignore-scripts`, and publishing a package doesn't run the root `prepare`.
+- **Skipping it:** `git push --no-verify`. It also lets through a push that only deletes branches, and skips its checks, with a message, when `node_modules` is missing.
+- It reads `origin/v5.x` as it is locally, like `npm run verify`. `--base <ref>` compares with another ref, for a branch stacked on another.
+
 ## What runs when
 
 | Event                                        | What runs                                                                                |

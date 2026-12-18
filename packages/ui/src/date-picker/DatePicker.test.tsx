@@ -1,5 +1,5 @@
 import { CalendarDate, CalendarDateTime } from '@internationalized/date';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -116,6 +116,42 @@ describe('DatePicker', () => {
         await userEvent.click(hour as HTMLElement);
         await userEvent.keyboard('11');
         expect(onChange).toHaveBeenLastCalledWith(new CalendarDateTime(2026, 10, 20, 11, 30));
+    });
+
+    it('closes the calendar of a date and time with its Done button, keeping the value', async () => {
+        const onChange = vi.fn();
+        render(
+            <PanneauRoot locale="en-US">
+                <DatePicker
+                    label="Published at"
+                    granularity="minute"
+                    defaultValue={new CalendarDateTime(2026, 10, 15, 9, 30)}
+                    onChange={onChange}
+                />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /Calendar/ }));
+        const dialog = await screen.findByRole('dialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: /October 20, 2026/ }));
+        const [hour] = within(dialog).getAllByRole('spinbutton');
+        await userEvent.click(hour as HTMLElement);
+        await userEvent.keyboard('11');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(onChange).toHaveBeenLastCalledWith(new CalendarDateTime(2026, 10, 20, 11, 30));
+        const field = screen.getByRole('group', { name: 'Published at' });
+        await waitFor(() => expect(field).toContainElement(document.activeElement as HTMLElement));
+    });
+
+    it('has no Done button in the calendar of a date alone', async () => {
+        render(
+            <PanneauRoot locale="en-US">
+                <DatePicker label="Published on" />
+            </PanneauRoot>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: /Calendar/ }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).queryByRole('button', { name: 'Done' })).toBeNull();
     });
 
     it('shows content at the end of its control', () => {

@@ -574,7 +574,9 @@ export function AsidePanel({
                 </AriaButton>
             </AriaHeading>
             <DisclosurePanel className={styles.panelContent}>
-                <ShownContext value={isShown && expanded}>{children}</ShownContext>
+                <div className={styles.panelInner}>
+                    <ShownContext value={isShown && expanded}>{children}</ShownContext>
+                </div>
             </DisclosurePanel>
         </AriaDisclosure>
     );

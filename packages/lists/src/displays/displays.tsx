@@ -180,8 +180,8 @@ export function BooleanDisplay({ value }: DisplayProps) {
         return <EmptyValue />;
     }
     const checked = value === true || value === 1 || value === 'true' || value === '1';
-    // Yes is a check in a dark disc, no a cross in a pale one: the two line up in a column, and the
-    // eye goes to the yeses.
+    // Yes is a check in a gray disc, no a lighter cross in a fainter one: the two line up in a column,
+    // and the eye goes to the yeses without being pulled to them.
     return checked ? (
         <span className={`${styles.boolean} ${styles.true}`}>
             <Icon icon={Check} label={intl.formatMessage(messages.yes)} />

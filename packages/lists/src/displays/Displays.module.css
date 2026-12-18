@@ -33,16 +33,22 @@
     stroke-width: 3;
 }
 
-/* Yes: a check in a disc of the color of the text, without a status color. */
+/* Yes: a check in a gray disc, of the color of the text: it reads without taking the eye from the
+ * rest of the row, as a dark disc did in a column of them. */
 .true {
-    color: var(--panneau-color-bg);
-    background-color: var(--panneau-color-text);
+    color: var(--panneau-color-text);
+    background-color: color-mix(in srgb, var(--panneau-color-text) 14%, transparent);
 }
 
-/* No: a cross in a pale disc of the same size: the column stays to the yeses. */
+/* No: a lighter cross in a fainter disc of the same size: the column lines up, and stays to the
+ * yeses. */
 .false {
-    color: var(--panneau-color-text-muted);
-    background-color: color-mix(in srgb, var(--panneau-color-text) 10%, transparent);
+    color: color-mix(in srgb, var(--panneau-color-text-muted) 70%, transparent);
+    background-color: color-mix(in srgb, var(--panneau-color-text) 5%, transparent);
+}
+
+.false svg {
+    stroke-width: 2.5;
 }
 
 .number {

@@ -1,5 +1,5 @@
 import { Crop, FlipHorizontal2, FlipVertical2, Focus, RotateCcw, RotateCw } from 'lucide-react';
-import { type KeyboardEvent, type PointerEvent, useRef } from 'react';
+import { type KeyboardEvent, type PointerEvent, useId, useRef } from 'react';
 import { Label, Radio, RadioGroup } from 'react-aria-components';
 
 import { mediaMessages as messages } from '@panneau/intl/internal';
@@ -312,29 +312,53 @@ function RotatePanel(context: ImageEditorToolContext) {
     const flip = (key: 'flipX' | 'flipY') =>
         context.setTransform((current) => ({ ...current, [key]: current[key] !== true }));
     const kept = ratios.find((ratio) => matchesRatio(crop.width, crop.height, ratio));
+    const rotateLabelId = useId();
+    const flipLabelId = useId();
     return (
         <div className={styles.panel}>
-            <div className={styles.buttons}>
-                <Button icon={RotateCcw} onPress={() => turn(context, -90)}>
-                    {intl.formatMessage(messages.editorRotateLeft)}
-                </Button>
-                <Button icon={RotateCw} onPress={() => turn(context, 90)}>
-                    {intl.formatMessage(messages.editorRotateRight)}
-                </Button>
-                <Button
-                    icon={FlipHorizontal2}
-                    aria-pressed={transform.flipX === true}
-                    onPress={() => flip('flipX')}
-                >
-                    {intl.formatMessage(messages.editorFlipHorizontal)}
-                </Button>
-                <Button
-                    icon={FlipVertical2}
-                    aria-pressed={transform.flipY === true}
-                    onPress={() => flip('flipY')}
-                >
-                    {intl.formatMessage(messages.editorFlipVertical)}
-                </Button>
+            <div role="group" aria-labelledby={rotateLabelId} className={styles.buttonGroup}>
+                <Text as="span" id={rotateLabelId} className={styles.panelLabel}>
+                    {intl.formatMessage(messages.editorRotateGroup)}
+                </Text>
+                <div className={styles.buttons}>
+                    <Button
+                        icon={RotateCcw}
+                        aria-label={intl.formatMessage(messages.editorRotateLeft)}
+                        onPress={() => turn(context, -90)}
+                    >
+                        {intl.formatMessage(messages.editorLeft)}
+                    </Button>
+                    <Button
+                        icon={RotateCw}
+                        aria-label={intl.formatMessage(messages.editorRotateRight)}
+                        onPress={() => turn(context, 90)}
+                    >
+                        {intl.formatMessage(messages.editorRight)}
+                    </Button>
+                </div>
+            </div>
+            <div role="group" aria-labelledby={flipLabelId} className={styles.buttonGroup}>
+                <Text as="span" id={flipLabelId} className={styles.panelLabel}>
+                    {intl.formatMessage(messages.editorFlipGroup)}
+                </Text>
+                <div className={styles.buttons}>
+                    <Button
+                        icon={FlipHorizontal2}
+                        aria-label={intl.formatMessage(messages.editorFlipHorizontal)}
+                        aria-pressed={transform.flipX === true}
+                        onPress={() => flip('flipX')}
+                    >
+                        {intl.formatMessage(messages.editorHorizontal)}
+                    </Button>
+                    <Button
+                        icon={FlipVertical2}
+                        aria-label={intl.formatMessage(messages.editorFlipVertical)}
+                        aria-pressed={transform.flipY === true}
+                        onPress={() => flip('flipY')}
+                    >
+                        {intl.formatMessage(messages.editorVertical)}
+                    </Button>
+                </div>
             </div>
             <Text size="sm" muted>
                 {intl.formatMessage(messages.editorRotated, { degrees: transform.rotate ?? 0 })}

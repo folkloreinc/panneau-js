@@ -1376,6 +1376,12 @@ export const mediaMessages: {
     }>;
     editorCropFrameRole: PanneauMessage<Record<never, never>>;
     editorCropHint: PanneauMessage<Record<never, never>>;
+    editorRotateGroup: PanneauMessage<Record<never, never>>;
+    editorLeft: PanneauMessage<Record<never, never>>;
+    editorRight: PanneauMessage<Record<never, never>>;
+    editorFlipGroup: PanneauMessage<Record<never, never>>;
+    editorHorizontal: PanneauMessage<Record<never, never>>;
+    editorVertical: PanneauMessage<Record<never, never>>;
     editorRotateLeft: PanneauMessage<Record<never, never>>;
     editorRotateRight: PanneauMessage<Record<never, never>>;
     editorFlipHorizontal: PanneauMessage<Record<never, never>>;
@@ -1459,6 +1465,7 @@ export const uiMessages: {
     rangeStart: PanneauMessage<Record<never, never>>;
     rangeEnd: PanneauMessage<Record<never, never>>;
     calendar: PanneauMessage<Record<never, never>>;
+    dateDone: PanneauMessage<Record<never, never>>;
     dateShortcuts: PanneauMessage<Record<never, never>>;
     barChartOther: PanneauMessage<Record<never, never>>;
     meterTarget: PanneauMessage<Record<never, never>>;

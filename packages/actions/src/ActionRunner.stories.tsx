@@ -217,11 +217,9 @@ export const ParametersUnsaved: Story = {
         await userEvent.click(within(ask).getByRole('button', { name: 'Stay' }));
         await waitFor(() => expect(body.queryByRole('alertdialog')).not.toBeInTheDocument());
         await expect(note).toHaveValue('Almost there.');
-        // Focus is back on Cancel, in the dialog: Escape reaches it. It returns once the question
-        // has left, after its exit animation, which a busy runner can take over a second to end.
-        await waitFor(
-            () => expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus(),
-            { timeout: 5000 },
+        // Focus is back on Cancel, in the dialog: Escape reaches it
+        await waitFor(() =>
+            expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus(),
         );
 
         await userEvent.keyboard('{Escape}');

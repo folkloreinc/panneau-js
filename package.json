@@ -16,6 +16,7 @@
     ],
     "scripts": {
         "start": "npm run storybook",
+        "prepare": "node scripts/install-hooks.js",
         "build": "node scripts/workspaces.js build --parallel",
         "typecheck": "node scripts/workspaces.js typecheck --any-order",
         "api": "node scripts/workspaces.js api --parallel",

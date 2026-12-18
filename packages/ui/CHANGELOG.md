@@ -1,5 +1,23 @@
 # @panneau/ui
 
+## 5.0.0-alpha.85
+
+### Patch Changes
+
+- bcc612b: A collapsed panel of the aside (Publication, Settings, Used in) keeps no space under its title: the space between the title and the content is now inside the content, which is hidden with it.
+- 0f2a70e: Add a Done button to the popover of a date and time picker, to close it once the time is set.
+- 57c96fb: MoneyField: the input holds the number only, and a fixed currency shows its symbol next to it, before or after as the locale writes it, so that Backspace at the end erases a digit instead of running into the symbol. NumberInput takes a `prefix`, and in a locale whose decimal separator is `,` (French), the `.` key types it.
+- Updated dependencies [0f2a70e]
+- Updated dependencies [f08c2da]
+  - @panneau/intl@5.0.0-alpha.85
+
+## 5.0.0-alpha.84
+
+### Patch Changes
+
+- 9499e6b: Tabs: the selected tab stands on the line under the list, filled with a tint of the accent, without a second line under it. The line takes a tint of the accent (`--panneau-tabs-border-color`), and goes on under every tab. A hovered tab takes half of the fill of the selected one, so that choosing a tab deepens its fill, even when the accent is a gray. The `--panneau-tabs-indicator-height` and `--panneau-tabs-indicator-color` tokens are removed: a theme that set them can set `--panneau-tabs-border-color` and `--panneau-tabs-tab-bg-selected` instead.
+- @panneau/intl@5.0.0-alpha.84
+
 ## 5.0.0-alpha.83
 
 ### Minor Changes
