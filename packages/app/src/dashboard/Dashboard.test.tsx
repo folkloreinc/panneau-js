@@ -29,6 +29,7 @@ import { Dashboard } from './Dashboard';
 function renderDashboard({
     definition = createDashboardDefinition(),
     widgets = DASHBOARD_DATA,
+    items = DASHBOARD_ITEMS,
     plugins = [],
     page,
     params,
@@ -39,6 +40,8 @@ function renderDashboard({
 }: {
     definition?: DefinitionInput;
     widgets?: Record<string, MockWidget>;
+    /** The items of the mock backend, by resource. */
+    items?: Record<string, Record<string, unknown>[]>;
     plugins?: PanneauPlugin[];
     page?: string;
     /** The values of the page's params, from its path (decision 0120). */
@@ -54,7 +57,7 @@ function renderDashboard({
 } = {}) {
     const backend = createMockBackend({
         definition,
-        items: DASHBOARD_ITEMS,
+        items,
         widgets,
         ...(pages !== undefined && { pages }),
     });
@@ -171,6 +174,47 @@ describe('Dashboard', () => {
             expect.arrayContaining(['status,title', 'title']),
         );
         expect(lists.every((url) => url.searchParams.has('fields'))).toBe(true);
+    });
+
+    it('shows the subtitle of the items of a list under their title (decision 0140)', async () => {
+        const requests: string[] = [];
+        const definition = createDashboardDefinition([
+            {
+                id: 'latest',
+                type: 'list',
+                label: 'Latest entries',
+                settings: { resource: 'entries' },
+            },
+        ]);
+        renderDashboard({
+            definition: {
+                ...definition,
+                resources: definition.resources.map((resource) => ({
+                    ...resource,
+                    itemSubtitle: 'author',
+                    fields: [...resource.fields, { name: 'author', type: 'text' }],
+                })),
+            },
+            items: {
+                entries: DASHBOARD_ITEMS.entries.map((entry) => ({
+                    ...entry,
+                    author: entry.id === '4' ? null : `Author ${entry.id}`,
+                })),
+            },
+            requests,
+        });
+        const latest = widget('latest');
+        expect(await latest.findByRole('link', { name: 'Dunes' })).toBeVisible();
+        const items = latest.getAllByRole('listitem').map((item) => item.textContent);
+        expect(items).toContain('Bridges at nightAuthor 2Accepted');
+        // An item without one shows its title only
+        expect(items).toContain('DunesRefused');
+        expect(
+            requests
+                .map((url) => new URL(url, 'http://panneau.test'))
+                .filter((url) => url.pathname === '/panneau/api/resources/entries')
+                .map((url) => url.searchParams.get('fields')),
+        ).toEqual(['author,status,title']);
     });
 
     it('keeps the fields that the query of a widget names', async () => {
@@ -932,7 +976,13 @@ describe('Dashboard', () => {
             const wrapped = await widget('definitions').findByText(/^The readers who came back/);
             const cut = await widget('notes').findByText(/^The readers who came back/);
             expect(wrapped).toHaveAttribute('data-lines', 'all');
-            expect(cut).toHaveAttribute('data-lines', '1');
+            // The line that cuts it: its whole text is its tooltip
+            expect(cut).toHaveAttribute(
+                'title',
+                expect.stringMatching(/^The readers who came back/),
+            );
+            expect(cut.parentElement).toHaveAttribute('data-lines', '1');
+            expect(wrapped).not.toHaveAttribute('title');
             expect(widget('definitions').getByRole('link', { name: 'Sources' })).toHaveAttribute(
                 'target',
                 '_blank',

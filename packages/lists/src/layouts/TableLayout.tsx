@@ -17,7 +17,7 @@ import { getColumnLabel } from '../columns';
 import { cx } from '../cx';
 import { messages } from '../messages';
 import type { ListColumn, ListColumnFilter, ListLayoutProps } from '../types';
-import { ItemTitle } from './ItemTitle';
+import { ItemTitle, hasContent, subtitleText } from './ItemTitle';
 import styles from './TableLayout.module.css';
 import highlight from './highlight.module.css';
 import { getRowClickProps } from './rowClick';
@@ -110,8 +110,8 @@ function ColumnFilters({ filters }: { filters: readonly ListColumnFilter[] }) {
 
 /**
  * Items as a table, with sortable column headers. With the image of items (`getItemImage`), each
- * title starts with a thumbnail. On narrow lists (phones), each row turns into a block that shows
- * the label of each value. To keep the table light, the arrows of sortable columns and the
+ * title starts with a thumbnail; with their subtitle (`getItemSubtitle`), it shows under the
+ * title. On narrow lists (phones), each row turns into a block that shows the label of each value. To keep the table light, the arrows of sortable columns and the
  * checkboxes of rows show on hover and focus, the arrow of the sorted column and the checkboxes
  * once a row is selected always, and both always on touch screens.
  *
@@ -129,6 +129,7 @@ export function TableLayout({
     onItemIntent,
     getItemImage,
     getItemFileKind,
+    getItemSubtitle,
     isItemUnpublished,
     isCurrent,
     isHighlighted,
@@ -294,7 +295,22 @@ export function TableLayout({
                                             renderCell !== undefined
                                                 ? renderCell(item, column, content)
                                                 : content;
-                                        const cell = <span>{rendered}</span>;
+                                        const subtitle =
+                                            index === 0 ? getItemSubtitle?.(item) : null;
+                                        // Its subtitle under the title, out of its link
+                                        const cell = hasContent(subtitle) ? (
+                                            <span className={styles.withSubtitle}>
+                                                <span>{rendered}</span>
+                                                <span
+                                                    className={styles.subtitle}
+                                                    title={subtitleText(subtitle)}
+                                                >
+                                                    {subtitle}
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            <span>{rendered}</span>
+                                        );
                                         return (
                                             <td
                                                 key={column.id}

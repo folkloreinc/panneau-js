@@ -102,6 +102,8 @@ describe('CommandPalette', () => {
         expect([...marks].map((mark) => mark.textContent)).toEqual(['thor']);
         expect(marks[0]).toHaveAttribute('role', 'presentation');
         expect(item).toHaveAccessibleDescription('People');
+        // Cut on one line when it is long: its whole text is its tooltip
+        expect(within(item).getByText('People')).toHaveAttribute('title', 'People');
     });
 
     it('highlights nothing unless asked', async () => {

@@ -259,6 +259,80 @@ describe('the gallery', () => {
     });
 });
 
+describe('the subtitle of items', () => {
+    const orders: ListItem[] = [
+        { id: '1', number: 'ORD-0195', customer: 'Northside College · Ada Byron' },
+        { id: '2', number: 'ORD-0196', customer: { en: 'Riverside Library', fr: 'Bibliothèque' } },
+        { id: '3', number: 'ORD-0197', customer: null },
+    ];
+    const orderColumns = [
+        { id: 'number', label: 'Number' },
+        { id: 'total', label: 'Total' },
+    ];
+
+    it('shows under the title in the table, out of its link, and not when it is empty', () => {
+        renderList(
+            <ListView
+                list={createList()}
+                columns={orderColumns}
+                items={orders}
+                itemTitle="number"
+                itemSubtitle="customer"
+                getItemHref={(item) => `/orders/${item.id}`}
+            />,
+        );
+        const table = screen.getByRole('table', { name: 'Items' });
+        const [first, second, third] = within(table)
+            .getAllByRole('row')
+            .slice(1)
+            .map((row) => within(row).getAllByRole('cell')[0] as HTMLElement);
+        expect(first).toHaveTextContent('ORD-0195Northside College · Ada Byron');
+        // On one line, cut when it is long: its whole text is its tooltip
+        expect(
+            within(first as HTMLElement).getByText('Northside College · Ada Byron'),
+        ).toHaveAttribute('title', 'Northside College · Ada Byron');
+        // The link keeps the title as its name
+        expect(screen.getByRole('link', { name: 'ORD-0195' })).toBeInTheDocument();
+        // A localized subtitle, in the locale of the interface
+        expect(second).toHaveTextContent('ORD-0196Riverside Library');
+        expect(third?.textContent).toMatch(/ORD-0197$/);
+    });
+
+    it('shows under the title in the cards and the gallery', () => {
+        for (const layout of ['cards', 'gallery']) {
+            const { container, unmount } = renderList(
+                <ListView
+                    list={createList()}
+                    columns={orderColumns}
+                    items={orders}
+                    itemTitle="number"
+                    itemSubtitle="customer"
+                    itemImage="cover"
+                    layouts={{ available: [layout] }}
+                />,
+            );
+            const title = container.querySelector('[data-item-id="1"] [data-item-title]');
+            expect(title).toHaveTextContent('ORD-0195Northside College · Ada Byron');
+            expect(
+                container.querySelector('[data-item-id="3"] [data-item-title]')?.textContent,
+            ).toBe('ORD-0197');
+            unmount();
+        }
+    });
+
+    it('is left out without the subtitle of items', () => {
+        renderList(
+            <ListView
+                list={createList()}
+                columns={orderColumns}
+                items={orders}
+                itemTitle="number"
+            />,
+        );
+        expect(screen.queryByText('Northside College · Ada Byron')).toBeNull();
+    });
+});
+
 describe('the thumbnails of the table', () => {
     it('start each title with the image of its item, or an empty square', () => {
         const { container } = renderList(

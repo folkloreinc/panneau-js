@@ -146,6 +146,28 @@
     object-fit: cover;
 }
 
+/* The subtitle of an item, under its title (decision 0140): one line, which the column widens for
+ * up to a limit, then cuts with an ellipsis. It never makes the table wider than its list: it
+ * wraps, then is cut, rather than push the other columns out. */
+.withSubtitle {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.subtitle {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--panneau-font-size-sm);
+    font-weight: var(--panneau-font-weight-normal);
+    max-width: 24rem;
+    color: var(--panneau-color-text-muted);
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+
 .center {
     text-align: center !important;
 }

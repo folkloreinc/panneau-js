@@ -226,7 +226,8 @@ describe('RelationField', () => {
                 },
             },
         );
-        expect(await screen.findByText('Writer')).toBeInTheDocument();
+        // On one line, cut when it is long: its whole text is its tooltip
+        expect(await screen.findByText('Writer')).toHaveAttribute('title', 'Writer');
         // The label of the value wins over the resolved one
         expect(screen.getByRole('link', { name: 'Ada Lovelace' })).toHaveAttribute(
             'href',

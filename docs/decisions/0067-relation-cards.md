@@ -1,6 +1,6 @@
 # 0067: Relation fields show their items as cards
 
-- Status: accepted, extended by [0103](0103-the-status-of-an-item.md) and [0136](0136-list-requests-ask-only-for-the-fields-shown.md): relation sources ask only for the fields that references show; amended by [0110](0110-related-items-are-created-and-edited-in-a-panel.md): the links of the cards of the app's forms, and of its panel, open in a new tab, and cards have "Edit"
+- Status: accepted, extended by [0103](0103-the-status-of-an-item.md) and [0136](0136-list-requests-ask-only-for-the-fields-shown.md): relation sources ask only for the fields that references show; extended by [0140](0140-the-subtitle-of-items-wherever-they-are-named.md): lists show the `itemSubtitle` too, and cards give its whole text as a tooltip; amended by [0110](0110-related-items-are-created-and-edited-in-a-panel.md): the links of the cards of the app's forms, and of its panel, open in a new tab, and cards have "Edit"
 - Date: 2026-11-05
 - Amended on 2026-12-10: `getImageUrl()` is exported by `@panneau/protocol/runtime` only; `@panneau/lists` no longer exports it ([#349](https://github.com/folkloreinc/panneau-js/issues/349))
 - Changes: how a `relation` field shows its value

@@ -53,7 +53,15 @@ function ListBody({ widget, data }: { widget: Widget; data: ListWidgetData }) {
                                 key={index}
                                 size="sm"
                                 title={item.title}
-                                description={item.description}
+                                description={
+                                    // On one line, cut: its whole text is its tooltip
+                                    typeof item.description === 'string' &&
+                                    descriptionLines === 1 ? (
+                                        <span title={item.description}>{item.description}</span>
+                                    ) : (
+                                        item.description
+                                    )
+                                }
                                 descriptionLines={descriptionLines}
                                 href={href}
                                 external={href !== undefined && isOtherOrigin(href)}

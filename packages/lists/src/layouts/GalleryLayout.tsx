@@ -8,7 +8,7 @@ import { cx } from '../cx';
 import { messages } from '../messages';
 import type { ListLayoutProps } from '../types';
 import styles from './GalleryLayout.module.css';
-import { ItemTitle } from './ItemTitle';
+import { ItemTitle, hasContent, subtitleText } from './ItemTitle';
 import highlight from './highlight.module.css';
 import { getRowClickProps } from './rowClick';
 
@@ -25,6 +25,7 @@ export function GalleryLayout({
     getItemHref,
     onItemIntent,
     getItemImage,
+    getItemSubtitle,
     getItemFileKind,
     isCurrent,
     isHighlighted,
@@ -56,6 +57,7 @@ export function GalleryLayout({
                         const opens = selectable || href !== null;
                         const image = getItemImage?.(item) ?? null;
                         const kind = getItemFileKind?.(item) ?? null;
+                        const subtitle = getItemSubtitle?.(item);
                         return (
                             <li
                                 key={item.id}
@@ -118,6 +120,14 @@ export function GalleryLayout({
                                                 ? renderValue(item, title)
                                                 : getItemLabel(item)}
                                         </ItemTitle>
+                                        {hasContent(subtitle) ? (
+                                            <span
+                                                className={styles.subtitle}
+                                                title={subtitleText(subtitle)}
+                                            >
+                                                {subtitle}
+                                            </span>
+                                        ) : null}
                                     </div>
                                     {actions !== null ? (
                                         <div className={styles.actions} data-row-control>

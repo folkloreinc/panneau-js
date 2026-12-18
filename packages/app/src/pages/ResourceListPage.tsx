@@ -129,6 +129,7 @@ export function ResourceListPage({
         columns: definitionList.columns,
         layouts,
         itemTitle: resource.itemTitle,
+        itemSubtitle: resource.itemSubtitle,
         itemImage,
         itemStatus: resource.itemStatus,
         calendar: definitionList.calendar,
@@ -466,6 +467,7 @@ export function ResourceListPage({
                         onRetry={() => void refetch()}
                         fields={getVisibleFields(resource.fields)}
                         itemTitle={resource.itemTitle}
+                        itemSubtitle={resource.itemSubtitle}
                         resourceLabel={resource.label}
                         itemImage={itemImage}
                         itemStatus={resource.itemStatus}

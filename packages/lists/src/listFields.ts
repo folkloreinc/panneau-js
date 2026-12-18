@@ -17,6 +17,8 @@ export interface ListFieldsOptions {
     builtIn?: boolean;
     /** The field that titles items (`itemTitle` of the resource). */
     itemTitle?: string | undefined;
+    /** The field shown under the title of items (`itemSubtitle` of the resource). */
+    itemSubtitle?: string | undefined;
     /** The field shown as the image of items (`itemImage` of the resource). */
     itemImage?: string | undefined;
     /** The field of the state of items (`itemStatus` of the resource), which the calendar shows. */
@@ -55,8 +57,8 @@ function conditionFields(condition: Condition): string[] | null {
 
 /**
  * The fields that a list shows of its items, for the `fields` of its query (decision 0136): those
- * of its columns (with the field that a `region` reads its country from), its items' title and
- * image, in the calendar the field that places them on its days and their state, and the fields
+ * of its columns (with the field that a `region` reads its country from), its items' title,
+ * subtitle and image, in the calendar the field that places them on its days and their state, and the fields
  * that the `visibleWhen` of a column edited in place reads. Sorted, so that moving a column doesn't
  * ask for the items again. `undefined` when the list can show any value of the items: a column
  * that renders its cells itself (`render`), a layout that isn't built in, or a condition on the
@@ -67,6 +69,7 @@ export function getListFields({
     layout,
     builtIn = true,
     itemTitle,
+    itemSubtitle,
     itemImage,
     itemStatus,
     calendar,
@@ -100,6 +103,10 @@ export function getListFields({
     if (itemTitle !== undefined) {
         fields.add(itemTitle);
     }
+    // The calendar shows no subtitle
+    if (itemSubtitle !== undefined && layout !== 'calendar') {
+        fields.add(itemSubtitle);
+    }
     if (itemImage !== undefined) {
         fields.add(itemImage);
     }
@@ -131,6 +138,7 @@ export interface UseListFieldsOptions {
     /** The layout, controlled, as `ListView` has it. */
     layout?: string | undefined;
     itemTitle?: string | undefined;
+    itemSubtitle?: string | undefined;
     itemImage?: string | undefined;
     itemStatus?: string | undefined;
     calendar?: Pick<ResolvedCalendar, 'field'> | null | undefined;
@@ -152,6 +160,7 @@ export function useListFields({
     layouts = ['table'],
     layout: controlled,
     itemTitle,
+    itemSubtitle,
     itemImage,
     itemStatus,
     calendar = null,
@@ -175,6 +184,7 @@ export function useListFields({
         layout,
         builtIn: components[layout] === builtInLayouts[layout],
         itemTitle,
+        itemSubtitle,
         itemImage,
         itemStatus,
         calendar,

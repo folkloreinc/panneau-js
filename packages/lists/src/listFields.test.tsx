@@ -30,6 +30,28 @@ describe('getListFields', () => {
         ]);
     });
 
+    it('asks for the subtitle of items, which every layout but the calendar shows', () => {
+        expect(
+            getListFields({
+                columns: [],
+                layout: 'table',
+                itemTitle: 'number',
+                itemSubtitle: 'customer',
+            }),
+        ).toEqual(['customer', 'number']);
+        expect(getListFields({ columns: [], layout: 'gallery', itemSubtitle: 'customer' })).toEqual(
+            ['customer'],
+        );
+        expect(
+            getListFields({
+                columns: [],
+                layout: 'calendar',
+                calendar: { field: 'starts_at' },
+                itemSubtitle: 'customer',
+            }),
+        ).toEqual(['starts_at']);
+    });
+
     it('asks for the fields that say whether an item is live, without their columns', () => {
         const publication = {
             published: 'published',

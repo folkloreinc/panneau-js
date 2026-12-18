@@ -69,6 +69,19 @@
     overflow-wrap: anywhere;
 }
 
+/* The subtitle of an item, under its title (decision 0140): one line, then cut. */
+.subtitle {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--panneau-font-size-sm);
+    font-weight: var(--panneau-font-weight-normal);
+    color: var(--panneau-color-text-muted);
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+
 .actions {
     display: flex;
     flex-shrink: 0;

@@ -133,7 +133,7 @@ export const ResourceSchema = z
             .meta({ description: 'The field used as the title of an item, in lists and pickers.' }),
         itemSubtitle: z.string().optional().meta({
             description:
-                'The field shown under the title of an item, in search results, cards and pickers.',
+                'The field shown under the title of an item, on one line, in lists, search results, cards and pickers (decision 0140): who or what the item is for, when its title is a number or a code.',
         }),
         itemImage: z.string().optional().meta({
             description:

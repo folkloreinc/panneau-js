@@ -275,6 +275,7 @@ export interface ListLayoutProps {
     getItemImage?: ((item: ListItem) => string | null) | undefined;
     getItemLabel: (item: ListItem) => string;
     getItemStatus?: ((item: ListItem) => ListItemStatus | null) | undefined;
+    getItemSubtitle?: ((item: ListItem) => ReactNode) | undefined;
     isCurrent?: ((item: ListItem) => boolean) | undefined;
     isHighlighted?: ((item: ListItem) => boolean) | undefined;
     isItemUnpublished?: ((item: ListItem) => boolean) | undefined;
@@ -377,6 +378,7 @@ export interface ListViewProps {
     itemPublication?: ItemPublication | null | undefined;
     items: readonly ListItem[] | undefined;
     itemStatus?: string | undefined;
+    itemSubtitle?: string | undefined;
     itemTitle?: string;
     layouts?: ListViewLayouts;
     list: List_2;
@@ -491,6 +493,8 @@ export interface UseListFieldsOptions {
     itemPublication?: ItemPublication | null | undefined;
     // (undocumented)
     itemStatus?: string | undefined;
+    // (undocumented)
+    itemSubtitle?: string | undefined;
     // (undocumented)
     itemTitle?: string | undefined;
     layout?: string | undefined;
