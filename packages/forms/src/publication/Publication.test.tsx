@@ -98,6 +98,8 @@ describe('Publication', () => {
             vi.advanceTimersByTime(1000);
         });
         expect(heading).toHaveTextContent('Published');
+        // The date passing is not a change of the item
+        expect(heading).not.toHaveTextContent('Unsaved changes');
         expect(vi.getTimerCount()).toBe(0);
         unmount();
     });
