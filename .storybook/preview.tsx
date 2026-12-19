@@ -15,6 +15,7 @@ import {
 import { lucideIconLoader } from '@panneau/ui/named-icons';
 
 import { referenceTheme } from '../packages/ui/src/theme/__fixtures__/referenceTheme';
+import { accessibility } from './accessibility';
 
 // As in the unit tests (`config/vitest.setup.ts`): the first story of a file in a run waits for
 // its modules to be transformed, which can take more than the default second of `findBy…` and
@@ -106,24 +107,7 @@ const preview: Preview = {
     parameters: {
         layout: 'fullscreen',
         controls: { expanded: true },
-        // Accessibility violations fail the story's test (in CI through the Vitest addon).
-        a11y: {
-            test: 'error',
-            context: {
-                include: ['body'],
-                // React Aria announces some changes through a live region in the body, with
-                // `role="img"` messages labelled by elements that a later story no longer has.
-                exclude: ['[aria-live] > [role="img"]'],
-            },
-            config: {
-                rules: [
-                    // Options and menu items with a description are labelled by their label and
-                    // described by their description (React Aria's slots), which is the intended
-                    // pattern: this rule expects every visible text in the name.
-                    { id: 'label-content-name-mismatch', enabled: false },
-                ],
-            },
-        },
+        a11y: accessibility(import.meta.env.VITEST_STORYBOOK),
     },
 };
 

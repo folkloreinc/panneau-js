@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { EXAMPLE_FIELDS, EXAMPLE_VALUES, exampleRelationSource } from './__fixtures__/fields';
 import { DefinitionField } from './shared/DefinitionField';
@@ -94,6 +94,8 @@ export const ReadOnly: Story = {
     args: { readOnly: true },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        // Lazy entries render skeletons until their controls are ready.
+        await waitFor(() => expect(canvasElement.querySelector('[aria-busy="true"]')).toBeNull());
         const boxes = [...canvasElement.querySelectorAll('.panneau-field-control')];
         await expect(boxes.length).toBeGreaterThan(20);
         const background = readOnlyBackground(canvasElement.firstElementChild ?? canvasElement);

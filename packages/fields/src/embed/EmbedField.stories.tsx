@@ -18,19 +18,13 @@ const source: EmbedSource = {
         url.includes('spotify')
             ? Promise.resolve({ url, type: 'audio', title: 'A playlist', provider: 'Spotify' })
             : url.includes('youtu')
-              ? new Promise((resolve) =>
-                    setTimeout(
-                        () =>
-                            resolve({
-                                url,
-                                type: 'video',
-                                title: 'The river festival, in two minutes',
-                                provider: 'YouTube',
-                                thumbnailUrl: THUMBNAIL,
-                            }),
-                        300,
-                    ),
-                )
+              ? Promise.resolve({
+                    url,
+                    type: 'video',
+                    title: 'The river festival, in two minutes',
+                    provider: 'YouTube',
+                    thumbnailUrl: THUMBNAIL,
+                })
               : Promise.reject(new Error('Not embeddable')),
 };
 
@@ -71,10 +65,8 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.type(
-            canvas.getByRole('textbox', { name: 'Video' }),
-            'https://youtu.be/abc',
-        );
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Video' }));
+        await userEvent.paste('https://youtu.be/abc');
         await expect(
             await canvas.findByText('The river festival, in two minutes', {}, { timeout: 3000 }),
         ).toBeVisible();
@@ -110,7 +102,8 @@ export const WithVideo: Story = {
 export const NotEmbeddable: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.type(canvas.getByRole('textbox', { name: 'Video' }), 'https://example.com');
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Video' }));
+        await userEvent.paste('https://example.com');
         await expect(
             await canvas.findByText('This URL can’t be embedded.', {}, { timeout: 3000 }),
         ).toBeInTheDocument();
@@ -129,7 +122,8 @@ export const Providers: Story = {
         await expect(input).toHaveAccessibleDescription(
             'A video of the event. Accepted providers: YouTube and Vimeo.',
         );
-        await userEvent.type(input, 'https://open.spotify.com/playlist/1');
+        await userEvent.click(input);
+        await userEvent.paste('https://open.spotify.com/playlist/1');
         await expect(
             await canvas.findByText(
                 'This embed must come from YouTube or Vimeo.',

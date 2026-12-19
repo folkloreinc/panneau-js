@@ -95,6 +95,12 @@ The `Screenshots` job compares the screenshots of a few chosen stories with thei
 - The bot's "Version packages" pull request has no CI run until a maintainer approves its workflows ("Approve and run workflows" on the pull request). A maintainer either approves them and merges it once its checks are green, or merges it with the admin bypass: `gh pr merge <number> --merge --admin`. Merging it releases (see "Releases" in [`AGENTS.md`](../AGENTS.md#workflow)).
 - `ci.yml` and `api-breaking.yml` still list the `merge_group` event, from when `v5.x` had a merge queue (from 2026-11 to 2026-12): nothing starts it now.
 
+## Profiling Storybook
+
+Run `npm run test:storybook -- --project storybook --reporter=json --outputFile=node_modules/.cache/storybook-profile.json` for timings and accessibility reports. Use `--project storybook-dark-touch` for the second configuration. Compare elapsed time separately from individual durations since files run concurrently.
+
+In standalone runs, axe keeps one example per passing rule. All violations and incomplete findings keep every node. The interactive Storybook panel still receives the full details for every result.
+
 ## Durations
 
 Measured on 20 runs on 2026-11-24 (issue [#459](https://github.com/folkloreinc/panneau-js/issues/459)), before the parallel jobs. A run took 3 to 3.5 minutes once it started. When several pull requests were pushed together, the jobs waited up to 7 minutes for a runner, which is most of the "ten minutes" a pull request seemed to take. The longest jobs were the two Storybook jobs and the unit tests (about 2.5 minutes each), then the smoke tests (2.3 minutes). The setup (Node, `npm ci`, Chromium) took about 25 seconds in each of the eight jobs.
