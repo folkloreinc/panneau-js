@@ -8,6 +8,8 @@ import tseslint from 'typescript-eslint';
 export default defineConfig([
     globalIgnores([
         'legacy/',
+        // Nested local checkouts have their own lint runs.
+        '.claude/worktrees/',
         '.tmp/',
         '**/dist/',
         '**/node_modules/',
