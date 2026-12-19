@@ -289,6 +289,8 @@ export const Reorder: Story = {
                 'Move minutes.txt',
             ]),
         );
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await afterSlides();
     },
 };
 

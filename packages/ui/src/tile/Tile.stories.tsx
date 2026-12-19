@@ -230,5 +230,11 @@ export const Reorderable: Story = {
         await waitFor(() =>
             expect(canvas.getByRole('button', { name: 'Move Notes.txt' })).toHaveFocus(),
         );
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await Promise.all(
+            [...canvasElement.querySelectorAll('[data-reorder-item]')].flatMap((item) =>
+                item.getAnimations().map((animation) => animation.finished),
+            ),
+        );
     },
 };

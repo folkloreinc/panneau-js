@@ -50,5 +50,10 @@ export async function dragHandle(
 
 /** Once the items slid to their new places after a move. */
 export async function afterSlides() {
-    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    // A closing menu can cancel its animations. Only the moving items affect their positions.
+    await Promise.allSettled(
+        [...document.querySelectorAll('[data-reorder-item]')].flatMap((item) =>
+            item.getAnimations().map((animation) => animation.finished),
+        ),
+    );
 }
