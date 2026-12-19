@@ -33,6 +33,19 @@ export function affectedChecks(files, packages) {
     return checks;
 }
 
+export function verificationPhases(checks, parallel) {
+    if (!parallel) return [[checks]];
+    const build = checks.findIndex(([name]) => name === 'Build');
+    const split = (group, independent) => [
+        group.filter(([name]) => !independent.includes(name)),
+        group.filter(([name]) => independent.includes(name)),
+    ];
+    return [
+        split(checks.slice(0, build), ['Lint']),
+        split(checks.slice(build), ['Test', 'Storybook tests', 'Storybook dark, touch']),
+    ];
+}
+
 // Each lane runs in order. After a failure, let active checks finish without starting more.
 export async function runChecks(lanes, run, keepGoing = false) {
     let failed = false;
@@ -44,4 +57,5 @@ export async function runChecks(lanes, run, keepGoing = false) {
             }
         }),
     );
+    return !failed;
 }

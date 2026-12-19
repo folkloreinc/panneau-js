@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
-import { affectedChecks, runChecks } from './verification.js';
+import { affectedChecks, runChecks, verificationPhases } from './verification.js';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -78,4 +78,23 @@ it('runs all quick checks even on failure', async () => {
         true,
     );
     expect(events).toEqual(['format', 'lint']);
+});
+
+it('finishes workspace type checks before starting Vitest and keeps build consumers in order', () => {
+    const checks = [
+        ['Lint'],
+        ['Typecheck (packages)'],
+        ['Build'],
+        ['Test'],
+        ['Storybook tests'],
+        ['Smoke test'],
+    ];
+    expect(verificationPhases(checks, true)).toEqual([
+        [[['Typecheck (packages)']], [['Lint']]],
+        [
+            [['Build'], ['Smoke test']],
+            [['Test'], ['Storybook tests']],
+        ],
+    ]);
+    expect(verificationPhases(checks, false)).toEqual([[checks]]);
 });

@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
-import { affectedChecks, runChecks } from './verification.js';
+import { affectedChecks, runChecks, verificationPhases } from './verification.js';
 import { readWorkspacePackages } from './workspaces.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -310,38 +310,27 @@ if (quick || affected) {
     ];
 }
 
-// Browser and unit tests read sources. Keep builds and their consumers together.
-const lanes = [checks];
-if (!quick && !process.argv.includes('--serial')) {
-    const independent = new Set([
-        'Test',
-        'Storybook tests',
-        'Storybook dark, touch',
-        'Storybook (both projects)',
-    ]);
-    if (!affected) independent.add('Lint');
-    lanes.push(checks.filter(([name]) => independent.has(name)));
-    lanes[0] = checks.filter(([name]) => !independent.has(name));
-}
+// Do not start Vitest alongside the workspace type checks. Both use the available CPUs.
+// In full verification, overlap lint with the type checks, then tests with the build.
+const parallel = !quick && !affected && !process.argv.includes('--serial');
+const phases = verificationPhases(checks, parallel);
 const results = [];
 const started = performance.now();
-await runChecks(
-    lanes,
-    async ([name, command, args, fix]) => {
-        const shown =
-            args.length > 12 ? [...args.slice(0, 12), `… (${args.length} arguments)`] : args;
-        console.log(`\n=== ${name}: ${command} ${shown.join(' ')}\n`);
-        const start = performance.now();
-        const passed = await new Promise((done) => {
-            const child = spawn(command, args, { cwd: root, env, stdio: 'inherit' });
-            child.on('error', (error) => console.error(name, error.message));
-            child.on('close', (code) => done(code === 0));
-        });
-        results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed });
-        return passed;
-    },
-    quick,
-);
+async function runCheck([name, command, args, fix]) {
+    const shown = args.length > 12 ? [...args.slice(0, 12), `… (${args.length} arguments)`] : args;
+    console.log(`\n=== ${name}: ${command} ${shown.join(' ')}\n`);
+    const start = performance.now();
+    const passed = await new Promise((done) => {
+        const child = spawn(command, args, { cwd: root, env, stdio: 'inherit' });
+        child.on('error', (error) => console.error(name, error.message));
+        child.on('close', (code) => done(code === 0));
+    });
+    results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed });
+    return passed;
+}
+for (const lanes of phases) {
+    if (!(await runChecks(lanes, runCheck, quick))) break;
+}
 
 console.log('\n=== Summary\n');
 for (const { name, seconds, passed } of results) {
