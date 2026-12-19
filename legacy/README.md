@@ -6,4 +6,4 @@ It is kept as a reference while components are ported to the v5 packages in `pac
 
 What is left to port, and what each deleted folder became in v5, is in [`docs/packages.md`](../docs/packages.md#what-each-folder-of-legacy-became).
 
-v4 is maintained on the `v4.0` branch.
+Use the `v4.0` branch and its lockfile to install, test or maintain v4. This reference copy has no lockfile.
