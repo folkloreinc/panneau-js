@@ -49,22 +49,22 @@ const SHOW = {
     period: { options: ['7d', '30d', '90d'], default: '30d' },
 } satisfies ResourceInput['show'];
 
-// Published today: in the period of the summary of the list, which filters it
-const today = new Date().toISOString().slice(0, 10);
+// Keep the fixture inside the seven-day filter even when the UTC date is ahead of local time.
+const recent = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
 const ITEMS = [
     {
         id: '1',
         title: 'Spring photo',
         author: 'Grace Hopper',
-        published_at: today,
+        published_at: recent,
         abilities: { view: true, update: true, delete: true },
     },
-    { id: '2', title: 'Secret', published_at: today, abilities: { view: false } },
+    { id: '2', title: 'Secret', published_at: recent, abilities: { view: false } },
     {
         id: '3',
         title: 'Read only',
         author: 'Mary Shelley',
-        published_at: today,
+        published_at: recent,
         abilities: { view: true, update: false, delete: false, duplicate: false },
     },
 ];

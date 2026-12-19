@@ -81,8 +81,9 @@ npm run test:smoke  # after a build: the packed packages in a webpack app (flklr
 npm run test:types  # after a build: the packed packages' types in a NodeNext project, without skipLibCheck
 npm run test:icons  # after a build: Lucide icons only in the Vite bundles of apps that use them
 npm run test:bundle-size  # after a build: the initial JavaScript of a minimal Vite app, within its budget
-npm run verify      # every check of CI, one after the other: run it before pushing
-node scripts/verify.js --quick  # the quick checks of the first CI job, on the files the branch changes: the pre-push hook runs it
+npm run verify      # full local verification, two checks at a time
+npm run verify:affected # quick checks, types and tests for affected packages
+npm run verify:quick  # the quick checks of the first CI job, on the files the branch changes: the pre-push hook runs it
 npx changeset       # describe a change for the changelog
 
 npm run create-package -- <name> [--react]   # create packages/<name> from the template
@@ -96,7 +97,7 @@ npm run test:create-package                  # check the template: create, lint,
 - Branch from `v5.x`: `feature/<issue>-<slug>`, `fix/…`, `docs/…`, `ci/…`, `refactor/…`, `chore/…`.
 - **Every change to a package comes with a changeset** (`npx changeset`) that says what changed for users. CI checks it on pull requests. All `@panneau/*` packages share one version.
 - **Every change comes with tests.** A bug fix adds a regression test that fails without the fix.
-- Run `npm run verify` before pushing: it runs the checks of CI locally, and prints the time of each one.
+- Run `npm run verify:affected` before pushing. For a follow-up fix on an open PR, rerun the affected checks or the specific failing tests. Use `npm run verify` for full local validation, especially for build, packaging or verification changes. Wait for all required CI checks before merging.
 - **The pre-push hook** (`.githooks/pre-push`, turned on by `npm install`) runs `node scripts/verify.js --quick` on every `git push`, in a few seconds, in the main checkout and in worktrees: formatting and lint of the files the branch changes, the decisions, the layers, the dependencies and the changeset. When it stops a push, it prints the command that fixes each failure (`npm run format`, `npx changeset`…): fix, commit, and push again. `git push --no-verify` skips it. It doesn't replace `npm run verify`: types, tests, build and Storybook only run there and in CI.
 - Open a pull request to `v5.x` with `Closes #<issue>` or `Part of #<issue>` and the checks you ran. **An agent stops at a green pull request and reports.** It never merges one on its own initiative, even when CI is green: the maintainer decides what lands on `v5.x`. It merges only when the maintainer asks for it, for that pull request or for a sequence presented in advance (the order, a one-line description of each change, the commit sha), and then at the commit presented: `gh pr merge <number> --squash --delete-branch --match-head-commit <sha>`. A session started by another session follows the same rule: the session that coordinates merges.
 - **There is no merge queue** (removed on 2026-12-11) and auto-merge is off, so a green CI only holds for the base it ran on. Before merging a pull request whose base has moved since its last CI run (typically the second pull request of a sequence), update its branch with `v5.x` and wait for the CI of the new commit. Two pull requests that were each under the size budget of the minimal app, and over it together, broke `v5.x` this way. Pull requests only run the unit tests and stories of the packages they change (`scripts/affected.js`), while `v5.x` runs everything: after a merge, check the CI run of the push to `v5.x`, and whoever merged fixes it right away when it is red (see [`docs/ci.md`](docs/ci.md#merging-a-pull-request)).

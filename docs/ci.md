@@ -1,6 +1,15 @@
 # CI and merging
 
-CI is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Its jobs run in parallel, so the wait is the longest job, not the sum of them. `npm run verify` runs the same checks locally, one after the other.
+CI is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Its jobs run in parallel, so the wait is the longest job, not the sum of them. The local commands below leave the CI jobs unchanged.
+
+## Local verification
+
+- `npm run verify:quick` runs the pre-push checks on the branch's commits.
+- `npm run verify:affected` includes tracked edits and untracked files. It adds the root type check, workspace type checks and the unit and Storybook tests selected by [the CI dependency graph](../scripts/affected.js). Shared files trigger all types and tests. Documentation alone skips them. Both Storybook configurations run for affected components.
+- `npm run verify` also checks the build, API reports, package template and distribution. It runs up to two commands at once. Tests read source files while distribution checks wait for the build. After a failure, active checks finish and no more start. The summary reports elapsed time.
+- Append `-- --serial` on a memory-constrained machine. To test a stacked branch, use `npm run verify:affected -- --base <ref>` after fetching the base.
+
+Full local formatting and lint checks reuse content caches under `node_modules/.cache/verify-*`. The lockfile selects the cache so dependency upgrades start fresh. Run `npm run format:check` and `npm run lint` directly for uncached checks.
 
 ## The pre-push hook
 

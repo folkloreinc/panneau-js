@@ -1,8 +1,8 @@
-// Runs the checks of CI locally, one after the other, and stops at the first one that fails.
+// Runs the checks of CI locally, with at most two checks at once.
 //
 //     npm run verify
 //
-// The same checks as .github/workflows/ci.yml, in the same way, fastest first. Storybook and the
+// Use --affected for the quick checks plus affected types and tests. Storybook and the
 // smoke test need Chromium for Playwright (`npx playwright install chromium`). The changeset
 // check compares with origin/v5.x as it is locally: fetch it first.
 //
@@ -20,9 +20,13 @@
 // since it left origin/v5.x (all of them when their config changes, or without origin/v5.x).
 // It runs every quick check, even after one fails, and says which command fixes each failure.
 // `--base <ref>` compares with another ref than origin/v5.x (a branch stacked on another).
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
+
+import { affectedChecks, runChecks, verificationPhases } from './verification.js';
+import { readWorkspacePackages } from './workspaces.js';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -138,6 +142,7 @@ const env = Object.fromEntries(
 );
 const git = (...args) => execFileSync('git', args, { cwd: root, env, encoding: 'utf8' }).trim();
 
+const affected = process.argv.includes('--affected');
 const quick = process.argv.includes('--quick');
 const baseIndex = process.argv.indexOf('--base');
 const baseRef = baseIndex > 0 ? process.argv[baseIndex + 1] : 'origin/v5.x';
@@ -145,11 +150,7 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 // Like CI: v5.x itself and "Version packages" branches need no changeset.
 const needsChangeset = branch !== 'v5.x' && !branch.startsWith('changeset-release/');
 
-/**
- * The files that the branch adds or changes since it left the base (origin/v5.x) and that still
- * exist, or `null` to check every file: without the base, or when the config of Prettier or ESLint, or
- * the dependencies, change.
- */
+// Include both sides of a rename. Quick mode compares committed files only.
 function changedFiles() {
     let base;
     try {
@@ -157,13 +158,46 @@ function changedFiles() {
     } catch {
         return null;
     }
-    const files = git('diff', '--name-only', '--diff-filter=d', base, 'HEAD')
-        .split('\n')
-        .filter((file) => file !== '' && existsSync(resolve(root, file)));
-    const shared =
-        /^(\.prettierrc.*|prettier\.config\..*|\.prettierignore|eslint\.config\..*|package-lock\.json)$/;
-    return files.some((file) => shared.test(file)) ? null : files;
+    const paths = (...args) =>
+        execFileSync('git', args, { cwd: root, env, encoding: 'utf8' }).split('\0').filter(Boolean);
+    const files = paths(
+        'diff',
+        '--name-only',
+        '--no-renames',
+        '-z',
+        base,
+        ...(affected ? [] : ['HEAD']),
+    );
+    if (affected) {
+        files.push(...paths('ls-files', '--others', '--exclude-standard', '-z'));
+    }
+    return files;
 }
+
+// Plugin updates can change diagnostics even when the source and config stay the same.
+const lock = createHash('sha256')
+    .update(readFileSync(resolve(root, 'package-lock.json')))
+    .digest('hex')
+    .slice(0, 16);
+const cache = (tool) => [
+    '--cache',
+    '--cache-strategy',
+    'content',
+    '--cache-location',
+    'node_modules/.cache/verify-' + tool + '-' + lock,
+];
+const format = [
+    'Format',
+    'npm',
+    ['run', 'format:check', '--', ...cache('prettier')],
+    'npm run format',
+];
+const lint = [
+    'Lint',
+    'npm',
+    ['run', 'lint', '--', ...cache('eslint')],
+    'npx eslint --fix ., then the rest by hand',
+];
 
 const changeset = needsChangeset
     ? [
@@ -177,12 +211,18 @@ const changeset = needsChangeset
     : [];
 
 let checks;
-if (quick) {
-    const files = changedFiles();
+if (quick || affected) {
+    const changed = changedFiles();
+    const shared =
+        /^(\.prettierrc.*|prettier\.config\..*|\.prettierignore|eslint\.config\..*|package-lock\.json)$/;
+    const files =
+        changed === null || changed.some((file) => shared.test(file))
+            ? null
+            : changed.filter((file) => existsSync(resolve(root, file))).map((file) => './' + file);
     const linted = files?.filter((file) => /\.[cm]?[jt]sx?$/.test(file));
     checks = [
         files === null
-            ? ['Format', 'npm', ['run', 'format:check'], 'npm run format']
+            ? format
             : files.length > 0 && [
                   'Format',
                   'npx',
@@ -202,7 +242,7 @@ if (quick) {
             'make the table of docs/decisions/README.md and the "- Status:" lines of the records agree',
         ],
         linted === undefined
-            ? ['Lint', 'npm', ['run', 'lint'], 'npx eslint --fix ., then the rest by hand']
+            ? lint
             : linted.length > 0 && [
                   'Lint',
                   'npx',
@@ -221,19 +261,31 @@ if (quick) {
             ['scripts/check-dependencies.js'],
             'declare what the package imports in its package.json',
         ],
-        ...(files?.length === 0 ? [] : changeset),
+        ...(changed?.length === 0 ? [] : changeset),
     ].filter(Boolean);
+    if (affected) {
+        const packages = readWorkspacePackages().map((pkg) => ({
+            ...pkg,
+            folder: relative(root, pkg.folder).replaceAll('\\', '/'),
+        }));
+        const selected = affectedChecks(changed, packages);
+        console.log(
+            selected.length
+                ? 'Checking affected packages and their dependents.'
+                : 'No affected types or tests.',
+        );
+        checks.push(...selected);
+    }
 } else {
     checks = [
-        ['Format', 'npm', ['run', 'format:check'], 'npm run format'],
+        format,
         ['Decisions', 'node', ['scripts/verify.js', '--decisions']],
-        ['Lint', 'npm', ['run', 'lint']],
+        lint,
         ['Layers', 'npm', ['run', 'check:layers']],
         ['Dependencies', 'node', ['scripts/check-dependencies.js']],
         ...changeset,
         ['Typecheck (root)', 'npx', ['tsc', '-p', 'tsconfig.json']],
         ['Typecheck (packages)', 'npm', ['run', 'typecheck']],
-        ['Test', 'npm', ['test']],
         ['Build', 'npm', ['run', 'build']],
         [
             'API reports',
@@ -243,6 +295,7 @@ if (quick) {
         ],
         ['API breaking changes', 'node', ['scripts/api-breaking.js']],
         ['Package template', 'npm', ['run', 'test:create-package']],
+        ['Test', 'npm', ['test']],
         ['Storybook tests', 'npm', ['run', 'test:storybook', '--', '--project', 'storybook']],
         [
             'Storybook dark, touch',
@@ -257,24 +310,33 @@ if (quick) {
     ];
 }
 
+// Do not start Vitest alongside the workspace type checks. Both use the available CPUs.
+// In full verification, overlap lint with the type checks, then tests with the build.
+const parallel = !quick && !affected && !process.argv.includes('--serial');
+const phases = verificationPhases(checks, parallel);
 const results = [];
-for (const [name, command, args, fix] of checks) {
+const started = performance.now();
+async function runCheck([name, command, args, fix]) {
     const shown = args.length > 12 ? [...args.slice(0, 12), `… (${args.length} arguments)`] : args;
     console.log(`\n=== ${name}: ${command} ${shown.join(' ')}\n`);
     const start = performance.now();
-    const { status } = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });
-    results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed: status === 0 });
-    // The quick checks all run, so that one push shows every failure.
-    if (status !== 0 && !quick) {
-        break;
-    }
+    const passed = await new Promise((done) => {
+        const child = spawn(command, args, { cwd: root, env, stdio: 'inherit' });
+        child.on('error', (error) => console.error(name, error.message));
+        child.on('close', (code) => done(code === 0));
+    });
+    results.push({ name, fix, seconds: (performance.now() - start) / 1000, passed });
+    return passed;
+}
+for (const lanes of phases) {
+    if (!(await runChecks(lanes, runCheck, quick))) break;
 }
 
 console.log('\n=== Summary\n');
 for (const { name, seconds, passed } of results) {
     console.log(`${passed ? 'ok  ' : 'FAIL'}  ${name.padEnd(22)} ${seconds.toFixed(1)} s`);
 }
-const total = results.reduce((sum, { seconds }) => sum + seconds, 0);
+const total = (performance.now() - started) / 1000;
 const failures = results.filter(({ passed }) => !passed);
 console.log(`\n${failures.length > 0 ? 'Failed' : 'All checks passed'} in ${total.toFixed(1)} s.`);
 for (const { name, fix } of failures.filter(({ fix }) => fix)) {
