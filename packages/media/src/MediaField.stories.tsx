@@ -239,6 +239,8 @@ export const Reorder: Story = {
                 'Move theme.mp3',
             ]),
         );
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await afterSlides();
     },
 };
 

@@ -168,6 +168,12 @@ export const Default: Story = {
             first.getBoundingClientRect().top + 4,
         );
         await waitFor(() => expect(order(canvasElement)).toEqual(['4', '2', '3', '1']));
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await Promise.all(
+            [...canvasElement.querySelectorAll('[data-reorder-item]')].flatMap((item) =>
+                item.getAnimations().map((animation) => animation.finished),
+            ),
+        );
     },
 };
 

@@ -343,6 +343,8 @@ export const ReorderGallery: Story = {
                 'Move lighthouse',
             ]),
         );
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await afterSlides();
     },
 };
 

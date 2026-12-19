@@ -618,6 +618,8 @@ export const Reorder: Story = {
                 'Move Grace Hopper',
             ]),
         );
+        // Let axe measure contrast after the moving items have stopped overlapping.
+        await afterSlides();
     },
 };
 
