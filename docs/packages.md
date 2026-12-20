@@ -129,7 +129,16 @@ node scripts/api-report.js --workspaces --check   # the same, with the declarati
 - **Except `./internal`.** A type that only the internal entry point exports is still a forgotten export in a public entry point: users couldn't name it without importing an entry point outside semver. `./internal` itself may use the types of the public entry points. A public report that imports from another package's `./internal` (`import { … } from '@panneau/core/internal'`) fails the run too.
 - The match is by name: give the types of a package distinct names. A type that no entry point of the package exports fails the check.
 
-**TypeScript version.** API Extractor bundles its own TypeScript (5.9 with API Extractor 7.59), while the repository uses TypeScript 6. It only reads the `.d.ts` files that `tsc` 6 emits, which TypeScript 5.9 parses without errors for `@panneau/protocol` and the template, and it prints a notice that the project uses a newer TypeScript. The analysis uses its own compiler options (`compiler.overrideTsconfig` in the shared config), not the package's `tsconfig.json`, so TypeScript 6 options don't get in the way. If a declaration uses syntax that the bundled TypeScript doesn't know, the run fails with a compiler error: update `@microsoft/api-extractor`, or wait for a release that bundles a newer TypeScript.
+**TypeScript version.** API Extractor 7.61.1 uses TypeScript 6.0.3, the same version as the repository. It reads the declarations emitted by the build with its own compiler options (`compiler.overrideTsconfig` in the shared config).
+
+### Temporary development dependency overrides
+
+The root `package.json` limits each override to the tool that needs it. These overrides apply to local development and CI. They do not change the manifests published to npm.
+
+- Storybook's `@joshwooding/vite-plugin-react-docgen-typescript` 0.7.0 requests `glob` 13. Remove the override when the plugin accepts `glob` 14.0.6 or newer. Check the Storybook build and both browser test projects.
+- `@microsoft/api-extractor` 7.61.1 and `@rushstack/node-core-library` 5.25.5 request `semver` 7.7.x. Remove each override when its parent accepts `semver` 7.8.6 or newer. Check the API reports after a build.
+
+When updating these tools, try removing the relevant override, regenerate the lockfile and run `npm ci`, `npm ls glob minimatch semver` and `npm audit` before running the checks above.
 
 ## Internal entry points
 

@@ -13,8 +13,8 @@ import {
 } from '@panneau/protocol';
 import { runConformance } from '@panneau/protocol/conformance';
 import { createMockBackend } from '@panneau/protocol/mock';
-import { Definition } from '@panneau/protocol/schemas';
 import { checkValues, evaluateCondition } from '@panneau/protocol/runtime';
+import { Definition } from '@panneau/protocol/schemas';
 ```
 
 **In the browser,** import the helpers from `@panneau/protocol/runtime`, and only types from `@panneau/protocol`. The main entry point loads zod and builds every schema, which bundlers can't drop (about 360 KB of source). `@panneau/core`, `fields`, `forms` and `lists` follow this rule, and ESLint enforces it in them.
