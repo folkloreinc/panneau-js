@@ -32,8 +32,9 @@ export interface ListDefaults {
     /** Default sort, as `sort` query values (`['-published_at']`). */
     sort?: string[];
     /**
-     * Default filter values, by filter id (decision 0144): the list opens with them, and removing
-     * one shows every item. A value of the URL or of the remembered view wins.
+     * Default filter values, by filter id (decision 0144), for a query without filters or search:
+     * the list opens with them, and removing one shows every item. A URL or a remembered view
+     * with filters or a search opens as it says.
      */
     filter?: Record<string, FilterValue>;
     /** The default layout. */
@@ -125,7 +126,8 @@ type Defaults = Required<Pick<ListDefaults, 'perPage' | 'sort' | 'filter'>> &
 
 /**
  * The value of a filter that has a default, when the user removed it: every item. It is kept in
- * the URL (`filter[status]=`) and in the remembered view, never sent to the backend.
+ * the URL (`filter[status]=`) and in the remembered view, so that the query is the user's own and
+ * the defaults don't apply, and it is never sent to the backend.
  */
 const NO_FILTER = '';
 
@@ -179,6 +181,30 @@ export function getDefaultFilters(filters: readonly Filter[]): Record<string, Fi
     return result;
 }
 
+/** Whether filters are exactly the default ones, with their default values. */
+function isDefaultFilter(filter: Record<string, FilterValue>, defaults: Defaults): boolean {
+    const ids = Object.keys(defaults.filter);
+    return (
+        ids.length > 0 &&
+        ids.length === Object.keys(filter).length &&
+        ids.every((id) => {
+            const value = filter[id];
+            const fallback = defaults.filter[id];
+            return (
+                value !== undefined && fallback !== undefined && isSameFilterValue(value, fallback)
+            );
+        })
+    );
+}
+
+/**
+ * Whether a query is the user's own, which the default filters don't apply to: it has filters
+ * (an emptied default included) or a search. A link to some items opens them as it says.
+ */
+function hasOwnFilter(query: ListQuery): boolean {
+    return Object.keys(query.filter ?? {}).length > 0 || (query.q ?? '') !== '';
+}
+
 /** Removes the values that are the defaults, so the URL only keeps what the user changed. */
 function normalize(query: ListQuery, defaults: Defaults): ListQuery {
     const result: ListQuery = {};
@@ -196,21 +222,20 @@ function normalize(query: ListQuery, defaults: Defaults): ListQuery {
     }
     const filter: Record<string, FilterValue> = {};
     Object.entries(query.filter ?? {}).forEach(([id, value]) => {
-        const fallback = defaults.filter[id];
-        if (isEmptyFilterValue(value)) {
-            // Without a value, a filter that has a default shows every item: that is kept
-            if (fallback !== undefined) {
-                filter[id] = NO_FILTER;
-            }
-        } else if (fallback === undefined || !isSameFilterValue(value, fallback)) {
+        if (!isEmptyFilterValue(value)) {
             filter[id] = value;
+        } else if (defaults.filter[id] !== undefined) {
+            // Without a value, a filter that has a default shows every item: that is kept
+            filter[id] = NO_FILTER;
         }
     });
-    if (Object.keys(filter).length > 0) {
+    const q = query.q !== undefined && query.q !== '' ? query.q : undefined;
+    // The query of the defaults alone isn't written: the list without filters gets them
+    if (Object.keys(filter).length > 0 && (q !== undefined || !isDefaultFilter(filter, defaults))) {
         result.filter = filter;
     }
-    if (query.q !== undefined && query.q !== '') {
-        result.q = query.q;
+    if (q !== undefined) {
+        result.q = q;
     }
     if (query.fields !== undefined) {
         result.fields = query.fields;
@@ -353,12 +378,14 @@ export function createList(options: ListOptions = {}): List {
         params.sort !== undefined || defaults.sort.length > 0
             ? { sort: params.sort ?? defaults.sort }
             : {};
-    // The filters that apply: the defaults, then what the user set. A removed default isn't sent.
+    // The filters as the user sees them: those of the query, or the defaults for a query
+    // without filters or search (decision 0144). An emptied default is kept.
+    const shownFilter = (): Record<string, FilterValue> =>
+        hasOwnFilter(params) ? { ...params.filter } : { ...defaults.filter };
+    // The filters that apply, as they are sent: without the emptied defaults.
     const currentFilter = (): Record<string, FilterValue> | undefined => {
         const filter = Object.fromEntries(
-            Object.entries({ ...defaults.filter, ...params.filter }).filter(
-                ([, value]) => value !== NO_FILTER,
-            ),
+            Object.entries(shownFilter()).filter(([, value]) => value !== NO_FILTER),
         );
         return Object.keys(filter).length > 0 ? filter : undefined;
     };
@@ -553,14 +580,16 @@ export function createList(options: ListOptions = {}): List {
             }
         },
         setFilter(id, value) {
-            // Without a value: removed, or every item for a filter that has a default
+            // From the filters shown, defaults included. Without a value: removed, or every item
+            // for a filter that has a default
             setParams({
                 ...params,
-                filter: { ...params.filter, [id]: value ?? NO_FILTER },
+                filter: { ...shownFilter(), [id]: value ?? NO_FILTER },
                 ...FIRST_PAGE,
             });
         },
-        setSearch: (q) => setParams({ ...params, q, ...FIRST_PAGE }, { replace: true }),
+        setSearch: (q) =>
+            setParams({ ...params, filter: shownFilter(), q, ...FIRST_PAGE }, { replace: true }),
         resetQuery: () => setParams({}),
         setLayout: (layout) => setView({ ...view, layout }),
         setColumns: (ids) => setView({ ...view, columns: [...ids] }, { replace: true }),
