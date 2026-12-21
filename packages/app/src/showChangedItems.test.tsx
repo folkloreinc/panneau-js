@@ -123,7 +123,7 @@ describe('"Show" and the filter on ids (decision 0069)', () => {
                 </button>
             );
         }
-        backend = renderApp(
+        renderApp(
             {
                 resources: [
                     {
@@ -160,6 +160,7 @@ describe('"Show" and the filter on ids (decision 0069)', () => {
             },
             [definePlugin({ id: 'publishing', actions: { publish: Publish } })],
             (mock) => {
+                backend = mock;
                 mock.items('pages').forEach((page) => Object.assign(page, { status: 'draft' }));
             },
         );
