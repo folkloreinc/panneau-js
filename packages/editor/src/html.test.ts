@@ -60,6 +60,21 @@ describe('normalizeRichText', () => {
         );
     });
 
+    it('keeps list items that start with a heading', () => {
+        expect(normalizeRichText('<ol><li><h4>1. Title</h4><p>Body</p></li></ol>')).toBe(
+            '<ol><li><h4>1. Title</h4><p>Body</p></li></ol>',
+        );
+        expect(
+            normalizeRichText('<ul><li><h2 class="x">A</h2><ul><li>Nested</li></ul></li></ul>'),
+        ).toBe('<ul><li><h2 class="x">A</h2><ul><li>Nested</li></ul></li></ul>');
+    });
+
+    it('writes regular lists as they were written', () => {
+        const html =
+            '<ol start="3"><li>One</li><li><p>Two</p><p>More</p></li><li>Three<ul><li>Nested</li></ul></li></ol>';
+        expect(normalizeRichText(html)).toBe(html);
+    });
+
     it('is null for empty content', () => {
         expect(normalizeRichText(null)).toBeNull();
         expect(normalizeRichText('')).toBeNull();
