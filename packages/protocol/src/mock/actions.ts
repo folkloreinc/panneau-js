@@ -149,6 +149,14 @@ export async function answerAction(state: MockState, route: MockRoute): Promise<
         const actionId = segments[3];
         const action = (resource.actions ?? []).find((candidate) => candidate.id === actionId);
         const body = await readBody();
+        if (body.review === true) {
+            // A review answers what the action will do with its values (decision 0145): the mock
+            // runs no declared action, so it only refuses the actions that don't answer reviews.
+            if (action?.review !== true || body.dryRun === true) {
+                return problem(400, 'This action does not answer reviews.');
+            }
+            return problem(404, 'Action not found.');
+        }
         if (body.dryRun === true) {
             // A dry run counts what the action would do, and changes nothing.
             // The built-in `delete` answers dry runs, declared or not

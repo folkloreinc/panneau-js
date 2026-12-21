@@ -248,6 +248,22 @@ describe('createRestAdapter', () => {
         expect(body?.get('values[header]')).toBe('1');
     });
 
+    it('sends the review of an action with a file as multipart form data (decision 0145)', async () => {
+        const { fetch, requests } = createStubFetch(() =>
+            jsonResponse(200, { review: { columns: [], rows: [] } }),
+        );
+        const adapter = createRestAdapter({ baseUrl: BASE_URL, fetch });
+        const file = new File(['title\nHome'], 'pages.csv', { type: 'text/csv' });
+        const response = await adapter.runAction('pages', 'import', {
+            values: { file },
+            review: true,
+        });
+        const body = await requests[0]?.formData();
+        expect(body?.get('values[file]')).toBeInstanceOf(File);
+        expect(body?.get('review')).toBe('1');
+        expect(response.result?.review).toEqual({ columns: [], rows: [] });
+    });
+
     describe('multipart encoding', () => {
         const file = () => new File(['png'], 'photo.png', { type: 'image/png' });
 

@@ -103,6 +103,29 @@ export const actionsMessages: {
     action: string;
     }>;
     queuedDescription: PanneauMessage<Record<never, never>>;
+    review: PanneauMessage<Record<never, never>>;
+    back: PanneauMessage<Record<never, never>>;
+    reviewTable: PanneauMessage<    {
+    action: string;
+    }>;
+    reviewStatus: PanneauMessage<Record<never, never>>;
+    yes: PanneauMessage<Record<never, never>>;
+    no: PanneauMessage<Record<never, never>>;
+    reviewReady: PanneauMessage<    {
+    count: number;
+    }>;
+    reviewFailed: PanneauMessage<    {
+    count: number;
+    }>;
+    reviewSkipped: PanneauMessage<    {
+    count: number;
+    }>;
+    reviewFirstRows: PanneauMessage<    {
+    shown: number;
+    total: number;
+    }>;
+    reviewNothingReady: PanneauMessage<Record<never, never>>;
+    reviewBlocked: PanneauMessage<Record<never, never>>;
     runs: PanneauMessage<Record<never, never>>;
     progress: PanneauMessage<    {
     progress: number;

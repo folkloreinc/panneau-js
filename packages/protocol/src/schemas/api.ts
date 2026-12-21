@@ -105,6 +105,10 @@ export const ActionRequestSchema = z.looseObject({
         description:
             'Answer what the action would do without running it: a `200` action result whose `summary` counts the items that would succeed and those that would be skipped. Only for actions with `dryRun: true`.',
     }),
+    review: z.boolean().optional().meta({
+        description:
+            'Answer what the action will do with these values, without running it (decision 0145): a `200` action result with `review`, the rows it read. The values are validated as for a run. Only for actions with `review: true`, and not with `dryRun`.',
+    }),
     related: RelatedItemsSchema.optional().meta({
         description:
             'For an action with `related` (decision 0137): the items that go with the selection to run it on too, by group, among those of its dry run. The backend leaves alone those that no longer go with the selection or that the user can not run it on.',
@@ -147,6 +151,43 @@ export const ActionRelatedGroupSchema = z.looseObject({
     }),
 });
 
+const ReviewCellSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
+export const ActionReviewSchema = z.looseObject({
+    columns: z
+        .array(
+            z.looseObject({
+                id: z.string().min(1),
+                label: z.string(),
+            }),
+        )
+        .meta({ description: 'The columns of the table, in order.' }),
+    rows: z
+        .array(
+            z.looseObject({
+                values: z.record(z.string(), ReviewCellSchema).meta({
+                    description: 'The value of each column, by its id. A missing one is empty.',
+                }),
+                status: z.enum(['failed', 'skipped']).optional().meta({
+                    description: 'A row that will not succeed. Without it, the row will succeed.',
+                }),
+                message: z
+                    .string()
+                    .optional()
+                    .meta({ description: 'Why the row will fail or be skipped.' }),
+            }),
+        )
+        .meta({ description: 'What the action read, one row per line, in order.' }),
+    total: z.number().int().nonnegative().optional().meta({
+        description:
+            'How many rows the action read, when `rows` holds fewer: the client says that only the first ones are shown.',
+    }),
+    blocked: z.boolean().optional().meta({
+        description:
+            'The action will not run as reviewed, such as an import that a failed row stops: the client disables its button, and the `message` of the result says why.',
+    }),
+});
+
 export const ActionResultSchema = z.looseObject({
     message: z.string().optional(),
     summary: z
@@ -170,6 +211,10 @@ export const ActionResultSchema = z.looseObject({
         })
         .nullable()
         .optional(),
+    review: ActionReviewSchema.optional().meta({
+        description:
+            'The answer to a review (`review` in the request, decision 0145): what the action will do, as rows in a table. `summary` counts its rows.',
+    }),
     related: z.array(ActionRelatedGroupSchema).optional().meta({
         description:
             'For an action with `related` (decision 0137): in a dry run, the groups of items that go with the selection, which the client offers; in a run, the items it also ran on, and those it could not run on (`results`). A group without any is left out.',
@@ -748,6 +793,7 @@ export type ActionItemResult = z.infer<typeof ActionItemResultSchema>;
 export type ActionRelatedGroup = z.infer<typeof ActionRelatedGroupSchema>;
 export type RelatedItems = z.infer<typeof RelatedItemsSchema>;
 export type ActionResult = z.infer<typeof ActionResultSchema>;
+export type ActionReview = z.infer<typeof ActionReviewSchema>;
 export type ActionRun = z.infer<typeof ActionRunSchema>;
 export type ActionRunResponse = z.infer<typeof ActionRunResponseSchema>;
 export type MediaTransform = z.infer<typeof MediaTransformSchema>;

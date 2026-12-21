@@ -55,6 +55,12 @@ export const ActionResult: z.ZodType<ActionResult>;
 export type ActionResult = z.infer<typeof ActionResultSchema>;
 
 // @public (undocumented)
+export const ActionReview: z.ZodType<ActionReview>;
+
+// @public (undocumented)
+export type ActionReview = z.infer<typeof ActionReviewSchema>;
+
+// @public (undocumented)
 export const ActionRun: z.ZodType<ActionRun>;
 
 // @public (undocumented)

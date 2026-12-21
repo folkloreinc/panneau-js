@@ -45,7 +45,50 @@ const actions: Action[] = [
         undoable: true,
     },
     { id: 'unarchive', label: 'Unarchive', kind: 'server', scope: ['item'], placement: [] },
+    // Reviewed: what it read shows in a table before it runs (decision 0145)
+    {
+        id: 'import',
+        label: 'Import',
+        kind: 'server',
+        scope: ['resource'],
+        placement: ['toolbar'],
+        review: true,
+        fields: [
+            {
+                name: 'rows',
+                type: 'textarea',
+                label: 'Rows to import',
+                rules: [{ rule: 'required' }],
+            },
+        ],
+    },
 ];
+
+/** What the import of the stories read: a row ready, one that fails and one already there. */
+const reviewed: ActionResult = {
+    message: '3 rows read.',
+    summary: { succeeded: 1, failed: 1, skipped: 1 },
+    review: {
+        columns: [
+            { id: 'line', label: 'Line' },
+            { id: 'title', label: 'Title' },
+            { id: 'category', label: 'Category' },
+        ],
+        rows: [
+            { values: { line: 1, title: 'Careers', category: 'Jobs' } },
+            {
+                values: { line: 2, title: 'Press', category: 'News?' },
+                status: 'failed',
+                message: 'The category is unknown.',
+            },
+            {
+                values: { line: 3, title: 'Home', category: 'Main' },
+                status: 'skipped',
+                message: 'Already there.',
+            },
+        ],
+    },
+};
 
 /** An adapter in memory: `publish` answers at once, `export` is queued and runs for a while. */
 function createStoryAdapter(): ActionAdapter {
@@ -71,6 +114,11 @@ function createStoryAdapter(): ActionAdapter {
                         message: `“${items.find((item) => item.id === ids[0])?.title ?? ''}” archived.`,
                         undo: { action: 'unarchive', items: ids },
                     },
+                });
+            }
+            if (action === 'import') {
+                return Promise.resolve({
+                    result: request.review === true ? reviewed : { message: '1 page imported.' },
                 });
             }
             if (action === 'unarchive') {
@@ -226,6 +274,37 @@ export const ParametersUnsaved: Story = {
         const again = await body.findByRole('alertdialog', { name: 'Leave without saving?' });
         await userEvent.click(within(again).getByRole('button', { name: 'Leave' }));
         await waitFor(() => expect(body.queryByRole('dialog')).not.toBeInTheDocument());
+    },
+};
+
+/**
+ * An action with `review` (decision 0145): the rows it read show in a table, with the rows that
+ * will fail or be skipped, before it runs. "Back" shows the parameters again, with their values.
+ */
+export const Review: Story = {
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(canvas.getByRole('button', { name: 'Import' }));
+        const dialog = await body.findByRole('dialog', { name: 'Import' });
+        const rows = within(dialog).getByRole('textbox', { name: 'Rows to import' });
+        await userEvent.type(rows, 'Careers;Jobs');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Review' }));
+        const table = await within(dialog).findByRole('table', { name: 'What “Import” will do' });
+        await expect(within(table).getAllByRole('row')).toHaveLength(4);
+        await expect(within(table).getByText('The category is unknown.')).toBeVisible();
+        await expect(dialog).toHaveTextContent(
+            '1 row ready, 1 row with an error, and 1 row skipped',
+        );
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+        await expect(within(dialog).getByRole('textbox', { name: 'Rows to import' })).toHaveValue(
+            'Careers;Jobs',
+        );
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Review' }));
+        await within(dialog).findByRole('table');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Import' }));
+        const imported = await body.findByText('1 page imported.');
+        await waitFor(() => expect(imported).toBeVisible());
     },
 };
 
