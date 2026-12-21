@@ -104,6 +104,84 @@ describe('"Show" and the filter on ids (decision 0069)', () => {
         expect(within(table).getByText('Contact')).toBeInTheDocument();
     });
 
+    it('shows the changed items without the default of a filter, which they may no longer match (#731)', async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, '', '/panneau/resources/pages');
+        let backend: ReturnType<typeof createMockBackend> | undefined;
+        function Publish({ target, onDone }: ClientActionProps) {
+            return (
+                <button
+                    type="button"
+                    onClick={() => {
+                        // The selected page, Contact
+                        const contact = backend?.items('pages').find((page) => page.id === '2');
+                        Object.assign(contact ?? {}, { status: 'published' });
+                        onDone({ message: `${String(target.count)} pages published.` });
+                    }}
+                >
+                    Publish now
+                </button>
+            );
+        }
+        renderApp(
+            {
+                resources: [
+                    {
+                        id: 'pages',
+                        label: { singular: 'page', plural: 'pages' },
+                        fields: [
+                            { name: 'title', type: 'text' },
+                            {
+                                name: 'status',
+                                type: 'select',
+                                options: [
+                                    { value: 'draft', label: 'Draft' },
+                                    { value: 'published', label: 'Published' },
+                                ],
+                            },
+                        ],
+                        list: {
+                            filters: [
+                                { id: 'status', type: 'select', label: 'Status', default: 'draft' },
+                            ],
+                        },
+                        actions: [
+                            {
+                                id: 'publish',
+                                label: 'Publish',
+                                kind: 'client',
+                                component: 'publish',
+                                scope: ['selection'],
+                                placement: ['toolbar'],
+                            },
+                        ],
+                    },
+                ],
+            },
+            [definePlugin({ id: 'publishing', actions: { publish: Publish } })],
+            (mock) => {
+                backend = mock;
+                mock.items('pages').forEach((page) => Object.assign(page, { status: 'draft' }));
+            },
+        );
+        const table = await screen.findByRole('table', { name: 'Pages' });
+        expect(screen.getByRole('list', { name: 'Active filters' })).toHaveTextContent(
+            'Status: Draft',
+        );
+        await user.click(await screen.findByRole('button', { name: 'Select' }));
+        await user.click(await within(table).findByRole('checkbox', { name: 'Select Contact' }));
+        await user.click(screen.getByRole('button', { name: 'Publish' }));
+        await user.click(await screen.findByRole('button', { name: 'Publish now' }));
+        const toast = await screen.findByRole('alertdialog', { name: /1 pages published\./ });
+        await user.click(within(toast).getByRole('button', { name: 'Show' }));
+        await waitFor(() => expect(window.location.search).toBe('?filter%5Bids%5D%5B%5D=2'));
+        await waitFor(() => expect(within(table).queryByText('About us')).toBeNull());
+        expect(within(table).getByText('Contact')).toBeInTheDocument();
+        const chips = screen.getByRole('list', { name: 'Active filters' });
+        expect(chips).toHaveTextContent('1 item');
+        expect(chips).not.toHaveTextContent('Status');
+    });
+
     it('lists the items of filter[ids], with a chip that shows the whole list again', async () => {
         const user = userEvent.setup();
         window.history.replaceState(null, '', '/panneau/resources/pages?filter[ids][]=2');

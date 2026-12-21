@@ -107,7 +107,7 @@ export const ActionRequestSchema = z.looseObject({
     }),
     review: z.boolean().optional().meta({
         description:
-            'Answer what the action will do with these values, without running it (decision 0144): a `200` action result with `review`, the rows it read. The values are validated as for a run. Only for actions with `review: true`, and not with `dryRun`.',
+            'Answer what the action will do with these values, without running it (decision 0145): a `200` action result with `review`, the rows it read. The values are validated as for a run. Only for actions with `review: true`, and not with `dryRun`.',
     }),
     related: RelatedItemsSchema.optional().meta({
         description:
@@ -213,7 +213,7 @@ export const ActionResultSchema = z.looseObject({
         .optional(),
     review: ActionReviewSchema.optional().meta({
         description:
-            'The answer to a review (`review` in the request, decision 0144): what the action will do, as rows in a table. `summary` counts its rows.',
+            'The answer to a review (`review` in the request, decision 0145): what the action will do, as rows in a table. `summary` counts its rows.',
     }),
     related: z.array(ActionRelatedGroupSchema).optional().meta({
         description:

@@ -248,7 +248,7 @@ describe('createRestAdapter', () => {
         expect(body?.get('values[header]')).toBe('1');
     });
 
-    it('sends the review of an action with a file as multipart form data (decision 0144)', async () => {
+    it('sends the review of an action with a file as multipart form data (decision 0145)', async () => {
         const { fetch, requests } = createStubFetch(() =>
             jsonResponse(200, { review: { columns: [], rows: [] } }),
         );

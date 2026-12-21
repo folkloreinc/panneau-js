@@ -95,6 +95,25 @@ describe('List', () => {
         ).toEqual([status]);
     });
 
+    it('opens with the default of a filter, and shows every item once it is removed', async () => {
+        const user = userEvent.setup();
+        renderList(
+            <List
+                columns={columns}
+                items={pages}
+                filters={[{ id: 'status', type: 'select', label: 'Status', default: 'draft' }]}
+                fields={[statusField]}
+            />,
+        );
+        expect(rowTitles()).toEqual(['TitleContact', 'TitleBlog']);
+        const chips = screen.getByRole('list', { name: 'Active filters' });
+        await user.click(
+            within(chips).getByRole('button', { name: 'Remove the filter Status: Draft' }),
+        );
+        expect(screen.getAllByRole('row')).toHaveLength(4);
+        expect(screen.queryByRole('list', { name: 'Active filters' })).toBeNull();
+    });
+
     it('searches once the user stops typing, and shows the search as a chip', async () => {
         const user = userEvent.setup();
         renderList(<List columns={columns} items={pages} search />);

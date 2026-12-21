@@ -20,7 +20,7 @@ export interface ParametersDialogProps {
     /** Runs the action with the values. A validation error (`422`) shows on the fields. */
     onSubmit: (values: Record<string, unknown>) => Promise<ActionOutcome>;
     /**
-     * Reviews the action with the values (decision 0144): the request of a run with `review`, which
+     * Reviews the action with the values (decision 0145): the request of a run with `review`, which
      * resolves with the action result that holds its `review`. With it, an action with `review` has
      * two steps: its parameters, then the table of its review, from which it runs. A validation
      * error (`422`) shows on the fields.
@@ -119,7 +119,7 @@ function isReview(result: unknown): result is ActionResult & { review: ActionRev
  * Closing the dialog with changed values (Escape, a click outside, Cancel) asks first, as leaving
  * a form page does.
  *
- * An action with `review`, given `onReview`, has two steps (decision 0144): the button of the form
+ * An action with `review`, given `onReview`, has two steps (decision 0145): the button of the form
  * asks for the review, whose table replaces the form, with "Back" to the form and the action's own
  * button, which runs it with the values that were reviewed. A `422` of the run shows on the fields
  * of the form, which comes back.

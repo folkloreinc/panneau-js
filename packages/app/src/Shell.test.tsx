@@ -2116,6 +2116,86 @@ describe('the app shell', () => {
         expect(await screen.findByRole('link', { name: 'Contact' })).toBeInTheDocument();
     });
 
+    it('opens a list with the default of its filter, which a link and removing it override (#731)', async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, '', '/panneau/resources/pages');
+        let fetch: ReturnType<typeof vi.fn> | undefined;
+        const { unmount } = renderAppResult(
+            {
+                resources: [
+                    {
+                        id: 'pages',
+                        label: { singular: 'page', plural: 'pages' },
+                        fields: [
+                            { name: 'title', type: 'text' },
+                            {
+                                name: 'status',
+                                type: 'select',
+                                options: [
+                                    { value: 'draft', label: 'Draft' },
+                                    { value: 'published', label: 'Published' },
+                                ],
+                            },
+                        ],
+                        list: {
+                            filters: [
+                                { id: 'status', type: 'select', label: 'Status', default: 'draft' },
+                            ],
+                        },
+                    },
+                ],
+            },
+            [],
+            (backend) => {
+                const [about, contact] = backend.items('pages');
+                Object.assign(about ?? {}, { status: 'published' });
+                Object.assign(contact ?? {}, { status: 'draft' });
+                fetch = vi.spyOn(backend, 'fetch') as unknown as ReturnType<typeof vi.fn>;
+            },
+        );
+        const statuses = () =>
+            (fetch?.mock.calls ?? [])
+                .map(([input]) => new URL(String(input), 'http://test'))
+                .filter((url) => url.pathname === '/panneau/api/resources/pages')
+                .map((url) => url.searchParams.get('filter[status]'));
+        const table = await screen.findByRole('table', { name: 'Pages' });
+        expect(await within(table).findByText('Contact')).toBeInTheDocument();
+        expect(within(table).queryByText('About us')).toBeNull();
+        // The first request has the default, and the URL doesn't
+        expect(statuses()).toEqual(['draft']);
+        expect(window.location.search).toBe('');
+        const chips = screen.getByRole('list', { name: 'Active filters' });
+        expect(chips).toHaveTextContent('Status: Draft');
+
+        await user.click(
+            within(chips).getByRole('button', { name: 'Remove the filter Status: Draft' }),
+        );
+        await waitFor(() => expect(window.location.search).toBe('?filter%5Bstatus%5D='));
+        expect(await within(table).findByText('About us')).toBeInTheDocument();
+        expect(statuses().at(-1)).toBeNull();
+        unmount();
+
+        // A link with a value opens it
+        window.history.replaceState(null, '', '/panneau/resources/pages?filter[status]=published');
+        renderApp({
+            resources: [
+                {
+                    id: 'pages',
+                    label: { singular: 'page', plural: 'pages' },
+                    fields: [{ name: 'title', type: 'text' }],
+                    list: {
+                        filters: [
+                            { id: 'status', type: 'text', label: 'Status', default: 'draft' },
+                        ],
+                    },
+                },
+            ],
+        });
+        expect(await screen.findByRole('list', { name: 'Active filters' })).toHaveTextContent(
+            'Status: published',
+        );
+    });
+
     it('searches the related resource in a relation filter of a list, and applies it (#292)', async () => {
         const user = userEvent.setup();
         window.history.replaceState(null, '', '/panneau/resources/pages');

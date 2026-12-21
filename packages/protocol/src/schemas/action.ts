@@ -62,7 +62,7 @@ export const ActionSchema = z
         }),
         review: z.boolean().optional().meta({
             description:
-                'The backend answers reviews of this action (`review` in the request, decision 0144): with the values of its parameters, what it will do, as rows in a table, without running it. The parameters dialog shows them between its parameters and its run. Without it, the UI never sends `review`, since a backend that ignores it would run the action.',
+                'The backend answers reviews of this action (`review` in the request, decision 0145): with the values of its parameters, what it will do, as rows in a table, without running it. The parameters dialog shows them between its parameters and its run. Without it, the UI never sends `review`, since a backend that ignores it would run the action.',
         }),
         undoable: z.boolean().optional().meta({
             description:

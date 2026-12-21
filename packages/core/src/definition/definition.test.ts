@@ -571,7 +571,7 @@ describe('asksConfirmation', () => {
         expect(asksConfirmation({ ...notify, kind: 'client', component: 'notify' })).toBe(true);
     });
 
-    it('leaves the confirmation of a server action with a review to its dialog (decision 0144)', () => {
+    it('leaves the confirmation of a server action with a review to its dialog (decision 0145)', () => {
         const review: Action = { ...archive, review: true, confirm: true };
         expect(asksConfirmation(review)).toBe(false);
         expect(asksConfirmation({ ...review, undoable: true }, 101)).toBe(false);

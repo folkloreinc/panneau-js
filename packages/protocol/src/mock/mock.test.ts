@@ -258,7 +258,7 @@ describe('createMockBackend', () => {
         expect(await response.json()).toMatchObject({ summary: { succeeded: 1, skipped: 0 } });
     });
 
-    it('refuses the review of an action that does not answer reviews (decision 0144)', async () => {
+    it('refuses the review of an action that does not answer reviews (decision 0145)', async () => {
         const backend = createBackend();
         const before = backend.items('authors').length;
         const response = await backend.fetch(

@@ -45,7 +45,7 @@ const actions: Action[] = [
         undoable: true,
     },
     { id: 'unarchive', label: 'Unarchive', kind: 'server', scope: ['item'], placement: [] },
-    // Reviewed: what it read shows in a table before it runs (decision 0144)
+    // Reviewed: what it read shows in a table before it runs (decision 0145)
     {
         id: 'import',
         label: 'Import',
@@ -278,7 +278,7 @@ export const ParametersUnsaved: Story = {
 };
 
 /**
- * An action with `review` (decision 0144): the rows it read show in a table, with the rows that
+ * An action with `review` (decision 0145): the rows it read show in a table, with the rows that
  * will fail or be skipped, before it runs. "Back" shows the parameters again, with their values.
  */
 export const Review: Story = {

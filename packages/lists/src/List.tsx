@@ -1,5 +1,5 @@
 import { type ListOptions, useList } from '@panneau/core';
-import { DEFAULT_CALENDAR_PER_PAGE } from '@panneau/core/internal';
+import { DEFAULT_CALENDAR_PER_PAGE, getDefaultFilters } from '@panneau/core/internal';
 import { usePanneauIntl } from '@panneau/ui';
 
 import { ListView, type ListViewProps } from './ListView';
@@ -26,7 +26,8 @@ export interface ListProps extends Omit<ListViewProps, 'list' | 'total' | 'items
  * For items fetched page by page, create the state with `useList()`, fetch its `query`, and render
  * `ListView`.
  *
- * The page size, the default sort, the first layout and the calendar are read once.
+ * The page size, the default sort, the `default` of the filters, the first layout and the calendar
+ * are read once.
  */
 export function List({ items, perPage = 20, defaultSort = [], router, ...props }: ListProps) {
     const intl = usePanneauIntl();
@@ -34,6 +35,7 @@ export function List({ items, perPage = 20, defaultSort = [], router, ...props }
         defaults: {
             perPage,
             sort: defaultSort,
+            filter: getDefaultFilters(props.filters ?? []),
             ...(props.layouts?.available?.[0] !== undefined
                 ? { layout: props.layouts.available[0] }
                 : {}),
