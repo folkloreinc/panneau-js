@@ -1,5 +1,12 @@
 # @panneau/protocol
 
+## 5.0.0-alpha.88
+
+### Patch Changes
+
+- cc1a224: Review an action before it runs (decision 0145). An action declares `review: true`: its parameters dialog then asks for a review (`"review": true` in the request), and shows what the action will do, as rows in a table, with the rows that will fail or be skipped and why, before it runs with the values that were reviewed. "Back" shows the parameters again, with their values. The action's button is disabled, with the reason next to it, when the review is `blocked` or when no row is ready. `@panneau/protocol` adds `review` to actions, to action requests and to action results (`ActionReview`), and `ParametersDialog` takes `onReview`, and `asksConfirmation()` of `@panneau/core` leaves an action with `review` to that dialog.
+- 61f306a: Lists open with the `default` of their filters applied: in the first request, the filter's control and its chip (decision 0144). The defaults apply to a query without filters or search: a URL or a remembered view with a filter or a search (a widget's link, "Show" after an action) opens as it says. The defaults alone aren't written to the URL, and filters the user adds keep them. Removing the value shows every item, kept in the URL as an empty value (`filter[id]=`) that isn't sent to the backend. `ListDefaults` has `filter`, the default values by filter id, which `createList()` reads from the filters of the resolved list and `List` from its `filters`. "All matching" selections and the calendar carry the defaults too.
+
 ## 5.0.0-alpha.87
 
 No changes in this release.
