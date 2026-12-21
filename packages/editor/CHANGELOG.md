@@ -1,5 +1,17 @@
 # @panneau/editor
 
+## 5.0.0-alpha.88
+
+### Patch Changes
+
+- 1bbd43b: The rich text field keeps list items that start with a heading (`<li><h4>Title</h4><p>Text</p></li>`). They were emptied once the text was edited, and their content moved out of the list. A list toggled on a heading now keeps the heading in its item.
+- Updated dependencies [cc1a224]
+- Updated dependencies [61f306a]
+  - @panneau/protocol@5.0.0-alpha.88
+  - @panneau/intl@5.0.0-alpha.88
+  - @panneau/fields@5.0.0-alpha.88
+  - @panneau/ui@5.0.0-alpha.88
+
 ## 5.0.0-alpha.87
 
 ### Patch Changes

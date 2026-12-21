@@ -1,5 +1,19 @@
 # @panneau/actions
 
+## 5.0.0-alpha.88
+
+### Patch Changes
+
+- cc1a224: Review an action before it runs (decision 0145). An action declares `review: true`: its parameters dialog then asks for a review (`"review": true` in the request), and shows what the action will do, as rows in a table, with the rows that will fail or be skipped and why, before it runs with the values that were reviewed. "Back" shows the parameters again, with their values. The action's button is disabled, with the reason next to it, when the review is `blocked` or when no row is ready. `@panneau/protocol` adds `review` to actions, to action requests and to action results (`ActionReview`), and `ParametersDialog` takes `onReview`, and `asksConfirmation()` of `@panneau/core` leaves an action with `review` to that dialog.
+- Updated dependencies [cc1a224]
+- Updated dependencies [61f306a]
+  - @panneau/protocol@5.0.0-alpha.88
+  - @panneau/intl@5.0.0-alpha.88
+  - @panneau/core@5.0.0-alpha.88
+  - @panneau/data@5.0.0-alpha.88
+  - @panneau/forms@5.0.0-alpha.88
+  - @panneau/ui@5.0.0-alpha.88
+
 ## 5.0.0-alpha.87
 
 ### Patch Changes
