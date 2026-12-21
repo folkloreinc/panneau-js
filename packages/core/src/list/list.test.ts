@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { getResource } from '../__fixtures__/definition';
 import { resolveList } from '../definition/list';
 import { currentMonth } from './calendar';
-import { createList } from './list';
+import { createList, getDefaultFilters } from './list';
 import { createHistoryRouter, createMemoryRouter } from './router';
 import { type ListViewStore, type RememberedView, createStorageViewStore } from './viewStore';
 
@@ -317,6 +317,190 @@ describe('the view of a list', () => {
                 remember: { key: 'pages', store },
             }).getState().query.perPage,
         ).toBe(10);
+    });
+});
+
+describe('the default of a filter', () => {
+    const withDefault = {
+        ...pages,
+        filters: [
+            { id: 'status', type: 'select', default: 'published' },
+            { id: 'batch', type: 'select', default: 12 },
+            { id: 'city', type: 'text' },
+        ],
+    };
+    const DEFAULTS = { status: 'published', batch: 12 };
+
+    function memoryStore(initial: Record<string, RememberedView> = {}) {
+        const views = new Map(Object.entries(initial));
+        const store: ListViewStore = {
+            get: (key) => views.get(key) ?? null,
+            set: (key, view) => {
+                if (view === null) {
+                    views.delete(key);
+                } else {
+                    views.set(key, view);
+                }
+            },
+        };
+        return { store, views };
+    }
+
+    it('opens the list with it, without writing it to the URL', () => {
+        const router = createMemoryRouter('tab=2');
+        const list = createList({ list: withDefault, router });
+        list.subscribe(() => undefined);
+        expect(list.getState().query).toEqual({
+            page: 1,
+            perPage: 10,
+            sort: ['-published_at', 'title'],
+            filter: DEFAULTS,
+        });
+        expect(router.getSearch()).toBe('tab=2');
+
+        // A URL with a page, a sort or a view, without filters or search, still gets it
+        const paged = createList({
+            list: withDefault,
+            router: createMemoryRouter('page=2&sort=title&layout=cards'),
+        });
+        expect(paged.getState().query).toMatchObject({ page: 2, filter: DEFAULTS });
+    });
+
+    it('doesn’t apply to a URL with filters or a search, which opens as it says', () => {
+        // The link of a widget, "See the results" of a search, "Show" after an action
+        [
+            ['filter%5Bstatus%5D=draft', { status: 'draft' }],
+            ['filter%5Bcity%5D=Paris', { city: 'Paris' }],
+            ['filter%5Bids%5D%5B%5D=1&filter%5Bids%5D%5B%5D=2', { ids: ['1', '2'] }],
+            ['q=home', undefined],
+        ].forEach(([search, filter]) => {
+            const list = createList({
+                list: withDefault,
+                router: createMemoryRouter(search as string),
+            });
+            expect(list.getState().query.filter).toEqual(filter);
+        });
+    });
+
+    it('is written to the URL with the filters the user adds, and leaves it once alone again', () => {
+        const router = createMemoryRouter();
+        const list = createList({ list: withDefault, router });
+        list.subscribe(() => undefined);
+        list.setFilter('city', 'Paris');
+        // Read back from the URL, as strings
+        expect(list.getState().query.filter).toEqual({
+            status: 'published',
+            batch: '12',
+            city: 'Paris',
+        });
+        expect(router.getSearch()).toBe(
+            'filter%5Bstatus%5D=published&filter%5Bbatch%5D=12&filter%5Bcity%5D=Paris',
+        );
+        list.setFilter('city', undefined);
+        expect(router.getSearch()).toBe('');
+
+        list.setSearch('home');
+        expect(list.getState().query).toMatchObject({
+            q: 'home',
+            filter: { status: 'published', batch: '12' },
+        });
+        list.setSearch('');
+        expect(router.getSearch()).toBe('');
+        // Chosen again, even written as a string, the defaults leave the URL
+        list.setFilter('batch', '12');
+        expect(router.getSearch()).toBe('');
+        expect(list.getState().query.filter).toEqual(DEFAULTS);
+    });
+
+    it('shows every item once removed, in the URL too, until the query is reset', () => {
+        const router = createMemoryRouter();
+        const list = createList({ list: withDefault, router });
+        list.subscribe(() => undefined);
+        list.setFilter('status', undefined);
+        expect(list.getState().query.filter).toEqual({ batch: '12' });
+        list.setFilter('batch', []);
+        // Not sent to the backend
+        expect(list.getState().query.filter).toBeUndefined();
+        expect(router.getSearch()).toBe('filter%5Bstatus%5D=&filter%5Bbatch%5D=');
+
+        // A reload, or a link, keeps every item; so does a search, then none
+        const reloaded = createList({
+            list: withDefault,
+            router: createMemoryRouter(router.getSearch()),
+        });
+        expect(reloaded.getState().query.filter).toBeUndefined();
+        list.setSearch('home');
+        list.setSearch('');
+        expect(list.getState().query.filter).toBeUndefined();
+
+        list.setFilter('status', 'draft');
+        expect(list.getState().query.filter).toEqual({ status: 'draft' });
+        list.resetQuery();
+        expect(router.getSearch()).toBe('');
+        expect(list.getState().query.filter).toEqual(DEFAULTS);
+    });
+
+    it('gives way to the view the browser remembers, which keeps every item too', () => {
+        const { store, views } = memoryStore({
+            pages: { query: { filter: { status: 'draft' } }, view: {} },
+        });
+        const list = createList({ list: withDefault, remember: { key: 'pages', store } });
+        expect(list.getState().query.filter).toEqual({ status: 'draft' });
+
+        list.setFilter('status', undefined);
+        expect(views.get('pages')).toEqual({ query: { filter: { status: '' } }, view: {} });
+        const reopened = createList({ list: withDefault, remember: { key: 'pages', store } });
+        expect(reopened.getState().query.filter).toBeUndefined();
+
+        // The defaults aren't remembered
+        list.resetQuery();
+        expect(views.has('pages')).toBe(false);
+    });
+
+    it('applies to a selection of every matching item, and to the calendar', () => {
+        const list = createList({ list: withDefault });
+        list.setFilter('batch', undefined);
+        list.selectAllMatching();
+        expect(list.getSelection()).toEqual({ query: { filter: { status: 'published' } } });
+
+        const calendar = createList({
+            list: {
+                ...withDefault,
+                layouts: ['calendar'],
+                calendar: { field: 'published_at', filter: 'published', perPage: 200 },
+            },
+            query: {},
+        });
+        calendar.setMonth('2027-03');
+        expect(calendar.getState().query.filter).toEqual({
+            ...DEFAULTS,
+            published: { from: '2027-02-23', to: '2027-04-06' },
+        });
+    });
+
+    it('can be given without a definition', () => {
+        const list = createList({ defaults: { filter: { status: 'draft' } } });
+        expect(list.getState().query.filter).toEqual({ status: 'draft' });
+        list.setFilter('status', undefined);
+        expect(list.getState().query.filter).toBeUndefined();
+    });
+
+    it('reads the defaults that are filter values, and ignores the others', () => {
+        expect(
+            getDefaultFilters([
+                { id: 'a', type: 'select', default: 'x' },
+                { id: 'b', type: 'select', default: [1, 'y'] },
+                { id: 'c', type: 'date-range', default: { from: '2026-01-01' } },
+                { id: 'd', type: 'toggle', default: true },
+                { id: 'e', type: 'select', default: null },
+                { id: 'f', type: 'select', default: '' },
+                { id: 'g', type: 'select', default: [] },
+                { id: 'h', type: 'date-range', default: {} },
+                { id: 'i', type: 'select', default: { label: 'x' } },
+                { id: 'j', type: 'select', default: [{ id: 1 }] },
+                { id: 'k', type: 'select' },
+            ]),
+        ).toEqual({ a: 'x', b: [1, 'y'], c: { from: '2026-01-01' }, d: true });
     });
 });
 
