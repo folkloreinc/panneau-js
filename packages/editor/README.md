@@ -73,6 +73,7 @@ The toolbar only limits what users add. The field reads everything content may h
     - the attributes of paragraphs, headings, quotes, lists, list items, links and marks (`class`, `style`, `id`, `lang`, `data-*`);
     - marks with the element they were written with (`<b>` and `<strong>`, `<i>` and `<em>`, as CKEditor 5 writes italics);
     - list items written without a `<p>` (`<li>Text</li>`), as CKEditor writes them;
+    - list items that start with a heading (`<li><h4>Title</h4><p>Text</p></li>`), as rules and terms are often written. A list toggled on a heading keeps it, and a new item starts with a paragraph;
     - elements around text with their attributes: `<span style="…">`, `<abbr title="…">`, anchors.
 - **HTML that the field doesn't edit is kept as it was written**, whitespace included: embedded media (`<figure class="media">` of CKEditor 5, with or without its preview), iframes, images, tables, `<div>`, `<pre>`, social posts with their script. The editor shows such a block by its element and what it points to (`figure.media`, its URL), and never renders its markup: its scripts don't run and its iframes don't load in the admin. It can be moved or removed.
 - What changes, without changing what the HTML renders: entities become characters (`&eacute;` gives `é`), whitespace between blocks goes, attributes of a link come in their order (`href`, `target`, `rel`), and styles are written as a browser writes them (`color: rgb(231, 76, 60);`).

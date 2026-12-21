@@ -62,6 +62,17 @@ const KeptLink = Link.extend({
     },
 });
 
+/**
+ * List items that may start with a heading as well as a paragraph: other editors write sections
+ * of rules and terms as a numbered list, each item starting with its heading
+ * (`<li><h4>Title</h4><p>Body</p></li>`). With TipTap's `paragraph block*`, the heading can't
+ * open the item and the parser moves it out of the list. A new item still starts with a
+ * paragraph, and a list toggled on a heading keeps it.
+ */
+const SectionListItem = ListItem.extend({
+    content: '(paragraph | heading) block*',
+});
+
 /** Line breaks with Shift Enter only: in a form, ⌘ Enter (Ctrl Enter elsewhere) saves. */
 const LineBreak = HardBreak.extend({
     addKeyboardShortcuts() {
@@ -96,7 +107,7 @@ export function createRichTextExtensions({
         Blockquote,
         BulletList,
         OrderedList,
-        ListItem,
+        SectionListItem,
         ListKeymap,
         LineBreak,
         HorizontalRule,
