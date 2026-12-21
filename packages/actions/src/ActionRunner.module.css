@@ -91,6 +91,7 @@
 .review {
     display: grid;
     gap: var(--panneau-space-3);
+    outline: none;
 }
 
 .review .message {

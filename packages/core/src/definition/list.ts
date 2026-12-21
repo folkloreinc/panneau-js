@@ -105,10 +105,14 @@ function columnsFromFields(resource: Resource): Column[] {
  * can't be undone. `count` is the number of items, from the selection or a dry run.
  *
  * A `server` action with parameters doesn't: its parameters come first, in a dialog whose submit
- * button confirms it, with the title and message of its `confirm` (#634).
+ * button confirms it, with the title and message of its `confirm` (#634). Nor does one with
+ * `review`, which shows its review in that dialog before it runs (decision 0144).
  */
 export function asksConfirmation(action: Action, count = 1): boolean {
-    if ((action.kind ?? 'server') === 'server' && (action.fields ?? []).length > 0) {
+    if (
+        (action.kind ?? 'server') === 'server' &&
+        ((action.fields ?? []).length > 0 || action.review === true)
+    ) {
         return false;
     }
     if (action.confirm !== undefined) {

@@ -42,7 +42,7 @@ export const actionsFr: Record<string, string> = {
         '{count, plural, one {# ligne ignorée} other {# lignes ignorées}}',
     'panneau.actions.reviewFirstRows': 'Les {shown, number} premières lignes sur {total, number}.',
     'panneau.actions.reviewNothingReady': 'Aucune ligne n’est prête.',
-    'panneau.actions.reviewBlocked': 'Corrigez d’abord les lignes en erreur.',
+    'panneau.actions.reviewBlocked': 'Ne peut pas être lancé tel quel.',
     'panneau.actions.resultsTitle': '« {action} » : éléments non traités',
     'panneau.actions.close': 'Fermer',
     'panneau.actions.item': 'Élément {id}',

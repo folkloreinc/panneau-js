@@ -19,13 +19,13 @@ The file of an import doesn't need direct uploads: without them, the parameters 
 - **The request** is the request of a run, with `"review": true`: the same selection, the same values, files in `multipart/form-data` as for a run. The backend validates the values (a `422` keyed by paths inside `values`, as for a run) and runs nothing: nothing changes, nothing is queued, and the answer is never `202`. It can also refuse what it read with a `422` on the field (a file it can't read).
 - **The answer** is a `200` action result with `review`:
     - `columns`: `{ id, label }`, in order;
-    - `rows`: `values` by column id (a string, a number, a boolean or `null`), and, for a row that won't succeed, `status` (`failed` or `skipped`) and `message`. A row without `status` will succeed;
+    - `rows`: `values` by column id (a string, a number, a boolean or `null`), and, for a row that won't succeed, `status` (`failed` or `skipped`) and, optionally, `message`. A row without `status` will succeed;
     - `total`: how many rows were read, when the backend sends fewer (it may cap them);
     - `blocked`: the action won't run as reviewed, for instance because a failed row stops the whole import. `message` says why.
 
     `summary` counts the rows that will succeed, fail and be skipped, and `message` says what was read.
 
-- **The parameters dialog has two steps.** Its button says "Review". The answer replaces the form with the summary and the table, whose failed and skipped rows have a badge and their message, and two buttons: "Back", which shows the form again with its values, and the action's own button, which runs it with the values that were reviewed. That button is disabled, with the reason next to it, when the review is `blocked` or when no row will succeed. A `422` of the run shows on the fields of the form, as without a review.
+- **The parameters dialog has two steps.** Its button says "Review". The answer replaces the form with the summary and the table, whose failed and skipped rows have a badge and their message, and two buttons: "Back", which shows the form again with its values, and the action's own button, which runs it with the values that were reviewed. That button is disabled, with the reason next to it, when the review is `blocked` or when no row will succeed. A `422` of the run shows on the fields of the form, as without a review, and another error above them. The focus goes to the review when it shows, and back to the form's button, or its first field in error, when the form comes back. The dialog doesn't close while a review or a run is sent. ⌘ Enter in the review runs it, as its button does.
 - **Agents.** `run_action` doesn't review yet: the confirmation it asks for keeps its dry run or its count.
 
 ## Consequences

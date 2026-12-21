@@ -181,7 +181,7 @@ export const actionsMessages = {
     }),
     reviewBlocked: defineMessage({
         id: 'panneau.actions.reviewBlocked',
-        defaultMessage: 'Fix the rows with errors first.',
+        defaultMessage: 'This can’t run as reviewed.',
     }),
     runs: defineMessage({ id: 'panneau.actions.runs', defaultMessage: 'Actions in progress' }),
     progress: defineMessage<{ progress: number; total: number }>({

@@ -258,6 +258,17 @@ describe('createMockBackend', () => {
         expect(await response.json()).toMatchObject({ summary: { succeeded: 1, skipped: 0 } });
     });
 
+    it('refuses the review of an action that does not answer reviews (decision 0144)', async () => {
+        const backend = createBackend();
+        const before = backend.items('authors').length;
+        const response = await backend.fetch(
+            '/panneau/api/resources/authors/actions/delete',
+            json({ selection: { ids: ['ada'] }, review: true }, { method: 'POST' }),
+        );
+        expect(response.status).toBe(400);
+        expect(backend.items('authors')).toHaveLength(before);
+    });
+
     it('lists, filters, searches, sorts and paginates', async () => {
         const backend = createBackend();
         const list = async (query: string) => {

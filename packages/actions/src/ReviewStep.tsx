@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { IntlShape } from 'react-intl';
 
 import type { ActionResult, ActionReview } from '@panneau/protocol';
@@ -26,7 +26,8 @@ function formatCell(value: Cell | undefined, intl: IntlShape): string {
         return '';
     }
     if (typeof value === 'number') {
-        return intl.formatNumber(value);
+        // Without separators: a year or a number of the file reads as it was written
+        return intl.formatNumber(value, { useGrouping: false });
     }
     if (typeof value === 'boolean') {
         return intl.formatMessage(value ? messages.yes : messages.no);
@@ -45,6 +46,11 @@ function countRows(result: ActionResult & { review: ActionReview }) {
     return { succeeded: rows.length - failed - skipped, failed, skipped };
 }
 
+/** Whether the reviewed values can run: the review isn't `blocked`, and a row is ready. */
+export function canRunReview(result: ActionResult & { review: ActionReview }): boolean {
+    return result.review.blocked !== true && countRows(result).succeeded > 0;
+}
+
 /**
  * The review of an action (decision 0144): what it will do with the values of its parameters, as
  * rows in a table, with "Back" to the parameters and the action's own button to run it. The button
@@ -54,6 +60,12 @@ export function ReviewStep({ label, runLabel, result, isRunning, onBack, onRun }
     const intl = usePanneauIntl();
     const reasonId = useId();
     const captionId = useId();
+    const root = useRef<HTMLDivElement | null>(null);
+    // The button that asked for the review is hidden with the form: the focus comes here, and
+    // the counts are read first
+    useEffect(() => {
+        root.current?.focus();
+    }, []);
     const { review } = result;
     const counts = countRows(result);
     const hasStatus = review.rows.some((row) => row.status !== undefined);
@@ -87,11 +99,11 @@ export function ReviewStep({ label, runLabel, result, isRunning, onBack, onRun }
             .map((column) => column.id),
     );
     return (
-        <div className={styles.review}>
+        <div ref={root} className={styles.review} tabIndex={-1}>
             {result.message !== undefined && !blocked ? (
                 <p className={styles.message}>{result.message}</p>
             ) : null}
-            <p className={styles.reviewCounts} role="status">
+            <p className={styles.reviewCounts}>
                 {intl.formatList(parts, { type: 'conjunction' })}
                 {total > review.rows.length
                     ? ` ${intl.formatMessage(messages.reviewFirstRows, { shown: review.rows.length, total })}`
@@ -187,10 +199,20 @@ export function ReviewStep({ label, runLabel, result, isRunning, onBack, onRun }
                 </Button>
                 <Button
                     tone="accent"
-                    onPress={onRun}
-                    isDisabled={reason !== null}
+                    onPress={() => {
+                        if (reason === null) {
+                            onRun();
+                        }
+                    }}
                     isPending={isRunning}
-                    {...(reason !== null ? { 'aria-describedby': reasonId } : {})}
+                    aria-describedby={reason !== null ? reasonId : undefined}
+                    // Disabled as the button of a form without changes is: it keeps its place in
+                    // the tab order, and assistive technologies read why
+                    render={
+                        reason === null
+                            ? undefined
+                            : (props) => <button {...props} aria-disabled="true" data-disabled="" />
+                    }
                 >
                     {runLabel}
                 </Button>

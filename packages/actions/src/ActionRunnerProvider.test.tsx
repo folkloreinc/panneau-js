@@ -667,8 +667,10 @@ describe('ActionRunnerProvider', () => {
             await user.click(within(dialog).getByRole('button', { name: 'Review' }));
             await within(dialog).findByRole('table');
             const button = within(dialog).getByRole('button', { name: 'Import' });
-            expect(button).toBeDisabled();
+            expect(button).toHaveAttribute('aria-disabled', 'true');
             expect(button).toHaveAccessibleDescription('A failed row stops the import.');
+            await user.click(button);
+            expect(runAction).toHaveBeenCalledTimes(1);
         });
 
         it('disables the run when no row is ready', async () => {
@@ -693,7 +695,10 @@ describe('ActionRunnerProvider', () => {
             await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
             await user.click(within(dialog).getByRole('button', { name: 'Review' }));
             await within(dialog).findByRole('table');
-            expect(within(dialog).getByRole('button', { name: 'Import' })).toBeDisabled();
+            expect(within(dialog).getByRole('button', { name: 'Import' })).toHaveAttribute(
+                'aria-disabled',
+                'true',
+            );
             expect(dialog).toHaveTextContent('No row is ready.');
         });
 
@@ -725,6 +730,132 @@ describe('ActionRunnerProvider', () => {
             ).toBeVisible();
             expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
             expect(outcomes).toEqual([]);
+        });
+
+        it('moves the focus to the review, and back to the form', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({ result: reviewed }),
+            );
+            const { run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            const table = await within(dialog).findByRole('table');
+            await waitFor(() => expect(table.closest('[tabindex="-1"]')).toHaveFocus());
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            await waitFor(() =>
+                expect(within(dialog).getByRole('button', { name: 'Review' })).toHaveFocus(),
+            );
+        });
+
+        it('runs the reviewed values with the save keys', async () => {
+            const user = userEvent.setup();
+            const runAction = vi
+                .fn<ActionAdapter['runAction']>()
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockResolvedValueOnce({ result: { message: '1 row imported.' } });
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.keyboard('{Control>}{Enter}{/Control}');
+            await waitFor(() =>
+                expect(outcomes).toEqual([
+                    { status: 'done', result: { message: '1 row imported.' } },
+                ]),
+            );
+            expect(runAction).toHaveBeenLastCalledWith('pages', 'import', {
+                values: { rows: 'Home' },
+            });
+        });
+
+        it('stays on the form when the answer has no review', async () => {
+            const user = userEvent.setup();
+            const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({ result: { message: 'Done.' } }),
+            );
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await waitFor(() => expect(error).toHaveBeenCalled());
+            expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+            expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+            expect(dialog).not.toHaveTextContent('Saved');
+            expect(outcomes).toEqual([]);
+            error.mockRestore();
+        });
+
+        it('goes back to the form when the run fails', async () => {
+            const user = userEvent.setup();
+            const runAction = vi
+                .fn<ActionAdapter['runAction']>()
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockRejectedValueOnce(new Error('The server is down.'));
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.click(within(dialog).getByRole('button', { name: 'Import' }));
+            expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+                'The server is down.',
+            );
+            expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+            expect(within(dialog).getByRole('textbox', { name: 'Rows' })).toHaveValue('Home');
+            expect(outcomes).toEqual([]);
+        });
+
+        it('does not close while the reviewed values run', async () => {
+            const user = userEvent.setup();
+            let finish: (value: { result: ActionResult }) => void = () => undefined;
+            const runAction = vi
+                .fn<ActionAdapter['runAction']>()
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockImplementationOnce(
+                    () =>
+                        new Promise((resolve) => {
+                            finish = resolve;
+                        }),
+                );
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.click(within(dialog).getByRole('button', { name: 'Import' }));
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+            expect(screen.getByRole('dialog', { name: 'Import' })).toBeInTheDocument();
+            act(() => finish({ result: { message: '1 row imported.' } }));
+            await waitFor(() =>
+                expect(outcomes).toEqual([
+                    { status: 'done', result: { message: '1 row imported.' } },
+                ]),
+            );
         });
 
         it('opens the dialog for an action with review and no parameters', async () => {

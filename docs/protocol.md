@@ -1084,15 +1084,15 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
             { "values": { "line": 3, "title": "Northern lights", "category": "?" }, "status": "failed", "message": "The category is unknown." },
             { "values": { "line": 4, "title": "Harbour", "category": "Comedy" }, "status": "skipped", "message": "Already there." },
         ],
-        "total": 3, // how many rows were read, when `rows` holds fewer
-        "blocked": false, // true: the action won't run as reviewed, and `message` says why
+        // "total": 1200, how many rows were read, only when `rows` holds fewer
+        // "blocked": true, the action won't run as reviewed, and `message` says why
     },
 }
 ```
 
 - **No side effects:** nothing changes, nothing is queued, and the answer is never `202`.
 - **Values are validated** as for a run: invalid values are a `422` keyed by paths inside `values`, shown on the fields. A backend can also refuse what it read with a `422` on the field (a file it can't read).
-- **`rows`** are in the order they were read. `values` gives the value of each column by its id: a string, a number, a boolean or `null`; a missing one is empty. A row without `status` will succeed; `failed` and `skipped` rows have a `message` that says why. `summary` counts them.
+- **`rows`** are in the order they were read. `values` gives the value of each column by its id: a string, a number, a boolean or `null`; a missing one is empty. A row without `status` will succeed; `failed` and `skipped` rows may have a `message` that says why. `summary` counts them all, and is sent with every review. Clients show numbers without separators of thousands: a year reads as it was written.
 - **`total`:** a backend may send fewer rows than it read: `total` counts them all, and the client says that only the first ones are shown.
 - **`blocked`:** the action won't run as reviewed (a failed row stops the whole import). The client disables its button, and shows `message` next to it. It does the same when no row will succeed.
 - **The run** sends the same values without `review`.

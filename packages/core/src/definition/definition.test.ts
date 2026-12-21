@@ -571,6 +571,12 @@ describe('asksConfirmation', () => {
         expect(asksConfirmation({ ...notify, kind: 'client', component: 'notify' })).toBe(true);
     });
 
+    it('leaves the confirmation of a server action with a review to its dialog (decision 0144)', () => {
+        const review: Action = { ...archive, review: true, confirm: true };
+        expect(asksConfirmation(review)).toBe(false);
+        expect(asksConfirmation({ ...review, undoable: true }, 101)).toBe(false);
+    });
+
     it('drops the confirmation of the built-in delete when the declared one is undoable', () => {
         const resource = getResource('authors');
         const remove = (actions: Action[]) =>

@@ -8,7 +8,7 @@ import type { Action, ActionResult, ActionReview } from '@panneau/protocol';
 import { Button, Dialog, usePanneauIntl } from '@panneau/ui';
 
 import styles from './ActionRunner.module.css';
-import { ReviewStep } from './ReviewStep';
+import { ReviewStep, canRunReview } from './ReviewStep';
 import { messages } from './messages';
 import type { ActionOutcome } from './types';
 
@@ -89,7 +89,9 @@ function FormHandle({
     const form = useFormContext();
     useEffect(() => {
         formRef.current = form;
-        startRef.current ??= form.getState().initialValues;
+        if (startRef.current === null) {
+            startRef.current = form.getState().initialValues;
+        }
     });
     return null;
 }
@@ -140,6 +142,9 @@ export function ParametersDialog({
     const running = useRef(false);
     const [review, setReview] = useState<(ActionResult & { review: ActionReview }) | null>(null);
     const [isRunning, setRunning] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const parameters = useRef<HTMLDivElement | null>(null);
+    const returning = useRef(false);
     const reviews = action.review === true && onReview !== undefined;
     const label = getActionLabel(action, intl);
     const confirm = typeof action.confirm === 'object' ? action.confirm : {};
@@ -150,50 +155,90 @@ export function ParametersDialog({
             : null;
     const runLabel = confirm.confirmLabel ?? label;
 
-    const showReview = (result: unknown) => {
-        const form = formRef.current;
-        if (!isReview(result) || form === null) {
-            // A backend that answered a review without one: nothing to show
-            console.error(`The review of the action "${action.id}" has no \`review\`.`);
-            return;
+    const reviewOf = async (values: Record<string, unknown>) => {
+        if (onReview === undefined) {
+            throw new Error('No review.');
         }
-        // A submit makes its values the initial ones: they are not reviewed when they run, so the
-        // form stays dirty, and asks before it closes, as before the review.
-        const { values } = form.getState();
-        form.reset(start.current ?? {});
-        Object.entries(values).forEach(([key, value]) => form.setValue(key, value));
+        const result = await onReview(values);
+        if (!isReview(result)) {
+            // An error of the form, which stays as it was: nothing was reviewed
+            console.error(`The review of the action "${action.id}" has no \`review\`.`);
+            throw new Error();
+        }
+        return result;
+    };
+
+    // While a request is sent: the dialog doesn't close, so that its outcome isn't lost
+    const send = <T,>(request: Promise<T>): Promise<T> => {
+        setBusy(true);
+        return request.finally(() => setBusy(false));
+    };
+
+    const showReview = (result: ActionResult & { review: ActionReview }) => {
+        const form = formRef.current;
+        if (form !== null) {
+            // A submit makes its values the initial ones: they are not reviewed when they run, so
+            // the form stays dirty, and asks before it closes, as before the review.
+            const { values } = form.getState();
+            form.reset(start.current ?? {});
+            Object.entries(values).forEach(([key, value]) => form.setValue(key, value));
+        }
         setReview(result);
     };
 
-    const run = async () => {
+    const back = () => {
+        returning.current = true;
+        setReview(null);
+    };
+
+    const run = () => {
         const form = formRef.current;
-        if (form === null) {
+        if (form === null || running.current) {
             return;
         }
         running.current = true;
         setRunning(true);
-        try {
-            const outcome = await form.submit();
-            if (outcome.status === 'submitted') {
-                onDone(outcome.result as ActionOutcome);
-                return;
-            }
-        } finally {
-            running.current = false;
-            setRunning(false);
-        }
-        // Back to the form: it shows the errors of the run
-        setReview(null);
+        void send(form.submit())
+            .then((result) => {
+                if (result.status === 'submitted') {
+                    onDone(result.result as ActionOutcome);
+                } else {
+                    // Back to the form: it shows the errors of the run
+                    back();
+                }
+            })
+            .finally(() => {
+                running.current = false;
+                setRunning(false);
+            });
     };
+
+    // Back from the review: the focus goes to the first field in error, or to the button that
+    // asks for the review, since the one that had it is gone.
+    useEffect(() => {
+        if (review !== null || !returning.current) {
+            return;
+        }
+        returning.current = false;
+        const wrapper = parameters.current;
+        const target =
+            wrapper?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+            wrapper?.querySelector<HTMLElement>('button[type="submit"]');
+        target?.focus();
+    }, [review]);
+
+    const runnable = review !== null && canRunReview(review);
 
     return (
         <Dialog
             isOpen
             onOpenChange={(open) => {
-                if (!open) {
+                if (!open && !busy) {
                     (close.current ?? onCancel)();
                 }
             }}
+            isDismissable={!busy}
+            isKeyboardDismissDisabled={busy}
             title={
                 confirm.title !== undefined
                     ? formatDefinitionMessage(intl, confirm.title, values)
@@ -210,12 +255,25 @@ export function ParametersDialog({
                     runLabel={runLabel}
                     result={review}
                     isRunning={isRunning}
-                    onBack={() => setReview(null)}
-                    onRun={() => void run()}
+                    onBack={back}
+                    onRun={run}
                 />
             ) : null}
             {/* Kept while the review shows: it holds the values, and the errors of the run */}
-            <div hidden={review !== null}>
+            {/* While the review shows, ⌘ Enter in the hidden form runs what was reviewed */}
+            <div
+                ref={parameters}
+                hidden={review !== null}
+                onSubmitCapture={(event) => {
+                    if (review !== null) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (runnable) {
+                            run();
+                        }
+                    }
+                }}
+            >
                 <Form
                     fields={action.fields ?? []}
                     layout={action.layout ?? []}
@@ -233,10 +291,14 @@ export function ParametersDialog({
                         </>
                     }
                     onSubmit={(values) =>
-                        reviews && !running.current ? onReview(values) : onSubmit(values)
+                        reviews && !running.current
+                            ? send(reviewOf(values))
+                            : running.current
+                              ? onSubmit(values)
+                              : send(onSubmit(values))
                     }
                     onSubmitted={(outcome) => {
-                        if (reviews) {
+                        if (isReview(outcome) && reviews) {
                             showReview(outcome);
                         } else {
                             onDone(outcome as ActionOutcome);
