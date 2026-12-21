@@ -46,7 +46,10 @@ export const FilterSchema = z.looseObject({
     options: z.array(OptionSchema).optional(),
     resource: z.string().optional(),
     multiple: z.boolean().optional(),
-    default: z.unknown().optional(),
+    default: z.unknown().optional().meta({
+        description:
+            'The value the list opens with (decision 0144): a value, values for a `multiple` filter, or the bounds of a `date-range`. It applies to the first request, the control and the chip, and is never written to the URL. A value from the URL or the view the browser remembers wins. Removing it shows every item, kept in the URL as an empty value (`filter[id]=`) that clients never send.',
+    }),
     primary: z.boolean().optional().meta({
         description:
             'Shown first, in the toolbar of the list. The others are behind "More filters". Without any filter that sets it, the first 3 are shown first. `false` always puts a filter behind "More filters". A filter with a value always shows it, as a chip.',

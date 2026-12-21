@@ -11,6 +11,7 @@ import type { ComponentType } from 'react';
 import type { Definition } from '@panneau/protocol';
 import type { Field } from '@panneau/protocol';
 import type { Filter } from '@panneau/protocol';
+import type { FilterValue } from '@panneau/protocol';
 import type { Item } from '@panneau/protocol';
 import type { LayoutNode } from '@panneau/protocol';
 import type { OverviewPeriodOption } from '@panneau/protocol/runtime';
@@ -58,6 +59,9 @@ export function findResource(definition: Definition, id: string): Resource | und
 
 // @public
 export function getCommands(sources: readonly CommandSource[], context: CommandContext): Command[];
+
+// @public
+export function getDefaultFilters(filters: readonly Filter[]): Record<string, FilterValue>;
 
 // @public
 export function getItemActions(resource: Resource, item: ActionItem, surface: ItemSurface, options?: ItemActionsOptions): ItemAction[];

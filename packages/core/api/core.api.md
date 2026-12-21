@@ -302,6 +302,7 @@ export interface List {
 export interface ListDefaults {
     calendar?: ResolvedCalendar | null;
     columns?: string[];
+    filter?: Record<string, FilterValue>;
     layout?: string;
     // (undocumented)
     perPage?: number;

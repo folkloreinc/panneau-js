@@ -1,4 +1,4 @@
-import type { FilterValue, ListQuery, Selection } from '@panneau/protocol';
+import type { Filter, FilterValue, ListQuery, Selection } from '@panneau/protocol';
 import { fromSearchParams, isFilterRange, toSearchParams } from '@panneau/protocol/runtime';
 
 import type { ResolvedCalendar, ResolvedList } from '../definition/list';
@@ -31,6 +31,11 @@ export interface ListDefaults {
     perPage?: number;
     /** Default sort, as `sort` query values (`['-published_at']`). */
     sort?: string[];
+    /**
+     * Default filter values, by filter id (decision 0144): the list opens with them, and removing
+     * one shows every item. A value of the URL or of the remembered view wins.
+     */
+    filter?: Record<string, FilterValue>;
     /** The default layout. */
     layout?: string;
     /** The ids of the columns shown by default, in their order. */
@@ -40,7 +45,7 @@ export interface ListDefaults {
 }
 
 export interface ListOptions {
-    /** A resolved list, for the defaults (`perPage`, `defaultSort`). */
+    /** A resolved list, for the defaults (`perPage`, `defaultSort`, the `default` of filters). */
     list?: ResolvedList;
     /** Defaults, over those of `list`. Default values are not written to the URL. */
     defaults?: ListDefaults;
@@ -78,7 +83,10 @@ export interface List {
     setSort(sort: readonly string[]): void;
     /** Sorts by a field: ascending, then descending, then back to the default sort. */
     toggleSort(field: string): void;
-    /** Sets or removes (`undefined`) a filter, goes back to the first page, and clears the selection. */
+    /**
+     * Sets or removes (`undefined`) a filter, goes back to the first page, and clears the
+     * selection. Removing a filter that has a default shows every item (decision 0144).
+     */
     setFilter(id: string, value: FilterValue | undefined): void;
     /** Sets the search, goes back to the first page, and clears the selection. */
     setSearch(q: string): void;
@@ -112,8 +120,64 @@ const EMPTY_SELECTION: ListSelection = { mode: 'ids', ids: [] };
 const FIRST_PAGE = { page: 1, cursor: undefined };
 const LIST_PARAM = /^(page|perPage|cursor|sort|q|fields|layout|columns|month|filter\[.+)$/;
 
-type Defaults = Required<Pick<ListDefaults, 'perPage' | 'sort'>> &
+type Defaults = Required<Pick<ListDefaults, 'perPage' | 'sort' | 'filter'>> &
     Pick<ListDefaults, 'layout' | 'columns'> & { calendar: ResolvedCalendar | null };
+
+/**
+ * The value of a filter that has a default, when the user removed it: every item. It is kept in
+ * the URL (`filter[status]=`) and in the remembered view, never sent to the backend.
+ */
+const NO_FILTER = '';
+
+/** Whether a filter value filters nothing: empty, no values, or a range without bounds. */
+function isEmptyFilterValue(value: unknown): boolean {
+    return (
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0) ||
+        (isFilterRange(value) && Object.keys(value).length === 0)
+    );
+}
+
+function isScalar(value: unknown): value is string | number | boolean {
+    return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+}
+
+/** Whether two filter values are written the same in a query string: `12` and `'12'` are. */
+function isSameFilterValue(a: FilterValue, b: FilterValue): boolean {
+    return (
+        toSearchParams({ filter: { value: a } }).toString() ===
+        toSearchParams({ filter: { value: b } }).toString()
+    );
+}
+
+/**
+ * The `default` values of filters, by filter id, as a list opens with them (decision 0144). A
+ * default that isn't a filter value (a value, values, or the bounds of a range), or that is empty,
+ * is no default.
+ */
+export function getDefaultFilters(filters: readonly Filter[]): Record<string, FilterValue> {
+    const result: Record<string, FilterValue> = {};
+    filters.forEach(({ id, default: value }) => {
+        if (isEmptyFilterValue(value)) {
+            return;
+        }
+        if (isScalar(value) || (Array.isArray(value) && value.every(isScalar))) {
+            result[id] = value;
+        } else if (
+            isFilterRange(value) &&
+            Object.entries(value).every(
+                ([bound, limit]) =>
+                    (bound === 'from' || bound === 'to') &&
+                    (typeof limit === 'string' || typeof limit === 'number'),
+            )
+        ) {
+            result[id] = value;
+        }
+    });
+    return result;
+}
 
 /** Removes the values that are the defaults, so the URL only keeps what the user changed. */
 function normalize(query: ListQuery, defaults: Defaults): ListQuery {
@@ -130,14 +194,18 @@ function normalize(query: ListQuery, defaults: Defaults): ListQuery {
     if (query.sort !== undefined && !isEqual(query.sort, defaults.sort)) {
         result.sort = [...query.sort];
     }
-    const filter = Object.fromEntries(
-        Object.entries(query.filter ?? {}).filter(
-            ([, value]) =>
-                value !== '' &&
-                !(Array.isArray(value) && value.length === 0) &&
-                !(isFilterRange(value) && Object.keys(value).length === 0),
-        ),
-    );
+    const filter: Record<string, FilterValue> = {};
+    Object.entries(query.filter ?? {}).forEach(([id, value]) => {
+        const fallback = defaults.filter[id];
+        if (isEmptyFilterValue(value)) {
+            // Without a value, a filter that has a default shows every item: that is kept
+            if (fallback !== undefined) {
+                filter[id] = NO_FILTER;
+            }
+        } else if (fallback === undefined || !isSameFilterValue(value, fallback)) {
+            filter[id] = value;
+        }
+    });
     if (Object.keys(filter).length > 0) {
         result.filter = filter;
     }
@@ -226,6 +294,7 @@ export function createList(options: ListOptions = {}): List {
     const defaults: Defaults = {
         perPage: options.defaults?.perPage ?? options.list?.perPage ?? 20,
         sort: options.defaults?.sort ?? options.list?.defaultSort ?? [],
+        filter: options.defaults?.filter ?? getDefaultFilters(options.list?.filters ?? []),
         calendar: options.defaults?.calendar ?? options.list?.calendar ?? null,
     };
     const defaultLayout = options.defaults?.layout ?? options.list?.layouts[0];
@@ -284,6 +353,19 @@ export function createList(options: ListOptions = {}): List {
         params.sort !== undefined || defaults.sort.length > 0
             ? { sort: params.sort ?? defaults.sort }
             : {};
+    // The filters that apply: the defaults, then what the user set. A removed default isn't sent.
+    const currentFilter = (): Record<string, FilterValue> | undefined => {
+        const filter = Object.fromEntries(
+            Object.entries({ ...defaults.filter, ...params.filter }).filter(
+                ([, value]) => value !== NO_FILTER,
+            ),
+        );
+        return Object.keys(filter).length > 0 ? filter : undefined;
+    };
+    const filterQuery = (): Pick<ListQuery, 'filter'> => {
+        const filter = currentFilter();
+        return filter !== undefined ? { filter } : {};
+    };
     // In the calendar, a month: the days around it through its filter, instead of a page.
     const calendarQuery = (calendar: ResolvedCalendar): ListQuery => {
         const { page: _page, cursor: _cursor, perPage: _perPage, ...rest } = params;
@@ -292,24 +374,28 @@ export function createList(options: ListOptions = {}): List {
             ...sortQuery(),
             perPage: calendar.perPage,
             filter: {
-                ...params.filter,
+                ...currentFilter(),
                 [calendar.filter]: getCalendarRange(view.month ?? currentMonth()),
             },
         };
     };
-    const compute = (): ListState => ({
-        query:
-            defaults.calendar !== null && (view.layout ?? defaults.layout) === 'calendar'
-                ? calendarQuery(defaults.calendar)
-                : {
-                      ...params,
-                      ...(cursors ? {} : { page: params.page ?? 1 }),
-                      perPage: params.perPage ?? defaults.perPage,
-                      ...sortQuery(),
-                  },
-        view,
-        selection,
-    });
+    const compute = (): ListState => {
+        const { filter: _filter, ...rest } = params;
+        return {
+            query:
+                defaults.calendar !== null && (view.layout ?? defaults.layout) === 'calendar'
+                    ? calendarQuery(defaults.calendar)
+                    : {
+                          ...rest,
+                          ...filterQuery(),
+                          ...(cursors ? {} : { page: params.page ?? 1 }),
+                          perPage: params.perPage ?? defaults.perPage,
+                          ...sortQuery(),
+                      },
+            view,
+            selection,
+        };
+    };
 
     let state = compute();
     const listeners = new Set<() => void>();
@@ -467,10 +553,10 @@ export function createList(options: ListOptions = {}): List {
             }
         },
         setFilter(id, value) {
-            const { [id]: _removed, ...filter } = params.filter ?? {};
+            // Without a value: removed, or every item for a filter that has a default
             setParams({
                 ...params,
-                filter: value === undefined ? filter : { ...filter, [id]: value },
+                filter: { ...params.filter, [id]: value ?? NO_FILTER },
                 ...FIRST_PAGE,
             });
         },
@@ -520,8 +606,9 @@ export function createList(options: ListOptions = {}): List {
                 return selection.ids.length > 0 ? { ids: [...selection.ids] } : null;
             }
             const query: { filter?: Record<string, unknown>; q?: string } = {};
-            if (params.filter !== undefined) {
-                query.filter = params.filter;
+            const filter = currentFilter();
+            if (filter !== undefined) {
+                query.filter = filter;
             }
             if (params.q !== undefined) {
                 query.q = params.q;
