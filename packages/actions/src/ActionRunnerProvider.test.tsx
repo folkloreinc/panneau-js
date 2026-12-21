@@ -8,7 +8,7 @@ import { PanneauProvider, createList, definePlugin } from '@panneau/core';
 import { ValidationError, createRestAdapter } from '@panneau/data';
 import { fr } from '@panneau/intl';
 import { ListView } from '@panneau/lists';
-import type { Action, ActionResult, ActionRun, Definition } from '@panneau/protocol';
+import type { Action, ActionResult, ActionReview, ActionRun, Definition } from '@panneau/protocol';
 import { createExampleDefinition, createMockBackend } from '@panneau/protocol/mock';
 import { Button, PanneauRoot } from '@panneau/ui';
 
@@ -508,6 +508,243 @@ describe('ActionRunnerProvider', () => {
         const { outcomes, run } = renderRunner({ action: publish, scope: 'resource' }, { adapter });
         await run();
         await waitFor(() => expect(outcomes).toEqual([new Error('The server is down.')]));
+    });
+
+    describe('review (decision 0144)', () => {
+        const importRows: Action = {
+            id: 'import',
+            label: 'Import',
+            kind: 'server',
+            scope: ['resource'],
+            review: true,
+            fields: [
+                { name: 'rows', type: 'textarea', label: 'Rows', rules: [{ rule: 'required' }] },
+            ],
+        };
+        const reviewed: ActionResult & { review: ActionReview } = {
+            message: '3 rows read.',
+            summary: { succeeded: 1, failed: 1, skipped: 1 },
+            review: {
+                columns: [
+                    { id: 'line', label: 'Line' },
+                    { id: 'title', label: 'Title' },
+                    { id: 'live', label: 'Live' },
+                ],
+                rows: [
+                    { values: { line: 2, title: 'The long shore', live: true } },
+                    {
+                        values: { line: 3, title: 'Northern lights', live: null },
+                        status: 'failed',
+                        message: 'The category is unknown.',
+                    },
+                    {
+                        values: { line: 4, title: 'Harbour' },
+                        status: 'skipped',
+                        message: 'Already there.',
+                    },
+                ],
+                total: 40,
+            },
+        };
+
+        it('shows the rows of the review, then runs the reviewed values', async () => {
+            const user = userEvent.setup();
+            const runAction = vi
+                .fn<ActionAdapter['runAction']>()
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockResolvedValueOnce({ result: { message: '1 row imported.' } });
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            const table = await within(dialog).findByRole('table', {
+                name: 'What “Import” will do',
+            });
+            expect(runAction).toHaveBeenLastCalledWith('pages', 'import', {
+                values: { rows: 'Home' },
+                review: true,
+            });
+            expect(
+                within(dialog).getByRole('textbox', { name: 'Rows', hidden: true }),
+            ).not.toBeVisible();
+            expect(dialog).toHaveTextContent('3 rows read.');
+            expect(dialog).toHaveTextContent(
+                '1 row ready, 1 row with an error, and 1 row skipped The first 3 rows of 40.',
+            );
+            const rows = within(table).getAllByRole('row');
+            expect(rows.map((row) => row.textContent)).toEqual([
+                'LineTitleLiveStatus',
+                '2The long shoreYes',
+                '3Northern lightsFailedThe category is unknown.',
+                '4HarbourSkippedAlready there.',
+            ]);
+
+            // Back: the form again, with its values
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+            expect(within(dialog).getByRole('textbox', { name: 'Rows' })).toHaveValue('Home');
+
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.click(within(dialog).getByRole('button', { name: 'Import' }));
+            await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+            expect(runAction).toHaveBeenLastCalledWith('pages', 'import', {
+                values: { rows: 'Home' },
+            });
+            expect(runAction).toHaveBeenCalledTimes(3);
+            expect(outcomes).toEqual([{ status: 'done', result: { message: '1 row imported.' } }]);
+        });
+
+        it('stays dirty after a review: closing it asks first', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({ result: reviewed }),
+            );
+            const { run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(dialog).not.toHaveTextContent('Saved');
+            await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+            expect(
+                await screen.findByRole('alertdialog', { name: 'Leave without saving?' }),
+            ).toBeInTheDocument();
+        });
+
+        it('shows the validation errors of the review on the fields', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>().mockRejectedValueOnce(
+                new ValidationError({
+                    type: 'urn:panneau:problem:validation',
+                    title: 'Invalid',
+                    status: 422,
+                    errors: { rows: ['Line 3: the category is unknown.'] },
+                }),
+            );
+            const { run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            expect(
+                await within(dialog).findByText('Line 3: the category is unknown.'),
+            ).toBeInTheDocument();
+            expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+        });
+
+        it('disables the run of a blocked review, and says why', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({
+                    result: {
+                        ...reviewed,
+                        message: 'A failed row stops the import.',
+                        review: { ...reviewed.review, blocked: true },
+                    },
+                }),
+            );
+            const { run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            const button = within(dialog).getByRole('button', { name: 'Import' });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription('A failed row stops the import.');
+        });
+
+        it('disables the run when no row is ready', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({
+                    result: {
+                        summary: { succeeded: 0, failed: 0, skipped: 1 },
+                        review: {
+                            columns: [{ id: 'title', label: 'Title' }],
+                            rows: [{ values: { title: 'Harbour' }, status: 'skipped' }],
+                        },
+                    },
+                }),
+            );
+            const { run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            expect(within(dialog).getByRole('button', { name: 'Import' })).toBeDisabled();
+            expect(dialog).toHaveTextContent('No row is ready.');
+        });
+
+        it('goes back to the form with the validation errors of the run', async () => {
+            const user = userEvent.setup();
+            const runAction = vi
+                .fn<ActionAdapter['runAction']>()
+                .mockResolvedValueOnce({ result: reviewed })
+                .mockRejectedValueOnce(
+                    new ValidationError({
+                        type: 'urn:panneau:problem:validation',
+                        title: 'Invalid',
+                        status: 422,
+                        errors: { rows: ['The rows changed since the review.'] },
+                    }),
+                );
+            const { outcomes, run } = renderRunner(
+                { action: importRows, scope: 'resource' },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            await user.type(within(dialog).getByRole('textbox', { name: 'Rows' }), 'Home');
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            await within(dialog).findByRole('table');
+            await user.click(within(dialog).getByRole('button', { name: 'Import' }));
+            expect(
+                await within(dialog).findByText('The rows changed since the review.'),
+            ).toBeVisible();
+            expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
+            expect(outcomes).toEqual([]);
+        });
+
+        it('opens the dialog for an action with review and no parameters', async () => {
+            const user = userEvent.setup();
+            const runAction = vi.fn<ActionAdapter['runAction']>(() =>
+                Promise.resolve({ result: reviewed }),
+            );
+            const { run } = renderRunner(
+                {
+                    action: { ...importRows, fields: [] },
+                    scope: 'resource',
+                },
+                { adapter: createAdapter({ runAction }) },
+            );
+            await run();
+            const dialog = await screen.findByRole('dialog', { name: 'Import' });
+            expect(runAction).not.toHaveBeenCalled();
+            await user.click(within(dialog).getByRole('button', { name: 'Review' }));
+            expect(await within(dialog).findByRole('table')).toBeInTheDocument();
+        });
     });
 
     describe('parameters', () => {

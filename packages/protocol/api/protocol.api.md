@@ -34,6 +34,9 @@ export type ActionRequest = z.infer<typeof ActionRequestSchema>;
 export type ActionResult = z.infer<typeof ActionResultSchema>;
 
 // @public (undocumented)
+export type ActionReview = z.infer<typeof ActionReviewSchema>;
+
+// @public (undocumented)
 export type ActionRun = z.infer<typeof ActionRunSchema>;
 
 // @public (undocumented)

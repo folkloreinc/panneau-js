@@ -469,6 +469,7 @@ An action is an operation applied to one item, a selection, or the whole resourc
     "queued": false, // true: always answers 202 with a run
     "undoable": false, // true: runs without a confirmation, and its result says how to undo it
     "related": false, // true: its dry run offers the items that go with its items, to run it on too
+    "review": false, // true: shows what it will do, in a table, between its parameters and its run
     "abilities": { "run": true },
 }
 ```
@@ -494,6 +495,8 @@ An action is an operation applied to one item, a selection, or the whole resourc
     - The `delete` of a resource with a trash is declared `{ "id": "delete", "undoable": true }`: it is undone by the built-in `restore`. A resource without a trash keeps the confirmation of the built-in `delete`.
     - Projects declare pairs: archive and unarchive, publish and unpublish. The inverse can appear nowhere (`"placement": []`) and still be run as an undo, by the same abilities.
 - **`related`** ([0137](decisions/0137-deleting-the-items-that-go-with-an-item.md)): the action also runs on the items that go with its items, which the user chooses. Its dry run lists them by group (`related` of the result, below), the request names the chosen ones (`related`), and each runs the action of the same id of its own resource, with its policy. Only with `dryRun`, which the built-in `delete` has: the `delete` of a resource whose backend declares groups of related items (the event created for an order, the variants of a product) is declared `{ "id": "delete", "related": true }`. Before running it, the client asks its dry run, for one item as for a selection; when it finds related items, it asks first, even an `undoable` action, with a checkbox per group (unchecked unless the group is `checked`), whose items the user can also uncheck one by one.
+
+- **`review`** ([0144](decisions/0144-reviewing-an-action-before-it-runs.md)): the action says what it will do with the values of its parameters, as rows in a table, before it runs: an import shows what it read. Its parameters dialog has two steps: the button of the form asks for the review (in [HTTP API › Actions](#actions-1)), whose table replaces the form, with "Back" and the action's own button, which runs it with the values that were reviewed. The client opens the dialog for an action with `review` even without `fields`.
 
 Built-in actions use reserved ids:
 
@@ -1059,6 +1062,41 @@ A field with `"check": true`, at the top of a resource or of one of its types, c
     ],
 }
 ```
+
+**Review** ([0144](decisions/0144-reviewing-an-action-before-it-runs.md)). An action with `"review": true` in the definition answers reviews: the request of a run with `"review": true` answers what the action will do with these values, as rows in a table, without running it. The parameters dialog shows it before the run: an import shows what it read.
+
+```jsonc
+// Request, in multipart/form-data for a file: values[file], review=1
+{ "values": { "rows": "Title;Category\nThe long shore;Drama" }, "review": true }
+
+// Response: 200
+{
+    "message": "3 rows read.",
+    "summary": { "succeeded": 1, "failed": 1, "skipped": 1 },
+    "review": {
+        "columns": [
+            { "id": "line", "label": "Line" },
+            { "id": "title", "label": "Title" },
+            { "id": "category", "label": "Category" },
+        ],
+        "rows": [
+            { "values": { "line": 2, "title": "The long shore", "category": "Drama" } },
+            { "values": { "line": 3, "title": "Northern lights", "category": "?" }, "status": "failed", "message": "The category is unknown." },
+            { "values": { "line": 4, "title": "Harbour", "category": "Comedy" }, "status": "skipped", "message": "Already there." },
+        ],
+        "total": 3, // how many rows were read, when `rows` holds fewer
+        "blocked": false, // true: the action won't run as reviewed, and `message` says why
+    },
+}
+```
+
+- **No side effects:** nothing changes, nothing is queued, and the answer is never `202`.
+- **Values are validated** as for a run: invalid values are a `422` keyed by paths inside `values`, shown on the fields. A backend can also refuse what it read with a `422` on the field (a file it can't read).
+- **`rows`** are in the order they were read. `values` gives the value of each column by its id: a string, a number, a boolean or `null`; a missing one is empty. A row without `status` will succeed; `failed` and `skipped` rows have a `message` that says why. `summary` counts them.
+- **`total`:** a backend may send fewer rows than it read: `total` counts them all, and the client says that only the first ones are shown.
+- **`blocked`:** the action won't run as reviewed (a failed row stops the whole import). The client disables its button, and shows `message` next to it. It does the same when no row will succeed.
+- **The run** sends the same values without `review`.
+- **Opt-in:** the UI only sends `review` to actions that declare it. A review of an action that doesn't declare `review`, or with `dryRun`, answers `400` and runs nothing.
 
 **Long-running actions.** A queued action, or a selection above the backend's synchronous limit, answers `202 Accepted`:
 

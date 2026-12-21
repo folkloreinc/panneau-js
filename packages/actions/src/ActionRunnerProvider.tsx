@@ -385,6 +385,24 @@ export function ActionRunnerProvider({
         return { status: 'done', result: response.result };
     };
 
+    // What an action will do with the values, without running it (decision 0144)
+    const review = async (
+        resource: string,
+        target: ActionTarget,
+        values: Record<string, unknown>,
+    ): Promise<ActionResult> => {
+        const response = await adapter.runAction(resource, target.action.id, {
+            ...buildActionRequest(target, values),
+            review: true,
+        });
+        if (response.result === undefined) {
+            throw new Error(
+                `The review of the action "${target.action.id}" was queued: a review never is.`,
+            );
+        }
+        return response.result;
+    };
+
     const run = (resource: string, target: ActionTarget): Promise<ActionOutcome | false> => {
         const { action } = target;
         if (action.kind === 'link') {
@@ -420,7 +438,8 @@ export function ActionRunnerProvider({
             }
             return new Promise((resolve) => setClient({ resource, target, resolve, Handler }));
         }
-        if ((action.fields ?? []).length > 0) {
+        // An action with `review` shows its review in the dialog, even without parameters
+        if ((action.fields ?? []).length > 0 || action.review === true) {
             return new Promise((resolve) => setParameters({ resource, target, resolve }));
         }
         return execute(resource, target);
@@ -512,6 +531,7 @@ export function ActionRunnerProvider({
                     count={parameters.target.count}
                     locales={locales}
                     onSubmit={(values) => execute(parameters.resource, parameters.target, values)}
+                    onReview={(values) => review(parameters.resource, parameters.target, values)}
                     onDone={(outcome) => {
                         setParameters(null);
                         parameters.resolve(outcome);

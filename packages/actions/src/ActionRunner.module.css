@@ -87,3 +87,89 @@
         transition: none;
     }
 }
+
+.review {
+    display: grid;
+    gap: var(--panneau-space-3);
+}
+
+.review .message {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.reviewCounts {
+    margin: 0;
+    color: var(--panneau-color-text-muted);
+}
+
+.reviewScroll {
+    max-height: 60vh;
+    overflow: auto;
+    border-radius: var(--panneau-radius-sm);
+}
+
+.reviewScroll:focus-visible {
+    outline: var(--panneau-focus-width) solid var(--panneau-color-focus);
+    outline-offset: var(--panneau-focus-offset);
+}
+
+.reviewTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--panneau-font-size-sm);
+}
+
+.reviewCaption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.reviewTable th {
+    position: sticky;
+    top: 0;
+    padding: var(--panneau-space-2);
+    text-align: start;
+    font-weight: var(--panneau-font-weight-medium);
+    color: var(--panneau-color-text-muted);
+    background: var(--panneau-dialog-bg, var(--panneau-color-surface-raised));
+    border-bottom: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+.reviewTable td {
+    padding: var(--panneau-space-2);
+    vertical-align: top;
+    border-bottom: var(--panneau-border-width) solid var(--panneau-color-border);
+}
+
+.reviewTable .reviewNumber,
+.reviewTable th.reviewNumber {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.reviewTable .reviewStatus {
+    min-width: 12rem;
+}
+
+.reviewStatus .resultReason {
+    display: block;
+    margin-top: var(--panneau-space-1);
+}
+
+.reviewFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--panneau-space-2);
+}
+
+.reviewReason {
+    flex: 1 1 12rem;
+    color: var(--panneau-color-text-muted);
+}

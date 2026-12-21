@@ -1,6 +1,6 @@
 # 0017: Actions
 
-- Status: accepted, amended by [0040](0040-row-links-and-open-mode.md): `show`, `edit`, `duplicate` and `delete` exist on every resource without being declared, shown by the abilities of each item; and by [0095](0095-focus-and-announcements-in-lists.md): the confirmation of a destructive action opens on "Cancel"; and by [0063](0063-undo-instead-of-a-confirmation.md): an `undoable` action runs without a confirmation, and its toast has "Undo"; extended by [0137](0137-deleting-the-items-that-go-with-an-item.md): the dry run of an action with `related` lists the items that go with its items, which it runs on too
+- Status: accepted, amended by [0040](0040-row-links-and-open-mode.md): `show`, `edit`, `duplicate` and `delete` exist on every resource without being declared, shown by the abilities of each item; and by [0095](0095-focus-and-announcements-in-lists.md): the confirmation of a destructive action opens on "Cancel"; and by [0063](0063-undo-instead-of-a-confirmation.md): an `undoable` action runs without a confirmation, and its toast has "Undo"; extended by [0137](0137-deleting-the-items-that-go-with-an-item.md): the dry run of an action with `related` lists the items that go with its items, which it runs on too; and by [0144](0144-reviewing-an-action-before-it-runs.md): an action with `review` shows what it will do, in a table, between its parameters and its run
 - Date: 2026-10-14
 
 ## Context

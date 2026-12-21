@@ -149,6 +149,40 @@ export const actionsMessages = {
         id: 'panneau.actions.queuedDescription',
         defaultMessage: 'You will be notified when it ends.',
     }),
+    /** The review of an action before it runs (decision 0144). */
+    review: defineMessage({ id: 'panneau.actions.review', defaultMessage: 'Review' }),
+    back: defineMessage({ id: 'panneau.actions.back', defaultMessage: 'Back' }),
+    reviewTable: defineMessage<{ action: string }>({
+        id: 'panneau.actions.reviewTable',
+        defaultMessage: 'What “{action}” will do',
+    }),
+    reviewStatus: defineMessage({ id: 'panneau.actions.reviewStatus', defaultMessage: 'Status' }),
+    yes: defineMessage({ id: 'panneau.actions.yes', defaultMessage: 'Yes' }),
+    no: defineMessage({ id: 'panneau.actions.no', defaultMessage: 'No' }),
+    reviewReady: defineMessage<{ count: number }>({
+        id: 'panneau.actions.reviewReady',
+        defaultMessage: '{count, plural, one {# row ready} other {# rows ready}}',
+    }),
+    reviewFailed: defineMessage<{ count: number }>({
+        id: 'panneau.actions.reviewFailed',
+        defaultMessage: '{count, plural, one {# row with an error} other {# rows with errors}}',
+    }),
+    reviewSkipped: defineMessage<{ count: number }>({
+        id: 'panneau.actions.reviewSkipped',
+        defaultMessage: '{count, plural, one {# row skipped} other {# rows skipped}}',
+    }),
+    reviewFirstRows: defineMessage<{ shown: number; total: number }>({
+        id: 'panneau.actions.reviewFirstRows',
+        defaultMessage: 'The first {shown, number} rows of {total, number}.',
+    }),
+    reviewNothingReady: defineMessage({
+        id: 'panneau.actions.reviewNothingReady',
+        defaultMessage: 'No row is ready.',
+    }),
+    reviewBlocked: defineMessage({
+        id: 'panneau.actions.reviewBlocked',
+        defaultMessage: 'Fix the rows with errors first.',
+    }),
     runs: defineMessage({ id: 'panneau.actions.runs', defaultMessage: 'Actions in progress' }),
     progress: defineMessage<{ progress: number; total: number }>({
         id: 'panneau.actions.progress',

@@ -169,6 +169,7 @@ export interface ParametersDialogProps {
     onCancel: () => void;
     // (undocumented)
     onDone: (outcome: ActionOutcome) => void;
+    onReview?: ((values: Record<string, unknown>) => Promise<ActionResult>) | undefined;
     onSubmit: (values: Record<string, unknown>) => Promise<ActionOutcome>;
 }
 

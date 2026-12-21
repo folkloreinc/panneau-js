@@ -16,6 +16,7 @@ import {
     ActionRelatedGroupSchema,
     ActionRequestSchema,
     ActionResultSchema,
+    ActionReviewSchema,
     ActionRunResponseSchema,
     ActionRunSchema,
     ActionSchema,
@@ -189,6 +190,8 @@ export const ActionRequest: z.ZodType<ActionRequest> = ActionRequestSchema;
 export type ActionRequest = z.infer<typeof ActionRequestSchema>;
 export const ActionResult: z.ZodType<ActionResult> = ActionResultSchema;
 export type ActionResult = z.infer<typeof ActionResultSchema>;
+export const ActionReview: z.ZodType<ActionReview> = ActionReviewSchema;
+export type ActionReview = z.infer<typeof ActionReviewSchema>;
 export const ActionRunResponse: z.ZodType<ActionRunResponse> = ActionRunResponseSchema;
 export type ActionRunResponse = z.infer<typeof ActionRunResponseSchema>;
 export const ActionRun: z.ZodType<ActionRun> = ActionRunSchema;
